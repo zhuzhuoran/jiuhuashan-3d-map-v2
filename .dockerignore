@@ -1,0 +1,11 @@
+# Only publish runtime files and the container configuration.
+**
+!Dockerfile
+!.dockerignore
+!deploy/
+!deploy/wechat-cloud/
+!deploy/wechat-cloud/nginx.conf
+!site/
+!site/**
+**/.DS_Store
+**/._*

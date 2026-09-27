@@ -1,0 +1,93 @@
+{
+  "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+  "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
+  "branch": "codex/web-preview",
+  "commit": "7dfdd5e1c60ae3668c6090bd4cd905d9eedf5c2c",
+  "github_pages_status": "built",
+  "https_enforced": true,
+  "published_at": "2026-09-27T19:43:57Z",
+  "verified_at": "2026-09-27T19:44:27.530168+00:00",
+  "public_assets_sha256_match_count": 22,
+  "direct_homepage_status": 200,
+  "browser_console_errors": [],
+  "mobile_viewport": {
+    "width": 390,
+    "height": 844,
+    "horizontal_overflow": false
+  },
+  "mobile_interactions": [
+    "search",
+    "place_details",
+    "featured_accommodation",
+    "all_six_photos_loaded"
+  ],
+  "qr_roundtrip_verified": true,
+  "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
+  "actual_wechat_phone_validation": "awaiting_user_feedback",
+  "original_project_repository_visibility": "PRIVATE",
+  "wechat_cloud_resources_created": false,
+  "first_published_at": "2026-09-28T02:30:21+08:00",
+  "direct_homepage_checked_at": "2026-09-27T18:35:21.486242+00:00",
+  "gesture_guide": {
+    "mobile_gestures_only": true,
+    "sequence": [
+      "two_finger_pan",
+      "one_finger_rotate",
+      "two_finger_pinch_zoom"
+    ],
+    "total_duration_ms": 9900,
+    "fade_ms": 600,
+    "local_viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        568
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "verified": [
+      "autoplay_after_map_loaded",
+      "all_three_steps",
+      "automatic_fade_out",
+      "skip",
+      "replay",
+      "map_drag_dismisses_without_blocking_input",
+      "no_horizontal_overflow",
+      "online_replay_and_render"
+    ],
+    "actual_phone_gestures": "not_device_tested",
+    "screenshot": "手势动画-手机.png"
+  },
+  "local_backup": "backup/label-gesture-fix-20260928-033354",
+  "offline_html_rebuilt": true,
+  "local_zip_updated_and_readback_verified": true,
+  "label_gesture_fix": {
+    "root_cause": "OrbitControls listened only on the canvas, while interactive labels were its siblings",
+    "input_surface": "shared stage with pointer capture for every finger",
+    "regression_tests": {
+      "passed": 15,
+      "failed": 0,
+      "environment": "jsdom DOM events plus real project OrbitControls; simulated touch input"
+    },
+    "live_browser_checks": [
+      "drag from 化城寺 label changes view",
+      "drag does not open a card",
+      "tap 化城寺 label opens its details",
+      "card close works",
+      "no console warnings or errors"
+    ],
+    "entry_version": "20260928-label-gestures",
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "actual_wechat_phone_validation": "awaiting_user_retest",
+    "screenshot": "标签手势修复-线上验证.png"
+  }
+}

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createMapControls} from './map-input.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {setupInteractionGuide} from './interaction-guide.js';
+
+const interactionGuide=setupInteractionGuide();
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const compactViewport=()=>matchMedia('(max-width:820px), (max-width:960px) and (orientation:landscape) and (max-height:520px)').matches;let mobile=compactViewport();
@@ -36,7 +39,7 @@ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();f
 const labels=new CSS2DRenderer();labels.domElement.className='labels';$('#stage').appendChild(labels.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2('#ceded9',.000072);
 const world=new THREE.Group(),built=new THREE.Group(),forest=new THREE.Group(),trailGroup=new THREE.Group(),decor=new THREE.Group();scene.add(world);world.add(built,forest,trailGroup,decor);
-const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=new OrbitControls(camera,renderer.domElement);
+const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=createMapControls(camera,$('#stage'),onMapTap);
 controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=10;controls.maxDistance=12500;controls.maxPolarAngle=Math.PI*.482;controls.zoomToCursor=true;controls.screenSpacePanning=false;
 scene.add(new THREE.HemisphereLight('#ebf4f2','#5c6552',1.35));const sun=new THREE.DirectionalLight('#fff2d9',2.65);sun.position.set(-2000,3400,-1100);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
 const color=c=>new THREE.Color(c);const mat=(c,more={})=>new THREE.MeshStandardMaterial({color:c,roughness:.9,metalness:0,...more});
@@ -944,19 +947,15 @@ function selectBuilding(b){cardToken++;deselect();const ml=b.positionQuality==='
  if(b.styleRule)d.append(node('p','',`外观依据（${({observed:'照片观察',documented:'文献记载',inferred:'推断',secondary:'二手资料'})[b.styleCertainty]||b.styleCertainty||'推断'}）：${b.styleRule}。逐栋楼层与门窗未经实测。`));
  d.append(sourceLinks({sources:[{name:'查看建筑数据来源',url:b.source}]}));card.append(d);
  const acts=node('div','card-actions'),btn=actionBtn('ghost',ORBIT_SVG,'环看这栋建筑');btn.onclick=()=>{saveHome();fly(pose(...b.center,Math.max(70,b.width*3),heading()+70,66));clearViews();};acts.append(btn);card.append(acts);}
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),pointers=new Set();let down=null,multiTouch=false;
-renderer.domElement.addEventListener('pointerdown',e=>{pointers.add(e.pointerId);if(pointers.size>1)multiTouch=true;else down={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};});
-renderer.domElement.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);down=null;if(!pointers.size)multiTouch=false;});
-renderer.domElement.addEventListener('pointerup',e=>{
- const tap=down&&down.id===e.pointerId&&!multiTouch&&pointers.size===1&&performance.now()-down.time<550&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<(e.pointerType==='mouse'?5:8);
- pointers.delete(e.pointerId);if(!pointers.size){multiTouch=false;down=null;}
- if(!tap||!built.visible)return;
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function onMapTap(e){
+ if(!built.visible)return;
  ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(pickables,true)[0];
  if(!hit){if(mobile)closeCard();return;}
  let o=hit.object;while(o&&!o.userData.landmark)o=o.parent;
  if(o?.userData.landmark&&byName.has(o.userData.landmark)){selectPlace(byName.get(o.userData.landmark),false);return;}
  const i=hit.object.userData.triangleIds?.[hit.faceIndex];if(i>=0)selectBuilding(G.buildings[i]);
-});
+}
 
 function filtered(p){return(category==='all'||(GROUPS[category]||[category]).includes(p.category))&&(!search||p.searchable&&(p.n+' '+(p.address||'')+' '+(p.aliases||[]).join(' ')).includes(search));}
 function renderList(){const list=$('#place-list');list.replaceChildren();const found=places.filter(p=>p.searchable&&(filtered(p)||p===featured&&category==='all'&&!search)).sort((a,b)=>(b===featured)-(a===featured)||a.p-b.p||a.n.localeCompare(b.n,'zh-CN'));
@@ -1049,10 +1048,10 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  if(lowPower&&renderedLast)adaptDpr(dt,now);renderedLast=true;lastRender=now;
  const distance=camera.position.distanceTo(controls.target);for(const g of detailedGroups)g.visible=distance<4000;
  if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*EX+2*k;}
- if(frame++%7===0){updateLabels();const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':'九华山全景 · 滚轮靠近';const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
+ if(frame++%7===0){updateLabels();const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':'九华山全景 · 双指缩放';const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
  renderer.render(scene,camera);labels.render(scene,camera);if(frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
 }
-started=true;$('#loading').classList.add('done');setTimeout(()=>$('#loading').hidden=true,700);requestAnimationFrame(tick);
+started=true;$('#loading').classList.add('done');setTimeout(()=>{$('#loading').hidden=true;interactionGuide.start();},700);requestAnimationFrame(tick);
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
 window.mapDiagnostics={version:G.version,buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:signTexts.length,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;}};
 }
