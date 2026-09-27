@@ -1,0 +1,153 @@
+{
+  "date": "2026-09-26",
+  "method": "Codex browser viewport simulation; DOM bounding rectangles and visible UI readback",
+  "physical_phone_tested": false,
+  "not_verified": [
+    "iOS Safari and WeChat browser on physical hardware",
+    "software keyboard behavior on physical hardware",
+    "multitouch gestures on physical hardware",
+    "mobile GPU performance"
+  ],
+  "checks": [
+    "portrait detail and directory retain map area",
+    "landscape sheets occupy right side only",
+    "opening a detail hides directory",
+    "opening sources hides other mobile sheets",
+    "source content scrolls independently while close button stays fixed",
+    "close buttons dismiss sheets",
+    "desktop detail and source dialog still open and close"
+  ],
+  "cases": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "directory": {
+        "width": 370,
+        "height": 371.359375,
+        "top": 409.640625,
+        "bottom": 781
+      },
+      "detail": {
+        "height": 269.984375,
+        "top": 511.015625,
+        "bottom": 781
+      },
+      "source": {
+        "height": 455.7578125,
+        "top": 325.2421875,
+        "bottom": 781
+      },
+      "source_scroll": {
+        "before": 0,
+        "after": 633,
+        "clientHeight": 400,
+        "scrollHeight": 1033,
+        "close_top_before": 335.2421875,
+        "close_top_after": 335.2421875
+      }
+    },
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "directory": {
+        "width": 300,
+        "height": 261.2734375,
+        "top": 243.7265625,
+        "bottom": 505
+      },
+      "directory_close_final": {
+        "width": 40,
+        "height": 40,
+        "top": 248.7265625,
+        "bottom": 288.7265625
+      },
+      "detail": {
+        "height": 227.1953125,
+        "top": 277.8046875,
+        "bottom": 505
+      },
+      "detail_scroll": {
+        "before": 0,
+        "after_observed": 7.5,
+        "clientHeight": 159,
+        "scrollHeight": 212,
+        "close_top_before": 285.8046875,
+        "close_top_after": 285.8046875,
+        "note": "Sample captured during scrolling, not a claim of scroll end."
+      }
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "directory": {
+        "width": 354.4765625,
+        "height": 314,
+        "left": 479.5234375,
+        "top": 16,
+        "bottom": 330
+      },
+      "detail": {
+        "width": 354.4765625,
+        "height": 267.53125,
+        "top": 62.46875,
+        "bottom": 330
+      },
+      "source": {
+        "width": 354.4765625,
+        "height": 314,
+        "top": 16,
+        "bottom": 330,
+        "bodyClientHeight": 256,
+        "bodyScrollHeight": 1120
+      }
+    },
+    {
+      "viewport": [
+        360,
+        640
+      ],
+      "directory": {
+        "width": 340,
+        "height": 281.59375,
+        "top": 295.40625,
+        "bottom": 577
+      },
+      "detail": {
+        "width": 340,
+        "height": 243.1953125,
+        "top": 333.8046875,
+        "bottom": 577,
+        "bodyClientHeight": 174,
+        "bodyScrollHeight": 193
+      },
+      "screenshot": "效果图/手机端-弹层修复.jpg"
+    },
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "desktop_detail": {
+        "width": 400,
+        "height": 262.6875,
+        "top": 391.3125,
+        "bottom": 654
+      },
+      "desktop_source": {
+        "width": 690,
+        "height": 612,
+        "top": 54,
+        "bottom": 666,
+        "bodyClientHeight": 536,
+        "bodyScrollHeight": 784
+      }
+    }
+  ],
+  "browser_errors": []
+}

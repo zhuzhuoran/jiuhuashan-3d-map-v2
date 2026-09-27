@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jiuhua-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8769",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "site"
+      ],
+      "port": 8769
+    },
+    {
+      "name": "jiuhua-lan",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve_lan.py",
+        "8770"
+      ],
+      "port": 8770
+    }
+  ]
+}

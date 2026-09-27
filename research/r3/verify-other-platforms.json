@@ -1,0 +1,617 @@
+{
+ "key": "verify-other-platforms",
+ "target": "research/r3/other-platforms.json",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "checkedAll": true,
+ "schemaCheck": "1000 entries (990 360map, 10 fliggy), 2 unlocated, 19 closedOrMoved. Checked every entry for all ENTRY fields, a valid category and confidence, sources with http(s) URLs, and a numeric rawCoordinate with a CRS (all GCJ-02). 0 issues, 0 duplicate ids, and no closedOrMoved id appears in entries.",
+ "computeCheck": "All 1000 entries were recomputed with the project library (gcj02towgs84), plus the local x/z formula and the bbox test. Max wgs84 error 0.007 m, max local error 0.07 m, and all insideBbox flags are correct and true.",
+ "computeMismatches": [],
+ "matchesExistingCheck": "79 links (37 geodata names, 42 Ctrip ids), all of which resolve. Two geodata links are over 120 m (凤凰松 120 m; 慧居寺下院 -> 慧居寺 189 m, questionable). One Ctrip link is over 100 m (太白酒家 -> ctrip-restaurant:24781191 at 168 m, inside the author's 250 m rule).",
+ "duplicates": [
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:e6dca43d6be80081",
+    "360map:55cf5012f20f8d00"
+   ],
+   "names": [
+    "九华山满红民宿",
+    "池州九华山满红民宿(3号店)"
+   ],
+   "d_m": 0.0,
+   "note": "identical pin; probable same guesthouse"
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:8667d9eb7da04724",
+    "360map:bf2f070cdc90eb56"
+   ],
+   "names": [
+    "九华山润泽山庄",
+    "九华山润泽山庄月身宝殿店民宿(芙蓉路分店)"
+   ],
+   "d_m": 0.0
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:f473264d64b4ce88",
+    "360map:c5de27405b3b9587"
+   ],
+   "names": [
+    "九华山信用山庄",
+    "九华山信用山庄精品民宿"
+   ],
+   "d_m": 0.1
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:0a02cd65de285dac",
+    "360map:41e0c9bebe3dc8fc"
+   ],
+   "names": [
+    "九华山休闲农庄主题酒店(九华山上店)",
+    "休闲农庄(九华山上店)"
+   ],
+   "d_m": 5.8
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:794bd44bf12d8ebb",
+    "360map:b0c1e89e0dc7f091"
+   ],
+   "names": [
+    "九华山怡然山庄",
+    "池州九华山怡然山庄"
+   ],
+   "d_m": 7.3
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:65d33f4936a1ee9e",
+    "360map:ce708743a01c8fe8"
+   ],
+   "names": [
+    "只园寺",
+    "祗园禅寺"
+   ],
+   "d_m": 9.0,
+   "note": "both = geodata 祇园寺 (19-26 m), neither marked matchesExisting"
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:81458d8a4f5150d7",
+    "360map:a13f4ca7c765b48e"
+   ],
+   "names": [
+    "佛慧山庄",
+    "池州九华山 佛慧山庄公寓"
+   ],
+   "d_m": 9.1,
+   "note": "also 360map:365934156a51544f 九华山佛慧山庄 at 146.6 m"
+  },
+  {
+   "type": "within-file-same-place",
+   "ids": [
+    "360map:5ff6a8f889d58542",
+    "360map:6a43d7d1476da8b0",
+    "360map:11047d74fa15161c"
+   ],
+   "names": [
+    "月身宝殿",
+    "肉身宝殿",
+    "九华山风景区-月身宝殿"
+   ],
+   "d_m": [
+    23.1,
+    52.5,
+    73.6
+   ],
+   "note": "three records of one temple; only 肉身宝殿 is marked matchesExisting"
+  },
+  {
+   "type": "within-file-probable",
+   "ids": [
+    "360map:a210ae8ac29bb504",
+    "360map:9a9dc358ab035298"
+   ],
+   "names": [
+    "九华山桥安土菜馆民宿",
+    "桥安土菜馆"
+   ],
+   "d_m": 25.4,
+   "note": "same business, lodging+food; may be kept as one"
+  },
+  {
+   "type": "within-file-probable",
+   "ids": [
+    "360map:5f6282953ac2c674",
+    "360map:b176425db1283d84"
+   ],
+   "names": [
+    "九华山竹林人家农家乐",
+    "竹林人家"
+   ],
+   "d_m": 28.0
+  },
+  {
+   "type": "within-file-exact-name->30m",
+   "ids": [
+    "360map:d9f8b8e97033ba3e",
+    "360map:741caec72fbeea44"
+   ],
+   "names": [
+    "九华山利和生客栈",
+    "九华山利和生客栈"
+   ],
+   "d_m": 54.8,
+   "note": "identical names, not collapsed because the author's collapse radius was 40 m"
+  },
+  {
+   "type": "within-file-exact-name->30m",
+   "ids": [
+    "360map:9d104d4f8f8152fa",
+    "360map:cd7793ef0c75d9fa"
+   ],
+   "names": [
+    "九华山斌鹰山庄",
+    "九华山斌鹰山庄"
+   ],
+   "d_m": 81.2
+  },
+  {
+   "type": "within-file-near-name->30m",
+   "ids": [
+    "360map:3b8ce31959b0cd90",
+    "360map:b4e1a47ef77e075b"
+   ],
+   "names": [
+    "九华山西亚酒楼",
+    "西亚酒楼"
+   ],
+   "d_m": 42.2
+  },
+  {
+   "type": "within-file-near-name->30m",
+   "ids": [
+    "360map:cd1c34007a213a1c",
+    "360map:1aa6d50661e8a4f4"
+   ],
+   "names": [
+    "九华山香云地客栈",
+    "池州香云地客栈"
+   ],
+   "d_m": 65.0
+  },
+  {
+   "type": "within-file-near-name->30m",
+   "ids": [
+    "360map:72a17fef8967be89",
+    "360map:bd4336f12d2941bc"
+   ],
+   "names": [
+    "九华山闵园生态农庄",
+    "闵园生态农庄"
+   ],
+   "d_m": 75.3
+  },
+  {
+   "type": "within-file-near-name->30m",
+   "ids": [
+    "360map:9f321290c0939564",
+    "360map:b9f02189e7602da0"
+   ],
+   "names": [
+    "九华山华天山庄",
+    "池州九华山华天山庄"
+   ],
+   "d_m": 96.4
+  },
+  {
+   "type": "fliggy-vs-360 (documented cross-reference, not merged)",
+   "pairs": [
+    [
+     "fliggy:74912303",
+     "360map:b972c7bc658b4304",
+     0.0
+    ],
+    [
+     "fliggy:77197072",
+     "360map:3427a023171aee47",
+     0.1
+    ],
+    [
+     "fliggy:51317961",
+     "360map:7e69a85a2eac0635",
+     0.3
+    ],
+    [
+     "fliggy:51318372",
+     "360map:87a3cde6eadc042c",
+     3.7
+    ],
+    [
+     "fliggy:50122565",
+     "360map:a1568a241c759811",
+     4.4
+    ],
+    [
+     "fliggy:55123037",
+     "360map:ee09c6347f34188f",
+     6.1
+    ],
+    [
+     "fliggy:52347718",
+     "360map:da5cddd8c4571e73",
+     9.9
+    ],
+    [
+     "fliggy:10093432",
+     "360map:d4fce452fd59dc51",
+     17.7
+    ],
+    [
+     "fliggy:54409017",
+     "360map:bb7029a5c04c31f0",
+     30.7
+    ],
+    [
+     "fliggy:10011109",
+     "360map:7ace36885eebbee3",
+     46.5
+    ]
+   ],
+   "note": "all 10 Fliggy entries duplicate a 360 entry; stated in the file's notes. Consumers must merge them, not render both"
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:65d33f4936a1ee9e",
+   "name": "只园寺",
+   "geodata": "祇园寺",
+   "d_m": 26.3
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:ce708743a01c8fe8",
+   "name": "祗园禅寺",
+   "geodata": "祇园寺",
+   "d_m": 19.2
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:5ff6a8f889d58542",
+   "name": "月身宝殿",
+   "geodata": "肉身宝殿",
+   "d_m": 45.9
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:11047d74fa15161c",
+   "name": "九华山风景区-月身宝殿",
+   "geodata": "肉身宝殿",
+   "d_m": 25.9
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:608f5f3dfdec7dec",
+   "name": "甘露古寺",
+   "geodata": "甘露寺",
+   "d_m": 7.3
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:4d9dea0199f4de4e",
+   "name": "百岁宫缆车下站",
+   "geodata": "百岁宫缆车站",
+   "d_m": 13.3
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:15bb0db08a7d84a0",
+   "name": "天台索道下站",
+   "geodata": "天台索道站",
+   "d_m": 25.5
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:f3e0ac69ac818a8f",
+   "name": "花台索道下站",
+   "geodata": "花台索道站",
+   "d_m": 33.8
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:519e555ebb04d37e",
+   "name": "通慧禅寺",
+   "geodata": "通慧禅林",
+   "d_m": 123.3,
+   "note": "geodata point is legacy_estimate; probable same temple"
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:7da72bece4857b4f",
+   "name": "九华山心灵驿栈精品酒店",
+   "geodata": "九华山心灵驿栈精品民宿(九华街店)",
+   "d_m": 0.0
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:b2169b354dd2d322",
+   "name": "花筑·九华山云栖澜山民宿",
+   "geodata": "九华山云栖澜山民宿(九华山上化城寺店)",
+   "d_m": 0.1
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:b2d51bb9bd444a4e",
+   "name": "九华山简禾只苑(肉身宝殿店)",
+   "geodata": "九华山简禾祇苑(肉身宝殿店)",
+   "d_m": 0.1
+  },
+  {
+   "type": "geodata-unmarked",
+   "id": "360map:1b7dba7b258d399e",
+   "name": "提拉米酥(九华山店)",
+   "geodata": "提拉米酥·咖啡·甜品(肉身宝殿店)",
+   "d_m": 9.8
+  },
+  {
+   "type": "questionable-match",
+   "id": "360map:557154ba0f6b90b0",
+   "name": "慧居寺下院",
+   "matchesExisting": "慧居寺",
+   "d_m": 189,
+   "note": "a 下院 is normally a separate compound, and the geodata 慧居寺 point is legacy_estimate; the link is uncertain"
+  }
+ ],
+ "samples": [
+  {
+   "id": "360map:4f02465e42058699",
+   "index": 41,
+   "verdict": "confirmed",
+   "detail": "九华山一览民宿(九华山上店): re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (45 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:741caec72fbeea44",
+   "index": 124,
+   "verdict": "confirmed",
+   "detail": "九华山利和生客栈: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:1bf4e343bce91c71",
+   "index": 207,
+   "verdict": "confirmed",
+   "detail": "九华山山村小院: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:553a8f66399fe0e3",
+   "index": 290,
+   "verdict": "confirmed",
+   "detail": "九华山梵希·秘境民宿(肉身宝殿店): re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:7146a767c080c594",
+   "index": 373,
+   "verdict": "confirmed",
+   "detail": "九华山肉身宝殿云上民宿: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:9925ba18f688c76c",
+   "index": 456,
+   "verdict": "confirmed",
+   "detail": "九华山风景区: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:c221829309329e29",
+   "index": 539,
+   "verdict": "confirmed",
+   "detail": "供销土特产总批发: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (48 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:225e467b3908f526",
+   "index": 622,
+   "verdict": "confirmed",
+   "detail": "天台景区-索道售票处: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (3 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:6d5b37a09435a94a",
+   "index": 705,
+   "verdict": "confirmed",
+   "detail": "春芳土菜馆: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:d6edeee84e9287fc",
+   "index": 788,
+   "verdict": "confirmed",
+   "detail": "烟语山里民宿(九华山风景区店): re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (45 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:dd163fa4b5f87b9d",
+   "index": 871,
+   "verdict": "confirmed",
+   "detail": "花筑·九华山空空之外民宿(化城寺店): re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (50 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  },
+  {
+   "id": "360map:5c2a4de38464f215",
+   "index": 954,
+   "verdict": "confirmed",
+   "detail": "青阳如愿山庄: re-fetched the entry's own source URL (restapi.map.360.cn simple search) twice (04:01 and ~04:25); pguid found in the response (38 POIs); name identical, address identical, x/y identical to rawCoordinate (dx=dy=0), suspend=0"
+  }
+ ],
+ "extraChecks": [
+  {
+   "id": "fliggy:51317961",
+   "verdict": "unreachable",
+   "detail": "hotel.fliggy.com/hotel_detail2.htm?shid=51317961 answers 302 to login.taobao.com (login wall), so I stopped. All 10 Fliggy entries do match tmp-other-platforms/fliggy_hotels_extracted.json exactly (name, lat/lng), and each has a 360 twin within 0-47 m."
+  }
+ ],
+ "blockedSources": [
+  "hotel.fliggy.com detail page: 302 to login.taobao.com"
+ ],
+ "crsCheck": {
+  "method": "Converted positions (GCJ-02 -> WGS84 with scripts/lib/package) of named landmark entries compared to the OSM features in research/osm-current.json and to geodata.json. Also computed the offset if the raw value were read as WGS84 or as BD-09.",
+  "rows": [
+   {
+    "entry": "360map:665a2621d65e28fb",
+    "name": "化城寺",
+    "osm": "way/609757872",
+    "osmName": "化城寺",
+    "d_converted_m": 22,
+    "bearing_from_osm": 258,
+    "d_rawAsWGS84_m": 564,
+    "d_ifBD09_m": 915,
+    "geodata": "化城寺",
+    "d_geodata_m": 26
+   },
+   {
+    "entry": "360map:90f3fb7c904cd426",
+    "name": "百岁宫",
+    "osm": "way/1544544288",
+    "osmName": "百岁宫",
+    "d_converted_m": 15,
+    "bearing_from_osm": 44,
+    "d_rawAsWGS84_m": 584,
+    "d_ifBD09_m": 888,
+    "geodata": "百岁宫",
+    "d_geodata_m": 2
+   },
+   {
+    "entry": "360map:5ff6a8f889d58542",
+    "name": "月身宝殿",
+    "osm": "way/1544549312",
+    "osmName": "肉身宝殿",
+    "d_converted_m": 23,
+    "bearing_from_osm": 269,
+    "d_rawAsWGS84_m": 561,
+    "d_ifBD09_m": 910,
+    "geodata": "肉身宝殿",
+    "d_geodata_m": 46
+   },
+   {
+    "entry": "360map:608f5f3dfdec7dec",
+    "name": "甘露古寺",
+    "osm": "way/1544546353",
+    "osmName": "甘露寺",
+    "d_converted_m": 9,
+    "bearing_from_osm": 186,
+    "d_rawAsWGS84_m": 584,
+    "d_ifBD09_m": 904,
+    "geodata": "甘露寺",
+    "d_geodata_m": 7
+   },
+   {
+    "entry": "360map:f9111348931397b3",
+    "name": "万佛塔",
+    "osm": "way/609561169",
+    "osmName": "万佛塔",
+    "d_converted_m": 10,
+    "bearing_from_osm": 150,
+    "d_rawAsWGS84_m": 589,
+    "d_ifBD09_m": 903,
+    "geodata": "万佛塔",
+    "d_geodata_m": 9
+   },
+   {
+    "entry": "360map:a56331dd7dc046a6",
+    "name": "旃檀禅林",
+    "osm": "way/1544584102",
+    "osmName": "旃檀林",
+    "d_converted_m": 17,
+    "bearing_from_osm": 328,
+    "d_rawAsWGS84_m": 566,
+    "d_ifBD09_m": 892,
+    "geodata": "旃檀禅林",
+    "d_geodata_m": 17
+   },
+   {
+    "entry": "360map:d4fce452fd59dc51",
+    "name": "九华山聚龙大酒店",
+    "osm": "node/5777196028",
+    "osmName": "聚龙大酒店",
+    "d_converted_m": 13,
+    "bearing_from_osm": 221,
+    "d_rawAsWGS84_m": 577,
+    "d_ifBD09_m": 911,
+    "geodata": "九华山聚龙大酒店",
+    "d_geodata_m": 38
+   },
+   {
+    "entry": "fliggy:10093432",
+    "name": "九华山聚龙大酒店",
+    "osm": "node/5777196028",
+    "osmName": "聚龙大酒店",
+    "d_converted_m": 5,
+    "bearing_from_osm": 3,
+    "d_rawAsWGS84_m": 578,
+    "d_ifBD09_m": 894,
+    "geodata": "九华山聚龙大酒店",
+    "d_geodata_m": 26
+   },
+   {
+    "entry": "360map:5592c898d6154eab",
+    "name": "凤凰松",
+    "osm": "node/8629905227",
+    "osmName": "凤凰松",
+    "d_converted_m": 120,
+    "bearing_from_osm": 148,
+    "d_rawAsWGS84_m": 687,
+    "d_ifBD09_m": 940,
+    "geodata": "凤凰松",
+    "d_geodata_m": 120
+   },
+   {
+    "entry": "360map:ce708743a01c8fe8",
+    "name": "祗园禅寺",
+    "osm": "way/1420764837",
+    "osmName": "祗园寺",
+    "d_converted_m": 10,
+    "bearing_from_osm": 309,
+    "d_rawAsWGS84_m": 571,
+    "d_ifBD09_m": 900,
+    "geodata": "祇园寺",
+    "d_geodata_m": 19
+   },
+   {
+    "entry": "360map:75d4d7b1b062f33e",
+    "name": "九华山风景区天台-地藏殿",
+    "osm": "way/541481978",
+    "osmName": "天台寺",
+    "d_converted_m": 2024,
+    "bearing_from_osm": 310,
+    "d_rawAsWGS84_m": 1461,
+    "d_ifBD09_m": 2271,
+    "geodata": "天台禅寺",
+    "d_geodata_m": 2028
+   },
+   {
+    "pattern": "^东崖禅寺$|^东崖寺$",
+    "note": "no entry"
+   }
+  ],
+  "result": "GCJ-02 label is correct. 10 landmarks (化城寺 22 m, 百岁宫 15 m, 月身/肉身宝殿 23 m, 甘露寺 9 m, 万佛塔 10 m, 旃檀林 17 m, 聚龙大酒店 13 m (360) / 5 m (Fliggy), 祗园寺 10 m, 凤凰松 120 m) sit 5-23 m from OSM, except 凤凰松 at 120 m, which is a pin placement issue. The offsets have no common direction (bearings 3-328 deg). Read as WGS84, the same raw values are 561-589 m off, and read as BD-09 they are 888-940 m off, so no CRS mislabel.",
+  "caveats": [
+   "The earlier draft compared 百岁宫 to OSM way/610262587, which is another building tagged 百岁宫 about 570 m east. Against the geodata-linked way/1544544288 the offset is 15 m.",
+   "360map:75d4d7b1b062f33e '九华山风景区天台-地藏殿' is 2.0 km from 天台寺, but its address says it is inside 东崖禅寺, and it is 36 m from OSM 东崖禅寺. The name is misleading, not the coordinate."
+  ]
+ },
+ "errorRate": 0.024,
+ "errorRateBasis": "0/1000 compute errors and 0/12 sample mismatches. Substantive data defects: 13 entries that duplicate geodata places without matchesExisting, 10 redundant same-place 360 pairs within 30 m, and 1 questionable match, for 24/1000 = 0.024. The 10 Fliggy-360 twins are documented in the file and are not counted.",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "Set matchesExisting on the 13 unmarked geodata duplicates: 只园寺 and 祗园禅寺 -> 祇园寺; 月身宝殿 and 九华山风景区-月身宝殿 -> 肉身宝殿; 甘露古寺 -> 甘露寺; 百岁宫缆车下站 -> 百岁宫缆车站; 天台索道下站 -> 天台索道站; 花台索道下站 -> 花台索道站; 通慧禅寺 -> 通慧禅林; 九华山心灵驿栈精品酒店, 花筑·九华山云栖澜山民宿, 九华山简禾只苑 and 提拉米酥(九华山店) -> their geodata listings.",
+  "Merge same-place 360 duplicates within 30 m: 满红民宿 x2, 润泽山庄 x2, 信用山庄 x2, 休闲农庄 x2, 怡然山庄 x2, 只园寺/祗园禅寺, 佛慧山庄 x2 (+ 九华山佛慧山庄 at 147 m), and the three 月身/肉身宝殿 records. Review 桥安土菜馆 and 竹林人家 (25-28 m), and the exact-name pairs 利和生客栈 (55 m) and 斌鹰山庄 (81 m).",
+  "Merge each of the 10 Fliggy entries into its 360 twin (or mark the Fliggy entry matchesExisting to the 360 id), so the model does not render two markers.",
+  "Re-check or clear matchesExisting on 慧居寺下院 -> 慧居寺 (189 m; a 下院 is usually a separate compound)."
+ ],
+ "notes": [
+  "The prior interrupted attempt's tmp files were reused and every check was re-run in this session. The 12 samples (every 83rd entry from index 41) were re-fetched a second time with identical results. The source host was restapi.map.360.cn, with about 1.6 s between requests and 24 requests in total across both runs, and returned no captcha.",
+  "The sample contains no Fliggy entry because the stride skips the last 10 positions. Fliggy was checked separately and was blocked by a login wall.",
+  "Not checked: near-duplicates against research/business-pois.json, restaurant-pois.json and osm-current.json beyond the author's own matchesExisting (only geodata.json was required)."
+ ]
+}

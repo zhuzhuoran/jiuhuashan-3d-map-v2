@@ -1,0 +1,21 @@
+{
+  "stats": {
+    "buildings": 1426,
+    "roads": 147,
+    "water": 18,
+    "places": 72,
+    "businesses": 3,
+    "osmBuildings": 892,
+    "supplementaryBuildings": 534
+  },
+  "building_height_source": "No surveyed height/levels in OSM extract. Heights and facades estimated.",
+  "conflicts": [
+    {
+      "id": "osm-way-610262587",
+      "field": "name",
+      "value": "百岁宫",
+      "action": "Not used as named landmark; correct precinct way1544544288 retained."
+    }
+  ],
+  "dataHash": "8a017ae3909d0c5d493baf9a50d4e3417d5e52b00861f204d17ce23d1a6899fe"
+}

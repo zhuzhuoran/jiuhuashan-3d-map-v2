@@ -1,0 +1,189 @@
+{
+ "key": "verify-lodging-ctrip",
+ "target": "research/r3/lodging-ctrip.json",
+ "verifiedAt": "2026-09-27",
+ "checkedAll": true,
+ "schemaCheck": "364 entries, all 14 ENTRY fields present, every entry has >=1 http(s) source URL, rawCoordinate with crs (357 GCJ-02, 7 BD-09), category lodging, insideBbox=true on all; unlocated=[]; partial=false; file parses as JSON. Subcategory/confidence counts match the self-report (299 民宿, 28 山庄, 12 客栈, 8 农家乐, 7 宾馆, 6 酒店, 2 禅院住宿, 1 旅社, 1 未细分; 363 high / 1 medium).",
+ "recomputeMethod": "All 364 entries recomputed with scripts/lib/package/index.js (GCJ-02 -> gcj02towgs84; BD-09 -> bd09togcj02 -> gcj02towgs84), local x=(lon-117.8115)*95950, z=(30.482-lat)*110900, bbox test.",
+ "computeMismatches": [],
+ "computeMaxDeviationM": 0.065,
+ "bdNoteConsistency": "For 357 GCJ-02 entries the BD-09 point quoted in notes converts to within 5 m of the raw GCJ-02 point except 2 (ctrip:111550651 15.1 m, ctrip:1210174 131.7 m); both gaps are Ctrip's own and are disclosed in the entry notes.",
+ "duplicates": [
+  {
+   "type": "same platform id",
+   "result": "none (364 unique ids)"
+  },
+  {
+   "type": "same or near-same name within 30 m",
+   "result": "none with identical/contained core names; 2 fuzzy pairs reviewed: 九华山闵源居 (ctrip:107636703) / 九华山闵闲居民宿 (ctrip:135877002) 2.1 m apart, same address 下闵园22号 -> POSSIBLE same property listed twice; 檀香缘 / 檀香阁 (ctrip:131644257 / ctrip:9557930) 19.7 m, different addresses -> distinct."
+  },
+  {
+   "type": "same street address (possible re-listing, not confirmed)",
+   "pairs": [
+    "ctrip:12121026 竹林山庄(九华山肉身宝殿店) / ctrip:88622416 九华山灯塔山庄 - both 灯塔新村163号, 11 m apart (both re-fetched, both live on Ctrip)",
+    "ctrip:107636703 / ctrip:135877002 - both 下闵园22号, 2 m",
+    "11 other same-number groups (e.g. 白马新村197号 金山宾馆/大自在宾馆, 灯塔新村148号 3 listings) are plausibly multiple businesses in one building"
+   ]
+  },
+  {
+   "type": "same address but pins far apart (platform pin error on one of them)",
+   "pairs": [
+    "凤形新村59号: ctrip:28634825 九华山净悦民宿 vs ctrip:44331537 九华山茂居酒店 (geodata-matched) 647 m apart - both re-fetched, both points are exactly what Ctrip publishes",
+    "上闵园24号: ctrip:133580747 九华山吉祥云居民宿 vs ctrip:135762129 九华山锦川设计师花园民宿 355 m apart - both re-fetched, confirmed as published"
+   ]
+  },
+  {
+   "type": "near-duplicate of geodata.json place not marked matchesExisting",
+   "items": [
+    "geodata place 九华山竹林山庄 (category food, source ctrip-restaurant 43226270) is 16.7 m from lodging entry ctrip:12121026 竹林山庄(九华山肉身宝殿店); matchesExisting=null. Probably the same 山庄 (restaurant + rooms); category differs, so a link rather than a merge."
+   ],
+   "note": "All 27 geodata hotel places are matched (matchesExisting = ctrip id, 0.00-0.06 m from geodata lon/lat). Geodata food places 聚龙大酒店·餐厅 and 东崖宾馆·自助餐厅 sit 18-22 m from their hotel entries, which are marked matchesExisting."
+  }
+ ],
+ "samples": [
+  {
+   "id": "ctrip:104471916",
+   "verdict": "confirmed",
+   "detail": "九华山集梦山居民宿(九华山上店): PC detail: title match, BD-09(mapType bd) diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:112074602",
+   "verdict": "confirmed",
+   "detail": "花筑·九华山凤院民宿(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:117329279",
+   "verdict": "confirmed",
+   "detail": "九姑娘民宿(九华山上店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.1 m, address match"
+  },
+  {
+   "id": "ctrip:125453215",
+   "verdict": "confirmed",
+   "detail": "金缘梦民宿(九华山上店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:128480127",
+   "verdict": "confirmed",
+   "detail": "九华山梵希·秘境民宿(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:133349653",
+   "verdict": "confirmed",
+   "detail": "步云居民宿(九华山风景区店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:134506781",
+   "verdict": "confirmed",
+   "detail": "九华山一花一宿民宿(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:1682821",
+   "verdict": "confirmed",
+   "detail": "九华山妙有小巢民宿(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.1 m, address match"
+  },
+  {
+   "id": "ctrip:28634825",
+   "verdict": "confirmed",
+   "detail": "九华山净悦民宿(九华山上店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:54430706",
+   "verdict": "confirmed",
+   "detail": "九华山问水山居客栈: m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:72942096",
+   "verdict": "confirmed",
+   "detail": "九华山合适居民宿: m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:8529858",
+   "verdict": "confirmed",
+   "detail": "九华山化城山庄(化城寺店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  }
+ ],
+ "extraChecks": [
+  {
+   "id": "ctrip:111550651",
+   "verdict": "confirmed",
+   "detail": "九华山花雨地民宿(化城寺店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 15.1 m, address match -- 15 m internal Ctrip GCJ/BD gap, noted in entry; acceptable."
+  },
+  {
+   "id": "ctrip:1210174",
+   "verdict": "mismatch",
+   "detail": "九华山归心小筑(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 131.7 m, address match -- the file transcribes Ctrip correctly (GCJ-02 list point, 0.0 m); the 132 m gap is Ctrip publishing inconsistent GCJ-02 vs BD-09 points for this listing, already noted in the entry, but confidence is still \"high\"."
+  },
+  {
+   "id": "ctrip:12121026",
+   "verdict": "confirmed",
+   "detail": "竹林山庄(九华山肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:133580747",
+   "verdict": "confirmed",
+   "detail": "九华山吉祥云居民宿: m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:135762129",
+   "verdict": "confirmed",
+   "detail": "九华山锦川设计师花园民宿(九华山上店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:44331537",
+   "verdict": "confirmed",
+   "detail": "九华山茂居酒店(肉身宝殿店): m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  },
+  {
+   "id": "ctrip:88622416",
+   "verdict": "confirmed",
+   "detail": "九华山灯塔山庄: m list (own-point query): name match, GCJ diff 0.0 m, address match; PC detail: title match, BD-09(mapType bd)->GCJ diff 0.0 m, address match"
+  }
+ ],
+ "sampleMethod": "12 entries at indices 7,37,...,337 (every 30th). For each GCJ-02 entry an independent m.ctrip.com list query centred on the entry's own raw point (geovalue=lat|lon|P, sort=4|2) was fetched and the card with the same hotelId compared (name, GCJ-02 coordinateType 2, detailHeadInfo.hotelPositionInfo.address); for every entry the hotels.ctrip.com/hotels/<id>.html detail page was fetched and its title, address and hotelPositionInfo (mapType bd, BD-09 -> converted) compared. 7 extra suspicious entries were checked the same way. Requests: 19 to m.ctrip.com, 19 to hotels.ctrip.com, >=1.6 s apart; no captcha/block.",
+ "crsCheck": {
+  "result": "pass - no CRS mislabel",
+  "landmarks": [
+   {
+    "entry": "ctrip:437569 九华山聚龙大酒店 (GCJ-02)",
+    "reference": "OSM node 5777196028 聚龙大酒店 tourism=hotel",
+    "distanceM": 26.9,
+    "ifRawTreatedAsWGS84M": 602.4,
+    "ifGCJTreatedAsBD09M": 878.1
+   },
+   {
+    "entry": "ctrip:436601 九华山东崖宾馆 (GCJ-02)",
+    "reference": "Overture 东崖宾馆",
+    "distanceM": 37.8,
+    "ifRawTreatedAsWGS84M": 611.1,
+    "ifGCJTreatedAsBD09M": 869.2
+   },
+   {
+    "entry": "ctrip:437569 九华山聚龙大酒店 (GCJ-02)",
+    "reference": "Overture 九華山聚龍大酒店 (independent second reference)",
+    "distanceM": 50.6,
+    "ifRawTreatedAsWGS84M": 617.0,
+    "ifGCJTreatedAsBD09M": 855.2
+   }
+  ],
+  "thirdLandmarkNote": "Only two distinct lodging landmarks exist in OSM/Overture (聚龙大酒店, 东崖宾馆; OSM 钟楼宾馆 has no Ctrip entry), so a whole-file statistical test was added.",
+  "buildingFootprintTest": "Distance from each entry to the nearest of 892 OSM building polygons: as published (correct CRS) median 4.3 m, 119 inside a building, 304 within 25 m; raw coordinates used as WGS84 median 55.2 m, 21 inside; GCJ-02 wrongly treated as BD-09 median 486 m, 0 inside. The 7 BD-09 entries sit 1-48 m from GCJ-02-sourced neighbours with adjacent house numbers, so the BD-09 label is also correct.",
+  "geodataConsistency": "27 matched entries are 0.00-0.06 m from their geodata.json positions."
+ },
+ "platformTotalRecheck": "m.ctrip.com list filter=8|12650 re-fetched: hotelTotalNum 366 (matches platformReportedTotal).",
+ "logConsistency": "Author's query logs (m3/m/m2 jsonl, 408 queries) contain 393 distinct listings: 357 inside bbox (all present in the file) and 36 outside (matches the '36 dropped' note). The 7 entries not in the logs are exactly the 7 BD-09 entries from PC list or detail pages. The note 'union 382 listings, 364 inside' counts differently from the logs (393/357 + 7) - wording only.",
+ "errorRate": 0.0,
+ "errorRateBasis": "0 of 364 recompute mismatches; 12/12 samples confirmed (name, address, coordinate at 0.0-0.1 m); 6/7 extra checks confirmed, and the 7th (ctrip:1210174) is a Ctrip-internal GCJ/BD inconsistency that is correctly transcribed and disclosed.",
+ "verdict": "usable",
+ "requiredFixes": [],
+ "recommendedFixes": [
+  "Lower confidence of ctrip:1210174 九华山归心小筑 to medium: Ctrip's GCJ-02 and BD-09 points for it differ by 132 m, so its true position is uncertain.",
+  "Mark possible same-property pairs in notes: ctrip:12121026/ctrip:88622416 (灯塔新村163号) and ctrip:107636703/ctrip:135877002 (下闵园22号). Keep them separate unless further evidence appears.",
+  "Link ctrip:12121026 竹林山庄 to geodata place 九华山竹林山庄 (food, 16.7 m), e.g. in notes or as a related place.",
+  "Consider medium confidence for same-address pins that are far apart: ctrip:28634825 or ctrip:44331537 (凤形新村59号, 647 m) and ctrip:133580747 or ctrip:135762129 (上闵园24号, 355 m); one pin of each pair is likely misplaced by Ctrip.",
+  "Fix the note 'union 382 listings, 364 inside' to match the logs (393 distinct, 357 inside plus 7 from PC or detail pages)."
+ ],
+ "blockedSources": [],
+ "notes": [
+  "Did not use the browser pane. Scratch files kept small: tmp-verify-lodging-ctrip/fetched.json (parsed re-fetch results), samples.json, extras.json, sample_results.json, extra_results.json, scripts. HTML deleted."
+ ]
+}

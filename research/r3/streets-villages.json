@@ -1,0 +1,3941 @@
+{
+ "key": "streets-villages",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "method": "Fresh Overpass query (roads, aerialways, parking, bus stations, places) + 360 Map public search API (own targeted queries for stations/roads/villages, plus reuse of the sibling other-platforms raw360 harvest) converted GCJ-02->WGS84 + addresses of located Ctrip businesses; villages = 360/OSM place points with convex hulls of addressed business points; road names mapped to OSM ways by nearest-way snapping of addressed points; shuttle routes/order from two official 九华山风景区 pages.",
+ "sourcesTried": [
+  {
+   "name": "Overpass API (overpass-api.de)",
+   "url": "https://overpass-api.de/api/interpreter",
+   "result": "ok, 244 elements, osm_base 2026-09-26T16:37:06Z (tmp-streets-villages/overpass-main.json)"
+  },
+  {
+   "name": "360 Map search API",
+   "url": "https://restapi.map.360.cn/api/simple",
+   "result": "ok, 47 own queries (q360.log) + sibling harvest; 1066 unique POIs near the area, 1063 inside bounds"
+  },
+  {
+   "name": "九华山风景区 gov: 交通节点直通车 (2026-04-05)",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html",
+   "result": "ok: route stop order for 上山大巴, 天台专线, 街区环线; cable-car hours"
+  },
+  {
+   "name": "九华山风景区 gov: 新开通及优化公交线路通告 (2025-01-01)",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html",
+   "result": "ok: 街区环线 stop order, 天台专线 adds 平岗/上闵园"
+  },
+  {
+   "name": "research/r3/food-shop-ctrip.json, research/converted-pois.json, research/r3/open-data.json, research/r3/temples-sights.json, research/r3/other-platforms.json",
+   "url": "local",
+   "result": "used for addresses and dedupe (sibling 360 records already loaded by pguid are skipped)"
+  },
+  {
+   "name": "WebSearch (九华街 streets, 百岁路)",
+   "url": "n/a",
+   "result": "no useful street-level results"
+  },
+  {
+   "name": "Baidu Map place search",
+   "url": "https://map.baidu.com/",
+   "result": "blocked: need_recaptcha (tmp-streets-villages/bd-test.json)"
+  },
+  {
+   "name": "Amap place search",
+   "url": "https://www.amap.com/",
+   "result": "blocked: returned HTML verification page instead of JSON"
+  },
+  {
+   "name": "Tencent Map search",
+   "url": "https://map.qq.com/",
+   "result": "blocked: errCode 115003 no session (sibling probe)"
+  },
+  {
+   "name": "MCA place-name database (dmfw.mca.gov.cn)",
+   "url": "https://dmfw.mca.gov.cn/",
+   "result": "blocked: JavaScript challenge page (challenge page deleted during cleanup)"
+  },
+  {
+   "name": "Ctrip sight list",
+   "url": "https://you.ctrip.com/",
+   "result": "not useful for streets (partial HTML only)"
+  }
+ ],
+ "blockedSources": [
+  "Baidu Map search: need_recaptcha",
+  "Amap search: verification HTML page",
+  "Tencent Map search: no session (errCode 115003)",
+  "dmfw.mca.gov.cn: JS challenge"
+ ],
+ "platformReportedTotal": null,
+ "routes": [
+  {
+   "route": "上山/下山大巴 (游客服务中心 - 九华街)",
+   "source": "gov-773634 (2026-04-05)",
+   "hours": "上山 6:00-17:00, 下山 6:30-17:30 (holidays to 22:00)",
+   "stops": [
+    "九华山游客服务中心",
+    "大愿文化园",
+    "南庄",
+    "迎仙桥"
+   ],
+   "note": "first three stops are in 柯村新区, outside the model bounds (~30.54 N)"
+  },
+  {
+   "route": "天台景区专线",
+   "source": "gov-773634 (2026-04-05); gov-730866 (2025-01-01, adds 平岗/上闵园)",
+   "hours": "九华街->天台 6:30-17:00; 天台->九华街 7:00-17:30",
+   "stops": [
+    "虎形山",
+    "神光岭",
+    "月身宝殿",
+    "小天台",
+    "平冈",
+    "上闵园",
+    "吊兰桥",
+    "凤凰松"
+   ],
+   "note": "2025 notice spells 平岗; 2026 page spells 平冈"
+  },
+  {
+   "route": "九华街区环线公交",
+   "source": "gov-730866 (2025-01-01); gov-773634 (2026-04-05)",
+   "hours": "夏 6:30-17:00, 冬 7:00-17:00; every 15 min, 18 min per loop",
+   "stops": [
+    "虎形山",
+    "芙蓉桥",
+    "月亮湾",
+    "龙庵",
+    "电影院",
+    "三角洲",
+    "消防站",
+    "九华山庄",
+    "虎形山"
+   ],
+   "note": "loop"
+  }
+ ],
+ "entries": [
+  {
+   "id": "360:351ffe142effbcd3",
+   "name": "灯塔新村",
+   "category": "village",
+   "subcategory": "neighbourhood (新村)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.801369,
+    "latitude": 30.482158,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.796045,
+    "latitude": 30.484653
+   },
+   "local": {
+    "x": -1482.9,
+    "z": -294.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 351ffe142effbcd3",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip food/lodging listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Point = 360 Map place POI \"灯塔新村\" (行政地标;行政区划;村庄), GCJ-02 converted to WGS84. Hull = convex hull of 188 published business coordinates whose address contains the village name (106 distinct addresses).",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null,
+   "addressCount": 106,
+   "addressPointCount": 188,
+   "addressSources": [
+    "360",
+    "ctrip",
+    "other-platforms.json",
+    "temples-sights.json"
+   ],
+   "addressSampleIds": [
+    "360:788a3b2a0d832db2",
+    "360:82b103ae16698756",
+    "360:6428c19aa8ad428a",
+    "360:6ef7c22458559da7",
+    "360:76ef9505284c7a92",
+    "360:88d2a158b4223cf4"
+   ],
+   "hull": [
+    [
+     117.796538,
+     30.481867
+    ],
+    [
+     117.794373,
+     30.483761
+    ],
+    [
+     117.793192,
+     30.48524
+    ],
+    [
+     117.793895,
+     30.485969
+    ],
+    [
+     117.795163,
+     30.486333
+    ],
+    [
+     117.796026,
+     30.48639
+    ],
+    [
+     117.797201,
+     30.4855
+    ],
+    [
+     117.798237,
+     30.484583
+    ],
+    [
+     117.797397,
+     30.482462
+    ],
+    [
+     117.796538,
+     30.481867
+    ]
+   ],
+   "hullAreaM2": 140595,
+   "addressOutliersExcluded": [
+    "九华街小栈 (池州市青阳县九华山风景区灯塔新村173号) 360:dbae65e73c90738a 882 m from median",
+    "池州花筑·九华山静心朴宿民宿 (池州市青阳县九华山风景区灯塔新村) 360:62791c1de0f134aa 423 m from median",
+    "馨会宾馆 (池州市青阳县九华镇灯塔新村11号) 360:5db63f5bc3bc17e9 1191 m from median",
+    "佛缘山庄 (池州市青阳县九华镇山风景区灯塔新村93号) 360:df80b95cfdcd3df8 561 m from median",
+    "地藏宝殿 (池州市青阳县灯塔新村136号华天禅寺内) qunar:47074922 744 m from median"
+   ]
+  },
+  {
+   "id": "360:4614463fc7944ab1",
+   "name": "上闵园",
+   "category": "village",
+   "subcategory": "hamlet (闵园 group)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802949,
+    "latitude": 30.462726,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.797631,
+    "latitude": 30.465229
+   },
+   "local": {
+    "x": -1330.8,
+    "z": 1859.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 4614463fc7944ab1",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip food/lodging listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Point = 360 Map place POI \"上闵园\" (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级), GCJ-02 converted to WGS84. Hull = convex hull of 20 published business coordinates whose address contains the village name (15 distinct addresses).",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null,
+   "addressCount": 15,
+   "addressPointCount": 20,
+   "addressSources": [
+    "360",
+    "ctrip"
+   ],
+   "addressSampleIds": [
+    "360:f387b7d31b20eabf",
+    "360:5f37bba9c00bb8bf",
+    "360:6d92d824fb66461a",
+    "360:f9e184ecf013ed7a",
+    "360:a0038c8ad0bee3c2",
+    "360:ea5e62f6516924a8"
+   ],
+   "hull": [
+    [
+     117.795691,
+     30.462526
+    ],
+    [
+     117.794932,
+     30.463424
+    ],
+    [
+     117.797421,
+     30.465495
+    ],
+    [
+     117.798257,
+     30.465692
+    ],
+    [
+     117.796949,
+     30.462793
+    ],
+    [
+     117.796619,
+     30.462612
+    ],
+    [
+     117.796168,
+     30.462556
+    ],
+    [
+     117.795691,
+     30.462526
+    ]
+   ],
+   "hullAreaM2": 50013
+  },
+  {
+   "id": "360:fba43b7fd84ec125",
+   "name": "中闵园",
+   "category": "village",
+   "subcategory": "hamlet (闵园 group)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.815091,
+    "latitude": 30.466155,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.809801,
+    "latitude": 30.468678
+   },
+   "local": {
+    "x": -163.0,
+    "z": 1477.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid fba43b7fd84ec125",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip food/lodging listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Point = 360 Map place POI \"中闵园\" (景点公园;景区附属设施;景点;scenic;旅游;休闲娱乐), GCJ-02 converted to WGS84. Hull = convex hull of 39 published business coordinates whose address contains the village name (29 distinct addresses). 360 tags the 中闵园 point as 景区附属设施, so it marks the area, not an admin seat.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "addressCount": 29,
+   "addressPointCount": 39,
+   "addressSources": [
+    "360",
+    "temples-sights.json"
+   ],
+   "addressSampleIds": [
+    "360:17ef6841ae4505ae",
+    "360:e27359f5ee04afc6",
+    "360:e076925608f6fcc4",
+    "360:0b368cef84d1fb2d",
+    "360:df19aca08db53b18",
+    "360:76feae486e7e614e"
+   ],
+   "hull": [
+    [
+     117.807126,
+     30.46858
+    ],
+    [
+     117.803178,
+     30.468764
+    ],
+    [
+     117.801992,
+     30.46955
+    ],
+    [
+     117.802812,
+     30.472007
+    ],
+    [
+     117.803,
+     30.472236
+    ],
+    [
+     117.81015,
+     30.472177
+    ],
+    [
+     117.807148,
+     30.468583
+    ],
+    [
+     117.807126,
+     30.46858
+    ]
+   ],
+   "hullAreaM2": 233505,
+   "addressOutliersExcluded": [
+    "观音殿 (池州市青阳县九华山镇中闵园24号只园精舍内) 360:4476ef91859983e2 1075 m from median",
+    "九华山天然居酒店 (池州市青阳县九华山风景区中闵园60号) 360:c4445fa30c7bdf73 588 m from median",
+    "观音殿 (池州市青阳县九华山镇中闵园24号只园精舍内) map360:4476ef91859983e2 1075 m from median"
+   ]
+  },
+  {
+   "id": "osm:node/8629905254",
+   "name": "下闵园",
+   "category": "village",
+   "subcategory": "hamlet (闵园 group)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.811321,
+    "latitude": 30.482774,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.811321,
+    "latitude": 30.482774
+   },
+   "local": {
+    "x": -17.2,
+    "z": -85.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/8629905254"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 246f9de4f12f860d",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip food/lodging listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Point = OSM place node 8629905254. Corroborated by 360 place POI 下闵园 (33 m apart). Hull = convex hull of 4 published business coordinates whose address contains the village name (3 distinct addresses). Only 4 addressed points; one (下闵园21号, in 九华街) excluded as >1.2 km from the place node.",
+   "confidence": "medium",
+   "matchesExisting": "下闵园",
+   "notes": "also present in research/r3/open-data.json",
+   "addressCount": 3,
+   "addressPointCount": 4,
+   "addressSources": [
+    "360",
+    "other-platforms.json"
+   ],
+   "addressSampleIds": [
+    "360:b972c7bc658b4304",
+    "360:9c6328afe74355d7",
+    "360:000a131b8c9f84f9",
+    "fliggy:74912303"
+   ],
+   "hull": [
+    [
+     117.804311,
+     30.476676
+    ],
+    [
+     117.811991,
+     30.483035
+    ],
+    [
+     117.811991,
+     30.483035
+    ],
+    [
+     117.809151,
+     30.47786
+    ],
+    [
+     117.804311,
+     30.476676
+    ]
+   ],
+   "hullAreaM2": 115387,
+   "addressOutliersExcluded": [
+    "九华山山村小院 (池州市青阳县九华山风景区下闵园21号) 360:1bf4e343bce91c71 1953 m from OSM 下闵园 node"
+   ]
+  },
+  {
+   "id": "osm:node/8629905229",
+   "name": "闵园",
+   "category": "village",
+   "subcategory": "village (umbrella name for 上/中/下闵园 and 闵园尼庵群)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.806638,
+    "latitude": 30.470814,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.806638,
+    "latitude": 30.470814
+   },
+   "local": {
+    "x": -466.5,
+    "z": 1240.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/8629905229"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid db07126e19430499",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM place=village node 闵园; 360 has 闵园村 (行政地名/村庄) 323 m away. No hull: most addresses read \"闵园景区内\" (scenic-area label), the specific hamlets are 上/中/下闵园.",
+   "confidence": "high",
+   "matchesExisting": "闵园",
+   "notes": "also present in research/r3/open-data.json",
+   "addressCount": 3,
+   "alsoKnownAs": [
+    "闵园村",
+    "闵园景区"
+   ]
+  },
+  {
+   "id": "360:ee55dbaaa044f26d",
+   "name": "闵园社区",
+   "category": "village",
+   "subcategory": "community (社区, admin unit)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.809432,
+    "latitude": 30.456676,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.804129,
+    "latitude": 30.459192
+   },
+   "local": {
+    "x": -707.2,
+    "z": 2529.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid ee55dbaaa044f26d",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map 村庄级地名 point for the 闵园社区 residents committee area; appears in addresses such as \"闵园社区上闵园9号\".",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Admin community covering the 闵园 hamlets; point is 360's label position, not a boundary."
+  },
+  {
+   "id": "360:1a84e9ab636476a3",
+   "name": "芙蓉社区",
+   "category": "village",
+   "subcategory": "community (社区, admin unit covering 九华街)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.803367,
+    "latitude": 30.48121,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.798048,
+    "latitude": 30.483709
+   },
+   "local": {
+    "x": -1290.7,
+    "z": -189.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 1a84e9ab636476a3",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "360 Map 村庄级地名 point. Addresses such as \"芙蓉社区化城路85号\", \"芙蓉社区白马新村124号\", \"芙蓉社区电影院市场\" show it is the community that contains 化城路/白马新村/电影院市场.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Hull (few points) does not represent the community boundary.",
+   "addressCount": 3,
+   "addressPointCount": 3,
+   "addressSources": [
+    "360",
+    "ctrip"
+   ],
+   "addressSampleIds": [
+    "360:6798985e401b5471",
+    "360:686243e92ddaa4f2",
+    "ctrip-restaurant:153899777"
+   ],
+   "hull": [
+    [
+     117.795451,
+     30.479145
+    ],
+    [
+     117.794974,
+     30.480188
+    ],
+    [
+     117.796323,
+     30.480488
+    ],
+    [
+     117.795451,
+     30.479145
+    ]
+   ],
+   "hullAreaM2": 8243,
+   "addressOutliersExcluded": [
+    "九华山万璟别院 (池州市青阳县九华山风景区九华镇芙蓉社区白马新村124号) 360:705c3a7ef1ea678b 427 m from median",
+    "九华山喜见民宿(化城寺店) (池州市青阳县九华山风景区九华镇芙蓉社区芙蓉路28号附2号) 360:05f4428d130416a1 365 m from median"
+   ]
+  },
+  {
+   "id": "360:880b1e266efea1f6",
+   "name": "硚庵村",
+   "category": "village",
+   "subcategory": "village (九华乡)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799812,
+    "latitude": 30.504264,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.794483,
+    "latitude": 30.50675
+   },
+   "local": {
+    "x": -1632.8,
+    "z": -2744.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 880b1e266efea1f6",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip food/lodging listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Point = 360 Map place POI \"硚庵村\" (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84. Hull = convex hull of 10 published business coordinates whose address contains the village name (8 distinct addresses). Spelling varies in addresses: 乔安村/桥安村/乔庵村 (360 also has a separate 乔庵村 point pguid 2d08bb78dec4fdf9); GeoNames 10799984 硚庵村 in open-data.json.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "addressCount": 8,
+   "addressPointCount": 10,
+   "addressSources": [
+    "360",
+    "ctrip",
+    "temples-sights.json"
+   ],
+   "addressSampleIds": [
+    "360:8ea7537b09c8ba88",
+    "360:55a4adbd9650ac0e",
+    "360:9886c7fac37e4433",
+    "360:a210ae8ac29bb504",
+    "360:00073ac3178bef27",
+    "360:9974ac1e4b80c8ed"
+   ],
+   "hull": [
+    [
+     117.794444,
+     30.498671
+    ],
+    [
+     117.793447,
+     30.500455
+    ],
+    [
+     117.792501,
+     30.504667
+    ],
+    [
+     117.794137,
+     30.505004
+    ],
+    [
+     117.796386,
+     30.504492
+    ],
+    [
+     117.795746,
+     30.500069
+    ],
+    [
+     117.794881,
+     30.498988
+    ],
+    [
+     117.794444,
+     30.498671
+    ]
+   ],
+   "hullAreaM2": 170921,
+   "alsoKnownAs": [
+    "乔庵村",
+    "桥安村",
+    "乔安村"
+   ]
+  },
+  {
+   "id": "derived:address-hull/凤形新村",
+   "name": "凤形新村",
+   "category": "village",
+   "subcategory": "neighbourhood (新村); spelled 凤行新村/风行新村 in some addresses",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.790375,
+    "latitude": 30.484393,
+    "crs": "WGS84",
+    "derived": true,
+    "note": "centroid of the convex hull of published business coordinates; no platform publishes a point for this village"
+   },
+   "wgs84": {
+    "longitude": 117.790375,
+    "latitude": 30.484393
+   },
+   "local": {
+    "x": -2026.9,
+    "z": -265.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "No published place point found (360 place search returned none inside the bounds). Hull = convex hull of 124 published business coordinates with \"凤形新村\" in the address (75 distinct addresses); point = hull centroid.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Coordinate is derived from the hull, not published; treat as label position only.",
+   "addressCount": 75,
+   "addressPointCount": 124,
+   "addressSources": [
+    "360",
+    "ctrip"
+   ],
+   "addressSampleIds": [
+    "360:485f4ce2bbaf284d",
+    "360:4bc80af59e961d4f",
+    "360:adee5e9ffe50b03b",
+    "360:28f98c1dde66c6a6",
+    "360:917213c5c879c903",
+    "360:607d84174a29aca4"
+   ],
+   "hull": [
+    [
+     117.78919,
+     30.481818
+    ],
+    [
+     117.787186,
+     30.484583
+    ],
+    [
+     117.787469,
+     30.484937
+    ],
+    [
+     117.788572,
+     30.486214
+    ],
+    [
+     117.790568,
+     30.486341
+    ],
+    [
+     117.792914,
+     30.485798
+    ],
+    [
+     117.793851,
+     30.48554
+    ],
+    [
+     117.793996,
+     30.48546
+    ],
+    [
+     117.793904,
+     30.484768
+    ],
+    [
+     117.79029,
+     30.48199
+    ],
+    [
+     117.790132,
+     30.481911
+    ],
+    [
+     117.78919,
+     30.481818
+    ]
+   ],
+   "hullAreaM2": 204472,
+   "addressOutliersExcluded": [
+    "九华山静娴山庄 (池州市青阳县九华镇山凤形新村39号) 360:b7b82cc3ceb6a529 559 m from median",
+    "九华山荣昌山庄 (池州市青阳县九华镇山风景区凤形新村58号) 360:43468b33b173a422 673 m from median",
+    "九华山云海楼民宿 (池州市青阳县九华山风景区凤形新村201号) 360:e9170e8c1ce5d918 762 m from median",
+    "清泉晓居 (池州市青阳县凤形新村202号) 360:dcbfd136881a1318 779 m from median",
+    "九华山鑫森宾馆 (池州市青阳县九华镇山凤形新村56号山上主景区内) 360:ab13e1a310fbbcc1 604 m from median",
+    "九华山佛缘人家客栈 (池州市青阳县九华镇凤形新村66号) 360:1bc0dfe8ea65a486 693 m from median",
+    "九华山徽景山庄酒店 (池州市青阳县九华镇风行新村45号) 360:d9b81c90481c5ad9 697 m from median",
+    "九华山净悦酒店(九华山上店) (池州市青阳县九华山风景区九华镇凤形新村59号) 360:e7a522718c4c1928 495 m from median"
+   ]
+  },
+  {
+   "id": "derived:address-hull/白马新村",
+   "name": "白马新村",
+   "category": "village",
+   "subcategory": "neighbourhood (新村)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.792792,
+    "latitude": 30.481366,
+    "crs": "WGS84",
+    "derived": true,
+    "note": "centroid of the convex hull of published business coordinates; no platform publishes a point for this village"
+   },
+   "wgs84": {
+    "longitude": 117.792792,
+    "latitude": 30.481366
+   },
+   "local": {
+    "x": -1795.1,
+    "z": 70.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "No published place point found (360 place search returned none inside the bounds). Hull = convex hull of 142 published business coordinates with \"白马新村\" in the address (83 distinct addresses); point = hull centroid.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Coordinate is derived from the hull, not published; treat as label position only.",
+   "addressCount": 83,
+   "addressPointCount": 142,
+   "addressSources": [
+    "360",
+    "ctrip",
+    "other-platforms.json",
+    "temples-sights.json"
+   ],
+   "addressSampleIds": [
+    "360:f530f5a32ea224a7",
+    "360:a397be012e541340",
+    "360:53e0a40a0c72ef03",
+    "360:857070826beaaff8",
+    "360:cfacdda127f38e56",
+    "360:da5cddd8c4571e73"
+   ],
+   "hull": [
+    [
+     117.793352,
+     30.477846
+    ],
+    [
+     117.791457,
+     30.47897
+    ],
+    [
+     117.790888,
+     30.479682
+    ],
+    [
+     117.790719,
+     30.480082
+    ],
+    [
+     117.790232,
+     30.482012
+    ],
+    [
+     117.790871,
+     30.483777
+    ],
+    [
+     117.793303,
+     30.485028
+    ],
+    [
+     117.795163,
+     30.481506
+    ],
+    [
+     117.795437,
+     30.4804
+    ],
+    [
+     117.795458,
+     30.480002
+    ],
+    [
+     117.793352,
+     30.477846
+    ]
+   ],
+   "hullAreaM2": 256183,
+   "addressOutliersExcluded": [
+    "池州齐友山庄 (池州市青阳县白马新村111号) 360:2277b106cf5ea190 488 m from median",
+    "青阳许银亮客栈 (池州市青阳县九华山九华山风景区白马新村127号) 360:f5b1fdcfd8e8a1bd 541 m from median",
+    "池州华兴大酒店 (池州市青阳县九华山风景区九华镇白马新村125号) 360:66a9cdb18eb13279 601 m from median",
+    "九华山玖毅民宿 (池州市青阳县九华山风景区白马新村72号) 360:a6a7909a28bd3c71 497 m from median",
+    "德克士(九华大愿王餐厅) (池州市青阳县九华乡白马新村28号) 360:58800d477270553f 2071 m from median"
+   ]
+  },
+  {
+   "id": "osm:node/8429160268",
+   "name": "九华镇",
+   "category": "village",
+   "subcategory": "town (镇)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796,
+    "latitude": 30.4808,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.796,
+    "latitude": 30.4808
+   },
+   "local": {
+    "x": -1487.2,
+    "z": 133.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/8429160268"
+    }
+   ],
+   "evidence": "OSM place=town node 九华镇 (official_name 九华镇).",
+   "confidence": "high",
+   "matchesExisting": "九华镇",
+   "notes": "Town label; admin boundary is OSM relation 12746783. | also present in research/r3/open-data.json"
+  },
+  {
+   "id": "360:20880e4aee302152",
+   "name": "小天台",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796362,
+    "latitude": 30.471956,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.791028,
+    "latitude": 30.474446
+   },
+   "local": {
+    "x": -1964.2,
+    "z": 837.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 20880e4aee302152",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:e7a4ceca03c852b0",
+   "name": "灯塔",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.801528,
+    "latitude": 30.482888,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.796205,
+    "latitude": 30.485383
+   },
+   "local": {
+    "x": -1467.6,
+    "z": -375.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e7a4ceca03c852b0",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:384475baba9b07c3",
+   "name": "三天门",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802801,
+    "latitude": 30.479754,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.797481,
+    "latitude": 30.482252
+   },
+   "local": {
+    "x": -1345.1,
+    "z": -28.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 384475baba9b07c3",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:0b212ca63ffbefb8",
+   "name": "香炉石",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796307,
+    "latitude": 30.48021,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.790973,
+    "latitude": 30.482698
+   },
+   "local": {
+    "x": -1969.6,
+    "z": -77.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 0b212ca63ffbefb8",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:5ed3a9d9fd1e3d2b",
+   "name": "黄泥冲",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79838,
+    "latitude": 30.483097,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.79305,
+    "latitude": 30.485587
+   },
+   "local": {
+    "x": -1770.3,
+    "z": -397.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 5ed3a9d9fd1e3d2b",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:28011ee09d787589",
+   "name": "祗民社区",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79669,
+    "latitude": 30.481956,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.791356,
+    "latitude": 30.484444
+   },
+   "local": {
+    "x": -1932.8,
+    "z": -271.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 28011ee09d787589",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地标;行政区划;村庄), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:ad600b4b310f2ad7",
+   "name": "祗民村",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79432,
+    "latitude": 30.482548,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.788981,
+    "latitude": 30.485032
+   },
+   "local": {
+    "x": -2160.7,
+    "z": -336.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid ad600b4b310f2ad7",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:e931c61d523e8a76",
+   "name": "塔院",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79755,
+    "latitude": 30.486509,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.792218,
+    "latitude": 30.488997
+   },
+   "local": {
+    "x": -1850.1,
+    "z": -776.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e931c61d523e8a76",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:5956aa06c4051521",
+   "name": "白云观",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.791659,
+    "latitude": 30.480909,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.786315,
+    "latitude": 30.48339
+   },
+   "local": {
+    "x": -2416.5,
+    "z": -154.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 5956aa06c4051521",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:d653e9e9e1e2e239",
+   "name": "老虎洞",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.808561,
+    "latitude": 30.4865,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.803254,
+    "latitude": 30.489006
+   },
+   "local": {
+    "x": -791.3,
+    "z": -777.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid d653e9e9e1e2e239",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": "老虎洞",
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:b20b522e2beed029",
+   "name": "天台湾",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.790857,
+    "latitude": 30.472362,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.785512,
+    "latitude": 30.474844
+   },
+   "local": {
+    "x": -2493.5,
+    "z": 793.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid b20b522e2beed029",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:a19c258cd6383d91",
+   "name": "庄屋",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.805281,
+    "latitude": 30.466656,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.799968,
+    "latitude": 30.469162
+   },
+   "local": {
+    "x": -1106.5,
+    "z": 1423.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid a19c258cd6383d91",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:1f763dff5365f4d6",
+   "name": "齐家",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79028,
+    "latitude": 30.49126,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.784932,
+    "latitude": 30.493736
+   },
+   "local": {
+    "x": -2549.2,
+    "z": -1301.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 1f763dff5365f4d6",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:3b797850f9d59fcd",
+   "name": "猫碗里",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.820475,
+    "latitude": 30.483256,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.815197,
+    "latitude": 30.485784
+   },
+   "local": {
+    "x": 354.7,
+    "z": -419.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 3b797850f9d59fcd",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:f8e1cf975f89543d",
+   "name": "西竺庵",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.794318,
+    "latitude": 30.49499,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.788978,
+    "latitude": 30.497471
+   },
+   "local": {
+    "x": -2161.0,
+    "z": -1715.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f8e1cf975f89543d",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:f1234efba8037fe0",
+   "name": "五亩冲",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8227,
+    "latitude": 30.48832,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.817427,
+    "latitude": 30.490851
+   },
+   "local": {
+    "x": 568.7,
+    "z": -981.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f1234efba8037fe0",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:5e65cc003698d562",
+   "name": "胡家墩",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.791979,
+    "latitude": 30.49717,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.786634,
+    "latitude": 30.499647
+   },
+   "local": {
+    "x": -2385.9,
+    "z": -1957.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 5e65cc003698d562",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:22bf5406b1de0280",
+   "name": "河东",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.800793,
+    "latitude": 30.500891,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.795466,
+    "latitude": 30.50338
+   },
+   "local": {
+    "x": -1538.4,
+    "z": -2371.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 22bf5406b1de0280",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:e7b90c1355267b19",
+   "name": "古佛洞",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.826179,
+    "latitude": 30.471257,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.820917,
+    "latitude": 30.473799
+   },
+   "local": {
+    "x": 903.5,
+    "z": 909.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e7b90c1355267b19",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:f4135c7ab0a4b4f7",
+   "name": "河西",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.798092,
+    "latitude": 30.503919,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.792759,
+    "latitude": 30.506403
+   },
+   "local": {
+    "x": -1798.2,
+    "z": -2706.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f4135c7ab0a4b4f7",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:7603313f3e7abce9",
+   "name": "方家里",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8162,
+    "latitude": 30.50125,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.81091,
+    "latitude": 30.503765
+   },
+   "local": {
+    "x": -56.6,
+    "z": -2413.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 7603313f3e7abce9",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:ac6b7646262f8d08",
+   "name": "柳树湾",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.820014,
+    "latitude": 30.499145,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.814734,
+    "latitude": 30.501668
+   },
+   "local": {
+    "x": 310.3,
+    "z": -2181.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid ac6b7646262f8d08",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:be9ea2c0839184bb",
+   "name": "老常住",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.82806,
+    "latitude": 30.463889,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.822803,
+    "latitude": 30.466437
+   },
+   "local": {
+    "x": 1084.5,
+    "z": 1725.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid be9ea2c0839184bb",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:59b8770c6c16c9f1",
+   "name": "狮子洞",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8329,
+    "latitude": 30.473796,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.827655,
+    "latitude": 30.47635
+   },
+   "local": {
+    "x": 1550.0,
+    "z": 626.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 59b8770c6c16c9f1",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Name also used by a temple/cave nearby"
+  },
+  {
+   "id": "360:f1561607e538333d",
+   "name": "五里亭",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8399,
+    "latitude": 30.4716,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.834673,
+    "latitude": 30.474168
+   },
+   "local": {
+    "x": 2223.4,
+    "z": 868.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f1561607e538333d",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:f4a06e507479c5bb",
+   "name": "胡家",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.84128,
+    "latitude": 30.46985,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.836056,
+    "latitude": 30.472421
+   },
+   "local": {
+    "x": 2356.2,
+    "z": 1062.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f4a06e507479c5bb",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:3fc657d53b5ad799",
+   "name": "皮屋里",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.841297,
+    "latitude": 30.463456,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.836074,
+    "latitude": 30.466029
+   },
+   "local": {
+    "x": 2357.9,
+    "z": 1771.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 3fc657d53b5ad799",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地标;行政区划;村庄), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:13eb9b997b29eada",
+   "name": "庙社",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.84002,
+    "latitude": 30.46073,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.834794,
+    "latitude": 30.463301
+   },
+   "local": {
+    "x": 2235.1,
+    "z": 2073.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 13eb9b997b29eada",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:a15164787328a126",
+   "name": "花台",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.83549,
+    "latitude": 30.50396,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.830249,
+    "latitude": 30.506511
+   },
+   "local": {
+    "x": 1798.9,
+    "z": -2718.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid a15164787328a126",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:e9c4b75e58c35822",
+   "name": "蔡家",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.83966,
+    "latitude": 30.45705,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.834433,
+    "latitude": 30.459621
+   },
+   "local": {
+    "x": 2200.5,
+    "z": 2481.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e9c4b75e58c35822",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:45be97c3b1b1530c",
+   "name": "熊家",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.838449,
+    "latitude": 30.45449,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.83322,
+    "latitude": 30.45706
+   },
+   "local": {
+    "x": 2084.0,
+    "z": 2765.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 45be97c3b1b1530c",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (行政地名/普通地名;普通地名;地名地址信息;行政地名;村庄级地名;行政地标;行政), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:2f1d35efb0d2127e",
+   "name": "只民社区",
+   "category": "village",
+   "subcategory": "hamlet / local place name (360 地名)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796352,
+    "latitude": 30.481767,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.791018,
+    "latitude": 30.484254
+   },
+   "local": {
+    "x": -1965.3,
+    "z": -250.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 2f1d35efb0d2127e",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map place-name POI (住宅小区;地名地址信息;行政地名;村庄级地名), GCJ-02 converted to WGS84.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/36808112",
+   "name": "莲花大道 (S228)",
+   "category": "road",
+   "subcategory": "provincial road / scenic highway",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.795068,
+    "latitude": 30.485206,
+    "crs": "WGS84",
+    "note": "middle vertex of the way"
+   },
+   "wgs84": {
+    "longitude": 117.795068,
+    "latitude": 30.485206
+   },
+   "local": {
+    "x": -1576.6,
+    "z": -355.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/36808112"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM ways tagged name=莲花大道 ref=S228 (relation 10676329 安徽228省道 横九路). Business addresses call the same road \"219省道\"/\"二一九省道\" (65 addresses) or \"228省道/S228\" (9); nearest-way test: 258/281 addressed points within 60 m of an OSM highway; top nearest ways: 36808112 (primary 莲花大道, 27 pts), 609568374 (steps, 16 pts), 538470145 (residential, 14 pts), 930752497 (footway, 14 pts)",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "The official 2026 transport page still says \"S219省道/佛光大道\" for the approach road; the in-park section is called 龙池路 in many addresses (see separate entry). | also present in research/r3/open-data.json",
+   "osmWayIds": [
+    36808112,
+    37001991,
+    37001992,
+    479589939,
+    541475796,
+    986097621,
+    986097622,
+    1019429368,
+    1019429369,
+    1019429370,
+    1019429371,
+    1019429372,
+    1019429373,
+    1420305581,
+    1420310005,
+    1420310006,
+    1420310007,
+    1420310008
+   ],
+   "alsoKnownAs": [
+    "S228",
+    "228省道",
+    "219省道",
+    "二一九省道",
+    "S219",
+    "龙池路 (in-park section, local)",
+    "佛光大道 (approach section)"
+   ],
+   "addressCount": 74
+  },
+  {
+   "id": "address-road:龙池路",
+   "name": "龙池路",
+   "category": "road",
+   "subcategory": "local name of S228 in-park section",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.792501,
+    "latitude": 30.466674,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 541475796 (莲花大道/S228), the way most龙池路 addresses snap to south of town"
+   },
+   "wgs84": {
+    "longitude": 117.792501,
+    "latitude": 30.466674
+   },
+   "local": {
+    "x": -1822.9,
+    "z": 1699.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/541475796"
+    },
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/36808112"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "27 addresses use 龙池路, several explicitly as \"S219(龙池路)\" / \"S228(龙池路)\"; 龙池庵 = 龙池路4号 and 甘露古寺 = 龙池路2号 (north, on S228), 灯塔新村 addresses and 上闵园 addresses (south) also use it, and 360 names the 月身宝殿/准提庵 car parks \"龙池路九华山景区\". Nearest-way test: 30/34 addressed points within 60 m of an OSM highway; top nearest ways: 36808112 (primary 莲花大道, 9 pts), 541475796 (primary 莲花大道, 7 pts), 930752497 (footway, 2 pts), 37001991 (primary 莲花大道, 2 pts)",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Interpretation: 龙池路 is the local street name of the S228/S219 scenic highway inside the park (甘露寺 -> 九华街 -> 闵园). Not tagged in OSM.",
+   "osmWayIds": [
+    36808112,
+    541475796,
+    37001991,
+    37001992,
+    1019429368
+   ],
+   "addressCount": 27
+  },
+  {
+   "id": "360:f7b9189f68debe6c",
+   "name": "化城路",
+   "category": "road",
+   "subcategory": "town street (九华街 old street)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.80411,
+    "latitude": 30.4783,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.798793,
+    "latitude": 30.480801
+   },
+   "local": {
+    "x": -1219.3,
+    "z": 133.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f7b9189f68debe6c",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/541483324"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "360 Map road-name POI 化城路 (交通地名;道路名). 86 business addresses (化城路2号 聚龙大酒店 at the ticket gate, 化城路8号 东崖宾馆, 化城路13号 九华街市场, up to 化城路85号). Nearest-way test: 80/93 addressed points within 60 m of an OSM highway; top nearest ways: 541483324 (footway, 22 pts), 610254893 (footway, 20 pts), 541483326 (footway, 14 pts), 538470145 (residential, 11 pts)",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "OSM maps the street only as unnamed footways east-west past 化城寺; residential way 538470145 is the vehicle loop that 化城路 numbers 2-11 sit on near the gate.",
+   "osmWayIds": [
+    541483324,
+    541483326,
+    610254893
+   ],
+   "relatedOsmWayIds": [
+    538470145
+   ],
+   "addressCount": 86
+  },
+  {
+   "id": "address-road:芙蓉路",
+   "name": "芙蓉路",
+   "category": "road",
+   "subcategory": "town street",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.795278,
+    "latitude": 30.479841,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 538470145"
+   },
+   "wgs84": {
+    "longitude": 117.795278,
+    "latitude": 30.479841
+   },
+   "local": {
+    "x": -1556.5,
+    "z": 239.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/538470145"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "122 business addresses (芙蓉路8号 缆车分公司, 芙蓉路9/10号, 芙蓉路28号, 芙蓉路54号 天香园; \"芙蓉路肉身殿北门广场\"; \"芙蓉路与228省道交叉口\"). Nearest-way test: 148/155 addressed points within 60 m of an OSM highway; top nearest ways: 538470145 (residential, 51 pts), 930752492 (footway, 13 pts), 541481612 (footway, 12 pts), 609909558 (service, 10 pts)",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "OSM way 538470145 (residential, unnamed) is the only vehicle street through 九华街 between 迎仙桥/聚龙 and 肉身宝殿 and takes 51 of 148 matched points. A few \"芙蓉路分店\" names are store-branch labels and lie elsewhere (excluded).",
+   "osmWayIds": [
+    538470145
+   ],
+   "relatedOsmWayIds": [
+    609909558,
+    609909726
+   ],
+   "addressCount": 122
+  },
+  {
+   "id": "address-road:神光岭路",
+   "name": "神光岭路",
+   "category": "road",
+   "subcategory": "lane / stepped street",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.793474,
+    "latitude": 30.478488,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 541483327"
+   },
+   "wgs84": {
+    "longitude": 117.793474,
+    "latitude": 30.478488
+   },
+   "local": {
+    "x": -1729.6,
+    "z": 389.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/541483327"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "17 addresses 神光岭路1-11号 (净土庵 1号, 迎春山庄 6号, 净洁精舍 9号, 云水寮/上禅堂 11号). Nearest-way test: 22/22 addressed points within 60 m of an OSM highway; top nearest ways: 541483327 (footway, 18 pts), 930752496 (footway, 2 pts), 609982019 (service, 1 pts), 786108351 (footway, 1 pts)",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Footway from 化城寺 area south-west up 神光岭 toward 肉身宝殿/上禅堂.",
+   "osmWayIds": [
+    541483327
+   ],
+   "addressCount": 17
+  },
+  {
+   "id": "address-road:天台路",
+   "name": "天台路",
+   "category": "road",
+   "subcategory": "footpath / pilgrim steps",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.813892,
+    "latitude": 30.469601,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 609568374"
+   },
+   "wgs84": {
+    "longitude": 117.813892,
+    "latitude": 30.469601
+   },
+   "local": {
+    "x": 229.5,
+    "z": 1375.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609568374"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid d1e522eb0588d613",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "3 addresses: 天桥禅寺 天台路28号 (360 + Qunar) sits 13 m from OSM steps way 609568374 (凤凰松 -> 天台); Qunar 复兴庵 天台路26号 and 天台佛殿 天台路38号 lie on the same path; Overture place 古拜經台 also gives address \"安徽九華山天台路\" (open-data.json). Nearest-way test: 4/4 addressed points within 60 m of an OSM highway; top nearest ways: 609568374 (steps, 3 pts), 541481612 (footway, 1 pts)",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "The name applies to the 凤凰松/闵园 -> 天台 pilgrim steps; house numbers rise toward 天台 (26 -> 28 -> 38).",
+   "osmWayIds": [
+    609568374
+   ],
+   "addressCount": 3,
+   "relatedOsmWayIds": [
+    541481612
+   ]
+  },
+  {
+   "id": "address-road:佛光大道",
+   "name": "佛光大道",
+   "category": "road",
+   "subcategory": "approach road name",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796327,
+    "latitude": 30.49717,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 37001992"
+   },
+   "wgs84": {
+    "longitude": 117.796327,
+    "latitude": 30.49717
+   },
+   "local": {
+    "x": -1455.9,
+    "z": -1682.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/479589939"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Official page: approach route \"五溪镇后转入S219省道/佛光大道\". 9 addresses inside the bounds (乔安村 \"佛光大道与050乡道交口\", 灯塔新村 \"佛光大道灯塔新村46号\", 龙池路与佛光大道交叉口). Nearest-way test: 8/10 addressed points within 60 m of an OSM highway; top nearest ways: 36808112 (primary 莲花大道, 4 pts), 479589939 (primary 莲花大道, 3 pts), 609982019 (service, 1 pts)",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Name of S219/S228 below and into the park; overlaps 莲花大道/龙池路 inside town.",
+   "osmWayIds": [
+    479589939,
+    37001992,
+    36808112
+   ],
+   "addressCount": 9
+  },
+  {
+   "id": "360:b3640e5280cba3fa",
+   "name": "九华街",
+   "category": "road",
+   "subcategory": "old street / district name",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802534,
+    "latitude": 30.477919,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.797213,
+    "latitude": 30.480417
+   },
+   "local": {
+    "x": -1370.8,
+    "z": 175.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid b3640e5280cba3fa",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 0c71ea5f869e0be2",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI \"九华街景区\" (特色街区). 九华街 is the name of the old town centre around 化城寺 rather than one street; 80 addresses/names use it (e.g. \"九华街电影院市场\", \"九华街芙蓉路\"). 360 \"九华街\" 综合市场 is at 化城路13号.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "District/old-street name; for street geometry use 化城路 and 芙蓉路.",
+   "osmWayIds": [],
+   "candidateOsmWayIds": [
+    541483324,
+    538470145
+   ]
+  },
+  {
+   "id": "osm:way/930752522",
+   "name": "打鼓岭古道",
+   "category": "road",
+   "subcategory": "old pilgrim path",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.833079,
+    "latitude": 30.494761,
+    "crs": "WGS84",
+    "note": "middle vertex"
+   },
+   "wgs84": {
+    "longitude": 117.833079,
+    "latitude": 30.494761
+   },
+   "local": {
+    "x": 2070.5,
+    "z": -1415.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/930752522"
+    }
+   ],
+   "evidence": "OSM highway=path name=打鼓岭古道.",
+   "confidence": "high",
+   "matchesExisting": "打鼓岭",
+   "notes": "also present in research/r3/open-data.json",
+   "osmWayIds": [
+    930752522
+   ]
+  },
+  {
+   "id": "360:16d1116cc74e9ac3",
+   "name": "龙溪桥",
+   "category": "road",
+   "subcategory": "bridge",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.807347,
+    "latitude": 30.486291,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.802037,
+    "latitude": 30.488795
+   },
+   "local": {
+    "x": -908.0,
+    "z": -753.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 16d1116cc74e9ac3",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI 龙溪桥 (景区附属设施), GCJ-02 converted.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "osmWayIds": []
+  },
+  {
+   "id": "360:3c8c68d3de365a4e",
+   "name": "吊兰桥",
+   "category": "road",
+   "subcategory": "bridge",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.807505,
+    "latitude": 30.465722,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.802197,
+    "latitude": 30.468232
+   },
+   "local": {
+    "x": -892.6,
+    "z": 1526.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 3c8c68d3de365a4e",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "360 Map POI 吊兰桥 (景区附属设施), GCJ-02 converted. 吊兰桥 is also a 天台专线 shuttle stop (order 7).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "osmWayIds": []
+  },
+  {
+   "id": "osm:node/13055483475",
+   "name": "迎仙桥站",
+   "category": "transport",
+   "subcategory": "scenic shuttle station (景交) - terminus of 上山大巴",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799407,
+    "latitude": 30.484668,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.799407,
+    "latitude": 30.484668
+   },
+   "local": {
+    "x": -1160.4,
+    "z": -295.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/13055483475"
+    },
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609980714"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM amenity=bus_station 迎仙桥公交站 (plus bus_stop platform way 609980714). Route order from official page.",
+   "confidence": "high",
+   "matchesExisting": "迎仙桥车站",
+   "notes": "also present in research/r3/open-data.json",
+   "routes": [
+    {
+     "route": "上山/下山大巴 (游客服务中心 - 九华街)",
+     "order": 4,
+     "of": 4
+    }
+   ]
+  },
+  {
+   "id": "osm:node/5212169597",
+   "name": "虎形山站",
+   "category": "transport",
+   "subcategory": "scenic shuttle station (景交) - start of 天台专线 and 街区环线",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.797305,
+    "latitude": 30.482609,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.797305,
+    "latitude": 30.482609
+   },
+   "local": {
+    "x": -1362.0,
+    "z": -67.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/5212169597"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 587fdde0763d613e",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM amenity=bus_station name 虎型山公交站 (sic). Official pages spell 虎形山; 360 addresses reference \"虎形山车站\" (九华山金龙饭店, 吴记面馆).",
+   "confidence": "high",
+   "matchesExisting": "虎形山车站",
+   "notes": "also present in research/r3/open-data.json",
+   "routes": [
+    {
+     "route": "天台景区专线",
+     "order": 1,
+     "of": 8
+    },
+    {
+     "route": "九华街区环线公交",
+     "order": 1,
+     "of": 9
+    },
+    {
+     "route": "九华街区环线公交",
+     "order": 9,
+     "of": 9
+    }
+   ],
+   "alsoKnownAs": [
+    "虎型山公交站",
+    "虎形山车站"
+   ]
+  },
+  {
+   "id": "osm:node/5212167017",
+   "name": "凤凰松站",
+   "category": "transport",
+   "subcategory": "scenic shuttle station (景交) / 客运站 - end of 天台专线",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802129,
+    "latitude": 30.469133,
+    "crs": "WGS84",
+    "note": "OSM node"
+   },
+   "wgs84": {
+    "longitude": 117.802129,
+    "latitude": 30.469133
+   },
+   "local": {
+    "x": -899.2,
+    "z": 1427.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/node/5212167017"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 6487d06abd32b979",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM amenity=bus_station 凤凰松公交站; 360 \"九华山凤凰松客运站\" 55 m away.",
+   "confidence": "high",
+   "matchesExisting": "凤凰松车站",
+   "notes": "also present in research/r3/open-data.json",
+   "routes": [
+    {
+     "route": "天台景区专线",
+     "order": 8,
+     "of": 8
+    }
+   ],
+   "alsoKnownAs": [
+    "凤凰松公交站",
+    "九华山凤凰松客运站"
+   ]
+  },
+  {
+   "id": "360:78bc65fd96aa0582",
+   "name": "九华山花台客运站",
+   "category": "transport",
+   "subcategory": "bus station (花台景区)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.811296,
+    "latitude": 30.501392,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.805994,
+    "latitude": 30.503898
+   },
+   "local": {
+    "x": -528.3,
+    "z": -2428.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 78bc65fd96aa0582",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (长途客运站;交通设施), GCJ-02 converted; next to 花台索道下站.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/595805093",
+   "name": "天台索道",
+   "category": "transport",
+   "subcategory": "cable car line",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8046658,
+    "latitude": 30.4674739,
+    "crs": "WGS84",
+    "note": "first vertex (lower end) of the OSM line"
+   },
+   "wgs84": {
+    "longitude": 117.804666,
+    "latitude": 30.467474
+   },
+   "local": {
+    "x": -655.7,
+    "z": 1610.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/595805093"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM line 天台索道; official hours: 7:00-17:00",
+   "confidence": "high",
+   "matchesExisting": "天台索道站",
+   "notes": "also present in research/r3/open-data.json",
+   "lineEndpoints": [
+    [
+     117.8046658,
+     30.4674739
+    ],
+    [
+     117.8159775,
+     30.4649302
+    ]
+   ],
+   "lengthM": 1121
+  },
+  {
+   "id": "osm:way/609568574",
+   "name": "天台索道下站",
+   "category": "transport",
+   "subcategory": "天台索道 lower station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.804504,
+    "latitude": 30.467501,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.804504,
+    "latitude": 30.467501
+   },
+   "local": {
+    "x": -671.2,
+    "z": 1607.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609568574"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 15bb0db08a7d84a0",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 609568574 (centroid), unnamed in OSM; station role from the line endpoint. 360 POI 天台索道下站 42 m away.",
+   "confidence": "high",
+   "matchesExisting": "天台索道站",
+   "notes": "360 also has \"九华山索道凤凰松站\" (pguid 4768f7786c8f99a2) about 304 m NE, beside 凤凰松 itself; probably the 凤凰松 entrance/ticket area, not the station.",
+   "line": "天台索道",
+   "end": "lower"
+  },
+  {
+   "id": "osm:way/609568376",
+   "name": "天台索道上站",
+   "category": "transport",
+   "subcategory": "天台索道 upper station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.816133,
+    "latitude": 30.464889,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.816133,
+    "latitude": 30.464889
+   },
+   "local": {
+    "x": 444.6,
+    "z": 1897.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609568376"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 609568376 (centroid), unnamed in OSM; station role from the line endpoint.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null,
+   "line": "天台索道",
+   "end": "upper"
+  },
+  {
+   "id": "osm:way/541482371",
+   "name": "百岁宫缆车",
+   "category": "transport",
+   "subcategory": "funicular (OSM railway=funicular) line",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8036579,
+    "latitude": 30.4815096,
+    "crs": "WGS84",
+    "note": "first vertex (lower end) of the OSM line"
+   },
+   "wgs84": {
+    "longitude": 117.803658,
+    "latitude": 30.48151
+   },
+   "local": {
+    "x": -752.4,
+    "z": 54.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/541482371"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM line 百岁宫缆车; official hours: 6:30-17:00",
+   "confidence": "high",
+   "matchesExisting": "百岁宫",
+   "notes": "also present in research/r3/open-data.json",
+   "lineEndpoints": [
+    [
+     117.8036579,
+     30.4815096
+    ],
+    [
+     117.7998574,
+     30.4813278
+    ]
+   ],
+   "lengthM": 365
+  },
+  {
+   "id": "osm:way/609570727",
+   "name": "百岁宫缆车下站",
+   "category": "transport",
+   "subcategory": "百岁宫缆车 lower station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799645,
+    "latitude": 30.481331,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.799645,
+    "latitude": 30.481331
+   },
+   "local": {
+    "x": -1137.5,
+    "z": 74.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609570727"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 4d9dea0199f4de4e",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 609570727 (centroid), unnamed in OSM; station role from the line endpoint. 360 POI 百岁宫缆车下站 19 m away.",
+   "confidence": "high",
+   "matchesExisting": "百岁宫缆车站",
+   "notes": null,
+   "line": "百岁宫缆车",
+   "end": "lower"
+  },
+  {
+   "id": "osm:way/930752490",
+   "name": "百岁宫缆车上站",
+   "category": "transport",
+   "subcategory": "百岁宫缆车 upper station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.803731,
+    "latitude": 30.48153,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.803731,
+    "latitude": 30.48153
+   },
+   "local": {
+    "x": -745.4,
+    "z": 52.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/930752490"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 930752490 (centroid), unnamed in OSM; station role from the line endpoint.",
+   "confidence": "high",
+   "matchesExisting": "百岁宫",
+   "notes": null,
+   "line": "百岁宫缆车",
+   "end": "upper"
+  },
+  {
+   "id": "osm:way/595923475",
+   "name": "花台索道",
+   "category": "transport",
+   "subcategory": "cable car line",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8076582,
+    "latitude": 30.5025047,
+    "crs": "WGS84",
+    "note": "first vertex (lower end) of the OSM line"
+   },
+   "wgs84": {
+    "longitude": 117.807658,
+    "latitude": 30.502505
+   },
+   "local": {
+    "x": -368.6,
+    "z": -2274.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/595923475"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "OSM line 花台索道; official hours: 7:40-17:30",
+   "confidence": "high",
+   "matchesExisting": "花台索道站",
+   "notes": "also present in research/r3/open-data.json",
+   "lineEndpoints": [
+    [
+     117.8076582,
+     30.5025047
+    ],
+    [
+     117.828577,
+     30.4853052
+    ]
+   ],
+   "lengthM": 2768
+  },
+  {
+   "id": "osm:way/930752486",
+   "name": "花台索道下站",
+   "category": "transport",
+   "subcategory": "花台索道 lower station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.807577,
+    "latitude": 30.502634,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.807577,
+    "latitude": 30.502634
+   },
+   "local": {
+    "x": -376.4,
+    "z": -2288.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/930752486"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid f3e0ac69ac818a8f",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 930752486 (centroid) named 花台索道下站. 360 POI 花台索道下站 33 m away.",
+   "confidence": "high",
+   "matchesExisting": "花台索道站",
+   "notes": "also present in research/r3/open-data.json",
+   "line": "花台索道",
+   "end": "lower"
+  },
+  {
+   "id": "osm:way/930752487",
+   "name": "花台索道上站",
+   "category": "transport",
+   "subcategory": "花台索道 upper station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.828694,
+    "latitude": 30.485218,
+    "crs": "WGS84",
+    "note": "centroid of station polygon"
+   },
+   "wgs84": {
+    "longitude": 117.828694,
+    "latitude": 30.485218
+   },
+   "local": {
+    "x": 1649.8,
+    "z": -356.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/930752487"
+    }
+   ],
+   "evidence": "OSM aerialway=station polygon way 930752487 (centroid) named 花台索道上站.",
+   "confidence": "high",
+   "matchesExisting": "花台索道上站",
+   "notes": "also present in research/r3/open-data.json",
+   "line": "花台索道",
+   "end": "upper"
+  },
+  {
+   "id": "osm:way/609775851",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802236,
+    "latitude": 30.468906,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.802236,
+    "latitude": 30.468906
+   },
+   "local": {
+    "x": -888.9,
+    "z": 1452.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609775851"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609775851 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/609892492",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796999,
+    "latitude": 30.478781,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.796999,
+    "latitude": 30.478781
+   },
+   "local": {
+    "x": -1391.3,
+    "z": 357.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609892492"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609892492 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/609909570",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796373,
+    "latitude": 30.47822,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.796373,
+    "latitude": 30.47822
+   },
+   "local": {
+    "x": -1451.5,
+    "z": 419.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609909570"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609909570 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/609946480",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.790767,
+    "latitude": 30.48347,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.790767,
+    "latitude": 30.48347
+   },
+   "local": {
+    "x": -1989.3,
+    "z": -163.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609946480"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609946480 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/609946481",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.790598,
+    "latitude": 30.483104,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.790598,
+    "latitude": 30.483104
+   },
+   "local": {
+    "x": -2005.6,
+    "z": -122.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609946481"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609946481 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "osm:way/609990019",
+   "name": "九华山聚龙大酒店-停车场",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799406,
+    "latitude": 30.48239,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.799406,
+    "latitude": 30.48239
+   },
+   "local": {
+    "x": -1160.4,
+    "z": -43.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609990019"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 15dfd235819c17c0",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609990019 (centroid). Name from 360 parking POI 85 m away.",
+   "confidence": "high",
+   "matchesExisting": "九华山聚龙大酒店",
+   "notes": null
+  },
+  {
+   "id": "osm:way/609990020",
+   "name": "停车场 (unnamed in OSM)",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799384,
+    "latitude": 30.481891,
+    "crs": "WGS84",
+    "note": "centroid of parking polygon"
+   },
+   "wgs84": {
+    "longitude": 117.799384,
+    "latitude": 30.481891
+   },
+   "local": {
+    "x": -1162.5,
+    "z": 12.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609990020"
+    }
+   ],
+   "evidence": "OSM amenity=parking way 609990020 (centroid).",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:6fcf6568e048bba0",
+   "name": "九华山风景区-月身宝殿停车场",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": "池州市青阳县龙池路九华山景区",
+   "rawCoordinate": {
+    "longitude": 117.796176,
+    "latitude": 30.476484,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.790842,
+    "latitude": 30.478973
+   },
+   "local": {
+    "x": -1982.2,
+    "z": 335.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 6fcf6568e048bba0",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map parking POI, GCJ-02 converted; no OSM parking polygon within 100 m.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:73adc6a4ea4214ec",
+   "name": "九华山风景区-准提庵停车场",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": "池州市青阳县龙池路九华山景区",
+   "rawCoordinate": {
+    "longitude": 117.79537,
+    "latitude": 30.471417,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.790034,
+    "latitude": 30.473906
+   },
+   "local": {
+    "x": -2059.6,
+    "z": 897.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 73adc6a4ea4214ec",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map parking POI, GCJ-02 converted; no OSM parking polygon within 100 m.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:6c62c2880a28bada",
+   "name": "花台景区-停车场",
+   "category": "parking",
+   "subcategory": "car park",
+   "address": "池州市青阳县九华山花台客运站附近",
+   "rawCoordinate": {
+    "longitude": 117.811396,
+    "latitude": 30.50124,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.806094,
+    "latitude": 30.503747
+   },
+   "local": {
+    "x": -518.7,
+    "z": -2411.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 6c62c2880a28bada",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map parking POI, GCJ-02 converted; no OSM parking polygon within 100 m.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:0ca57409b1ccd4a9",
+   "name": "迎仙桥游客服务分中心",
+   "category": "service",
+   "subcategory": "visitor service sub-centre (游客服务分中心)",
+   "address": "池州市青阳县S228九华山景区",
+   "rawCoordinate": {
+    "longitude": 117.804523,
+    "latitude": 30.481926,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.799206,
+    "latitude": 30.484426
+   },
+   "local": {
+    "x": -1179.6,
+    "z": -269.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 0ca57409b1ccd4a9",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (生活服务;生活服务场所;景区服务点;游客服务中心), GCJ-02 converted; next to 迎仙桥 shuttle station.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:217fced3a68d8e5e",
+   "name": "凤凰松游客服务分中心",
+   "category": "service",
+   "subcategory": "visitor service sub-centre (游客服务分中心)",
+   "address": "池州市青阳县九华山镇219省道九华山风景区闵园景区内",
+   "rawCoordinate": {
+    "longitude": 117.80796,
+    "latitude": 30.46655,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.802653,
+    "latitude": 30.46906
+   },
+   "local": {
+    "x": -848.9,
+    "z": 1435.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 217fced3a68d8e5e",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (公司企业;生活服务;更多生活服务;生活服务场所), GCJ-02 converted; at 凤凰松 shuttle/bus station; 360 天台景区-索道售票处 shares this coordinate.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:9c285ba54c3a01b7",
+   "name": "九华山景区-景区观光车售票处",
+   "category": "service",
+   "subcategory": "ticket office (景区观光车售票处)",
+   "address": "池州市青阳县九华镇219省道",
+   "rawCoordinate": {
+    "longitude": 117.804068,
+    "latitude": 30.481409,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.79875,
+    "latitude": 30.483909
+   },
+   "local": {
+    "x": -1223.3,
+    "z": -211.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 9c285ba54c3a01b7",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (售票处;景区服务点;售票收费处;旅游;售票窗口), GCJ-02 converted; scenic-shuttle ticket office near 迎仙桥/聚龙.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:a5688bbdd514c229",
+   "name": "百岁宫景区-售票处",
+   "category": "service",
+   "subcategory": "ticket office (百岁宫缆车)",
+   "address": "池州市青阳县九华镇东南方向40米",
+   "rawCoordinate": {
+    "longitude": 117.80481,
+    "latitude": 30.4791,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.799494,
+    "latitude": 30.481602
+   },
+   "local": {
+    "x": -1151.9,
+    "z": 44.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid a5688bbdd514c229",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (售票处), GCJ-02 converted; same coordinate as 360 \"九华山百岁宫缆车\".",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:225e467b3908f526",
+   "name": "天台景区-索道售票处",
+   "category": "service",
+   "subcategory": "ticket office (天台索道)",
+   "address": "池州市青阳县九华山风景区内(天台景区)",
+   "rawCoordinate": {
+    "longitude": 117.80796,
+    "latitude": 30.46655,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.802653,
+    "latitude": 30.46906
+   },
+   "local": {
+    "x": -848.9,
+    "z": 1435.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 225e467b3908f526",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (售票处), GCJ-02 converted; same coordinate as 凤凰松游客服务分中心.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:0c71ea5f869e0be2",
+   "name": "九华街",
+   "category": "service",
+   "subcategory": "market (综合市场) \"九华街\"",
+   "address": "池州市青阳县九华山化城路13号",
+   "rawCoordinate": {
+    "longitude": 117.802746,
+    "latitude": 30.477471,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.797426,
+    "latitude": 30.47997
+   },
+   "local": {
+    "x": -1350.4,
+    "z": 225.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 0c71ea5f869e0be2",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (综合市场;购物), GCJ-02 converted; address 化城路13号.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "360:e0cf01e5f2f5b078",
+   "name": "月亮湾市场",
+   "category": "service",
+   "subcategory": "market 月亮湾市场",
+   "address": "池州市青阳县九华镇正南方向80米",
+   "rawCoordinate": {
+    "longitude": 117.803723,
+    "latitude": 30.477657,
+    "crs": "GCJ-02"
+   },
+   "wgs84": {
+    "longitude": 117.798405,
+    "latitude": 30.480157
+   },
+   "local": {
+    "x": -1256.5,
+    "z": 204.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e0cf01e5f2f5b078",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 Map POI (生活服务), GCJ-02 converted; 月亮湾 is also a 街区环线 stop name; restaurants give \"月亮湾市场2层(大悲楼中间)\".",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "derived:address-hull/电影院市场",
+   "name": "电影院市场",
+   "category": "service",
+   "subcategory": "market building (former cinema), 九华街",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.794828,
+    "latitude": 30.480394,
+    "crs": "WGS84",
+    "derived": true,
+    "note": "centroid of hull of businesses whose address is in 电影院市场"
+   },
+   "wgs84": {
+    "longitude": 117.794828,
+    "latitude": 30.480394
+   },
+   "local": {
+    "x": -1599.7,
+    "z": 178.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Addresses of located businesses (360 Map POIs, Ctrip listings)",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "11 located businesses give \"电影院市场\" as address (e.g. 蜜雪冰城 一楼, 梵禧咖啡 二楼220号, 胜品饭店 \"芙蓉路化城寺向西120米路西电影院市场\"); hull area ~415 m2. 电影院 is also a 街区环线 stop.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Coordinate derived from business points (tight cluster), no platform publishes the market itself.",
+   "addressCount": 10,
+   "addressPointCount": 11,
+   "addressSources": [
+    "360",
+    "ctrip"
+   ],
+   "addressSampleIds": [
+    "360:bc719f69b8b67cb5",
+    "360:2e6b4d37aaf356bd",
+    "360:14e7ac09857138cf",
+    "360:6798985e401b5471",
+    "ctrip-restaurant:16645472",
+    "ctrip-restaurant:24397593"
+   ],
+   "hull": [
+    [
+     117.795006,
+     30.480185
+    ],
+    [
+     117.794974,
+     30.480188
+    ],
+    [
+     117.794879,
+     30.480234
+    ],
+    [
+     117.794817,
+     30.480329
+    ],
+    [
+     117.794668,
+     30.480566
+    ],
+    [
+     117.794667,
+     30.480632
+    ],
+    [
+     117.794831,
+     30.480482
+    ],
+    [
+     117.795006,
+     30.480185
+    ]
+   ],
+   "hullAreaM2": 415
+  },
+  {
+   "id": "address-road:百岁路",
+   "name": "百岁路",
+   "category": "road",
+   "subcategory": "ridge walkway (百岁宫-东崖)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.802879,
+    "latitude": 30.477958,
+    "crs": "WGS84",
+    "note": "middle vertex of OSM way 609563979"
+   },
+   "wgs84": {
+    "longitude": 117.802879,
+    "latitude": 30.477958
+   },
+   "local": {
+    "x": -827.2,
+    "z": 448.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/609563979"
+    },
+    {
+     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
+     "url": "https://www.openstreetmap.org/way/930752493"
+    },
+    {
+     "name": "去哪儿攻略 POI 东崖云舫 (qunar:721684)",
+     "url": "https://touch.travel.qunar.com/poi/721684"
+    },
+    {
+     "name": "去哪儿攻略 POI 幽冥钟亭 (qunar:46362834)",
+     "url": "https://touch.travel.qunar.com/poi/46362834"
+    },
+    {
+     "name": "去哪儿攻略 POI 五百罗汉堂 (qunar:8667189)",
+     "url": "https://touch.travel.qunar.com/poi/8667189"
+    }
+   ],
+   "evidence": "3 addresses use 百岁路, all from Qunar POIs collected by sibling research/r3/temples-sights.json (GCJ-02 -> WGS84): 东崖云舫 \"百岁路3号\", 幽冥钟亭 \"百岁路4号\" (both at 东崖), 五百罗汉堂 \"百岁路1-2号\" (beside 百岁宫). No 360/Ctrip business uses it; 360 has no road POI. Nearest-way test: 3/3 addressed points within 60 m of an OSM highway; top nearest ways: 609563979 (footway, 2 pts), 930752493 (footway, 1 pts)",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Interpretation: 百岁路 is the paved ridge walkway 百岁宫 -> 东崖 -> 回香阁 (OSM footways 930752493 + 609563979, unnamed in OSM). Single platform, 3 addresses; treat as tentative.",
+   "osmWayIds": [
+    609563979,
+    930752493
+   ],
+   "addressCount": 3
+  }
+ ],
+ "unlocated": [
+  {
+   "name": "神光岭站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 2); 神光岭路 lane (OSM way 541483327) and 神光岭宾馆 (360) are nearby; no stop coordinate published."
+  },
+  {
+   "name": "月身宝殿站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 3); near 月身宝殿 (肉身宝殿) and the 月身宝殿停车场 (360 pguid 6fcf6568e048bba0)."
+  },
+  {
+   "name": "小天台站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 4); 360 place-name point 小天台 (included as a village entry); stop itself not published."
+  },
+  {
+   "name": "平冈站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 5); no platform POI named 平冈/平岗 inside the bounds (360 searches returned only far-away places)."
+  },
+  {
+   "name": "上闵园站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 6); hamlet 上闵园 (entry with hull); stop itself not published."
+  },
+  {
+   "name": "吊兰桥站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 天台景区专线 (order 7); bridge 吊兰桥 (360 point, included as road/bridge entry); stop itself not published."
+  },
+  {
+   "name": "芙蓉桥站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 2); 聚丰园宾馆 address \"九华街芙蓉桥畔\" (360 pguid 7de8e3de036cc6b1); no bridge/stop point published."
+  },
+  {
+   "name": "月亮湾站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 3); 月亮湾市场 (360 point, included as service entry)."
+  },
+  {
+   "name": "龙庵站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 4); 360 scenic POI 龙庵 near 九华镇人民政府."
+  },
+  {
+   "name": "电影院站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 5); 电影院市场 (derived entry)."
+  },
+  {
+   "name": "三角洲站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 6); no POI named 三角洲 inside the bounds (360 三角洲 results are elsewhere, e.g. 三角洲大酒店 in 柯村新区 outside bounds)."
+  },
+  {
+   "name": "消防站站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 7); no fire-station POI found inside the bounds via 360."
+  },
+  {
+   "name": "九华山庄站",
+   "category": "transport",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Shuttle stop on 九华街区环线公交 (order 8); 九华山庄酒店 (灯塔新村86号, 360 pguid 6ef7c22458559da7) and 大九华山庄 (灯塔新村159号)."
+  },
+  {
+   "name": "景区检票口 (九华街 ticket gate)",
+   "category": "service",
+   "address": "化城路2号 / 聚龙大酒店旁",
+   "sources": [
+    {
+     "name": "Ctrip/360 business addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Addresses: 聚龙大酒店·餐厅 \"化城路2号(景区检票口旁边)\", 东崖宾馆 \"化城路8号检票口内200米\", 百岁宫下院宾馆 \"山上检票口50米右转(聚龙隔壁)\". No published gate coordinate; geodata.json already has 景区检票口 (117.7993, 30.4856)."
+  },
+  {
+   "name": "神光岭广场",
+   "category": "service",
+   "address": null,
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 100e05245c0b872c",
+     "url": "https://m.map.360.cn/"
+    }
+   ],
+   "evidence": "360 search for 神光岭广场 returned only 神光岭路 businesses; no square POI. OSM has 6 unnamed place=square polygons in town (see notes)."
+  },
+  {
+   "name": "三角洲 (square)",
+   "category": "service",
+   "address": null,
+   "sources": [
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    },
+    {
+     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
+    }
+   ],
+   "evidence": "Known only as a 街区环线 stop; no POI inside the bounds."
+  },
+  {
+   "name": "肉身殿北门广场",
+   "category": "service",
+   "address": "芙蓉路肉身殿北门广场",
+   "sources": [
+    {
+     "name": "Ctrip restaurant 董家小厨 / 360 左临右舍民宿 addresses",
+     "url": "research/r3/tmp-streets-villages/address_groups.json"
+    }
+   ],
+   "evidence": "Named in addresses (\"芙蓉路肉身殿北门广场(木之缘)二楼\", \"肉身宝殿北广场店\"); no square coordinate published. OSM unnamed square way 609909715 (117.79239, 30.48215) is a candidate, not confirmed."
+  },
+  {
+   "name": "柯村 / 九华山游客服务中心 / 柯村换乘中心",
+   "category": "transport",
+   "address": "柯村新区, 新区环路",
+   "sources": [
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e55ddcc7c4caa5dd",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 4533b7a6ab7590d9",
+     "url": "https://m.map.360.cn/"
+    },
+    {
+     "name": "九华山风景区管委会: 九华山游客服务中心各交通节点直通车 (published 2026-04-05)",
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773634.html"
+    }
+   ],
+   "evidence": "Located (360: 游客服务中心 GCJ 117.787473,30.547905; 柯村换乘中心 GCJ 117.788364,30.54727) but ~30.54 N, outside the model bounds; start of 上山大巴 route. Not an in-bounds village."
+  }
+ ],
+ "notes": [
+  "Counts by category: {'village': 43, 'road': 12, 'transport': 13, 'parking': 10, 'service': 8}; unlocated 18.",
+  "Dropped as outside the bounds: 0 (none); plus 柯村/游客服务中心/大愿文化园/南庄 (~30.53-30.55 N) which are listed in unlocated/routes only.",
+  "Address corpus: 1567 located, addressed points inside the bounds = 360 Map POIs (own 47 queries + sibling tmp-other-platforms raw360 harvest, GCJ-02->WGS84 via scripts/lib coordtransform) + 119 Ctrip points (research/r3/food-shop-ctrip.json, research/converted-pois.json) + 375 from sibling research/r3/temples-sights.json + 10 non-360 records from research/r3/other-platforms.json (sibling 360 records whose pguid was already loaded are skipped, so no double counting). Same business on two platforms is counted once per house number in addressCount; hulls use all points after outlier removal (distance > max(350 m, 3x median distance) from the median).",
+  "Village hull caveat: platform points are listing pins (BD-09/GCJ-02 converted), typically within ~10-50 m; hulls show where addressed businesses are, not legal boundaries. 凤形新村/白马新村/灯塔新村 hulls overlap because house numbering interleaves along the same slopes.",
+  "Road osmWayIds come from a nearest-way test (each addressed point snapped to the nearest OSM highway within 60 m, tmp-streets-villages/roadmatch.json). Only 莲花大道/S228, 打鼓岭古道 carry names in OSM; all town streets are unnamed in OSM.",
+  "Name findings: 龙池路 = local name of the S228/S219 section through the park (explicit \"S219(龙池路)\" addresses); addresses still say 219省道 for the road OSM tags S228; 平冈 (2026 page) = 平岗 (2025 notice); OSM spells 虎型山 but official pages spell 虎形山; 凤形新村 appears as 凤行新村/风行新村; 硚庵村 appears as 乔安村/桥安村/乔庵村.",
+  "OSM unnamed place=square polygons (candidates for 神光岭广场/三角洲/化城寺广场/肉身殿北门广场/凤凰松广场, not assigned): way 609761321 (117.79851, 30.48077); way 609775841 (117.79448, 30.48079); way 609909715 (117.79244, 30.48210); way 610254892 (117.79749, 30.48040); way 610254894 (117.79745, 30.48077); way 610254915 (117.80525, 30.47157).",
+  "Existing geodata already has 迎仙桥车站, 虎形山车站, 凤凰松车站, 百岁宫缆车站, 天台索道站, 花台索道站, 花台索道上站, 景区检票口, 闵园, 下闵园, 九华镇: see matchesExisting.",
+  "Not covered: exact shuttle stop positions for 13 named stops (no public coordinates); 百岁路 rests on 3 Qunar addresses only (low confidence); Amap/Baidu/Tencent POI search blocked (see blockedSources).",
+  "Cleanup 2026-09-27: saved Amap/MCA verification pages (HTML/JS) deleted from tmp-streets-villages; raw 360 JSON responses (raw360/, p360_inbbox.json), overpass-main.json, roadmatch.json and gov-*.txt kept as evidence."
+ ]
+}

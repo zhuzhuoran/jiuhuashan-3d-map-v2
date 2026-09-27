@@ -1,0 +1,20 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Build outputs (regenerate with `sh scripts/build_offline.sh`)
+build/
+九华山三维地图-双击打开.html
+九华山三维地图-本地交付包.zip
+
+# Old-version archives kept only locally
+backup/
+
+# Raw retrieval caches and whole-page copies from third-party platforms; the checked results stay in research/
+research/**/tmp-*/
+research/juzhilin-ctrip.html
+research/*.tgz
+# Superseded render screenshots (render-audit.json keeps the findings; current renders are in 效果图/)
+research/r3/render-audit/

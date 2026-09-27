@@ -1,0 +1,5492 @@
+{
+ "key": "open-data",
+ "retrievedAt": "2026-09-27",
+ "method": "Fresh Overpass query of the bbox + Overture places (and divisions) via overturemaps CLI --no-stac + Wikidata SPARQL wikibase:box + MediaWiki geosearch on Wikipedia/Wikivoyage/Commons + GeoNames CN dump filtered to bbox; names normalised (traditional->simplified, aliases) and matched against site/data/geodata.json places; pairwise distance checks for same named features; BD-09 offset test using the project coordtransform library.",
+ "sourcesTried": [
+  {
+   "name": "Overpass API (overpass-api.de)",
+   "url": "https://overpass-api.de/api/interpreter",
+   "result": "first POST with default curl UA -> HTTP 406; retry with descriptive UA -> HTTP 504 (server busy, Dispatcher timeout); third try OK HTTP 200: 130 elements (80 ways, 42 nodes, 8 relations), 82 named; osm_base 2026-09-26T16:22:01Z. Query: nwr[name|amenity|shop|tourism|historic|religion|leisure|office|aerialway|railway|place], highway=bus_stop, ~\"^addr:\" in bbox 30.457,117.783,30.507,117.84; out meta center (user/uid stripped). Fallback kumi.systems not needed."
+  },
+  {
+   "name": "Overture Maps places (overturemaps CLI 2026-09-23.1)",
+   "url": "https://docs.overturemaps.org/guides/places/",
+   "result": "default STAC mode: \"No data found for release 2026-09-23.1 in query bbox\" (also with xmin 117.7829); --no-stac OK: 26 places. Identical ids and properties to research/overture-places-fallback.geojson (same release)."
+  },
+  {
+   "name": "Overture Maps divisions (overturemaps CLI --type=division --no-stac)",
+   "url": "https://docs.overturemaps.org/guides/divisions/",
+   "result": "3 localities (九华镇 town, 闵园 village, 下闵园 hamlet), all derived from OSM nodes; attached as sources to the OSM entries, not separate entries"
+  },
+  {
+   "name": "Wikidata Query Service SPARQL (wikibase:box on P625)",
+   "url": "https://query.wikidata.org/sparql",
+   "result": "HTTP 200: 13 items with P625 in bbox; zh/en labels and P31 fetched; wbgetentities used for labels of 2 items without zh/en labels and for P625 references/precision"
+  },
+  {
+   "name": "Wikidata API wbgetentities",
+   "url": "https://www.wikidata.org/w/api.php",
+   "result": "HTTP 200 for all 13 items"
+  },
+  {
+   "name": "MediaWiki geosearch (zh/en/ja Wikipedia, en/zh Wikivoyage, Commons categories)",
+   "url": "https://zh.wikipedia.org/w/api.php?action=query&list=geosearch",
+   "result": "zh.wikipedia 6 pages (all = Wikidata coords); en.wikipedia 9 pages (4 with coordinates differing from Wikidata); ja.wikipedia 7 pages; en.wikivoyage 1 (Mount Jiuhua, = Wikidata; article has no coordinate listings); zh.wikivoyage geosearch 0; Commons category namespace 6 (= Wikidata coords)"
+  },
+  {
+   "name": "Wikimedia Commons geotagged files (ns 6)",
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch",
+   "result": "152 geotagged photos in bbox (mostly Panoramio imports). Not used as entries: file coordinates are camera positions, not feature positions."
+  },
+  {
+   "name": "zh.wikivoyage search API",
+   "url": "https://zh.wikivoyage.org/w/api.php?action=query&list=search",
+   "result": "HTTP 429 (rate limited) on first request; not retried"
+  },
+  {
+   "name": "GeoNames daily dump CN.zip",
+   "url": "https://download.geonames.org/export/dump/CN.zip",
+   "result": "HTTP 200 (32 MB, Last-Modified 2026-09-26); 5 records in bbox (all populated places P.PPL); zip deleted after extraction"
+  },
+  {
+   "name": "Foursquare Open Source Places",
+   "url": "https://fsq-os-places-us-east-1.s3.amazonaws.com/?list-type=2&prefix=release/",
+   "result": "public S3 release/ prefix now empty; Hugging Face dataset foursquare/fsq-os-places is gated (login required) -> not used"
+  },
+  {
+   "name": "中国·国家地名信息库 (dmfw.mca.gov.cn)",
+   "url": "https://dmfw.mca.gov.cn/stname/list/extent/information",
+   "result": "HTTP 521 with JavaScript anti-bot challenge page -> stopped, not used"
+  }
+ ],
+ "blockedSources": [
+  {
+   "name": "中国·国家地名信息库 dmfw.mca.gov.cn",
+   "reason": "HTTP 521 JavaScript challenge (anti-bot) on the public extent/search API"
+  },
+  {
+   "name": "Foursquare OS Places",
+   "reason": "data now gated behind login (Hugging Face gated dataset); public S3 prefix empty"
+  },
+  {
+   "name": "zh.wikivoyage search API",
+   "reason": "HTTP 429 rate limit (one request); geosearch on the same host had already returned 0 results"
+  }
+ ],
+ "platformReportedTotal": null,
+ "counts": {
+  "osm": 75,
+  "overture": 26,
+  "wikidata": 13,
+  "enwiki": 4,
+  "geonames": 5,
+  "total": 123,
+  "matchedExisting": 89
+ },
+ "entries": [
+  {
+   "id": "osm:node/5211941738",
+   "name": "钟楼宾馆",
+   "category": "food",
+   "subcategory": "restaurant",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7990377,
+    "latitude": 30.479577,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7990377,
+    "latitude": 30.479577
+   },
+   "local": {
+    "x": -1195.76,
+    "z": 268.71
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/5211941738"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "钟楼宾馆",
+   "notes": "OSM tags: {\"amenity\": \"restaurant\", \"name\": \"钟楼宾馆\"}; version 4, last edited 2018-07-22T08:43:21Z",
+   "sameFeatureKey": "钟楼宾馆"
+  },
+  {
+   "id": "osm:node/5212167017",
+   "name": "凤凰松公交站",
+   "category": "transport",
+   "subcategory": "bus_station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8021287,
+    "latitude": 30.4691328,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8021287,
+    "latitude": 30.4691328
+   },
+   "local": {
+    "x": -899.18,
+    "z": 1426.97
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/5212167017"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "凤凰松车站",
+   "notes": "OSM tags: {\"amenity\": \"bus_station\", \"name\": \"凤凰松公交站\"}; version 5, last edited 2024-04-19T11:46:01Z",
+   "osmTags": {
+    "name:en": "Fenghuangsong Bus Station"
+   },
+   "sameFeatureKey": "凤凰松车站"
+  },
+  {
+   "id": "osm:node/5212169597",
+   "name": "虎型山公交站",
+   "category": "transport",
+   "subcategory": "bus_station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7973049,
+    "latitude": 30.4826091,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7973049,
+    "latitude": 30.4826091
+   },
+   "local": {
+    "x": -1362.02,
+    "z": -67.55
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/5212169597"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "虎形山车站",
+   "notes": "OSM tags: {\"amenity\": \"bus_station\", \"bus\": \"yes\", \"name\": \"虎型山公交站\", \"public_transport\": \"station\"}; version 3, last edited 2025-08-07T03:07:57Z",
+   "sameFeatureKey": "虎形山车站"
+  },
+  {
+   "id": "osm:node/5236019642",
+   "name": "天台",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8197497,
+    "latitude": 30.4678033,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8197497,
+    "latitude": 30.4678033
+   },
+   "local": {
+    "x": 791.56,
+    "z": 1574.41
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/5236019642"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "天台",
+   "notes": "OSM tags: {\"ele\": \"1308.4\", \"name\": \"天台\", \"natural\": \"peak\"}; version 5, last edited 2022-10-11T10:19:47Z",
+   "osmTags": {
+    "ele": "1308.4",
+    "name:en": "Tiantai"
+   },
+   "sameFeatureKey": "天台"
+  },
+  {
+   "id": "osm:node/5777196028",
+   "name": "聚龙大酒店",
+   "category": "lodging",
+   "subcategory": "hotel",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7983305,
+    "latitude": 30.4829259,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7983305,
+    "latitude": 30.4829259
+   },
+   "local": {
+    "x": -1263.61,
+    "z": -102.68
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/5777196028"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "九华山聚龙大酒店",
+   "notes": "OSM tags: {\"name\": \"聚龙大酒店\", \"tourism\": \"hotel\"}; version 2, last edited 2022-01-08T13:40:10Z Existing place is Ctrip listing ctrip:437569.",
+   "sameFeatureKey": "九华山聚龙大酒店"
+  },
+  {
+   "id": "osm:node/7349783840",
+   "name": "龙池庵",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7981963,
+    "latitude": 30.4944563,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7981963,
+    "latitude": 30.4944563
+   },
+   "local": {
+    "x": -1276.49,
+    "z": -1381.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/7349783840"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "龙池庵",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"龙池庵\", \"religion\": \"buddhist\"}; version 4, last edited 2024-04-19T11:46:01Z",
+   "osmTags": {
+    "name:en": "longchi Temple"
+   },
+   "sameFeatureKey": "龙池庵"
+  },
+  {
+   "id": "osm:node/8429160268",
+   "name": "九华镇",
+   "category": "village",
+   "subcategory": "town",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.796,
+    "latitude": 30.4808,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.796,
+    "latitude": 30.4808
+   },
+   "local": {
+    "x": -1487.22,
+    "z": 133.08
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8429160268"
+    },
+    {
+     "name": "Overture divisions 2026-09-23.1 (derived from this OSM element)",
+     "url": "overture:c4d892ed-fe9a-4c4f-8161-eefb8d38ad9e"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "九华镇",
+   "notes": "OSM tags: {\"alt_name:en\": \"Chiu-hua-chieh;Jiuhuajie;Chiu-hua\", \"capital\": \"8\", \"name\": \"九华镇\", \"official_name\": \"九华镇\", \"place\": \"town\", \"place:CN\": \"town\", \"short_name\": \"九华\", \"source:name\": \"GNS\", \"wikidata\": \"Q10878705\", \"wikipedia\": \"zh:九华镇 (青阳县)\"}; version 4, last edited 2026-03-13T19:24:41Z",
+   "osmTags": {
+    "alt_name:en": "Chiu-hua-chieh;Jiuhuajie;Chiu-hua",
+    "name:en": "Jiuhua",
+    "official_name": "九华镇",
+    "short_name": "九华",
+    "wikidata": "Q10878705"
+   },
+   "sameFeatureKey": "九华镇"
+  },
+  {
+   "id": "osm:node/8629885151",
+   "name": "东崖禅寺",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8033227,
+    "latitude": 30.4787935,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8033227,
+    "latitude": 30.4787935
+   },
+   "local": {
+    "x": -784.61,
+    "z": 355.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629885151"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "东崖禅寺",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"东崖禅寺\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "东崖禅寺"
+  },
+  {
+   "id": "osm:node/8629885206",
+   "name": "西天寺",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.800737,
+    "latitude": 30.4853674,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.800737,
+    "latitude": 30.4853674
+   },
+   "local": {
+    "x": -1032.71,
+    "z": -373.44
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629885206"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "西天寺",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"西天寺\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "西天寺"
+  },
+  {
+   "id": "osm:node/8629885207",
+   "name": "万福寺",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8018743,
+    "latitude": 30.4853443,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8018743,
+    "latitude": 30.4853443
+   },
+   "local": {
+    "x": -923.59,
+    "z": -370.88
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629885207"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "万福寺",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"万福寺\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "万福寺"
+  },
+  {
+   "id": "osm:node/8629885208",
+   "name": "观音洞",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8017831,
+    "latitude": 30.4887559,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8017831,
+    "latitude": 30.4887559
+   },
+   "local": {
+    "x": -932.34,
+    "z": -749.23
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629885208"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "观音洞",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"观音洞\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "观音洞"
+  },
+  {
+   "id": "osm:node/8629905118",
+   "name": "老虎洞",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.803328,
+    "latitude": 30.4889824,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.803328,
+    "latitude": 30.4889824
+   },
+   "local": {
+    "x": -784.1,
+    "z": -774.35
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905118"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "老虎洞",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"老虎洞\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "老虎洞"
+  },
+  {
+   "id": "osm:node/8629905203",
+   "name": "小天台",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7912098,
+    "latitude": 30.4735461,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7912098,
+    "latitude": 30.4735461
+   },
+   "local": {
+    "x": -1946.84,
+    "z": 937.54
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905203"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "小天台",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"name\": \"小天台\", \"religion\": \"buddhist\"}; version 1, last edited 2021-04-14T17:54:40Z. Temple node named 小天台; OSM also has a separate peak node 小天台 (node 10118844272) ~0.45 km SW, which geodata uses for 小天台.",
+   "sameFeatureKey": "小天台"
+  },
+  {
+   "id": "osm:node/8629905227",
+   "name": "凤凰松",
+   "category": "nature",
+   "subcategory": "tree",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8048247,
+    "latitude": 30.471565,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8048247,
+    "latitude": 30.471565
+   },
+   "local": {
+    "x": -640.5,
+    "z": 1157.24
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905227"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "凤凰松",
+   "notes": "OSM tags: {\"name\": \"凤凰松\", \"natural\": \"tree\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "osmTags": {
+    "name:en": "Phoenix Pine"
+   },
+   "sameFeatureKey": "凤凰松"
+  },
+  {
+   "id": "osm:node/8629905229",
+   "name": "闵园",
+   "category": "village",
+   "subcategory": "village",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8066379,
+    "latitude": 30.4708136,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8066379,
+    "latitude": 30.4708136
+   },
+   "local": {
+    "x": -466.52,
+    "z": 1240.57
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905229"
+    },
+    {
+     "name": "Overture divisions 2026-09-23.1 (derived from this OSM element)",
+     "url": "overture:722c0e2a-38e3-4a6e-a189-28794d251ad0"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "闵园",
+   "notes": "OSM tags: {\"name\": \"闵园\", \"place\": \"village\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "osmTags": {
+    "name:en": "Minyuan"
+   },
+   "sameFeatureKey": "闵园"
+  },
+  {
+   "id": "osm:node/8629905254",
+   "name": "下闵园",
+   "category": "village",
+   "subcategory": "hamlet",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.811321,
+    "latitude": 30.482774,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.811321,
+    "latitude": 30.482774
+   },
+   "local": {
+    "x": -17.18,
+    "z": -85.84
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905254"
+    },
+    {
+     "name": "Overture divisions 2026-09-23.1 (derived from this OSM element)",
+     "url": "overture:f644dfd6-c1bf-487d-a690-dab75eaa4759"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "下闵园",
+   "notes": "OSM tags: {\"name\": \"下闵园\", \"place\": \"hamlet\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "osmTags": {
+    "name:en": "Xiaminyuan"
+   },
+   "sameFeatureKey": "下闵园"
+  },
+  {
+   "id": "osm:node/8629905340",
+   "name": "小花台",
+   "category": "sight",
+   "subcategory": "viewpoint",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8216663,
+    "latitude": 30.4795309,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8216663,
+    "latitude": 30.4795309
+   },
+   "local": {
+    "x": 975.46,
+    "z": 273.82
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905340"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "小花台",
+   "notes": "OSM tags: {\"name\": \"小花台\", \"tourism\": \"viewpoint\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "小花台"
+  },
+  {
+   "id": "osm:node/8629905580",
+   "name": "莲台峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8246623,
+    "latitude": 30.4739322,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8246623,
+    "latitude": 30.4739322
+   },
+   "local": {
+    "x": 1262.92,
+    "z": 894.72
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905580"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "莲台峰",
+   "notes": "OSM tags: {\"ele\": \"1220.4\", \"name\": \"莲台峰\", \"natural\": \"peak\"}; version 3, last edited 2021-11-06T06:50:58Z",
+   "osmTags": {
+    "ele": "1220.4"
+   },
+   "sameFeatureKey": "莲台峰"
+  },
+  {
+   "id": "osm:node/8629905597",
+   "name": "大花台峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8277717,
+    "latitude": 30.4833577,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8277717,
+    "latitude": 30.4833577
+   },
+   "local": {
+    "x": 1561.27,
+    "z": -150.57
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905597"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "大花台峰",
+   "notes": "OSM tags: {\"ele\": \"1299\", \"name\": \"大花台峰\", \"natural\": \"peak\"}; version 3, last edited 2021-11-06T07:02:32Z",
+   "osmTags": {
+    "ele": "1299"
+   },
+   "sameFeatureKey": "大花台峰"
+  },
+  {
+   "id": "osm:node/8629905604",
+   "name": "清凉台",
+   "category": "sight",
+   "subcategory": "viewpoint",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8244397,
+    "latitude": 30.4795401,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8244397,
+    "latitude": 30.4795401
+   },
+   "local": {
+    "x": 1241.56,
+    "z": 272.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905604"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "清凉台",
+   "notes": "OSM tags: {\"name\": \"清凉台\", \"tourism\": \"viewpoint\"}; version 1, last edited 2021-04-14T17:54:40Z",
+   "sameFeatureKey": "清凉台"
+  },
+  {
+   "id": "osm:node/8629905878",
+   "name": "十王峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.818174,
+    "latitude": 30.463426,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.818174,
+    "latitude": 30.463426
+   },
+   "local": {
+    "x": 640.37,
+    "z": 2059.86
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/8629905878"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "十王峰",
+   "notes": "OSM tags: {\"alt_name\": \"九华山\", \"ele\": \"1344.4\", \"name\": \"十王峰\", \"natural\": \"peak\", \"wikidata\": \"Q1154854\"}; version 4, last edited 2022-12-14T13:07:30Z",
+   "osmTags": {
+    "alt_name": "九华山",
+    "ele": "1344.4",
+    "name:en": "Mount Jiuhua",
+    "wikidata": "Q1154854"
+   },
+   "sameFeatureKey": "十王峰"
+  },
+  {
+   "id": "osm:node/9057561705",
+   "name": "纱帽峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.815711,
+    "latitude": 30.470494,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.815711,
+    "latitude": 30.470494
+   },
+   "local": {
+    "x": 404.05,
+    "z": 1276.02
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057561705"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "纱帽峰",
+   "notes": "OSM tags: {\"ele\": \"909.4\", \"name\": \"纱帽峰\", \"natural\": \"peak\"}; version 2, last edited 2021-11-06T06:56:21Z",
+   "osmTags": {
+    "ele": "909.4"
+   },
+   "sameFeatureKey": "纱帽峰"
+  },
+  {
+   "id": "osm:node/9057569181",
+   "name": "打鼓岭",
+   "category": "nature",
+   "subcategory": "locality",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8332091,
+    "latitude": 30.4959379,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8332091,
+    "latitude": 30.4959379
+   },
+   "local": {
+    "x": 2082.99,
+    "z": -1545.71
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057569181"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "打鼓岭",
+   "notes": "OSM tags: {\"name\": \"打鼓岭\", \"place\": \"locality\"}; version 2, last edited 2022-10-11T14:32:25Z",
+   "sameFeatureKey": "打鼓岭"
+  },
+  {
+   "id": "osm:node/9057569184",
+   "name": "钵盂峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8100031,
+    "latitude": 30.4611329,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8100031,
+    "latitude": 30.4611329
+   },
+   "local": {
+    "x": -143.63,
+    "z": 2314.16
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057569184"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "钵盂峰",
+   "notes": "OSM tags: {\"ele\": \"1145.4\", \"name\": \"钵盂峰\", \"natural\": \"peak\"}; version 2, last edited 2021-11-06T06:50:38Z",
+   "osmTags": {
+    "ele": "1145.4"
+   },
+   "sameFeatureKey": "钵盂峰"
+  },
+  {
+   "id": "osm:node/9057574198",
+   "name": "大古峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8347746,
+    "latitude": 30.4999164,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8347746,
+    "latitude": 30.4999164
+   },
+   "local": {
+    "x": 2233.2,
+    "z": -1986.93
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057574198"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "大古峰",
+   "notes": "OSM tags: {\"ele\": \"1138.4\", \"name\": \"大古峰\", \"natural\": \"peak\"}; version 3, last edited 2022-10-11T14:08:35Z",
+   "osmTags": {
+    "ele": "1138.4"
+   },
+   "sameFeatureKey": "大古峰"
+  },
+  {
+   "id": "osm:node/9057583954",
+   "name": "罗汉墩",
+   "category": "nature",
+   "subcategory": "locality",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8216885,
+    "latitude": 30.4697673,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8216885,
+    "latitude": 30.4697673
+   },
+   "local": {
+    "x": 977.59,
+    "z": 1356.61
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057583954"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "罗汉墩",
+   "notes": "OSM tags: {\"name\": \"罗汉墩\", \"place\": \"locality\"}; version 2, last edited 2021-11-07T05:59:02Z",
+   "sameFeatureKey": "罗汉墩"
+  },
+  {
+   "id": "osm:node/9057583955",
+   "name": "罗汉峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8224429,
+    "latitude": 30.4719503,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8224429,
+    "latitude": 30.4719503
+   },
+   "local": {
+    "x": 1049.97,
+    "z": 1114.51
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057583955"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "罗汉峰",
+   "notes": "OSM tags: {\"ele\": \"1282.4\", \"name\": \"罗汉峰\", \"natural\": \"peak\"}; version 4, last edited 2022-11-27T14:18:41Z",
+   "osmTags": {
+    "ele": "1282.4"
+   },
+   "sameFeatureKey": "罗汉峰"
+  },
+  {
+   "id": "osm:node/9057600824",
+   "name": "插霄峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8037502,
+    "latitude": 30.4826965,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8037502,
+    "latitude": 30.4826965
+   },
+   "local": {
+    "x": -743.59,
+    "z": -77.24
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9057600824"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "插霄峰",
+   "notes": "OSM tags: {\"ele\": \"840\", \"name\": \"插霄峰\", \"natural\": \"peak\"}; version 3, last edited 2022-10-21T13:30:12Z",
+   "osmTags": {
+    "ele": "840"
+   },
+   "sameFeatureKey": "插霄峰"
+  },
+  {
+   "id": "osm:node/9229332219",
+   "name": "蜡烛峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.815438,
+    "latitude": 30.4678494,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.815438,
+    "latitude": 30.4678494
+   },
+   "local": {
+    "x": 377.85,
+    "z": 1569.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9229332219"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "蜡烛峰",
+   "notes": "OSM tags: {\"ele\": \"1263.4\", \"name\": \"蜡烛峰\", \"natural\": \"peak\"}; version 2, last edited 2021-11-07T05:59:02Z",
+   "osmTags": {
+    "ele": "1263.4"
+   },
+   "sameFeatureKey": "蜡烛峰"
+  },
+  {
+   "id": "osm:node/9229332220",
+   "name": "弥勒峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8174056,
+    "latitude": 30.4736918,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8174056,
+    "latitude": 30.4736918
+   },
+   "local": {
+    "x": 566.64,
+    "z": 921.38
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9229332220"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "弥勒峰",
+   "notes": "OSM tags: {\"ele\": \"1119.4\", \"name\": \"弥勒峰\", \"natural\": \"peak\"}; version 1, last edited 2021-11-06T06:52:59Z",
+   "osmTags": {
+    "ele": "1119.4"
+   },
+   "sameFeatureKey": "弥勒峰"
+  },
+  {
+   "id": "osm:node/9229332534",
+   "name": "飞来峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8249158,
+    "latitude": 30.4752822,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8249158,
+    "latitude": 30.4752822
+   },
+   "local": {
+    "x": 1287.25,
+    "z": 745.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9229332534"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "飞来峰",
+   "notes": "OSM tags: {\"ele\": \"1068.4\", \"name\": \"飞来峰\", \"natural\": \"peak\"}; version 1, last edited 2021-11-06T06:56:21Z",
+   "osmTags": {
+    "ele": "1068.4"
+   },
+   "sameFeatureKey": "飞来峰"
+  },
+  {
+   "id": "osm:node/9231395112",
+   "name": "芙蓉峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7934254,
+    "latitude": 30.470252,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7934254,
+    "latitude": 30.470252
+   },
+   "local": {
+    "x": -1734.26,
+    "z": 1302.85
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9231395112"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "芙蓉峰",
+   "notes": "OSM tags: {\"ele\": \"902.4\", \"name\": \"芙蓉峰\", \"natural\": \"peak\"}; version 2, last edited 2022-10-11T11:14:09Z",
+   "osmTags": {
+    "ele": "902.4"
+   },
+   "sameFeatureKey": "芙蓉峰"
+  },
+  {
+   "id": "osm:node/9231427374",
+   "name": "赭云峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8152372,
+    "latitude": 30.49523,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8152372,
+    "latitude": 30.49523
+   },
+   "local": {
+    "x": 358.58,
+    "z": -1467.21
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9231427374"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "赭云峰",
+   "notes": "OSM tags: {\"ele\": \"770.4\", \"name\": \"赭云峰\", \"natural\": \"peak\"}; version 1, last edited 2021-11-07T03:57:03Z",
+   "osmTags": {
+    "ele": "770.4"
+   },
+   "sameFeatureKey": "赭云峰"
+  },
+  {
+   "id": "osm:node/9231600264",
+   "name": "展旗峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8389972,
+    "latitude": 30.5006138,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8389972,
+    "latitude": 30.5006138
+   },
+   "local": {
+    "x": 2638.36,
+    "z": -2064.27
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9231600264"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "展旗峰",
+   "notes": "OSM tags: {\"ele\": \"1059\", \"name\": \"展旗峰\", \"natural\": \"peak\"}; version 2, last edited 2022-10-11T14:08:35Z",
+   "osmTags": {
+    "ele": "1059"
+   },
+   "sameFeatureKey": "展旗峰"
+  },
+  {
+   "id": "osm:node/9231665366",
+   "name": "碧螺峰",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.830446,
+    "latitude": 30.5061103,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.830446,
+    "latitude": 30.5061103
+   },
+   "local": {
+    "x": 1817.87,
+    "z": -2673.83
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9231665366"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "碧螺峰",
+   "notes": "OSM tags: {\"ele\": \"1170.4\", \"name\": \"碧螺峰\", \"natural\": \"peak\"}; version 1, last edited 2021-11-07T05:24:33Z",
+   "osmTags": {
+    "ele": "1170.4"
+   },
+   "sameFeatureKey": "碧螺峰"
+  },
+  {
+   "id": "osm:node/9231699716",
+   "name": "龙池峡谷",
+   "category": "nature",
+   "subcategory": "valley",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8083945,
+    "latitude": 30.4882614,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8083945,
+    "latitude": 30.4882614
+   },
+   "local": {
+    "x": -297.97,
+    "z": -694.39
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/9231699716"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "龙池峡谷",
+   "notes": "OSM tags: {\"name\": \"龙池峡谷\", \"natural\": \"valley\"}; version 1, last edited 2021-11-07T06:04:30Z",
+   "sameFeatureKey": "龙池峡谷"
+  },
+  {
+   "id": "osm:node/10118844272",
+   "name": "小天台",
+   "category": "nature",
+   "subcategory": "peak",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7873279,
+    "latitude": 30.471187,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7873279,
+    "latitude": 30.471187
+   },
+   "local": {
+    "x": -2319.31,
+    "z": 1199.16
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/10118844272"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "小天台",
+   "notes": "OSM tags: {\"ele\": \"739\", \"name\": \"小天台\", \"natural\": \"peak\"}; version 1, last edited 2022-10-21T13:28:21Z",
+   "osmTags": {
+    "ele": "739"
+   },
+   "sameFeatureKey": "小天台"
+  },
+  {
+   "id": "osm:node/13055483475",
+   "name": "迎仙桥公交站",
+   "category": "transport",
+   "subcategory": "bus_station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7994065,
+    "latitude": 30.4846681,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7994065,
+    "latitude": 30.4846681
+   },
+   "local": {
+    "x": -1160.37,
+    "z": -295.89
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/node/13055483475"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
+   "confidence": "high",
+   "matchesExisting": "迎仙桥车站",
+   "notes": "OSM tags: {\"amenity\": \"bus_station\", \"bus\": \"yes\", \"name\": \"迎仙桥公交站\", \"public_transport\": \"station\"}; version 1, last edited 2025-08-07T03:07:57Z",
+   "sameFeatureKey": "迎仙桥车站"
+  },
+  {
+   "id": "osm:way/36808112",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7948254,
+    "latitude": 30.4837842,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7948254,
+    "latitude": 30.4837842
+   },
+   "local": {
+    "x": -1599.93,
+    "z": -197.87
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/36808112"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 10, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/37001991",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7984398,
+    "latitude": 30.4930309,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7984398,
+    "latitude": 30.4930309
+   },
+   "local": {
+    "x": -1253.13,
+    "z": -1223.33
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/37001991"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 7, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/37001992",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7965216,
+    "latitude": 30.4973398,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7965216,
+    "latitude": 30.4973398
+   },
+   "local": {
+    "x": -1437.18,
+    "z": -1701.18
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/37001992"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 7, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/541475796",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.795007,
+    "latitude": 30.4731876,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.795007,
+    "latitude": 30.4731876
+   },
+   "local": {
+    "x": -1582.5,
+    "z": 977.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/541475796"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 13, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/541481978",
+   "name": "天台寺",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8195606,
+    "latitude": 30.467255,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8195606,
+    "latitude": 30.467255
+   },
+   "local": {
+    "x": 773.41,
+    "z": 1635.22
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/541481978"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "天台禅寺",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"building\": \"yes\", \"name\": \"天台寺\", \"religion\": \"buddhist\"}; version 4, last edited 2024-04-19T11:46:24Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "name:en": "Tiantai Temple"
+   },
+   "sameFeatureKey": "天台禅寺"
+  },
+  {
+   "id": "osm:way/541482171",
+   "name": "五百罗汉堂",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.804015,
+    "latitude": 30.4831955,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.804015,
+    "latitude": 30.4831955
+   },
+   "local": {
+    "x": -718.19,
+    "z": -132.58
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/541482171"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "五百罗汉堂",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"building\": \"yes\", \"name\": \"五百罗汉堂\", \"religion\": \"buddhist\"}; version 1, last edited 2017-11-18T09:06:15Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "五百罗汉堂"
+  },
+  {
+   "id": "osm:way/541482371",
+   "name": "百岁宫缆车",
+   "category": "transport",
+   "subcategory": "railway_funicular",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8017576,
+    "latitude": 30.4814187,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8017576,
+    "latitude": 30.4814187
+   },
+   "local": {
+    "x": -934.78,
+    "z": 64.47
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/541482371"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"name\": \"百岁宫缆车\", \"railway\": \"funicular\"}; version 3, last edited 2021-04-14T17:54:40Z; coordinate is Overpass bounding-box center of the way. Funicular line; geodata has the lower station 百岁宫缆车站 (legacy_osm) but the line itself is not a place record.",
+   "sameFeatureKey": "百岁宫缆车"
+  },
+  {
+   "id": "osm:way/560008306",
+   "name": "九华河",
+   "category": "nature",
+   "subcategory": "river",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8004777,
+    "latitude": 30.4794196,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8004777,
+    "latitude": 30.4794196
+   },
+   "local": {
+    "x": -1057.59,
+    "z": 286.17
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/560008306"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"name\": \"九华河\", \"waterway\": \"river\"}; version 11, last edited 2024-05-09T05:29:26Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "九华河"
+  },
+  {
+   "id": "osm:way/587047183",
+   "name": "九华山风景名胜区",
+   "category": "sight",
+   "subcategory": "protected_area",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8288871,
+    "latitude": 30.4947874,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8288871,
+    "latitude": 30.4947874
+   },
+   "local": {
+    "x": 1668.29,
+    "z": -1418.12
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/587047183"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"boundary\": \"protected_area\", \"name\": \"九华山风景名胜区\", \"protect_class\": \"5\", \"protection_title\": \"国家级风景名胜区\", \"tourism:level:CN\": \"AAAAA\"}; version 9, last edited 2025-10-03T18:33:01Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "name:en": "Jiuhuashan National Scenic Area"
+   },
+   "sameFeatureKey": "九华山风景名胜区"
+  },
+  {
+   "id": "osm:way/595805093",
+   "name": "天台索道",
+   "category": "transport",
+   "subcategory": "aerialway_cable_car",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8103216,
+    "latitude": 30.466202,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8103216,
+    "latitude": 30.466202
+   },
+   "local": {
+    "x": -113.07,
+    "z": 1752.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/595805093"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"aerialway\": \"cable_car\", \"name\": \"天台索道\"}; version 4, last edited 2025-10-03T18:33:01Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "天台索道"
+  },
+  {
+   "id": "osm:way/595923475",
+   "name": "花台索道",
+   "category": "transport",
+   "subcategory": "aerialway_cable_car",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8181176,
+    "latitude": 30.493905,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8181176,
+    "latitude": 30.493905
+   },
+   "local": {
+    "x": 634.96,
+    "z": -1320.26
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/595923475"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"aerialway\": \"cable_car\", \"name\": \"花台索道\"}; version 3, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "花台索道"
+  },
+  {
+   "id": "osm:way/609561169",
+   "name": "万佛塔",
+   "category": "temple",
+   "subcategory": "building",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8011465,
+    "latitude": 30.4746838,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8011465,
+    "latitude": 30.4746838
+   },
+   "local": {
+    "x": -993.42,
+    "z": 811.37
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/609561169"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "万佛塔",
+   "notes": "OSM tags: {\"building\": \"yes\", \"name\": \"万佛塔\"}; version 3, last edited 2021-04-14T17:54:40Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "万佛塔"
+  },
+  {
+   "id": "osm:way/609757872",
+   "name": "化城寺",
+   "category": "temple",
+   "subcategory": "place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.797156,
+    "latitude": 30.481153,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.797156,
+    "latitude": 30.481153
+   },
+   "local": {
+    "x": -1376.31,
+    "z": 93.93
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/609757872"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "化城寺",
+   "notes": "OSM tags: {\"amenity\": \"place_of_worship\", \"building\": \"yes\", \"name\": \"化城寺\", \"religion\": \"buddhist\"}; version 2, last edited 2026-07-25T12:30:26Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "name:en": "Huacheng Temple"
+   },
+   "sameFeatureKey": "化城寺"
+  },
+  {
+   "id": "osm:way/610262587",
+   "name": "百岁宫",
+   "category": "temple",
+   "subcategory": "building",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8098665,
+    "latitude": 30.4824367,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8098665,
+    "latitude": 30.4824367
+   },
+   "local": {
+    "x": -156.73,
+    "z": -48.43
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/610262587"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "low",
+   "matchesExisting": "百岁宫",
+   "notes": "OSM tags: {\"building\": \"yes\", \"name\": \"百岁宫\"}; version 3, last edited 2024-04-19T11:46:29Z; coordinate is Overpass bounding-box center of the way. Building tagged name=百岁宫 about 0.5 km east of the 百岁宫 temple polygon (way 1544544288); geodata already discards it as a conflicting marker.",
+   "osmTags": {
+    "name:en": "Centennial Palace"
+   },
+   "sameFeatureKey": "百岁宫"
+  },
+  {
+   "id": "osm:way/930752486",
+   "name": "花台索道下站",
+   "category": "transport",
+   "subcategory": "aerialway_station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8075774,
+    "latitude": 30.5026339,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8075774,
+    "latitude": 30.5026339
+   },
+   "local": {
+    "x": -376.37,
+    "z": -2288.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/930752486"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "花台索道站",
+   "notes": "OSM tags: {\"aerialway\": \"station\", \"name\": \"花台索道下站\", \"public_transport\": \"station\"}; version 2, last edited 2022-04-27T15:06:01Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "花台索道站"
+  },
+  {
+   "id": "osm:way/930752487",
+   "name": "花台索道上站",
+   "category": "transport",
+   "subcategory": "aerialway_station",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8286944,
+    "latitude": 30.4852183,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8286944,
+    "latitude": 30.4852183
+   },
+   "local": {
+    "x": 1649.8,
+    "z": -356.91
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/930752487"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "花台索道上站",
+   "notes": "OSM tags: {\"aerialway\": \"station\", \"name\": \"花台索道上站\", \"public_transport\": \"station\"}; version 3, last edited 2022-04-27T15:06:01Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "花台索道上站"
+  },
+  {
+   "id": "osm:way/930752522",
+   "name": "打鼓岭古道",
+   "category": "road",
+   "subcategory": "highway_path",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8387761,
+    "latitude": 30.4905193,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8387761,
+    "latitude": 30.4905193
+   },
+   "local": {
+    "x": 2617.14,
+    "z": -944.79
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/930752522"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"path\", \"name\": \"打鼓岭古道\"}; version 2, last edited 2022-02-01T08:39:12Z; coordinate is Overpass bounding-box center of the way",
+   "sameFeatureKey": "打鼓岭古道"
+  },
+  {
+   "id": "osm:way/986097621",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7942187,
+    "latitude": 30.5001791,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7942187,
+    "latitude": 30.5001791
+   },
+   "local": {
+    "x": -1658.14,
+    "z": -2016.06
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/986097621"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"lanes\": \"2\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\", \"surface\": \"asphalt\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/986097622",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7942857,
+    "latitude": 30.500351,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7942857,
+    "latitude": 30.500351
+   },
+   "local": {
+    "x": -1651.71,
+    "z": -2035.13
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/986097622"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"lanes\": \"2\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\", \"surface\": \"asphalt\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429368",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7989816,
+    "latitude": 30.4838585,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7989816,
+    "latitude": 30.4838585
+   },
+   "local": {
+    "x": -1201.14,
+    "z": -206.11
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429368"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 4, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429369",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.798931,
+    "latitude": 30.4877807,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.798931,
+    "latitude": 30.4877807
+   },
+   "local": {
+    "x": -1206.0,
+    "z": -641.08
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429369"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 3, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429370",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7980959,
+    "latitude": 30.4895476,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7980959,
+    "latitude": 30.4895476
+   },
+   "local": {
+    "x": -1286.12,
+    "z": -837.03
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429370"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 3, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429371",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7991606,
+    "latitude": 30.4888687,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7991606,
+    "latitude": 30.4888687
+   },
+   "local": {
+    "x": -1183.97,
+    "z": -761.74
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429371"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429372",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8001242,
+    "latitude": 30.4899149,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8001242,
+    "latitude": 30.4899149
+   },
+   "local": {
+    "x": -1091.51,
+    "z": -877.76
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429372"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 3, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1019429373",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7992396,
+    "latitude": 30.4894992,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7992396,
+    "latitude": 30.4894992
+   },
+   "local": {
+    "x": -1176.39,
+    "z": -831.66
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1019429373"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420305581",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7987469,
+    "latitude": 30.4822425,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7987469,
+    "latitude": 30.4822425
+   },
+   "local": {
+    "x": -1223.66,
+    "z": -26.89
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420305581"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 3, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420310005",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7993445,
+    "latitude": 30.4870179,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7993445,
+    "latitude": 30.4870179
+   },
+   "local": {
+    "x": -1166.32,
+    "z": -556.49
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420310005"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420310006",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7987454,
+    "latitude": 30.4861564,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7987454,
+    "latitude": 30.4861564
+   },
+   "local": {
+    "x": -1223.8,
+    "z": -460.94
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420310006"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420310007",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7984925,
+    "latitude": 30.4862547,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7984925,
+    "latitude": 30.4862547
+   },
+   "local": {
+    "x": -1248.07,
+    "z": -471.85
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420310007"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"highway\": \"primary\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420310008",
+   "name": "莲花大道",
+   "category": "road",
+   "subcategory": "highway_primary",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7986941,
+    "latitude": 30.4856039,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7986941,
+    "latitude": 30.4856039
+   },
+   "local": {
+    "x": -1228.73,
+    "z": -399.67
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420310008"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"bridge\": \"yes\", \"highway\": \"primary\", \"layer\": \"1\", \"name\": \"莲花大道\", \"oneway\": \"no\", \"ref\": \"S228\"}; version 2, last edited 2026-03-25T17:12:05Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "ref": "S228"
+   },
+   "sameFeatureKey": "莲花大道"
+  },
+  {
+   "id": "osm:way/1420764837",
+   "name": "祗园寺",
+   "category": "temple",
+   "subcategory": "religious_landuse",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7996993,
+    "latitude": 30.4832983,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7996993,
+    "latitude": 30.4832983
+   },
+   "local": {
+    "x": -1132.28,
+    "z": -143.98
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1420764837"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "祇园寺",
+   "notes": "OSM tags: {\"alt_name\": \"祗园禅寺\", \"landuse\": \"religious\", \"name\": \"祗园寺\", \"religion\": \"buddhist\", \"wikidata\": \"Q16078843\", \"wikipedia\": \"zh:祗园寺\"}; version 1, last edited 2025-08-07T15:11:01Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "alt_name": "祗园禅寺",
+    "wikidata": "Q16078843"
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "osm:way/1544544288",
+   "name": "百岁宫",
+   "category": "temple",
+   "subcategory": "religious_landuse",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8039248,
+    "latitude": 30.4835104,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8039248,
+    "latitude": 30.4835104
+   },
+   "local": {
+    "x": -726.84,
+    "z": -167.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1544544288"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "百岁宫",
+   "notes": "OSM tags: {\"landuse\": \"religious\", \"name\": \"百岁宫\", \"wikidata\": \"Q15942561\"}; version 1, last edited 2026-07-25T12:09:34Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "name:en": "Baisui Palace",
+    "wikidata": "Q15942561"
+   },
+   "sameFeatureKey": "百岁宫"
+  },
+  {
+   "id": "osm:way/1544546353",
+   "name": "甘露寺",
+   "category": "temple",
+   "subcategory": "religious_landuse",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7967264,
+    "latitude": 30.496977,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7967264,
+    "latitude": 30.496977
+   },
+   "local": {
+    "x": -1417.53,
+    "z": -1660.95
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1544546353"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "甘露寺",
+   "notes": "OSM tags: {\"landuse\": \"religious\", \"name\": \"甘露寺\", \"religion\": \"buddhist\", \"wikidata\": \"Q15951271\"}; version 1, last edited 2026-07-25T12:21:31Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "name:en": "Ganlu Temple",
+    "wikidata": "Q15951271"
+   },
+   "sameFeatureKey": "甘露寺"
+  },
+  {
+   "id": "osm:way/1544549312",
+   "name": "肉身宝殿",
+   "category": "temple",
+   "subcategory": "religious_landuse",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7931614,
+    "latitude": 30.4787042,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7931614,
+    "latitude": 30.4787042
+   },
+   "local": {
+    "x": -1759.59,
+    "z": 365.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1544549312"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "肉身宝殿",
+   "notes": "OSM tags: {\"alt_name\": \"月身宝殿\", \"landuse\": \"religious\", \"name\": \"肉身宝殿\", \"religion\": \"buddhist\", \"wikipedia\": \"zh:肉身宝殿\"}; version 1, last edited 2026-07-25T12:35:28Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "alt_name": "月身宝殿",
+    "name:en": "The Incarnation Hall (Embalmed Body Hall)"
+   },
+   "sameFeatureKey": "肉身宝殿"
+  },
+  {
+   "id": "osm:way/1544584102",
+   "name": "旃檀林",
+   "category": "temple",
+   "subcategory": "religious_landuse",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.7966514,
+    "latitude": 30.4794457,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.7966514,
+    "latitude": 30.4794457
+   },
+   "local": {
+    "x": -1424.72,
+    "z": 283.27
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/1544584102"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "旃檀禅林",
+   "notes": "OSM tags: {\"landuse\": \"religious\", \"name\": \"旃檀林\", \"religion\": \"buddhist\", \"wikidata\": \"Q11085335\"}; version 1, last edited 2026-07-25T15:36:47Z; coordinate is Overpass bounding-box center of the way",
+   "osmTags": {
+    "wikidata": "Q11085335"
+   },
+   "sameFeatureKey": "旃檀禅林"
+  },
+  {
+   "id": "osm:relation/12746783",
+   "name": "九华镇",
+   "category": "government",
+   "subcategory": "admin_boundary_level_8",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8035802,
+    "latitude": 30.4744675,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8035802,
+    "latitude": 30.4744675
+   },
+   "local": {
+    "x": -759.9,
+    "z": 835.35
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/relation/12746783"
+    },
+    {
+     "name": "Overture divisions 2026-09-23.1 (derived from this OSM element)",
+     "url": "overture:c4d892ed-fe9a-4c4f-8161-eefb8d38ad9e"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": "九华镇",
+   "notes": "OSM tags: {\"admin_level\": \"8\", \"admin_type:CN\": \"town\", \"boundary\": \"administrative\", \"name\": \"九华镇\", \"ref:admin:CN:mca\": \"341723110\", \"ref:admin:CN:nbs\": \"341723108\", \"type\": \"boundary\", \"wikidata\": \"Q10878705\"}; version 2, last edited 2025-10-03T18:33:08Z; coordinate is Overpass bounding-box center of the relation",
+   "osmTags": {
+    "name:en": "Jiuhua Town",
+    "wikidata": "Q10878705"
+   },
+   "sameFeatureKey": "九华镇"
+  },
+  {
+   "id": "osm:relation/12746784",
+   "name": "九华乡",
+   "category": "government",
+   "subcategory": "admin_boundary_level_8",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8010316,
+    "latitude": 30.496516,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8010316,
+    "latitude": 30.496516
+   },
+   "local": {
+    "x": -1004.44,
+    "z": -1609.82
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/relation/12746784"
+    }
+   ],
+   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and geometry center from OSM element",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "OSM tags: {\"admin_level\": \"8\", \"admin_type:CN\": \"township\", \"boundary\": \"administrative\", \"name\": \"九华乡\", \"ref:admin:CN:mca\": \"341723205\", \"ref:admin:CN:nbs\": \"341723203\", \"type\": \"boundary\", \"wikidata\": \"Q10878694\"}; version 2, last edited 2025-10-03T18:33:08Z; coordinate is Overpass bounding-box center of the relation",
+   "osmTags": {
+    "name:en": "Jiuhua Township",
+    "wikidata": "Q10878694"
+   },
+   "sameFeatureKey": "九华乡"
+  },
+  {
+   "id": "overture:dc89ea62-95fa-40e3-a788-5ef30f01af48",
+   "name": "萬佛塔",
+   "category": "temple",
+   "subcategory": "historic_site",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.80108763847,
+    "latitude": 30.474637015751,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80108763847,
+    "latitude": 30.474637015751
+   },
+   "local": {
+    "x": -999.07,
+    "z": 816.55
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 192386901320630)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "万佛塔",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.8413,
+   "overtureCategories": {
+    "basic_category": "historic_site",
+    "primary": "historic_site",
+    "hierarchy": [
+     "cultural_and_historic",
+     "historic_site"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "万佛塔"
+  },
+  {
+   "id": "overture:7d107c04-22b9-40cf-b247-d95fefef944a",
+   "name": "古拜經台",
+   "category": "sight",
+   "subcategory": "historic_site",
+   "address": "安徽九華山天台路",
+   "rawCoordinate": {
+    "longitude": 117.80822886014012,
+    "latitude": 30.466766760394524,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80822886014012,
+    "latitude": 30.466766760394524
+   },
+   "local": {
+    "x": -313.87,
+    "z": 1689.37
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 528548087571738)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "古拜经台",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7423,
+   "overtureCategories": {
+    "basic_category": "historic_site",
+    "primary": "historic_site",
+    "hierarchy": [
+     "cultural_and_historic",
+     "historic_site"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "古拜经台"
+  },
+  {
+   "id": "overture:1ed35c26-4993-4755-87f0-fbbd6d211945",
+   "name": "九華山天台",
+   "category": "nature",
+   "subcategory": "mountain",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.81972599171,
+    "latitude": 30.46704035953,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.81972599171,
+    "latitude": 30.46704035953
+   },
+   "local": {
+    "x": 789.28,
+    "z": 1659.02
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 202524529874366)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "天台",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7546,
+   "overtureCategories": {
+    "basic_category": "mountain",
+    "primary": "mountain",
+    "hierarchy": [
+     "geographic_entities",
+     "land_feature",
+     "mountain"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "天台"
+  },
+  {
+   "id": "overture:f692b791-0b89-46d4-894f-221822ed4a0a",
+   "name": "天台禅寺",
+   "category": "temple",
+   "subcategory": "religious_organization",
+   "address": "九华山",
+   "rawCoordinate": {
+    "longitude": 117.81956059429343,
+    "latitude": 30.467254209150294,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.81956059429343,
+    "latitude": 30.467254209150294
+   },
+   "local": {
+    "x": 773.41,
+    "z": 1635.31
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 2184699055106968)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "天台禅寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.8816,
+   "overtureCategories": {
+    "basic_category": "religious_organization",
+    "primary": "religious_organization",
+    "hierarchy": [
+     "cultural_and_historic",
+     "religious_organization"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "天台禅寺"
+  },
+  {
+   "id": "overture:a407d457-6ed1-406e-8d3d-4c62f92ea2ce",
+   "name": "慧居寺",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.822316,
+    "latitude": 30.47403,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.822316,
+    "latitude": 30.47403
+   },
+   "local": {
+    "x": 1037.8,
+    "z": 883.87
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 1418331848406465)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "慧居寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Same Wikipedia-derived coordinate family as the BD-shifted temple points (Wikidata P625 imported from Wikipedia); no OSM/mapped reference exists to test it. If it were BD-09 the WGS84 point would be 117.810567, 30.470451 (not a published coordinate).",
+   "overtureConfidence": 0.7849,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "慧居寺"
+  },
+  {
+   "id": "overture:538b6a9f-4b98-4dcb-abf0-7978b39f5ec5",
+   "name": "天台索道。九華山",
+   "category": "transport",
+   "subcategory": "travel_service",
+   "address": "locality: Chizhou",
+   "rawCoordinate": {
+    "longitude": 117.80487114575,
+    "latitude": 30.470309187687,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80487114575,
+    "latitude": 30.470309187687
+   },
+   "local": {
+    "x": -636.04,
+    "z": 1296.51
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 299818230115419)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "天台索道站",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Name means \"Tiantai ropeway, Jiuhuashan\"; matched to geodata 天台索道站 (lower station), identity medium.",
+   "overtureConfidence": 0.7093,
+   "overtureCategories": {
+    "basic_category": "travel_service",
+    "primary": "travel_service",
+    "hierarchy": [
+     "travel_and_transportation",
+     "travel_service"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "天台索道站"
+  },
+  {
+   "id": "overture:7eda5edf-77db-4307-85d6-71d19df17aa0",
+   "name": "化城寺",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.808751,
+    "latitude": 30.484535,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.808751,
+    "latitude": 30.484535
+   },
+   "local": {
+    "x": -263.77,
+    "z": -281.13
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 666015550132004)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "化城寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1173 m from geodata 化城寺, while BD-09->WGS84 conversion of it lands 25 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7968949,
+    "latitude": 30.4811724
+   },
+   "overtureConfidence": 0.7499,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "化城寺"
+  },
+  {
+   "id": "overture:cd9c334b-8410-4c6f-b032-0629e14a14c0",
+   "name": "九华山   Mount Jiuhua",
+   "category": "nature",
+   "subcategory": "mountain",
+   "address": "中国",
+   "rawCoordinate": {
+    "longitude": 117.79755431928,
+    "latitude": 30.484953973216,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79755431928,
+    "latitude": 30.484953973216
+   },
+   "local": {
+    "x": -1338.09,
+    "z": -327.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 310050209779318)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.9192,
+   "overtureCategories": {
+    "basic_category": "mountain",
+    "primary": "mountain",
+    "hierarchy": [
+     "geographic_entities",
+     "land_feature",
+     "mountain"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山(山体)"
+  },
+  {
+   "id": "overture:caa218ed-9a3a-412c-8934-a981d5c5ef00",
+   "name": "Jiuhuashan, Anhui Province",
+   "category": "nature",
+   "subcategory": "mountain",
+   "address": "locality: Jiuhuajie",
+   "rawCoordinate": {
+    "longitude": 117.8,
+    "latitude": 30.4833,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8,
+    "latitude": 30.4833
+   },
+   "local": {
+    "x": -1103.42,
+    "z": -144.17
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 768028676708796)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7766,
+   "overtureCategories": {
+    "basic_category": "mountain",
+    "primary": "mountain",
+    "hierarchy": [
+     "geographic_entities",
+     "land_feature",
+     "mountain"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山(山体)"
+  },
+  {
+   "id": "overture:343a97ce-aef6-4890-bd15-57de48bf1664",
+   "name": "九華山天台景區",
+   "category": "sight",
+   "subcategory": "national_park",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.79751605497,
+    "latitude": 30.482826930005,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79751605497,
+    "latitude": 30.482826930005
+   },
+   "local": {
+    "x": -1341.76,
+    "z": -91.71
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 676588975752742)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Name = \"Jiuhuashan Tiantai scenic area\" but the point sits in 九华街 town; not matched.",
+   "overtureConfidence": 0.7394,
+   "overtureCategories": {
+    "basic_category": "national_park",
+    "primary": "national_park",
+    "hierarchy": [
+     "sports_and_recreation",
+     "park",
+     "national_park"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山天台景区"
+  },
+  {
+   "id": "overture:f278fb4b-7301-4e9c-b1e2-d3b9302dbf03",
+   "name": "聚龙宾馆",
+   "category": "lodging",
+   "subcategory": "hotel",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.79791676162203,
+    "latitude": 30.482797400374103,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79791676162203,
+    "latitude": 30.482797400374103
+   },
+   "local": {
+    "x": -1303.31,
+    "z": -88.43
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 573258959774944)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "九华山聚龙大酒店",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:437569.",
+   "overtureConfidence": 0.6265,
+   "overtureCategories": {
+    "basic_category": "hotel",
+    "primary": "hotel",
+    "hierarchy": [
+     "lodging",
+     "hotel"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山聚龙大酒店"
+  },
+  {
+   "id": "overture:0862af2c-bd9a-44d6-94fa-1253e2ed87d6",
+   "name": "九華山聚龍大酒店",
+   "category": "lodging",
+   "subcategory": "hotel",
+   "address": "九華山",
+   "rawCoordinate": {
+    "longitude": 117.79810425732573,
+    "latitude": 30.48282563212338,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79810425732573,
+    "latitude": 30.48282563212338
+   },
+   "local": {
+    "x": -1285.32,
+    "z": -91.56
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 252777424732972)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "九华山聚龙大酒店",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:437569.",
+   "overtureConfidence": 0.8265,
+   "overtureCategories": {
+    "basic_category": "hotel",
+    "primary": "hotel",
+    "hierarchy": [
+     "lodging",
+     "hotel"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山聚龙大酒店"
+  },
+  {
+   "id": "overture:12d6515d-18b9-410d-9c87-e1a1f5b3de3c",
+   "name": "九華山-地藏王菩薩道場",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.79941162827,
+    "latitude": 30.482960241684,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79941162827,
+    "latitude": 30.482960241684
+   },
+   "local": {
+    "x": -1159.88,
+    "z": -106.49
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 1426157384287960)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7585,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山-地藏王菩萨道场"
+  },
+  {
+   "id": "overture:318f151a-7d43-4a94-add1-8c3d030a9a65",
+   "name": "祇園禪寺",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.79952831019926,
+    "latitude": 30.482856653019486,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79952831019926,
+    "latitude": 30.482856653019486
+   },
+   "local": {
+    "x": -1148.68,
+    "z": -95.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 680801892373046)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "祇园寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.75,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "overture:1496cb5b-4518-4e0c-b6ac-443eb894eca7",
+   "name": "百歲宮",
+   "category": "temple",
+   "subcategory": "historic_site",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.80405733,
+    "latitude": 30.48147952,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80405733,
+    "latitude": 30.48147952
+   },
+   "local": {
+    "x": -714.12,
+    "z": 57.72
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 249270458564832)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "百岁宫",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.9105,
+   "overtureCategories": {
+    "basic_category": "historic_site",
+    "primary": "historic_site",
+    "hierarchy": [
+     "cultural_and_historic",
+     "historic_site"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "百岁宫"
+  },
+  {
+   "id": "overture:82b03c1b-26ac-4f6c-8b78-835159eba87d",
+   "name": "东崖宾馆",
+   "category": "lodging",
+   "subcategory": "hotel",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79809396123916,
+    "latitude": 30.481372048722164,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79809396123916,
+    "latitude": 30.481372048722164
+   },
+   "local": {
+    "x": -1286.31,
+    "z": 69.64
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 288173638469230)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "九华山东崖宾馆",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:436601.",
+   "overtureConfidence": 0.7397,
+   "overtureCategories": {
+    "basic_category": "hotel",
+    "primary": "hotel",
+    "hierarchy": [
+     "lodging",
+     "hotel"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "九华山东崖宾馆"
+  },
+  {
+   "id": "overture:d7d6f9ce-0b9c-4d84-aab4-523f2ab0086c",
+   "name": "九华山 祈园禅寺",
+   "category": "temple",
+   "subcategory": "historic_site",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.79929768559,
+    "latitude": 30.482531295911,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79929768559,
+    "latitude": 30.482531295911
+   },
+   "local": {
+    "x": -1170.81,
+    "z": -58.92
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 2123738264543644)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "祇园寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. 祈园 is read as a variant/misspelling of 祇园; matched to 祇园寺 with medium identity confidence.",
+   "overtureConfidence": 0.8548,
+   "overtureCategories": {
+    "basic_category": "historic_site",
+    "primary": "historic_site",
+    "hierarchy": [
+     "cultural_and_historic",
+     "historic_site"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "overture:c564b515-d7a0-4255-a8f2-b588893999ba",
+   "name": "九華山觀音峰",
+   "category": "nature",
+   "subcategory": "mountain",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79037799999999,
+    "latitude": 30.481973000000007,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79037799999999,
+    "latitude": 30.481973000000007
+   },
+   "local": {
+    "x": -2026.66,
+    "z": 2.99
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 299238847524592)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "观音峰",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7451,
+   "overtureCategories": {
+    "basic_category": "mountain",
+    "primary": "mountain",
+    "hierarchy": [
+     "geographic_entities",
+     "land_feature",
+     "mountain"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "观音峰"
+  },
+  {
+   "id": "overture:e207ba72-17ae-49e9-8fae-0121c438c507",
+   "name": "地藏禅寺",
+   "category": "other",
+   "subcategory": "real_estate_service",
+   "address": "locality: Chiuhua",
+   "rawCoordinate": {
+    "longitude": 117.78940445383999,
+    "latitude": 30.481794990425,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.78940445383999,
+    "latitude": 30.481794990425
+   },
+   "local": {
+    "x": -2120.07,
+    "z": 22.74
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 1168538856657481)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.5646,
+   "overtureCategories": {
+    "basic_category": "real_estate_service",
+    "primary": "real_estate_service",
+    "hierarchy": [
+     "services_and_business",
+     "real_estate_service"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "地藏禅寺"
+  },
+  {
+   "id": "overture:8b37b0a3-1b0d-4e01-8cfb-12260705b30e",
+   "name": "KFC 肯德基",
+   "category": "food",
+   "subcategory": "fast_food_restaurant",
+   "address": "九华镇",
+   "rawCoordinate": {
+    "longitude": 117.79514,
+    "latitude": 30.479937,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79514,
+    "latitude": 30.479937
+   },
+   "local": {
+    "x": -1569.74,
+    "z": 228.79
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: Foursquare record 633971e2758b94540e83d2a2)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "肯德基（九华山公开点位）",
+   "notes": "Upstream dataset Foursquare; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.77,
+   "overtureCategories": {
+    "basic_category": "fast_food_restaurant",
+    "primary": "fast_food_restaurant",
+    "hierarchy": [
+     "food_and_drink",
+     "casual_eatery",
+     "fast_food_restaurant"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "肯德基"
+  },
+  {
+   "id": "overture:e3939247-f275-4a37-9ce0-775a0d839331",
+   "name": "化城寺。九華山",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79721352283,
+    "latitude": 30.48106367237,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79721352283,
+    "latitude": 30.48106367237
+   },
+   "local": {
+    "x": -1370.79,
+    "z": 103.84
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 360743850663150)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "化城寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.75,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "化城寺"
+  },
+  {
+   "id": "overture:77651ecd-6674-4e46-8d1a-0ef6053ef1b9",
+   "name": "九華山上襌堂",
+   "category": "temple",
+   "subcategory": "religious_organization",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79405212402,
+    "latitude": 30.478555679321,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79405212402,
+    "latitude": 30.478555679321
+   },
+   "local": {
+    "x": -1674.12,
+    "z": 381.98
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 346977342843991)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "上禅堂",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.7189,
+   "overtureCategories": {
+    "basic_category": "religious_organization",
+    "primary": "religious_organization",
+    "hierarchy": [
+     "cultural_and_historic",
+     "religious_organization"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "上禅堂"
+  },
+  {
+   "id": "overture:b348ec73-6dfa-4636-8058-0a6282fe5643",
+   "name": "九華山 護國月身寶塔",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79302106350882,
+    "latitude": 30.479057129994377,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79302106350882,
+    "latitude": 30.479057129994377
+   },
+   "local": {
+    "x": -1773.05,
+    "z": 326.36
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 200309150103957)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "肉身宝殿",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.8707,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "肉身宝殿"
+  },
+  {
+   "id": "overture:6969a4b6-9c4d-4e40-bcbe-f29846300221",
+   "name": "肉身殿",
+   "category": "temple",
+   "subcategory": "religious_organization",
+   "address": "locality: Qingyang",
+   "rawCoordinate": {
+    "longitude": 117.79275844000001,
+    "latitude": 30.479152890000005,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79275844000001,
+    "latitude": 30.479152890000005
+   },
+   "local": {
+    "x": -1798.25,
+    "z": 315.74
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 257619228119815)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "肉身宝殿",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.5259,
+   "overtureCategories": {
+    "basic_category": "religious_organization",
+    "primary": "religious_organization",
+    "hierarchy": [
+     "cultural_and_historic",
+     "religious_organization"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "肉身宝殿"
+  },
+  {
+   "id": "overture:d23eb6ed-f58a-4029-9f79-e561b6630f90",
+   "name": "祗园寺",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.804255,
+    "latitude": 30.491865,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.804255,
+    "latitude": 30.491865
+   },
+   "local": {
+    "x": -695.16,
+    "z": -1094.03
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 261797060646648)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "medium",
+   "matchesExisting": "祇园寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise.",
+   "overtureConfidence": 0.801,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "overture:04e63f2c-93f3-4c2b-8433-78055f812072",
+   "name": "甘露寺",
+   "category": "temple",
+   "subcategory": "buddhist_place_of_worship",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.808542,
+    "latitude": 30.500689,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.808542,
+    "latitude": 30.500689
+   },
+   "local": {
+    "x": -283.82,
+    "z": -2072.61
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 598662413540151)",
+     "url": "https://docs.overturemaps.org/guides/places/"
+    }
+   ],
+   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
+   "confidence": "low",
+   "matchesExisting": "甘露寺",
+   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1201 m from geodata 甘露寺, while BD-09->WGS84 conversion of it lands 32 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7966681,
+    "latitude": 30.4973211
+   },
+   "overtureConfidence": 0.7898,
+   "overtureCategories": {
+    "basic_category": "buddhist_place_of_worship",
+    "primary": "buddhist_place_of_worship",
+    "hierarchy": [
+     "cultural_and_historic",
+     "place_of_worship",
+     "buddhist_place_of_worship"
+    ],
+    "alternates": null
+   },
+   "sameFeatureKey": "甘露寺"
+  },
+  {
+   "id": "wikidata:Q4467982",
+   "name": "Тяньчи (храм)",
+   "category": "temple",
+   "subcategory": "no P31 (label indicates temple)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8038889,
+    "latitude": 30.47888889,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8038889,
+    "latitude": 30.47888889
+   },
+   "local": {
+    "x": -730.29,
+    "z": 345.02
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q4467982",
+     "url": "https://www.wikidata.org/wiki/Q4467982"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=None en=None; P31=none; P625 precision=1e-05; P625 references: imported from Wikimedia project Q206855",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Only a Russian label (\"Тяньчи (храм)\" = transliteration \"Tianchi\", temple); no Chinese label, no P31, no sitelinks. Not matched to any existing place: the Chinese name cannot be confirmed from the item (geodata has 天池古庵 about 0.5 km away, but identity is not asserted).",
+   "wikidataP31": [],
+   "labels": {
+    "ru": "Тяньчи (храм)"
+   },
+   "sameFeatureKey": "Тяньчи (храм)"
+  },
+  {
+   "id": "wikidata:Q16620188",
+   "name": "Zhiyuan si",
+   "category": "temple",
+   "subcategory": "no P31 (label indicates temple)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799,
+    "latitude": 30.4833,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.799,
+    "latitude": 30.4833
+   },
+   "local": {
+    "x": -1199.37,
+    "z": -144.17
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q16620188",
+     "url": "https://www.wikidata.org/wiki/Q16620188"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=None en=None; P31=none; P625 precision=0.10423987014097; P625 references: imported from Wikimedia project Q1551807",
+   "confidence": "low",
+   "matchesExisting": "祇园寺",
+   "notes": "Only a Polish label (\"Zhiyuan si\") and a plwiki sitelink; P625 precision about 0.1 degree, so the point is coarse. Apparently a duplicate item of Q16078843 (祗园寺).",
+   "wikidataP31": [],
+   "labels": {
+    "pl": "Zhiyuan si"
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "wikidata:Q111405499",
+   "name": "Julong Hotel",
+   "category": "lodging",
+   "subcategory": "hotel (Q27686)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.810455,
+    "latitude": 30.486352,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.810455,
+    "latitude": 30.486352
+   },
+   "local": {
+    "x": -100.27,
+    "z": -482.64
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q111405499",
+     "url": "https://www.wikidata.org/wiki/Q111405499"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=None en=Julong Hotel; P31=Q27686(飯店); P625 precision=1e-05; P625 references: stated in Q1319169; Skyscanner hotel ID 145708926",
+   "confidence": "low",
+   "matchesExisting": "九华山聚龙大酒店",
+   "notes": "Existing place is Ctrip listing ctrip:437569. Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1196 m from geodata 九华山聚龙大酒店, while BD-09->WGS84 conversion of it lands 0 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate. The P625 value (117.810455, 30.486352) is identical to Ctrip listing ctrip:437569 raw BD-09 coordinate in research/business-pois.json, confirming a BD-09 origin.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7986084,
+    "latitude": 30.4829617
+   },
+   "wikidataP31": [
+    {
+     "id": "Q27686",
+     "label": "飯店"
+    }
+   ],
+   "labels": {
+    "en": "Julong Hotel"
+   },
+   "sameFeatureKey": "九华山聚龙大酒店"
+  },
+  {
+   "id": "wikidata:Q1154854",
+   "name": "九华山",
+   "category": "nature",
+   "subcategory": "mountain (Q8502)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.804444,
+    "latitude": 30.482222,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.804444,
+    "latitude": 30.482222
+   },
+   "local": {
+    "x": -677.02,
+    "z": -24.62
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q1154854",
+     "url": "https://www.wikidata.org/wiki/Q1154854"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B9%9D%E5%8D%8E%E5%B1%B1"
+    },
+    {
+     "name": "en.wikipedia \"Mount Jiuhua\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikipedia.org/wiki/Mount_Jiuhua"
+    },
+    {
+     "name": "zh.wikipedia \"九华山\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/九华山"
+    },
+    {
+     "name": "en.wikivoyage \"Mount Jiuhua\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikivoyage.org/wiki/Mount_Jiuhua"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Jiuhuashan\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Jiuhuashan"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=九华山 en=Mount Jiuhua; P31=Q8502(山),Q6838244(国家5A级旅游景区); P625 precision=1e-05; P625 references: imported from Wikimedia project Q10000",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Item for the whole mountain/scenic area (P31 mountain + 5A scenic area); point is a representative location, not a feature position. OSM node 8629905878 (十王峰) carries wikidata=Q1154854 and alt_name=九华山. Also: GeoNames 1805186 is linked (P1566) but that GeoNames point lies outside the bbox.",
+   "wikidataP31": [
+    {
+     "id": "Q8502",
+     "label": "山"
+    },
+    {
+     "id": "Q6838244",
+     "label": "国家5A级旅游景区"
+    }
+   ],
+   "labels": {
+    "zh": "九华山",
+    "zh-hans": "九华山",
+    "zh-hant": "九華山",
+    "en": "Mount Jiuhua"
+   },
+   "sameFeatureKey": "九华山(山体)"
+  },
+  {
+   "id": "wikidata:Q10868196",
+   "name": "上禅堂",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.80586,
+    "latitude": 30.482079,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80586,
+    "latitude": 30.482079
+   },
+   "local": {
+    "x": -541.16,
+    "z": -8.76
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q10868196",
+     "url": "https://www.wikidata.org/wiki/Q10868196"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E7%A6%85%E5%A0%82"
+    },
+    {
+     "name": "en.wikipedia \"Shangchan Temple\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikipedia.org/wiki/Shangchan_Temple"
+    },
+    {
+     "name": "ja.wikipedia \"上禅堂\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://ja.wikipedia.org/wiki/上禅堂"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Shangchan Temple\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Shangchan_Temple"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=上禅堂 en=Shangchan Temple; P31=Q5393308(佛寺); P625 precision=0.0003217496963983; P625 references: imported from Wikimedia project Q328",
+   "confidence": "low",
+   "matchesExisting": "上禅堂",
+   "notes": "Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1197 m from Overture overture:77651ecd-6674-4e46-8d1a-0ef6053ef1b9, while BD-09->WGS84 conversion of it lands 24 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7939879,
+    "latitude": 30.4787604
+   },
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "上禅堂",
+    "en": "Shangchan Temple"
+   },
+   "sameFeatureKey": "上禅堂"
+  },
+  {
+   "id": "wikidata:Q10878705",
+   "name": "九华镇",
+   "category": "village",
+   "subcategory": "town of China (Q735428)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79741,
+    "latitude": 30.48019,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79741,
+    "latitude": 30.48019
+   },
+   "local": {
+    "x": -1351.94,
+    "z": 200.73
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q10878705",
+     "url": "https://www.wikidata.org/wiki/Q10878705"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B9%9D%E5%8D%8E%E9%95%87_(%E9%9D%92%E9%98%B3%E5%8E%BF)"
+    },
+    {
+     "name": "zh.wikipedia \"九华镇 (青阳县)\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/九华镇_(青阳县)"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=九华镇 en=Jiuhua Town, Qingyang; P31=Q735428(镇); P625 precision=None; P625 references: none",
+   "confidence": "medium",
+   "matchesExisting": "九华镇",
+   "notes": null,
+   "wikidataP31": [
+    {
+     "id": "Q735428",
+     "label": "镇"
+    }
+   ],
+   "labels": {
+    "zh": "九华镇",
+    "zh-cn": "九华镇",
+    "zh-hans": "九华镇",
+    "en": "Jiuhua Town, Qingyang"
+   },
+   "sameFeatureKey": "九华镇"
+  },
+  {
+   "id": "wikidata:Q10901768",
+   "name": "化城寺",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.797321,
+    "latitude": 30.480928,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.797321,
+    "latitude": 30.480928
+   },
+   "local": {
+    "x": -1360.48,
+    "z": 118.88
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q10901768",
+     "url": "https://www.wikidata.org/wiki/Q10901768"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8C%96%E5%9F%8E%E5%AF%BA"
+    },
+    {
+     "name": "zh.wikipedia \"化城寺\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/化城寺"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Huacheng Temple\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Huacheng_Temple"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=化城寺 en=Huacheng Temple; P31=Q5393308(佛寺); P625 precision=1e-06; P625 references: none",
+   "confidence": "medium",
+   "matchesExisting": "化城寺",
+   "notes": null,
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "化城寺",
+    "en": "Huacheng Temple"
+   },
+   "sameFeatureKey": "化城寺"
+  },
+  {
+   "id": "wikidata:Q11074148",
+   "name": "慧居寺",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.822316,
+    "latitude": 30.47403,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.822316,
+    "latitude": 30.47403
+   },
+   "local": {
+    "x": 1037.8,
+    "z": 883.87
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q11074148",
+     "url": "https://www.wikidata.org/wiki/Q11074148"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E6%85%A7%E5%B1%85%E5%AF%BA"
+    },
+    {
+     "name": "en.wikipedia \"Huiju Temple\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikipedia.org/wiki/Huiju_Temple"
+    },
+    {
+     "name": "ja.wikipedia \"慧居寺\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://ja.wikipedia.org/wiki/慧居寺"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=慧居寺 en=Huiju Temple; P31=Q5393308(佛寺); P625 precision=0.00032172309603834; P625 references: imported from Wikimedia project Q328",
+   "confidence": "low",
+   "matchesExisting": "慧居寺",
+   "notes": "Same Wikipedia-derived coordinate family as the BD-shifted temple points (Wikidata P625 imported from Wikipedia); no OSM/mapped reference exists to test it. If it were BD-09 the WGS84 point would be 117.810567, 30.470451 (not a published coordinate).",
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "慧居寺",
+    "en": "Huiju Temple"
+   },
+   "sameFeatureKey": "慧居寺"
+  },
+  {
+   "id": "wikidata:Q11085335",
+   "name": "旃檀林",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.808394,
+    "latitude": 30.482468,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.808394,
+    "latitude": 30.482468
+   },
+   "local": {
+    "x": -298.02,
+    "z": -51.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q11085335",
+     "url": "https://www.wikidata.org/wiki/Q11085335"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E6%97%83%E6%AA%80%E6%9E%97"
+    },
+    {
+     "name": "en.wikipedia \"Zhantanlin\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikipedia.org/wiki/Zhantanlin"
+    },
+    {
+     "name": "ja.wikipedia \"旃檀林 (九華山)\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://ja.wikipedia.org/wiki/旃檀林_(九華山)"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=旃檀林 en=Zhantanlin Temple; P31=Q5393308(佛寺); P625 precision=0.00032175098223899; P625 references: imported from Wikimedia project Q328",
+   "confidence": "low",
+   "matchesExisting": "旃檀禅林",
+   "notes": "Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1176 m from geodata 旃檀禅林, while BD-09->WGS84 conversion of it lands 38 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7965378,
+    "latitude": 30.4791119
+   },
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "旃檀林",
+    "en": "Zhantanlin Temple"
+   },
+   "sameFeatureKey": "旃檀禅林"
+  },
+  {
+   "id": "wikidata:Q15942561",
+   "name": "百岁宫",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.803793,
+    "latitude": 30.483789,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.803793,
+    "latitude": 30.483789
+   },
+   "local": {
+    "x": -739.49,
+    "z": -198.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q15942561",
+     "url": "https://www.wikidata.org/wiki/Q15942561"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E7%99%BE%E5%B2%81%E5%AE%AB"
+    },
+    {
+     "name": "zh.wikipedia \"百岁宫\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/百岁宫"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Baisui Palace\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Baisui_Palace"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=百岁宫 en=Baisui Palace; P31=Q5393308(佛寺); P625 precision=1e-06; P625 references: none",
+   "confidence": "medium",
+   "matchesExisting": "百岁宫",
+   "notes": null,
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "百岁宫",
+    "en": "Baisui Palace"
+   },
+   "sameFeatureKey": "百岁宫"
+  },
+  {
+   "id": "wikidata:Q15951271",
+   "name": "甘露寺 (九华山)",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.808542,
+    "latitude": 30.500689,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.808542,
+    "latitude": 30.500689
+   },
+   "local": {
+    "x": -283.82,
+    "z": -2072.61
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q15951271",
+     "url": "https://www.wikidata.org/wiki/Q15951271"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E7%94%98%E9%9C%B2%E5%AF%BA_(%E4%B9%9D%E5%8D%8E%E5%B1%B1)"
+    },
+    {
+     "name": "en.wikipedia \"Ganlu Temple (Mount Jiuhua)\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://en.wikipedia.org/wiki/Ganlu_Temple_(Mount_Jiuhua)"
+    },
+    {
+     "name": "ja.wikipedia \"甘露寺 (九華山)\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://ja.wikipedia.org/wiki/甘露寺_(九華山)"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=甘露寺 (九华山) en=Ganlu Temple; P31=Q5393308(佛寺); P625 precision=0.00032181123995011; P625 references: imported from Wikimedia project Q328",
+   "confidence": "low",
+   "matchesExisting": "甘露寺",
+   "notes": "Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1201 m from geodata 甘露寺, while BD-09->WGS84 conversion of it lands 32 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7966681,
+    "latitude": 30.4973211
+   },
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "甘露寺 (九华山)",
+    "zh-tw": "甘露寺",
+    "en": "Ganlu Temple"
+   },
+   "sameFeatureKey": "甘露寺"
+  },
+  {
+   "id": "wikidata:Q16078843",
+   "name": "祗园寺",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.799431,
+    "latitude": 30.483039,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.799431,
+    "latitude": 30.483039
+   },
+   "local": {
+    "x": -1158.02,
+    "z": -115.23
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q16078843",
+     "url": "https://www.wikidata.org/wiki/Q16078843"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A5%97%E5%9B%AD%E5%AF%BA"
+    },
+    {
+     "name": "zh.wikipedia \"祗园寺\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/祗园寺"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Zhiyuan Temple (Mount Jiuhua)\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Zhiyuan_Temple_(Mount_Jiuhua)"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=祗园寺 en=Zhiyuan Temple; P31=Q5393308(佛寺); P625 precision=1e-06; P625 references: none",
+   "confidence": "medium",
+   "matchesExisting": "祇园寺",
+   "notes": null,
+   "wikidataP31": [
+    {
+     "id": "Q5393308",
+     "label": "佛寺"
+    }
+   ],
+   "labels": {
+    "zh": "祗园寺",
+    "en": "Zhiyuan Temple"
+   },
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "wikidata:Q17163601",
+   "name": "肉身寶殿",
+   "category": "temple",
+   "subcategory": "major national historical and cultural site (Q10300916)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.792985,
+    "latitude": 30.479233,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.792985,
+    "latitude": 30.479233
+   },
+   "local": {
+    "x": -1776.51,
+    "z": 306.86
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Wikidata Q17163601",
+     "url": "https://www.wikidata.org/wiki/Q17163601"
+    },
+    {
+     "name": "zh.wikipedia",
+     "url": "https://zh.wikipedia.org/wiki/%E8%82%89%E8%BA%AB%E5%AF%B6%E6%AE%BF"
+    },
+    {
+     "name": "zh.wikipedia \"肉身寶殿\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://zh.wikipedia.org/wiki/肉身寶殿"
+    },
+    {
+     "name": "commons.wikimedia-cat \"Category:Roushen Temple\" (same coordinate as Wikidata, within 30 m)",
+     "url": "https://commons.wikimedia.org/wiki/Category:Roushen_Temple"
+    }
+   ],
+   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=肉身寶殿 en=Shrine of Living Buddha; P31=Q10300916(文物保护单位); P625 precision=1e-06; P625 references: none",
+   "confidence": "medium",
+   "matchesExisting": "肉身宝殿",
+   "notes": null,
+   "wikidataP31": [
+    {
+     "id": "Q10300916",
+     "label": "文物保护单位"
+    }
+   ],
+   "labels": {
+    "zh": "肉身寶殿",
+    "en": "Shrine of Living Buddha"
+   },
+   "sameFeatureKey": "肉身宝殿"
+  },
+  {
+   "id": "enwiki:Huacheng Temple",
+   "name": "化城寺",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.808751,
+    "latitude": 30.484535,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.808751,
+    "latitude": 30.484535
+   },
+   "local": {
+    "x": -263.77,
+    "z": -281.13
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "en.wikipedia \"Huacheng Temple\"",
+     "url": "https://en.wikipedia.org/wiki/Huacheng_Temple"
+    },
+    {
+     "name": "ja.wikipedia \"化城寺\" (within 30 m of this point)",
+     "url": "https://ja.wikipedia.org/wiki/化城寺"
+    }
+   ],
+   "evidence": "MediaWiki list=geosearch (gsbbox) on en.wikipedia: article coordinate for \"Huacheng Temple\" (article about Wikidata Q10901768); differs from the Wikidata P625 by more than 30 m",
+   "confidence": "low",
+   "matchesExisting": "化城寺",
+   "notes": "Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1173 m from geodata 化城寺, while BD-09->WGS84 conversion of it lands 25 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.7968949,
+    "latitude": 30.4811724
+   },
+   "sameFeatureKey": "化城寺"
+  },
+  {
+   "id": "enwiki:Baisui Palace",
+   "name": "百岁宫",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.815581,
+    "latitude": 30.486561,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.815581,
+    "latitude": 30.486561
+   },
+   "local": {
+    "x": 391.57,
+    "z": -505.81
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "en.wikipedia \"Baisui Palace\"",
+     "url": "https://en.wikipedia.org/wiki/Baisui_Palace"
+    },
+    {
+     "name": "ja.wikipedia \"百歳宮\" (within 30 m of this point)",
+     "url": "https://ja.wikipedia.org/wiki/百歳宮"
+    }
+   ],
+   "evidence": "MediaWiki list=geosearch (gsbbox) on en.wikipedia: article coordinate for \"Baisui Palace\" (article about Wikidata Q15942561); differs from the Wikidata P625 by more than 30 m",
+   "confidence": "low",
+   "matchesExisting": "百岁宫",
+   "notes": "Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1167 m from OSM osm:way/1544544288, while BD-09->WGS84 conversion of it lands 49 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate.",
+   "suspectedCrs": "BD-09",
+   "wgs84IfBd09": {
+    "longitude": 117.8037703,
+    "latitude": 30.4830864
+   },
+   "sameFeatureKey": "百岁宫"
+  },
+  {
+   "id": "enwiki:Shrine of Living Buddha",
+   "name": "肉身寶殿",
+   "category": "temple",
+   "subcategory": "major national historical and cultural site (Q10300916)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.803147,
+    "latitude": 30.48236,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.803147,
+    "latitude": 30.48236
+   },
+   "local": {
+    "x": -801.47,
+    "z": -39.92
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "en.wikipedia \"Shrine of Living Buddha\"",
+     "url": "https://en.wikipedia.org/wiki/Shrine_of_Living_Buddha"
+    },
+    {
+     "name": "ja.wikipedia \"肉身殿\" (within 30 m of this point)",
+     "url": "https://ja.wikipedia.org/wiki/肉身殿"
+    }
+   ],
+   "evidence": "MediaWiki list=geosearch (gsbbox) on en.wikipedia: article coordinate for \"Shrine of Living Buddha\" (article about Wikidata Q17163601); differs from the Wikidata P625 by more than 30 m",
+   "confidence": "low",
+   "matchesExisting": "肉身宝殿",
+   "notes": null,
+   "sameFeatureKey": "肉身宝殿"
+  },
+  {
+   "id": "enwiki:Zhiyuan Temple (Mount Jiuhua)",
+   "name": "祗园寺",
+   "category": "temple",
+   "subcategory": "buddhist temple (Q5393308)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.804255,
+    "latitude": 30.491865,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.804255,
+    "latitude": 30.491865
+   },
+   "local": {
+    "x": -695.16,
+    "z": -1094.03
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "en.wikipedia \"Zhiyuan Temple (Mount Jiuhua)\"",
+     "url": "https://en.wikipedia.org/wiki/Zhiyuan_Temple_(Mount_Jiuhua)"
+    }
+   ],
+   "evidence": "MediaWiki list=geosearch (gsbbox) on en.wikipedia: article coordinate for \"Zhiyuan Temple (Mount Jiuhua)\" (article about Wikidata Q16078843); differs from the Wikidata P625 by more than 30 m",
+   "confidence": "low",
+   "matchesExisting": "祇园寺",
+   "notes": null,
+   "sameFeatureKey": "祇园寺"
+  },
+  {
+   "id": "geonames:1553950",
+   "name": "Ganlusi",
+   "category": "village",
+   "subcategory": "GeoNames P.PPL (populated place)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79167,
+    "latitude": 30.5,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79167,
+    "latitude": 30.5
+   },
+   "local": {
+    "x": -1902.69,
+    "z": -1996.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "GeoNames dump CN.zip (Last-Modified 2026-09-26)",
+     "url": "https://www.geonames.org/1553950"
+    }
+   ],
+   "evidence": "GeoNames CN.txt row 1553950: name=Ganlusi asciiname=Ganlusi alternatenames(zh)=none lat=30.5 lon=117.79167 modified=2021-09-19",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Coordinate given to ~30 arc-second precision (about 0.8 km); coarse. No Chinese name in GeoNames; romanised name only. Settlement named Ganlusi (甘露寺 village area), not the temple itself.",
+   "sameFeatureKey": "geonames-ganlusi"
+  },
+  {
+   "id": "geonames:1805187",
+   "name": "Jiuhuajie (九华街)",
+   "category": "village",
+   "subcategory": "GeoNames P.PPL (populated place)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.8,
+    "latitude": 30.48333,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.8,
+    "latitude": 30.48333
+   },
+   "local": {
+    "x": -1103.42,
+    "z": -147.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "GeoNames dump CN.zip (Last-Modified 2026-09-26)",
+     "url": "https://www.geonames.org/1805187"
+    }
+   ],
+   "evidence": "GeoNames CN.txt row 1805187: name=Jiuhuajie asciiname=Jiuhuajie alternatenames(zh)=none lat=30.48333 lon=117.8 modified=2021-09-19",
+   "confidence": "low",
+   "matchesExisting": "九华镇",
+   "notes": "Coordinate given to ~30 arc-second precision (about 0.8 km); coarse. No Chinese name in GeoNames; romanised name only. \"Jiuhuajie\" = 九华街; OSM node 8429160268 (九华镇) lists Jiuhuajie in alt_name:en, so treated as the same settlement.",
+   "sameFeatureKey": "九华镇"
+  },
+  {
+   "id": "geonames:10799838",
+   "name": "闵园村",
+   "category": "village",
+   "subcategory": "GeoNames P.PPL (populated place)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.80376,
+    "latitude": 30.47331,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.80376,
+    "latitude": 30.47331
+   },
+   "local": {
+    "x": -742.65,
+    "z": 963.72
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "GeoNames dump CN.zip (Last-Modified 2026-09-26)",
+     "url": "https://www.geonames.org/10799838"
+    }
+   ],
+   "evidence": "GeoNames CN.txt row 10799838: name=Minyuancun asciiname=Minyuancun alternatenames(zh)=闵园村 lat=30.47331 lon=117.80376 modified=2021-09-19",
+   "confidence": "medium",
+   "matchesExisting": "闵园",
+   "notes": null,
+   "sameFeatureKey": "闵园"
+  },
+  {
+   "id": "geonames:10799984",
+   "name": "硚庵村",
+   "category": "village",
+   "subcategory": "GeoNames P.PPL (populated place)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.79324,
+    "latitude": 30.50678,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.79324,
+    "latitude": 30.50678
+   },
+   "local": {
+    "x": -1752.05,
+    "z": -2748.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "GeoNames dump CN.zip (Last-Modified 2026-09-26)",
+     "url": "https://www.geonames.org/10799984"
+    }
+   ],
+   "evidence": "GeoNames CN.txt row 10799984: name=Qiao’ancun asciiname=Qiao'ancun alternatenames(zh)=硚庵村 lat=30.50678 lon=117.79324 modified=2021-09-19",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "sameFeatureKey": "硚庵村"
+  },
+  {
+   "id": "geonames:10800337",
+   "name": "祗民村",
+   "category": "village",
+   "subcategory": "GeoNames P.PPL (populated place)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.78774,
+    "latitude": 30.48514,
+    "crs": "WGS84"
+   },
+   "wgs84": {
+    "longitude": 117.78774,
+    "latitude": 30.48514
+   },
+   "local": {
+    "x": -2279.77,
+    "z": -348.23
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "GeoNames dump CN.zip (Last-Modified 2026-09-26)",
+     "url": "https://www.geonames.org/10800337"
+    }
+   ],
+   "evidence": "GeoNames CN.txt row 10800337: name=Zhimincun asciiname=Zhimincun alternatenames(zh)=祗民村 lat=30.48514 lon=117.78774 modified=2021-09-19",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": null,
+   "sameFeatureKey": "祇民村"
+  }
+ ],
+ "unlocated": [],
+ "coordinateDisagreements": [
+  {
+   "name": "观音峰",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "观音峰",
+     "longitude": 117.81099973944762,
+     "latitude": 30.468999999999998,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "overture:c564b515-d7a0-4255-a8f2-b588893999ba",
+     "name": "九華山觀音峰",
+     "longitude": 117.79037799999999,
+     "latitude": 30.481973000000007
+    }
+   ],
+   "distanceMetres": 2446.7,
+   "likelyCause": "geodata point is a legacy estimate (no published coordinate)"
+  },
+  {
+   "name": "慧居寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "慧居寺",
+     "longitude": 117.80620036477332,
+     "latitude": 30.47020018034265,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "overture:a407d457-6ed1-406e-8d3d-4c62f92ea2ce",
+     "name": "慧居寺",
+     "longitude": 117.822316,
+     "latitude": 30.47403
+    }
+   ],
+   "distanceMetres": 1602.1,
+   "likelyCause": "geodata point is a legacy estimate (no published coordinate)"
+  },
+  {
+   "name": "慧居寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "慧居寺",
+     "longitude": 117.80620036477332,
+     "latitude": 30.47020018034265,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "wikidata:Q11074148",
+     "name": "慧居寺",
+     "longitude": 117.822316,
+     "latitude": 30.47403
+    }
+   ],
+   "distanceMetres": 1602.1,
+   "likelyCause": "geodata point is a legacy estimate (no published coordinate)"
+  },
+  {
+   "name": "甘露寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "甘露寺",
+     "longitude": 117.7967452,
+     "latitude": 30.4970405,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:04e63f2c-93f3-4c2b-8433-78055f812072",
+     "name": "甘露寺",
+     "longitude": 117.808542,
+     "latitude": 30.500689
+    }
+   ],
+   "distanceMetres": 1200.9,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 32.1
+  },
+  {
+   "name": "甘露寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "甘露寺",
+     "longitude": 117.7967452,
+     "latitude": 30.4970405,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q15951271",
+     "name": "甘露寺 (九华山)",
+     "longitude": 117.808542,
+     "latitude": 30.500689
+    }
+   ],
+   "distanceMetres": 1200.9,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 32.1
+  },
+  {
+   "name": "上禅堂",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "上禅堂",
+     "longitude": 117.79370010422095,
+     "latitude": 30.479599639314696,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "wikidata:Q10868196",
+     "name": "上禅堂",
+     "longitude": 117.80586,
+     "latitude": 30.482079
+    }
+   ],
+   "distanceMetres": 1197.4,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 97.3
+  },
+  {
+   "name": "九华山聚龙大酒店",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "九华山聚龙大酒店",
+     "longitude": 117.79860842,
+     "latitude": 30.48296172,
+     "quality": "converted_listing"
+    },
+    {
+     "source": "wikidata:Q111405499",
+     "name": "Julong Hotel",
+     "longitude": 117.810455,
+     "latitude": 30.486352
+    }
+   ],
+   "distanceMetres": 1196.1,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 0.0
+  },
+  {
+   "name": "旃檀禅林",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "旃檀禅林",
+     "longitude": 117.7966302,
+     "latitude": 30.479444,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q11085335",
+     "name": "旃檀林",
+     "longitude": 117.808394,
+     "latitude": 30.482468
+    }
+   ],
+   "distanceMetres": 1176.4,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 38.0
+  },
+  {
+   "name": "化城寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "化城寺",
+     "longitude": 117.7971556,
+     "latitude": 30.4811579,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:7eda5edf-77db-4307-85d6-71d19df17aa0",
+     "name": "化城寺",
+     "longitude": 117.808751,
+     "latitude": 30.484535
+    }
+   ],
+   "distanceMetres": 1172.9,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 25.0
+  },
+  {
+   "name": "化城寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "化城寺",
+     "longitude": 117.7971556,
+     "latitude": 30.4811579,
+     "quality": "mapped"
+    },
+    {
+     "source": "enwiki:Huacheng Temple",
+     "name": "化城寺",
+     "longitude": 117.808751,
+     "latitude": 30.484535
+    }
+   ],
+   "distanceMetres": 1172.9,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 25.0
+  },
+  {
+   "name": "百岁宫",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "百岁宫",
+     "longitude": 117.8039489,
+     "latitude": 30.4835292,
+     "quality": "mapped"
+    },
+    {
+     "source": "enwiki:Baisui Palace",
+     "name": "百岁宫",
+     "longitude": 117.815581,
+     "latitude": 30.486561
+    }
+   ],
+   "distanceMetres": 1164.5,
+   "likelyCause": "second source looks BD-09-shifted (see its notes)",
+   "distanceMetresIfBd09Converted": 52.1
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:d23eb6ed-f58a-4029-9f79-e561b6630f90",
+     "name": "祗园寺",
+     "longitude": 117.804255,
+     "latitude": 30.491865
+    }
+   ],
+   "distanceMetres": 1041.6
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "enwiki:Zhiyuan Temple (Mount Jiuhua)",
+     "name": "祗园寺",
+     "longitude": 117.804255,
+     "latitude": 30.491865
+    }
+   ],
+   "distanceMetres": 1041.6
+  },
+  {
+   "name": "肉身宝殿",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "肉身宝殿",
+     "longitude": 117.7932523,
+     "latitude": 30.4786814,
+     "quality": "mapped"
+    },
+    {
+     "source": "enwiki:Shrine of Living Buddha",
+     "name": "肉身寶殿",
+     "longitude": 117.803147,
+     "latitude": 30.48236
+    }
+   ],
+   "distanceMetres": 1032.7
+  },
+  {
+   "name": "九华山(山体)",
+   "sources": [
+    {
+     "source": "overture:cd9c334b-8410-4c6f-b032-0629e14a14c0",
+     "name": "九华山   Mount Jiuhua",
+     "longitude": 117.79755431928,
+     "latitude": 30.484953973216,
+     "quality": null
+    },
+    {
+     "source": "wikidata:Q1154854",
+     "name": "九华山",
+     "longitude": 117.804444,
+     "latitude": 30.482222
+    }
+   ],
+   "distanceMetres": 726.7,
+   "likelyCause": "area feature; representative points differ"
+  },
+  {
+   "name": "古拜经台",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "古拜经台",
+     "longitude": 117.81479963522668,
+     "latitude": 30.46720018034265,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "overture:7d107c04-22b9-40cf-b247-d95fefef944a",
+     "name": "古拜經台",
+     "longitude": 117.80822886014012,
+     "latitude": 30.466766760394524
+    }
+   ],
+   "distanceMetres": 631.6,
+   "likelyCause": "geodata point is a legacy estimate (no published coordinate)"
+  },
+  {
+   "name": "百岁宫",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "百岁宫",
+     "longitude": 117.8039489,
+     "latitude": 30.4835292,
+     "quality": "mapped"
+    },
+    {
+     "source": "osm:way/610262587",
+     "name": "百岁宫",
+     "longitude": 117.8098665,
+     "latitude": 30.4824367
+    }
+   ],
+   "distanceMetres": 579.9
+  },
+  {
+   "name": "九华镇",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "九华镇",
+     "longitude": 117.796,
+     "latitude": 30.4808,
+     "quality": "mapped"
+    },
+    {
+     "source": "geonames:1805187",
+     "name": "Jiuhuajie (九华街)",
+     "longitude": 117.8,
+     "latitude": 30.48333
+    }
+   ],
+   "distanceMetres": 475.5,
+   "likelyCause": "coarse source precision"
+  },
+  {
+   "name": "小天台",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "小天台",
+     "longitude": 117.7873279,
+     "latitude": 30.471187,
+     "quality": "mapped"
+    },
+    {
+     "source": "osm:node/8629905203",
+     "name": "小天台",
+     "longitude": 117.7912098,
+     "latitude": 30.4735461
+    }
+   ],
+   "distanceMetres": 455.2
+  },
+  {
+   "name": "闵园",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "闵园",
+     "longitude": 117.8066379,
+     "latitude": 30.4708136,
+     "quality": "mapped"
+    },
+    {
+     "source": "geonames:10799838",
+     "name": "闵园村",
+     "longitude": 117.80376,
+     "latitude": 30.47331
+    }
+   ],
+   "distanceMetres": 391.3
+  },
+  {
+   "name": "天台索道站",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "天台索道站",
+     "longitude": 117.80437962480458,
+     "latitude": 30.46764021641118,
+     "quality": "legacy_osm"
+    },
+    {
+     "source": "overture:538b6a9f-4b98-4dcb-abf0-7978b39f5ec5",
+     "name": "天台索道。九華山",
+     "longitude": 117.80487114575,
+     "latitude": 30.470309187687
+    }
+   ],
+   "distanceMetres": 300.5
+  },
+  {
+   "name": "九华山(山体)",
+   "sources": [
+    {
+     "source": "overture:cd9c334b-8410-4c6f-b032-0629e14a14c0",
+     "name": "九华山   Mount Jiuhua",
+     "longitude": 117.79755431928,
+     "latitude": 30.484953973216,
+     "quality": null
+    },
+    {
+     "source": "overture:caa218ed-9a3a-412c-8934-a981d5c5ef00",
+     "name": "Jiuhuashan, Anhui Province",
+     "longitude": 117.8,
+     "latitude": 30.4833
+    }
+   ],
+   "distanceMetres": 297.9,
+   "likelyCause": "area feature; representative points differ"
+  },
+  {
+   "name": "百岁宫",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "百岁宫",
+     "longitude": 117.8039489,
+     "latitude": 30.4835292,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:1496cb5b-4518-4e0c-b6ac-443eb894eca7",
+     "name": "百歲宮",
+     "longitude": 117.80405733,
+     "latitude": 30.48147952
+    }
+   ],
+   "distanceMetres": 228.2
+  },
+  {
+   "name": "九华镇",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "九华镇",
+     "longitude": 117.796,
+     "latitude": 30.4808,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q10878705",
+     "name": "九华镇",
+     "longitude": 117.79741,
+     "latitude": 30.48019
+    }
+   ],
+   "distanceMetres": 151.2
+  },
+  {
+   "name": "上禅堂",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "上禅堂",
+     "longitude": 117.79370010422095,
+     "latitude": 30.479599639314696,
+     "quality": "legacy_estimate"
+    },
+    {
+     "source": "overture:77651ecd-6674-4e46-8d1a-0ef6053ef1b9",
+     "name": "九華山上襌堂",
+     "longitude": 117.79405212402,
+     "latitude": 30.478555679321
+    }
+   ],
+   "distanceMetres": 120.9,
+   "likelyCause": "geodata point is a legacy estimate (no published coordinate)"
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:d7d6f9ce-0b9c-4d84-aab4-523f2ab0086c",
+     "name": "九华山 祈园禅寺",
+     "longitude": 117.79929768559,
+     "latitude": 30.482531295911
+    }
+   ],
+   "distanceMetres": 100.1
+  },
+  {
+   "name": "天台",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "天台",
+     "longitude": 117.8197497,
+     "latitude": 30.4678033,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:1ed35c26-4993-4755-87f0-fbbd6d211945",
+     "name": "九華山天台",
+     "longitude": 117.81972599171,
+     "latitude": 30.46704035953
+    }
+   ],
+   "distanceMetres": 84.9
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q16620188",
+     "name": "Zhiyuan si",
+     "longitude": 117.799,
+     "latitude": 30.4833
+    }
+   ],
+   "distanceMetres": 76.4,
+   "likelyCause": "coarse source precision"
+  },
+  {
+   "name": "肉身宝殿",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "肉身宝殿",
+     "longitude": 117.7932523,
+     "latitude": 30.4786814,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:6969a4b6-9c4d-4e40-bcbe-f29846300221",
+     "name": "肉身殿",
+     "longitude": 117.79275844000001,
+     "latitude": 30.479152890000005
+    }
+   ],
+   "distanceMetres": 70.6
+  },
+  {
+   "name": "九华山聚龙大酒店",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "九华山聚龙大酒店",
+     "longitude": 117.79860842,
+     "latitude": 30.48296172,
+     "quality": "converted_listing"
+    },
+    {
+     "source": "overture:f278fb4b-7301-4e9c-b1e2-d3b9302dbf03",
+     "name": "聚龙宾馆",
+     "longitude": 117.79791676162203,
+     "latitude": 30.482797400374103
+    }
+   ],
+   "distanceMetres": 68.8
+  },
+  {
+   "name": "肉身宝殿",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "肉身宝殿",
+     "longitude": 117.7932523,
+     "latitude": 30.4786814,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q17163601",
+     "name": "肉身寶殿",
+     "longitude": 117.792985,
+     "latitude": 30.479233
+    }
+   ],
+   "distanceMetres": 66.5
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:318f151a-7d43-4a94-add1-8c3d030a9a65",
+     "name": "祇園禪寺",
+     "longitude": 117.79952831019926,
+     "latitude": 30.482856653019486
+    }
+   ],
+   "distanceMetres": 57.8
+  },
+  {
+   "name": "九华山聚龙大酒店",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "九华山聚龙大酒店",
+     "longitude": 117.79860842,
+     "latitude": 30.48296172,
+     "quality": "converted_listing"
+    },
+    {
+     "source": "overture:0862af2c-bd9a-44d6-94fa-1253e2ed87d6",
+     "name": "九華山聚龍大酒店",
+     "longitude": 117.79810425732573,
+     "latitude": 30.48282563212338
+    }
+   ],
+   "distanceMetres": 50.6
+  },
+  {
+   "name": "肉身宝殿",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "肉身宝殿",
+     "longitude": 117.7932523,
+     "latitude": 30.4786814,
+     "quality": "mapped"
+    },
+    {
+     "source": "overture:b348ec73-6dfa-4636-8058-0a6282fe5643",
+     "name": "九華山 護國月身寶塔",
+     "longitude": 117.79302106350882,
+     "latitude": 30.479057129994377
+    }
+   ],
+   "distanceMetres": 47.3
+  },
+  {
+   "name": "祇园寺",
+   "sources": [
+    {
+     "source": "geodata.json places",
+     "name": "祇园寺",
+     "longitude": 117.7997972,
+     "latitude": 30.483322,
+     "quality": "mapped"
+    },
+    {
+     "source": "wikidata:Q16078843",
+     "name": "祗园寺",
+     "longitude": 117.799431,
+     "latitude": 30.483039
+    }
+   ],
+   "distanceMetres": 47.1
+  }
+ ],
+ "notes": [
+  "OSM change check vs research/osm-current.json (osm_base 2026-09-26T14:26:01Z): the fresh result (osm_base 2026-09-26T16:22:01Z) has the same 130 tag-matching elements; 0 new, 0 deleted, 0 tag changes, 0 node moves, 0 way node-list changes. Newest edit among them is 2026-09-20T14:10:18Z (relation 12324878 杜村镇), i.e. before the earlier dump. No element in the bbox carries addr:*; no shop/office/historic/tourism=attraction features; highway=bus_stop only 1 (unnamed).",
+  "OSM named elements: 82; unnamed matching elements not emitted (48): {\"amenity=place_of_worship\": 24, \"aerialway=station\": 5, \"tourism=viewpoint\": 2, \"place=square\": 6, \"leisure=pitch\": 2, \"amenity=parking\": 7, \"amenity=fuel\": 1, \"highway=bus_stop\": 1}.",
+  "Dropped as outside bbox (representative point outside although geometry intersects): 7 -> osm:way/479589939 莲花大道 (center 117.79545,30.51475; highway_primary); osm:relation/8004055 九华河流域 (center 117.71677,30.60640; name,type); osm:relation/10676329 安徽228省道 横九路 (center 117.62983,30.69130; from,name,network,ref,ref:colour,route,to,type); osm:relation/11320835 九华山 (center 117.67017,30.45303; wood); osm:relation/12324878 杜村镇 (center 117.73610,30.51101; admin_boundary_level_8); osm:relation/12746780 陵阳镇 (center 117.86469,30.41581; admin_boundary_level_8); osm:relation/12746781 朱备镇 (center 117.86903,30.53641; admin_boundary_level_8)",
+  "Overture places identical to the 2026-09-26 fallback download (release 2026-09-23.1 is still the latest the CLI resolves). The STAC-indexed download reports no data for this bbox; --no-stac works.",
+  "Main finding: many Wikipedia/Wikidata temple coordinates for 九华山 (and the Overture/Meta records that copy them) are Baidu BD-09 values mislabelled as WGS84. Flagged with suspectedCrs=BD-09 where converting them lands within 70 m of an OSM/mapped reference: overture:7eda5edf-77db-4307-85d6-71d19df17aa0 化城寺 (1173 m raw -> 25 m after BD->WGS vs geodata 化城寺); overture:04e63f2c-93f3-4c2b-8433-78055f812072 甘露寺 (1201 m raw -> 32 m after BD->WGS vs geodata 甘露寺); wikidata:Q111405499 Julong Hotel (1196 m raw -> 0 m after BD->WGS vs geodata 九华山聚龙大酒店); wikidata:Q10868196 上禅堂 (1197 m raw -> 24 m after BD->WGS vs Overture overture:77651ecd-6674-4e46-8d1a-0ef6053ef1b9); wikidata:Q11085335 旃檀林 (1176 m raw -> 38 m after BD->WGS vs geodata 旃檀禅林); wikidata:Q15951271 甘露寺 (九华山) (1201 m raw -> 32 m after BD->WGS vs geodata 甘露寺); enwiki:Huacheng Temple 化城寺 (1173 m raw -> 25 m after BD->WGS vs geodata 化城寺); enwiki:Baisui Palace 百岁宫 (1167 m raw -> 49 m after BD->WGS vs OSM osm:way/1544544288).",
+  "Wikidata items WITHOUT the \"imported from Wikipedia\" reference (Q10901768 化城寺, Q15942561 百岁宫, Q16078843 祗园寺, Q17163601 肉身寶殿, Q10878705 九华镇) are WGS84 and agree with OSM within ~70 m.",
+  "coordinateDisagreements: one item per (reference, other source) pair where the same named feature differs by >40 m; the reference is the geodata.json place when matched, else the OSM record. Linear/area features (roads, rivers, admin/protected-area polygons, relations) are excluded from comparison. Clusters are keyed by sameFeatureKey on each entry.",
+  "Wikipedia article coordinates that equal Wikidata P625 (within 30 m) are merged as sources on the Wikidata entry; differing ones are separate entries (enwiki:/jawiki: ids).",
+  "Commons geotagged photos (152) were inspected but not used: their coordinates are camera positions.",
+  "CRS: all open datasets here publish WGS84 (Overture, OSM, Wikidata, GeoNames). rawCoordinate.crs records the declared CRS; suspected BD-09 values are flagged separately and not silently converted."
+ ]
+}

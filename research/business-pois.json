@@ -1,0 +1,439 @@
+{
+  "retrievedAt": "2026-09-26",
+  "scope": "Public Ctrip pages discovered for Jiuhuashan core district. Partial sample; not a census.",
+  "coordinateWarning": "Raw positions use Ctrip mapType bd=BD-09. Do not place on WGS84/OSM directly; transform first and retain uncertainty.",
+  "entries": [
+    {
+      "id": "ctrip:1391967",
+      "name": "九华山居之林民宿(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/1391967.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区凤形新村19号",
+      "rawCoordinate": {
+        "longitude": 117.803473,
+        "latitude": 30.488953,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:2306999",
+      "name": "九华山隐山云居民宿",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/2306999.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区凤形新村1号",
+      "rawCoordinate": {
+        "longitude": 117.805875,
+        "latitude": 30.488782,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:44331537",
+      "name": "九华山茂居酒店(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/44331537.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇凤形新村59号",
+      "rawCoordinate": {
+        "longitude": 117.80497,
+        "latitude": 30.487602,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:106278876",
+      "name": "九华山巷里民宿(化城寺店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/106278876.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇化城路67号",
+      "rawCoordinate": {
+        "longitude": 117.80857,
+        "latitude": 30.484106,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:917368",
+      "name": "九华山梵涧小筑民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/917368.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区凤形新村45号",
+      "rawCoordinate": {
+        "longitude": 117.803392,
+        "latitude": 30.488415,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:54458989",
+      "name": "九华山云栖澜山民宿(九华山上化城寺店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/54458989.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区芙蓉路28-5号",
+      "rawCoordinate": {
+        "longitude": 117.810828,
+        "latitude": 30.482758,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:116908487",
+      "name": "九华山空空之外·山野民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/116908487.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇灯塔新村154号",
+      "rawCoordinate": {
+        "longitude": 117.807845,
+        "latitude": 30.489707,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:127255094",
+      "name": "沉香山色民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/127255094.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳芙蓉路九华镇中心小学向东50米",
+      "rawCoordinate": {
+        "longitude": 117.799761,
+        "latitude": 30.48816,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:133189823",
+      "name": "九华山半舍归山民宿(化城寺店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/133189823.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华镇化城路75号",
+      "rawCoordinate": {
+        "longitude": 117.808565,
+        "latitude": 30.484699,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:19588028",
+      "name": "九华山喜舍(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/19588028.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区白马新村130号",
+      "rawCoordinate": {
+        "longitude": 117.803918,
+        "latitude": 30.485134,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:104354966",
+      "name": "九华山如山民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/104354966.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华镇灯塔新村161-1号",
+      "rawCoordinate": {
+        "longitude": 117.806263,
+        "latitude": 30.487099,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:6788424",
+      "name": "九华山九华精品民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/6788424.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华街白马新村196号",
+      "rawCoordinate": {
+        "longitude": 117.805972,
+        "latitude": 30.484038,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:68072292",
+      "name": "花筑·常品山居民宿(九华山上肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/68072292.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇白马新村180号",
+      "rawCoordinate": {
+        "longitude": 117.803775,
+        "latitude": 30.484998,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:67684713",
+      "name": "九华山久里·云栖民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/67684713.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇灯塔新村182号",
+      "rawCoordinate": {
+        "longitude": 117.805942,
+        "latitude": 30.489102,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:104471916",
+      "name": "九华山集梦山居民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/104471916.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区凤行新村九华镇小学东侧约200米",
+      "rawCoordinate": {
+        "longitude": 117.800011,
+        "latitude": 30.48836,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:107206791",
+      "name": "九华山观山云居民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/107206791.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇芙蓉路9号",
+      "rawCoordinate": {
+        "longitude": 117.811503,
+        "latitude": 30.484956,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:1010748",
+      "name": "九华山圣苑山庄(检票口祗园寺店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/1010748.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华镇灯塔新村55号",
+      "rawCoordinate": {
+        "longitude": 117.809059,
+        "latitude": 30.486637,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:831729",
+      "name": "九华山心灵驿栈精品民宿(九华街店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/831729.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华镇灯塔新村164号",
+      "rawCoordinate": {
+        "longitude": 117.807979,
+        "latitude": 30.487956,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:117864675",
+      "name": "九华山风景区缘起居民宿",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/117864675.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区上闵园11号",
+      "rawCoordinate": {
+        "longitude": 117.80808,
+        "latitude": 30.46594,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:436601",
+      "name": "九华山东崖宾馆",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/436601.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区化城路8号检票口内200米",
+      "rawCoordinate": {
+        "longitude": 117.810329,
+        "latitude": 30.484812,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:437569",
+      "name": "九华山聚龙大酒店",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/437569.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区",
+      "rawCoordinate": {
+        "longitude": 117.810455,
+        "latitude": 30.486352,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:133287834",
+      "name": "九华山肆简寒舍民宿(百岁宫店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/133287834.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳灯塔新村38号3楼",
+      "rawCoordinate": {
+        "longitude": 117.80775,
+        "latitude": 30.486146,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:132002762",
+      "name": "花筑·九华山归野慢山礼佛美宿(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/132002762.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区凤形新村48号",
+      "rawCoordinate": {
+        "longitude": 117.803517,
+        "latitude": 30.488824,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:68551056",
+      "name": "九华山九舍自在庭院民宿(九华山上肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/68551056.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇白马新村176号",
+      "rawCoordinate": {
+        "longitude": 117.803787,
+        "latitude": 30.483699,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:33594046",
+      "name": "九华山缘客临山庄(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/33594046.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区九华镇凤形新村15号",
+      "rawCoordinate": {
+        "longitude": 117.804651,
+        "latitude": 30.488908,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:99939705",
+      "name": "九华山小张家文艺民宿(九华山上店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/99939705.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华山风景区芙蓉路10号",
+      "rawCoordinate": {
+        "longitude": 117.811867,
+        "latitude": 30.484881,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    },
+    {
+      "id": "ctrip:108713573",
+      "name": "九华山简禾祇苑(肉身宝殿店)",
+      "category": "lodging",
+      "source": "https://hotels.ctrip.com/hotels/108713573.html",
+      "retrievedAt": "2026-09-26",
+      "status": "public_listing_not_live_operation_verified",
+      "address": "安徽青阳九华镇凤形新村42号",
+      "rawCoordinate": {
+        "longitude": 117.803222,
+        "latitude": 30.488682,
+        "mapType": "bd",
+        "crs": "BD-09"
+      },
+      "coordinateStatus": "listed_point_not_building_survey"
+    }
+  ]
+}

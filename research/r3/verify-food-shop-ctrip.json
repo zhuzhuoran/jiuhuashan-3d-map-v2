@@ -1,0 +1,164 @@
+{
+ "key": "verify-food-shop-ctrip",
+ "target": "九华山三维地图-实景增强版/research/r3/food-shop-ctrip.json",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "checkedAll": true,
+ "checkedCounts": {
+  "entries": 93,
+  "restaurants": 86,
+  "shops": 7,
+  "unlocated": 0,
+  "platformReportedTotal": 630
+ },
+ "schema": "Top-level keys all present (key, retrievedAt, method, sourcesTried[13], blockedSources[1], platformReportedTotal=630, entries[93], unlocated[0], notes[13]). Every entry has all ENTRY fields, a valid category and confidence, >=1 http(s) source URL, and a rawCoordinate with crs (all 93 BD-09). No schema issues. Cosmetic: 17 entries list the same source URL twice.",
+ "computeMismatches": [],
+ "computeCheck": "All 93 entries recomputed with scripts/lib/package (bd09togcj02 -> gcj02towgs84) and the task formula: max WGS84 difference 0.007 m, max local x/z difference 0.062 m, insideBbox correct for all 93; no entry within ~50 m of a bbox edge. Raw-data completeness also re-checked from tmp-food-shop-ctrip: 547/547 restaurant details carry baiduCoord, gaodeCoord == bd09togcj02(baiduCoord) on all 547, exactly 86 fall inside the bounds and all 86 are kept; 83 shopping POIs, 7 inside, all 7 kept; nothing inside was dropped. Nearest dropped point: 九华山食悦山房餐厅 153770146, 94 m north of the bounds.",
+ "duplicates": [
+  {
+   "type": "within-file",
+   "result": "none",
+   "detail": "No repeated platform id and no same/near-same name within 30 m (also none with name similarity >=0.8 within 300 m)."
+  },
+  {
+   "type": "co-located-distinct-businesses",
+   "result": "not duplicates, informational",
+   "detail": "Points <3 m apart with different names: 九鼎人家饭店/随忆私房菜 0.4 m (same address 白马新村197号, noted in file); 华兴土菜馆/瑞幸咖啡(九华山风景区店) 0.2 m, 聚贤阁饭店(九华街店) 2.6-2.8 m, 诚实土菜馆 2.9 m (电影院市场 cluster); 三九拉面馆/提拉米酥·咖啡·甜品 1.7 m; 许小姐de·私房菜/绿滋肴 0.8 m. Renderer should offset stacked markers."
+  },
+  {
+   "type": "geodata-near-not-marked",
+   "ids": [
+    "ctrip-restaurant:145099746",
+    "ctrip-restaurant:136601266",
+    "ctrip-restaurant:154659080"
+   ],
+   "detail": "Hotel dining outlets with matchesExisting=null although they sit on existing geodata lodging markers: 集梦私房菜 0.0 m from 九华山集梦山居民宿(九华山上店); 如山mini餐厅 1.9 m from 九华山如山民宿(九华山上店); 茂居餐厅 54.9 m from 九华山茂居酒店(肉身宝殿店). The relation is written in each entry's notes but not in a machine-readable field, so a naive merge will add a second marker at the same spot."
+  },
+  {
+   "type": "geodata-near-possible-conflict",
+   "ids": [
+    "ctrip-shop:143744507"
+   ],
+   "detail": "大厦庵 (temple listed under Ctrip shopping, medium) is 18.9 m from the geodata 化城寺 marker, i.e. inside 化城寺's grounds; no independent position for 大厦庵 was found in OSM/Overture/geodata. Treat as unconfirmed before rendering as a separate temple."
+  },
+  {
+   "type": "geodata-food-coverage",
+   "result": "ok",
+   "detail": "All 11 geodata food places are matched: 9 Ctrip restaurants by id at 0.0 m, 肯德基 (Overture) 9.2 m, 钟楼宾馆 (OSM node 5211941738) 6.7 m. restaurant-pois.json has 9 entries (not 36), all 9 present and marked. business-pois.json is 27 lodging entries only; no food overlap. OSM/Overture near-name checks found no other unmarked duplicates."
+  }
+ ],
+ "samples": [
+  {
+   "id": "ctrip-restaurant:127688671",
+   "verdict": "confirmed",
+   "detail": "九华山芙蓉食府: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127688671.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:16645472",
+   "verdict": "confirmed",
+   "detail": "华兴土菜馆: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16645472.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0.01 m."
+  },
+  {
+   "id": "ctrip-restaurant:27167337",
+   "verdict": "confirmed",
+   "detail": "美兰农家土菜馆: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/27167337.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0.01 m."
+  },
+  {
+   "id": "ctrip-restaurant:43226643",
+   "verdict": "confirmed",
+   "detail": "九华山妙有小巢民宿(肉身宝殿店)·中餐厅: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43226643.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:153634109",
+   "verdict": "confirmed",
+   "detail": "肯德基(九华山九华街店): re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153634109.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:139034376",
+   "verdict": "confirmed",
+   "detail": "九华山九茗幽圃民宿(肉身宝殿店)·徽菜馆（九华山店）: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/139034376.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0.01 m."
+  },
+  {
+   "id": "ctrip-restaurant:127652039",
+   "verdict": "confirmed",
+   "detail": "老爷顶素食麻花: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127652039.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0.01 m."
+  },
+  {
+   "id": "ctrip-restaurant:154572528",
+   "verdict": "confirmed",
+   "detail": "九华山休闲农庄: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154572528.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:28586433",
+   "verdict": "confirmed",
+   "detail": "芙蓉土菜馆(芙蓉路): re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/28586433.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:153894265",
+   "verdict": "confirmed",
+   "detail": "宜圆(九华山上店): re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153894265.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-restaurant:146154286",
+   "verdict": "confirmed",
+   "detail": "茶缘山庄: re-fetched https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/146154286.html (HTTP 200, __NEXT_DATA__ restaurantDetail). Name and address identical; baiduCoord identical to stored raw BD-09; gaodeCoord equals bd09togcj02(baiduCoord) within 0 m."
+  },
+  {
+   "id": "ctrip-shop:10567711",
+   "verdict": "confirmed",
+   "detail": "徽源特产批发: re-fetched POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch {districtId:182} (total 83, Ack Success) -> geoPoint labelled 'bd09' identical to stored raw; POST 11557/SearchPoiOverview {PoiId:10567711} -> name and address '安徽省池州市青阳县九华镇化城路59号' identical."
+  }
+ ],
+ "sampleMethod": "Every 8th entry (indices 0,8,...,88): 11 restaurants + 1 shop. 11 GETs to you.ctrip.com and 2 POSTs to m.ctrip.com, >=2 s apart, standard desktop UA, no captcha or block encountered.",
+ "crsCheck": {
+  "result": "BD-09 label correct; no systematic offset",
+  "landmarks": [
+   {
+    "entry": "钟楼美食城",
+    "id": "ctrip-restaurant:32488268",
+    "ref": "OSM node/5211941738 钟楼宾馆 (amenity=restaurant)",
+    "d_as_BD09_m": 6.7,
+    "d_if_GCJ02_m": 911,
+    "d_if_WGS84_m": 1196
+   },
+   {
+    "entry": "肯德基(九华山九华街店)",
+    "id": "ctrip-restaurant:153634109",
+    "ref": "Overture place \"KFC 肯德基\"",
+    "d_as_BD09_m": 9.2,
+    "d_if_GCJ02_m": 913,
+    "d_if_WGS84_m": 1204
+   },
+   {
+    "entry": "九华山聚龙大酒店·餐厅",
+    "id": "ctrip-restaurant:10560661",
+    "ref": "OSM node/5777196028 聚龙大酒店 (hotel; restaurant is inside the hotel)",
+    "d_as_BD09_m": 42.7,
+    "d_if_GCJ02_m": 947,
+    "d_if_WGS84_m": 1239
+   },
+   {
+    "entry": "东崖宾馆·自助餐厅",
+    "id": "ctrip-restaurant:30139033",
+    "ref": "Overture place \"东崖宾馆\" (restaurant is inside the hotel)",
+    "d_as_BD09_m": 45.9,
+    "d_if_GCJ02_m": 927,
+    "d_if_WGS84_m": 1232
+   }
+  ],
+  "detail": "Treating raw as BD-09 puts the points 6.7-45.9 m from independent OSM/Overture positions. Hotel restaurants vs hotel markers are 43-46 m, which fits a point inside the hotel grounds. Mislabelling the raw coordinate as GCJ-02 would add a consistent 911-947 m offset, and as WGS84 1196-1239 m. The 12 re-fetched Ctrip records also publish gaodeCoord, which equals bd09togcj02(baiduCoord) to <=0.01 m."
+ },
+ "errorRate": 0.0,
+ "errorRateBasis": "0 of 12 samples mismatched, 0 of 93 compute mismatches.",
+ "verdict": "usable",
+ "requiredFixes": [],
+ "recommendedFixes": [
+  "Add a machine-readable link (e.g. matchesExisting or relatedExisting) from 集梦私房菜 (145099746), 如山mini餐厅 (136601266) and 茂居餐厅 (154659080) to their geodata lodging so the merge does not stack a second marker on the same premises.",
+  "Keep the 4 low-confidence entries out of default rendering or show them as flagged: 钟楼美食城 (address points to 常州恐龙园), 宁家饭店餐饮 (address only '龙池路'), 绿滋肴 (address 九华新街 contradicts point), 九华街 (area POI, not a shop). Also treat 大厦庵 (19 m inside 化城寺) and 太白书堂 as sights/temples to be cross-checked, not shops.",
+  "Remove duplicated source URLs in 17 entries (cosmetic)."
+ ],
+ "notes": [
+  "Verification requests: you.ctrip.com 11, m.ctrip.com 2. No captcha, 403 or verification page.",
+  "Scratch: research/r3/tmp-verify-food-shop-ctrip/ keeps the scripts (recompute.js, refilter.js, dedupe.py, compare.js), samples_raw.jsonl (extracted fields only), trimmed shop API responses and compare_out.json. Fetched HTML pages were deleted after extraction."
+ ]
+}

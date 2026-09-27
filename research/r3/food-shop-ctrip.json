@@ -1,0 +1,3361 @@
+{
+ "key": "food-shop-ctrip",
+ "retrievedAt": "2026-09-27",
+ "method": "Ctrip public endpoints used by its own pages. Restaurants: POST m.ctrip.com/restapi/soa2/35894/listRestaurant {districtId:182} paginated 20 per call, done twice (default sort, then sort=4) because the default ranking is unstable at the top (first pass 531 unique of 547; union 547). Each of the 547 was then read for its published coordinate: 450 via POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId}, 97 via the public detail page you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/{poiId}.html (__NEXT_DATA__ initialState.restaurantDetail.baiduCoord), split across hosts to stay under ~600 requests per host. Shopping: the you.ctrip.com shoppinglist page no longer carries destination data, so the list came from the 购物 tab of gs.ctrip.com/html5/you/place/182.html and its backend POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch {districtId:182} (83 POIs, bd09 geoPoint each), with addresses from POST m.ctrip.com/restapi/soa2/11557/SearchPoiOverview. Raw BD-09 was converted with the project's library (bd09togcj02 then gcj02towgs84), filtered to the WGS84 model bounds, and local x/z were computed from the task formula. Checked for duplicates against site/data/geodata.json, research/restaurant-pois.json, research/business-pois.json, research/osm-current.json and research/overture-places-fallback.geojson. At least 1.25 s between requests to the same host.",
+ "sourcesTried": [
+  {
+   "name": "Ctrip restaurant list page",
+   "url": "https://you.ctrip.com/restaurantlist/jiuhuamountain182.html",
+   "result": "HTTP 200. __NEXT_DATA__ listPageData.total=547, 15 per page, no coordinates. Server-side paging via -pN URL param; the page JS shows the backend is 35894/listRestaurant."
+  },
+  {
+   "name": "Ctrip listRestaurant API",
+   "url": "https://m.ctrip.com/restapi/soa2/35894/listRestaurant",
+   "result": "HTTP 200 Ack Success. Max 20 per call. 28 calls default sort (547 rows, 531 unique) and 28 calls sort=4 (547 unique); union 547 = platform total."
+  },
+  {
+   "name": "Ctrip getRestaurantDetail API",
+   "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail",
+   "result": "HTTP 200 Ack Success for all 450 poiIds requested (plus 1 test); every record has baiduCoord and gaodeCoord."
+  },
+  {
+   "name": "Ctrip restaurant detail pages",
+   "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/{poiId}.html",
+   "result": "HTTP 200 for all 97 pages requested (plus 2 checks); __NEXT_DATA__ restaurantDetail has baiduCoord/gaodeCoord/googleCoord. The URL id is the poiId."
+  },
+  {
+   "name": "Ctrip listRestaurant around-POI mode",
+   "url": "https://m.ctrip.com/restapi/soa2/35894/listRestaurant (aroundRestaurantPoiId=127688671)",
+   "result": "5 calls; total 86 nearby restaurants, all already in the district-182 list, so no extra restaurants from other districts were found near the core."
+  },
+  {
+   "name": "Ctrip shopping list page",
+   "url": "https://you.ctrip.com/shoppinglist/jiuhuamountain182.html",
+   "result": "HTTP 200, but it now serves the xtaro-gshop '全球购·换汇' shell (QR-code image only) with no destination shop data. Not usable."
+  },
+  {
+   "name": "Ctrip destination map page",
+   "url": "https://you.ctrip.com/map/JiuhuaMountain182.html",
+   "result": "Redirected to verify.ctrip.com captcha page. Stopped using it (1 request)."
+  },
+  {
+   "name": "Ctrip mobile destination page",
+   "url": "https://gs.ctrip.com/html5/you/place/182.html",
+   "result": "HTTP 200. Its 购物 tab lists 5 shops (businessIds 1356600, 1356594, 1915346, 70083315, 3545748) and links to m.ctrip.com/webapp/you/shops/182-dist-1.html."
+  },
+  {
+   "name": "Ctrip mobile shop list",
+   "url": "https://gs.ctrip.com/html5/you/shops/182-dist-1.html",
+   "result": "HTTP 404."
+  },
+  {
+   "name": "Ctrip mobile shop page",
+   "url": "https://gs.ctrip.com/html5/you/shops/182/1356600.html",
+   "result": "HTTP 200 client-rendered shell; data comes from 11557/SearchPoiOverview (no coordinate in Scene 'basic')."
+  },
+  {
+   "name": "Ctrip shoppingPoiSearch API (district 182)",
+   "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch",
+   "result": "2 calls, pageSize 50; total 83 POIs, each with geoPoint coordinate 'bd09'. Includes '周边商户' from 池州/石台/东至/铜陵. 7 are in Ctrip zone '九华山上'; all 7 are inside the bounds."
+  },
+  {
+   "name": "Ctrip shoppingPoiSearch API (district 2613 青阳)",
+   "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch",
+   "result": "1 call sorted by distance; total 732. Its 九华山上 items are the same 7 as district 182; the geoPoint parameter did not change the distance origin (青阳 town centre)."
+  },
+  {
+   "name": "Ctrip SearchPoiOverview API",
+   "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview",
+   "result": "8 calls. Address and tags returned for 6 of 7 inside-bounds shopping POIs; empty record for 九华街-小卖部 (by poiId and by businessId). No coordinates."
+  }
+ ],
+ "blockedSources": [
+  "https://you.ctrip.com/map/JiuhuaMountain182.html (redirect to verify.ctrip.com captcha; not retried)"
+ ],
+ "platformReportedTotal": 630,
+ "entries": [
+  {
+   "id": "ctrip-restaurant:127688671",
+   "name": "九华山芙蓉食府",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区九华镇白马新村66号",
+   "rawCoordinate": {
+    "longitude": 117.805038,
+    "latitude": 30.485643,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7931569,
+    "latitude": 30.4823339
+   },
+   "local": {
+    "x": -1760.0,
+    "z": -37.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127688671.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:127688671}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "九华山芙蓉食府 (ctrip-restaurant:127688671)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:10560661",
+   "name": "九华山聚龙大酒店·餐厅",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "池州市九华山风景区化城路2号(景区检票口旁边)",
+   "rawCoordinate": {
+    "longitude": 117.81059,
+    "latitude": 30.486462,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7987442,
+    "latitude": 30.4830695
+   },
+   "local": {
+    "x": -1223.9,
+    "z": -118.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/10560661.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:10560661}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "九华山聚龙大酒店·餐厅 (ctrip-restaurant:10560661)",
+   "notes": "Dining outlet of existing lodging \"九华山聚龙大酒店\" (18 m from its marker); separate Ctrip restaurant listing."
+  },
+  {
+   "id": "ctrip-restaurant:24781067",
+   "name": "上海饭店(芙蓉路店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山财神殿东涯宾馆马路向前走月亮湾市场2层(大悲楼中间)",
+   "rawCoordinate": {
+    "longitude": 117.809823,
+    "latitude": 30.483433,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7979753,
+    "latitude": 30.4800543
+   },
+   "local": {
+    "x": -1297.7,
+    "z": 215.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24781067.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:24781067}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "上海饭店(芙蓉路店) (ctrip-restaurant:24781067)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:28591604",
+   "name": "曾福兴",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "化城路11号（东崖宾馆旁边）",
+   "rawCoordinate": {
+    "longitude": 117.8098841,
+    "latitude": 30.4838539,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7980364,
+    "latitude": 30.480474
+   },
+   "local": {
+    "x": -1291.8,
+    "z": 169.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/28591604.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:28591604}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "曾福兴 (ctrip-restaurant:28591604)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:30139033",
+   "name": "东崖宾馆·自助餐厅",
+   "category": "food",
+   "subcategory": "自助餐",
+   "address": "九华镇化城路8号(九华山景区内)",
+   "rawCoordinate": {
+    "longitude": 117.810389,
+    "latitude": 30.484618,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7985439,
+    "latitude": 30.4812297
+   },
+   "local": {
+    "x": -1243.1,
+    "z": 85.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/30139033.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:30139033}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "东崖宾馆·自助餐厅 (ctrip-restaurant:30139033)",
+   "notes": "Dining outlet of existing lodging \"九华山东崖宾馆\" (22 m from its marker); separate Ctrip restaurant listing."
+  },
+  {
+   "id": "ctrip-restaurant:57130204",
+   "name": "许小姐de·私房菜特色徽菜(九华山店)",
+   "category": "food",
+   "subcategory": "创意菜",
+   "address": "九华山风景区山上芙蓉路一念养生会所斜对面",
+   "rawCoordinate": {
+    "longitude": 117.8062978,
+    "latitude": 30.4842042,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7944262,
+    "latitude": 30.4808782
+   },
+   "local": {
+    "x": -1638.2,
+    "z": 124.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/57130204.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:57130204}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:95837701",
+   "name": "岸香·璞隐居",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华街芙蓉路九华山风景区内(西侧)",
+   "rawCoordinate": {
+    "longitude": 117.8060119,
+    "latitude": 30.4887944,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7941334,
+    "latitude": 30.48547
+   },
+   "local": {
+    "x": -1666.3,
+    "z": -384.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/95837701.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:95837701}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:78906719",
+   "name": "九华山润泽山庄·叶子徽菜馆",
+   "category": "food",
+   "subcategory": "徽菜/农家菜",
+   "address": "九华山风景区芙蓉路灯塔新村184号",
+   "rawCoordinate": {
+    "longitude": 117.805853,
+    "latitude": 30.488723,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7939736,
+    "latitude": 30.4854009
+   },
+   "local": {
+    "x": -1681.7,
+    "z": -377.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78906719.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:78906719}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:16645472",
+   "name": "华兴土菜馆",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区电影院市场二楼",
+   "rawCoordinate": {
+    "longitude": 117.806538,
+    "latitude": 30.483895,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7946682,
+    "latitude": 30.4805657
+   },
+   "local": {
+    "x": -1615.0,
+    "z": 159.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16645472.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:16645472}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:24397593",
+   "name": "胜品饭店",
+   "category": "food",
+   "subcategory": "徽菜/农家菜",
+   "address": "芙蓉路化城寺向西120米路西电影院市场",
+   "rawCoordinate": {
+    "longitude": 117.806635,
+    "latitude": 30.483847,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7947659,
+    "latitude": 30.4805164
+   },
+   "local": {
+    "x": -1605.6,
+    "z": 164.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24397593.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:24397593}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "胜品饭店 (ctrip-restaurant:24397593)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:29952607",
+   "name": "聚贤阁饭店(九华街店)",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "电影院市场2层金凤凰宾馆斜对面",
+   "rawCoordinate": {
+    "longitude": 117.806558,
+    "latitude": 30.483877,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7946884,
+    "latitude": 30.4805475
+   },
+   "local": {
+    "x": -1613.1,
+    "z": 161.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/29952607.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:29952607}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:130788383",
+   "name": "菩提缘素食餐厅",
+   "category": "food",
+   "subcategory": "素食",
+   "address": "芙蓉路白马新村88号",
+   "rawCoordinate": {
+    "longitude": 117.804681,
+    "latitude": 30.485692,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7927977,
+    "latitude": 30.4823877
+   },
+   "local": {
+    "x": -1794.5,
+    "z": -43.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/130788383.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:130788383}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:16728910",
+   "name": "灵山土菜馆",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区九华街化城寺广场(化城寺_东崖宾馆旁)",
+   "rawCoordinate": {
+    "longitude": 117.8089216,
+    "latitude": 30.4840253,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7970672,
+    "latitude": 30.4806603
+   },
+   "local": {
+    "x": -1384.8,
+    "z": 148.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16728910.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:16728910}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:20474608",
+   "name": "和缘土菜馆",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华街肉身宝殿南门上台阶电影院市场2层",
+   "rawCoordinate": {
+    "longitude": 117.8067476,
+    "latitude": 30.4835659,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7948795,
+    "latitude": 30.4802338
+   },
+   "local": {
+    "x": -1594.7,
+    "z": 195.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/20474608.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:20474608}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:24396854",
+   "name": "风俗村饭店",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区凤形新村99号",
+   "rawCoordinate": {
+    "longitude": 117.801202,
+    "latitude": 30.488049,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7892962,
+    "latitude": 30.4847869
+   },
+   "local": {
+    "x": -2130.5,
+    "z": -309.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24396854.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:24396854}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:24781191",
+   "name": "九华山太白酒家",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华山风景区芙蓉桥头（虎形山公交站）",
+   "rawCoordinate": {
+    "longitude": 117.809423,
+    "latitude": 30.486205,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7975696,
+    "latitude": 30.4828311
+   },
+   "local": {
+    "x": -1336.6,
+    "z": -92.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24781191.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:24781191}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:27167337",
+   "name": "美兰农家土菜馆",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华街月亮湾市场2层",
+   "rawCoordinate": {
+    "longitude": 117.8099543,
+    "latitude": 30.483341,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7981076,
+    "latitude": 30.4799603
+   },
+   "local": {
+    "x": -1285.0,
+    "z": 226.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/27167337.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:27167337}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:33595071",
+   "name": "祥云土菜馆",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "228省道灯塔新村160号",
+   "rawCoordinate": {
+    "longitude": 117.807335,
+    "latitude": 30.488397,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7954654,
+    "latitude": 30.4850536
+   },
+   "local": {
+    "x": -1538.5,
+    "z": -338.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/33595071.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:33595071}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:43225800",
+   "name": "九鼎人家饭店",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "芙蓉路九华山风景区九华镇白马新村197号",
+   "rawCoordinate": {
+    "longitude": 117.806432,
+    "latitude": 30.483967,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7945615,
+    "latitude": 30.4806392
+   },
+   "local": {
+    "x": -1625.3,
+    "z": 150.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43225800.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:43225800}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154119343",
+   "name": "枣子树素食餐厅(肉身宝殿店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "白马新村87号（肉身宝殿北门正对面）",
+   "rawCoordinate": {
+    "longitude": 117.804805,
+    "latitude": 30.485556,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7929226,
+    "latitude": 30.4822501
+   },
+   "local": {
+    "x": -1782.5,
+    "z": -27.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154119343.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154119343}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:127654965",
+   "name": "聚仙楼·特色徽菜·特色老鹅(陆鼎记分店)",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "228省道灯塔新村73号",
+   "rawCoordinate": {
+    "longitude": 117.808658,
+    "latitude": 30.487123,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7967984,
+    "latitude": 30.4837604
+   },
+   "local": {
+    "x": -1410.6,
+    "z": -195.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127654965.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:127654965}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:127681975",
+   "name": "桐城土菜馆",
+   "category": "food",
+   "subcategory": "其他中餐",
+   "address": "九华镇化城路48号（化城寺旁)",
+   "rawCoordinate": {
+    "longitude": 117.809084,
+    "latitude": 30.484137,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7972306,
+    "latitude": 30.4807694
+   },
+   "local": {
+    "x": -1369.2,
+    "z": 136.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127681975.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:127681975}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:32487947",
+   "name": "老三土菜",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华山风景区月亮湾市场二楼",
+   "rawCoordinate": {
+    "longitude": 117.810155,
+    "latitude": 30.483277,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7983098,
+    "latitude": 30.4798931
+   },
+   "local": {
+    "x": -1265.6,
+    "z": 233.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/32487947.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:32487947}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:61464231",
+   "name": "燕子居餐馆",
+   "category": "food",
+   "subcategory": "其他中餐",
+   "address": "安徽省池州市九华山风景区九华镇衹民村白云组",
+   "rawCoordinate": {
+    "longitude": 117.799112,
+    "latitude": 30.488068,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7871954,
+    "latitude": 30.4848282
+   },
+   "local": {
+    "x": -2332.0,
+    "z": -313.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/61464231.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:61464231}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Village address (衹民村白云组) west of 九华街."
+  },
+  {
+   "id": "ctrip-restaurant:43226643",
+   "name": "九华山妙有小巢民宿(肉身宝殿店)·中餐厅",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区九华镇白马新村4号（肉身宝殿南门台阶入口斜对面）",
+   "rawCoordinate": {
+    "longitude": 117.806838,
+    "latitude": 30.483947,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7949701,
+    "latitude": 30.4806133
+   },
+   "local": {
+    "x": -1586.0,
+    "z": 153.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43226643.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:43226643}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153702394",
+   "name": "囍德咖啡SEED COFFEE(九华山店)",
+   "category": "cafe",
+   "subcategory": "coffee/tea drinks (from name; no cuisine tag)",
+   "address": "九华山风景区九华镇电影院市场一楼十六、十七间",
+   "rawCoordinate": {
+    "longitude": 117.806537,
+    "latitude": 30.483961,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7946672,
+    "latitude": 30.4806317
+   },
+   "local": {
+    "x": -1615.1,
+    "z": 151.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153702394.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153702394}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154416044",
+   "name": "山味居",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区白马新村63号",
+   "rawCoordinate": {
+    "longitude": 117.8049879,
+    "latitude": 30.4856938,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7931065,
+    "latitude": 30.4823854
+   },
+   "local": {
+    "x": -1764.9,
+    "z": -42.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154416044.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154416044}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154445260",
+   "name": "好再来土菜",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "二一九省道九华山风景区九华街景区内",
+   "rawCoordinate": {
+    "longitude": 117.8102768,
+    "latitude": 30.4833177,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7984324,
+    "latitude": 30.4799319
+   },
+   "local": {
+    "x": -1253.8,
+    "z": 229.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154445260.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154445260}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154864753",
+   "name": "小屿私厨",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区白马新村31号",
+   "rawCoordinate": {
+    "longitude": 117.8058088,
+    "latitude": 30.4848423,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7939334,
+    "latitude": 30.4815229
+   },
+   "local": {
+    "x": -1685.5,
+    "z": 52.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154864753.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154864753}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:155083209",
+   "name": "九粮家宴(肉身宝殿店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "安徽省池州市青阳县九华镇九华山风景区九华镇凤形新村55号",
+   "rawCoordinate": {
+    "longitude": 117.80433,
+    "latitude": 30.487731,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7924424,
+    "latitude": 30.4844303
+   },
+   "local": {
+    "x": -1828.6,
+    "z": -269.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/155083209.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:155083209}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:149580235",
+   "name": "九禧客栈(肉身宝殿店)·九禧私房菜馆",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "青阳白马新村8-3号",
+   "rawCoordinate": {
+    "longitude": 117.80665,
+    "latitude": 30.48422,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7947806,
+    "latitude": 30.4808889
+   },
+   "local": {
+    "x": -1604.2,
+    "z": 123.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/149580235.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:149580235}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153605014",
+   "name": "又见九华·無斋素食料理(化城寺景观店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区九华镇化城路17号",
+   "rawCoordinate": {
+    "longitude": 117.809506,
+    "latitude": 30.483494,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7976561,
+    "latitude": 30.4801202
+   },
+   "local": {
+    "x": -1328.3,
+    "z": 208.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153605014.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153605014}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153634109",
+   "name": "肯德基(九华山九华街店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区九华镇芙蓉路66号",
+   "rawCoordinate": {
+    "longitude": 117.807063,
+    "latitude": 30.48334,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7951972,
+    "latitude": 30.4800034
+   },
+   "local": {
+    "x": -1564.3,
+    "z": 221.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153634109.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153634109}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "肯德基（九华山公开点位）",
+   "notes": "Same brand/location as existing Overture KFC point (~7 m)."
+  },
+  {
+   "id": "ctrip-restaurant:154270105",
+   "name": "一顶一地方菜馆(九华山店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山景区内",
+   "rawCoordinate": {
+    "longitude": 117.808683,
+    "latitude": 30.487055,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7968237,
+    "latitude": 30.483692
+   },
+   "local": {
+    "x": -1408.2,
+    "z": -187.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154270105.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154270105}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:154659080",
+   "name": "茂居餐厅",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华乡九华街茂居酒店餐厅",
+   "rawCoordinate": {
+    "longitude": 117.8044428,
+    "latitude": 30.487408,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7925562,
+    "latitude": 30.484106
+   },
+   "local": {
+    "x": -1817.7,
+    "z": -233.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154659080.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154659080}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "Dining outlet of existing lodging \"九华山茂居酒店(肉身宝殿店)\" (55 m from its marker); separate Ctrip restaurant listing."
+  },
+  {
+   "id": "ctrip-restaurant:154780840",
+   "name": "瑞幸咖啡(九华山风景区店)",
+   "category": "cafe",
+   "subcategory": "coffee/tea drinks (from name; no cuisine tag)",
+   "address": "九华山风景区芙蓉路14-15号",
+   "rawCoordinate": {
+    "longitude": 117.8065398,
+    "latitude": 30.4838937,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.79467,
+    "latitude": 30.4805644
+   },
+   "local": {
+    "x": -1614.8,
+    "z": 159.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154780840.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154780840}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:145099746",
+   "name": "九华山集梦山居民宿(九华山上店)·集梦私房菜",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "青阳九华山风景区凤行新村九华镇小学东侧约200米",
+   "rawCoordinate": {
+    "longitude": 117.800011,
+    "latitude": 30.48836,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7880986,
+    "latitude": 30.4851109
+   },
+   "local": {
+    "x": -2245.4,
+    "z": -345.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/145099746.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:145099746}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "Dining outlet of existing lodging \"九华山集梦山居民宿(九华山上店)\" (0 m from its marker); separate Ctrip restaurant listing."
+  },
+  {
+   "id": "ctrip-restaurant:153988878",
+   "name": "九华山闵阁老民宿(天台索道店)·餐厅",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "上闵园32号闵阁老民宿二楼",
+   "rawCoordinate": {
+    "longitude": 117.809471,
+    "latitude": 30.468841,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7976348,
+    "latitude": 30.465475
+   },
+   "local": {
+    "x": -1330.4,
+    "z": 1832.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153988878.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153988878}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address '上闵园32号'; point is ~900 m west of the existing 闵园 marker, verify."
+  },
+  {
+   "id": "ctrip-restaurant:78327146",
+   "name": "山里人土菜馆(九华街店)",
+   "category": "food",
+   "subcategory": "湘菜",
+   "address": "二一九省道九华山风景区九华街景区内",
+   "rawCoordinate": {
+    "longitude": 117.810081,
+    "latitude": 30.483345,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7982352,
+    "latitude": 30.4799623
+   },
+   "local": {
+    "x": -1272.8,
+    "z": 226.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78327146.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:78327146}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:136601266",
+   "name": "九华山·如山民宿(九华山上店)·如山mini餐厅",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "九华镇灯塔新村161-1号",
+   "rawCoordinate": {
+    "longitude": 117.806248,
+    "latitude": 30.487088,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7943729,
+    "latitude": 30.4837612
+   },
+   "local": {
+    "x": -1643.3,
+    "z": -195.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/136601266.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:136601266}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "Dining outlet of existing lodging \"九华山如山民宿(九华山上店)\" (2 m from its marker); separate Ctrip restaurant listing."
+  },
+  {
+   "id": "ctrip-restaurant:139034376",
+   "name": "九华山九茗幽圃民宿(肉身宝殿店)·徽菜馆（九华山店）",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区九华镇凤形新村45号右第二家",
+   "rawCoordinate": {
+    "longitude": 117.802933,
+    "latitude": 30.488659,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7910361,
+    "latitude": 30.4853759
+   },
+   "local": {
+    "x": -1963.5,
+    "z": -374.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/139034376.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:139034376}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:32488271",
+   "name": "山村大碗菜(九华山店)",
+   "category": "food",
+   "subcategory": "其他/徽菜",
+   "address": "九华风景区龙池路灯塔新村75号",
+   "rawCoordinate": {
+    "longitude": 117.808306,
+    "latitude": 30.48708,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7964442,
+    "latitude": 30.4837228
+   },
+   "local": {
+    "x": -1444.6,
+    "z": -191.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/32488271.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:32488271}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:34855795",
+   "name": "阿水大杯茶(白马新村店)",
+   "category": "cafe",
+   "subcategory": "面包甜点",
+   "address": "芙蓉路九华镇白马新村35号",
+   "rawCoordinate": {
+    "longitude": 117.8053649,
+    "latitude": 30.4851914,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7934864,
+    "latitude": 30.481878
+   },
+   "local": {
+    "x": -1728.4,
+    "z": 13.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/34855795.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:34855795}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:78217027",
+   "name": "回味土菜馆",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华镇化城路48号（化城寺旁）",
+   "rawCoordinate": {
+    "longitude": 117.8089585,
+    "latitude": 30.4840479,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7971043,
+    "latitude": 30.4806823
+   },
+   "local": {
+    "x": -1381.3,
+    "z": 146.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78217027.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:78217027}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:37544480",
+   "name": "诚实土菜馆",
+   "category": "food",
+   "subcategory": "农家菜/其他中餐",
+   "address": "芙蓉路九华街九华山风景区大自在宾馆",
+   "rawCoordinate": {
+    "longitude": 117.806523,
+    "latitude": 30.483917,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7946531,
+    "latitude": 30.4805879
+   },
+   "local": {
+    "x": -1616.5,
+    "z": 156.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/37544480.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:37544480}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:43226270",
+   "name": "九华山竹林山庄",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华山灯塔新村163号",
+   "rawCoordinate": {
+    "longitude": 117.8072687,
+    "latitude": 30.4878605,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7953992,
+    "latitude": 30.4845184
+   },
+   "local": {
+    "x": -1544.9,
+    "z": -279.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43226270.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:43226270}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "九华山竹林山庄 (ctrip-restaurant:43226270)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:61464228",
+   "name": "战友之家",
+   "category": "food",
+   "subcategory": "创意菜",
+   "address": "九华镇九华街景区芙蓉路月亮湾市场二楼（龙泉休闲西南20米)",
+   "rawCoordinate": {
+    "longitude": 117.81055,
+    "latitude": 30.483345,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7987074,
+    "latitude": 30.4799548
+   },
+   "local": {
+    "x": -1227.5,
+    "z": 226.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/61464228.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:61464228}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:78151055",
+   "name": "舌尖上的三姐妹美食",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山风景区九华镇灯塔新村131号",
+   "rawCoordinate": {
+    "longitude": 117.808518,
+    "latitude": 30.4875272,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7966571,
+    "latitude": 30.4841665
+   },
+   "local": {
+    "x": -1424.2,
+    "z": -240.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78151055.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:78151055}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:127652039",
+   "name": "老爷顶素食麻花",
+   "category": "food",
+   "subcategory": "素食; snack shop (麻花)",
+   "address": "九华山风景区芙蓉路69号",
+   "rawCoordinate": {
+    "longitude": 117.807045,
+    "latitude": 30.483465,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7951789,
+    "latitude": 30.4801286
+   },
+   "local": {
+    "x": -1566.0,
+    "z": 207.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127652039.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:127652039}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:30620237",
+   "name": "三佳酒楼(九华山店)",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "芙蓉路54号",
+   "rawCoordinate": {
+    "longitude": 117.807307,
+    "latitude": 30.482433,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7954438,
+    "latitude": 30.4790933
+   },
+   "local": {
+    "x": -1540.6,
+    "z": 322.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/30620237.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:30620237}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:43226594",
+   "name": "九华山风华土菜馆",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华镇老街化城路60号工商银行斜对面（邮政银行）",
+   "rawCoordinate": {
+    "longitude": 117.8086601,
+    "latitude": 30.4833556,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7968047,
+    "latitude": 30.479995
+   },
+   "local": {
+    "x": -1410.0,
+    "z": 222.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43226594.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:43226594}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:130810638",
+   "name": "静心亭素食馆·15元一位管饱",
+   "category": "food",
+   "subcategory": "快餐简餐",
+   "address": "九华山风景区九华镇神光岭6号",
+   "rawCoordinate": {
+    "longitude": 117.806408,
+    "latitude": 30.483342,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.794538,
+    "latitude": 30.4800149
+   },
+   "local": {
+    "x": -1627.5,
+    "z": 220.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/130810638.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:130810638}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153624406",
+   "name": "醉九华新徽菜私厨",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区九华镇灯塔新村77号",
+   "rawCoordinate": {
+    "longitude": 117.808606,
+    "latitude": 30.48736,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7967458,
+    "latitude": 30.4839981
+   },
+   "local": {
+    "x": -1415.7,
+    "z": -221.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153624406.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153624406}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153712080",
+   "name": "随忆私房菜",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "白马新村197号",
+   "rawCoordinate": {
+    "longitude": 117.806435,
+    "latitude": 30.483969,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7945645,
+    "latitude": 30.4806412
+   },
+   "local": {
+    "x": -1625.0,
+    "z": 150.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153712080.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153712080}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154274046",
+   "name": "华丽土菜馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "化城路九华山景区",
+   "rawCoordinate": {
+    "longitude": 117.81059,
+    "latitude": 30.483818,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7987471,
+    "latitude": 30.4804269
+   },
+   "local": {
+    "x": -1223.6,
+    "z": 174.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154274046.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154274046}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154357200",
+   "name": "华雲兰舍餐厅",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "219省道九华山风景区灯塔停车场旁",
+   "rawCoordinate": {
+    "longitude": 117.8077251,
+    "latitude": 30.4882122,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7958582,
+    "latitude": 30.4848631
+   },
+   "local": {
+    "x": -1500.8,
+    "z": -317.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154357200.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154357200}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:154572528",
+   "name": "九华山休闲农庄",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "池州市九华山风景区九华镇灯塔新村92号",
+   "rawCoordinate": {
+    "longitude": 117.80834,
+    "latitude": 30.487403,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.796478,
+    "latitude": 30.4840451
+   },
+   "local": {
+    "x": -1441.4,
+    "z": -226.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154572528.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154572528}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154576331",
+   "name": "新徽宴·私房菜·素宴定制(九华山风景区店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区凤形新村53号肉身宝殿北门300米",
+   "rawCoordinate": {
+    "longitude": 117.804111,
+    "latitude": 30.487845,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7922219,
+    "latitude": 30.4845472
+   },
+   "local": {
+    "x": -1849.7,
+    "z": -282.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154576331.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154576331}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154620442",
+   "name": "初見咖啡",
+   "category": "cafe",
+   "subcategory": "coffee/tea drinks (from name; no cuisine tag)",
+   "address": "九华山风景区九华镇化成路56号",
+   "rawCoordinate": {
+    "longitude": 117.808915,
+    "latitude": 30.483939,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7970607,
+    "latitude": 30.4805742
+   },
+   "local": {
+    "x": -1385.5,
+    "z": 158.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154620442.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154620442}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154733919",
+   "name": "化府餐厅",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山镇镇九华山风景区芙蓉路3号（太白书堂）",
+   "rawCoordinate": {
+    "longitude": 117.810675,
+    "latitude": 30.485211,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7988312,
+    "latitude": 30.4818178
+   },
+   "local": {
+    "x": -1215.6,
+    "z": 20.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154733919.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154733919}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154855517",
+   "name": "沪上阿姨·精选茶饮(九华山风景区店)",
+   "category": "cafe",
+   "subcategory": "coffee/tea drinks (from name; no cuisine tag)",
+   "address": "九华山风景区化城路63号202",
+   "rawCoordinate": {
+    "longitude": 117.8085655,
+    "latitude": 30.4832891,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7967096,
+    "latitude": 30.47993
+   },
+   "local": {
+    "x": -1419.1,
+    "z": 229.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154855517.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154855517}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:37544490",
+   "name": "小马土菜",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "凤形新村181号",
+   "rawCoordinate": {
+    "longitude": 117.80176,
+    "latitude": 30.486609,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7898588,
+    "latitude": 30.4833412
+   },
+   "local": {
+    "x": -2076.5,
+    "z": -148.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/37544490.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:37544490}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:127688595",
+   "name": "仁和饭店(芙蓉路)",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华镇化城路66号(佛缘宾馆旁)",
+   "rawCoordinate": {
+    "longitude": 117.80836,
+    "latitude": 30.483884,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7965021,
+    "latitude": 30.4805277
+   },
+   "local": {
+    "x": -1439.1,
+    "z": 163.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127688595.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:127688595}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:16729393",
+   "name": "朋友饭店(九华街店)",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "九华街芙蓉路九华山风景区内(西侧)",
+   "rawCoordinate": {
+    "longitude": 117.802661,
+    "latitude": 30.480991,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.790771,
+    "latitude": 30.4777154
+   },
+   "local": {
+    "x": -1988.9,
+    "z": 475.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16729393.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:16729393}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:28586433",
+   "name": "芙蓉土菜馆(芙蓉路)",
+   "category": "food",
+   "subcategory": "农家菜",
+   "address": "九华山风景区徽周府酒楼隔壁(北2米处)",
+   "rawCoordinate": {
+    "longitude": 117.807147,
+    "latitude": 30.482683,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7952825,
+    "latitude": 30.4793455
+   },
+   "local": {
+    "x": -1556.1,
+    "z": 294.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/28586433.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:28586433}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:153672963",
+   "name": "绿色土菜馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华镇九华山风景区电影院市场二楼",
+   "rawCoordinate": {
+    "longitude": 117.806686,
+    "latitude": 30.48366,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7948174,
+    "latitude": 30.4803287
+   },
+   "local": {
+    "x": -1600.7,
+    "z": 185.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153672963.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153672963}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:154476380",
+   "name": "云松楼地道徽州民间菜·私房菜(九华山风景区店/九华街店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山景区内",
+   "rawCoordinate": {
+    "longitude": 117.808409,
+    "latitude": 30.487355,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7965475,
+    "latitude": 30.4839961
+   },
+   "local": {
+    "x": -1434.7,
+    "z": -221.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154476380.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154476380}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:154799603",
+   "name": "福国饭店",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区肉身宝殿南大门旁二楼第六家",
+   "rawCoordinate": {
+    "longitude": 117.806713,
+    "latitude": 30.483612,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7948447,
+    "latitude": 30.4802803
+   },
+   "local": {
+    "x": -1598.1,
+    "z": 190.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/154799603.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:154799603}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153595228",
+   "name": "幸福菜馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山芙蓉路70号",
+   "rawCoordinate": {
+    "longitude": 117.806956,
+    "latitude": 30.483179,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7950897,
+    "latitude": 30.479844
+   },
+   "local": {
+    "x": -1574.6,
+    "z": 239.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153595228.html"
+    },
+    {
+     "name": "Ctrip getRestaurantDetail API",
+     "url": "https://m.ctrip.com/restapi/soa2/35894/getRestaurantDetail"
+    }
+   ],
+   "evidence": "restaurant.baiduCoord from POST m.ctrip.com/restapi/soa2/35894/getRestaurantDetail {poiId:153595228}; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153601390",
+   "name": "宁家饭店餐饮",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "龙池路",
+   "rawCoordinate": {
+    "longitude": 117.819108,
+    "latitude": 30.474386,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.8073354,
+    "latitude": 30.4708589
+   },
+   "local": {
+    "x": -399.6,
+    "z": 1235.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153601390.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153601390.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Address says only '龙池路' (the 九华街–龙池 road) but the published point is at 闵园, ~1.5 km SE of 九华街; one of the two is wrong."
+  },
+  {
+   "id": "ctrip-restaurant:153643648",
+   "name": "三九拉面馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区内(西侧)",
+   "rawCoordinate": {
+    "longitude": 117.804939,
+    "latitude": 30.48576,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7930572,
+    "latitude": 30.4824522
+   },
+   "local": {
+    "x": -1769.6,
+    "z": -50.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153643648.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153643648.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:153698432",
+   "name": "雅琳小院",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "安徽省池州市青阳县S228(龙池路)",
+   "rawCoordinate": {
+    "longitude": 117.803952,
+    "latitude": 30.48753,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7920623,
+    "latitude": 30.4842344
+   },
+   "local": {
+    "x": -1865.0,
+    "z": -247.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153698432.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153698432.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "No cuisine tag; name gives no food hint (雅琳小院). Treat as unverified dining."
+  },
+  {
+   "id": "ctrip-restaurant:153894265",
+   "name": "宜圆(九华山上店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区芙蓉路32号月亮湾超市隔壁尝香汇农家菜上二楼",
+   "rawCoordinate": {
+    "longitude": 117.809705,
+    "latitude": 30.483607,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7978563,
+    "latitude": 30.4802301
+   },
+   "local": {
+    "x": -1309.1,
+    "z": 196.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153894265.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153894265.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153899777",
+   "name": "小芳土菜馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "池州市青阳县九华山风景区山上芙蓉社区徽周府酒楼隔壁",
+   "rawCoordinate": {
+    "longitude": 117.807314,
+    "latitude": 30.482485,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7954507,
+    "latitude": 30.4791451
+   },
+   "local": {
+    "x": -1539.9,
+    "z": 316.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153899777.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153899777.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address is vague (e.g. 景区内); position rests on the platform point only."
+  },
+  {
+   "id": "ctrip-restaurant:32488268",
+   "name": "钟楼美食城",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "汉江路1号常州恐龙园内",
+   "rawCoordinate": {
+    "longitude": 117.8108539,
+    "latitude": 30.4830288,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7990137,
+    "latitude": 30.479634
+   },
+   "local": {
+    "x": -1198.1,
+    "z": 262.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/32488268.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/32488268.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "low",
+   "matchesExisting": "钟楼宾馆",
+   "notes": "Ctrip address text ('汉江路1号常州恐龙园内') is clearly wrong for 九华山; the published point sits beside 钟楼 on 九华街. Probable same premises as existing OSM restaurant 钟楼宾馆 (node 5211941738), ~6 m apart; names differ."
+  },
+  {
+   "id": "ctrip-restaurant:127681994",
+   "name": "发发土菜手擀面",
+   "category": "food",
+   "subcategory": "其他中餐",
+   "address": "芙蓉路九华镇人民政府东侧约190米",
+   "rawCoordinate": {
+    "longitude": 117.8087654,
+    "latitude": 30.4838607,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7969102,
+    "latitude": 30.4804982
+   },
+   "local": {
+    "x": -1399.9,
+    "z": 166.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127681994.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127681994.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:140860426",
+   "name": "九华山香榭 ·里花园民宿(肉身宝殿店)·餐厅",
+   "category": "food",
+   "subcategory": "其他",
+   "address": "九华山风景区九华镇白马新村73号",
+   "rawCoordinate": {
+    "longitude": 117.805194,
+    "latitude": 30.486214,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7933133,
+    "latitude": 30.4829025
+   },
+   "local": {
+    "x": -1745.0,
+    "z": -100.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/140860426.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/140860426.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153517115",
+   "name": "灯塔酒楼",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "安徽省池州市青阳县九华山风景区灯塔新村148号",
+   "rawCoordinate": {
+    "longitude": 117.807314,
+    "latitude": 30.489012,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7954436,
+    "latitude": 30.4856686
+   },
+   "local": {
+    "x": -1540.6,
+    "z": -406.8
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153517115.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153517115.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153682801",
+   "name": "有味小食馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区九华街芙蓉路48号",
+   "rawCoordinate": {
+    "longitude": 117.807679,
+    "latitude": 30.483246,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7958173,
+    "latitude": 30.4799003
+   },
+   "local": {
+    "x": -1504.8,
+    "z": 232.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153682801.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153682801.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:153836844",
+   "name": "余霞农家菜",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "二一九省道九华山风景区凤形新村9号",
+   "rawCoordinate": {
+    "longitude": 117.805032,
+    "latitude": 30.488343,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7931479,
+    "latitude": 30.4850325
+   },
+   "local": {
+    "x": -1760.9,
+    "z": -336.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153836844.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153836844.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:146154286",
+   "name": "茶缘山庄",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "陵阳镇黄石溪村",
+   "rawCoordinate": {
+    "longitude": 117.849822,
+    "latitude": 30.474783,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.8382045,
+    "latitude": 30.4710129
+   },
+   "local": {
+    "x": 2562.3,
+    "z": 1218.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/146154286.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/146154286.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address '陵阳镇黄石溪村' (east/back side of the mountain); point is at the east edge of the model bounds."
+  },
+  {
+   "id": "ctrip-restaurant:153692919",
+   "name": "云深山居·庭院美宿(化城寺店)",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区灯塔新村81号",
+   "rawCoordinate": {
+    "longitude": 117.808205,
+    "latitude": 30.487177,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7963424,
+    "latitude": 30.4838213
+   },
+   "local": {
+    "x": -1454.4,
+    "z": -202.0
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153692919.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153692919.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Listed by Ctrip as a restaurant but the name reads as a guesthouse (庭院美宿); may be the guesthouse's dining room."
+  },
+  {
+   "id": "ctrip-restaurant:153855970",
+   "name": "桥安土菜馆",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "桥安村乔东队14号",
+   "rawCoordinate": {
+    "longitude": 117.806714,
+    "latitude": 30.504593,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7948253,
+    "latitude": 30.5012505
+   },
+   "local": {
+    "x": -1599.9,
+    "z": -2134.9
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153855970.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/153855970.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Address '桥安村' (north foot, 九华乡); point is 2.1 km north of 九华街 near the north edge of bounds."
+  },
+  {
+   "id": "ctrip-restaurant:78712169",
+   "name": "徽周府酒楼",
+   "category": "food",
+   "subcategory": "no cuisine tag on Ctrip",
+   "address": "九华山风景区芙蓉路54号",
+   "rawCoordinate": {
+    "longitude": 117.807268,
+    "latitude": 30.482547,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7954044,
+    "latitude": 30.4792078
+   },
+   "local": {
+    "x": -1544.4,
+    "z": 309.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78712169.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78712169.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:78647251",
+   "name": "提拉米酥·咖啡·甜品(肉身宝殿店)",
+   "category": "cafe",
+   "subcategory": "面包甜点",
+   "address": "九华山风景区九华镇白马新村67号（肉身宝殿山门对面）",
+   "rawCoordinate": {
+    "longitude": 117.8049432,
+    "latitude": 30.4857451,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7930615,
+    "latitude": 30.4824372
+   },
+   "local": {
+    "x": -1769.2,
+    "z": -48.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78647251.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78647251.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "提拉米酥·咖啡·甜品(肉身宝殿店) (ctrip-restaurant:78647251)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-restaurant:16630274",
+   "name": "董家小厨徽宜饭店(肉身殿店)",
+   "category": "food",
+   "subcategory": "徽菜",
+   "address": "九华山一一一风景区芙蓉路肉身殿北门广场(木之缘)二楼",
+   "rawCoordinate": {
+    "longitude": 117.805689,
+    "latitude": 30.485007,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7938127,
+    "latitude": 30.4816892
+   },
+   "local": {
+    "x": -1697.1,
+    "z": 34.5
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip restaurant detail page",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16630274.html"
+    },
+    {
+     "name": "Ctrip detail page __NEXT_DATA__",
+     "url": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16630274.html"
+    }
+   ],
+   "evidence": "initialState.restaurantDetail.baiduCoord in __NEXT_DATA__ of the detail page; listed in listRestaurant districtId=182 (total 547). gaodeCoord on the same record equals bd09togcj02(baiduCoord) to <1e-6 deg, confirming baiduCoord is BD-09.",
+   "confidence": "high",
+   "matchesExisting": "董家小厨徽宜饭店(肉身殿店) (ctrip-restaurant:16630274)",
+   "notes": null
+  },
+  {
+   "id": "ctrip-shop:76927",
+   "name": "太白书堂",
+   "category": "sight",
+   "subcategory": "Ctrip shopping-list POI without merchant tag; historic site 太白书堂",
+   "address": "池州市青阳县九华山风景区九华街景区内芙蓉路1号",
+   "rawCoordinate": {
+    "longitude": 117.810875,
+    "latitude": 30.485355,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7990324,
+    "latitude": 30.4819586
+   },
+   "local": {
+    "x": -1196.3,
+    "z": 4.6
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 8005000000076927; address from SearchPoiOverview",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Listed under Ctrip shopping for 九华山 (parentPoiId 98170 = 九华街) but it is a historic building, not a shop. Point agrees with restaurant 化府餐厅 whose address is '芙蓉路3号（太白书堂）' (~25 m)."
+  },
+  {
+   "id": "ctrip-shop:10567717",
+   "name": "绿滋肴",
+   "category": "shop",
+   "subcategory": "特产店 (local specialties)",
+   "address": "池州市青阳县九华新街",
+   "rawCoordinate": {
+    "longitude": 117.8063,
+    "latitude": 30.484211,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7944284,
+    "latitude": 30.480885
+   },
+   "local": {
+    "x": -1638.0,
+    "z": 123.7
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shop page",
+     "url": "https://gs.ctrip.com/html5/you/shops/182/1356600.html"
+    },
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 1356600; address from SearchPoiOverview",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Ctrip address '池州市青阳县九华新街' names the new street in 柯村新区 (outside bounds, ~8 km north) but the published point and Ctrip zone tag '九华山上' put it on 九华街; address and point conflict."
+  },
+  {
+   "id": "ctrip-shop:10567711",
+   "name": "徽源特产批发",
+   "category": "shop",
+   "subcategory": "特产店 (local specialties)",
+   "address": "安徽省池州市青阳县九华镇化城路59号",
+   "rawCoordinate": {
+    "longitude": 117.808914,
+    "latitude": 30.483551,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7970601,
+    "latitude": 30.4801864
+   },
+   "local": {
+    "x": -1385.5,
+    "z": 201.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shop page",
+     "url": "https://gs.ctrip.com/html5/you/shops/182/1356594.html"
+    },
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 1356594; address from SearchPoiOverview",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": null
+  },
+  {
+   "id": "ctrip-shop:32289119",
+   "name": "格桑梵银",
+   "category": "shop",
+   "subcategory": "珠宝腕表 (silver jewellery)",
+   "address": "九华老街电影院市场一楼月身宝殿南门旁",
+   "rawCoordinate": {
+    "longitude": 117.8067,
+    "latitude": 30.483814,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7948313,
+    "latitude": 30.4804824
+   },
+   "local": {
+    "x": -1599.4,
+    "z": 168.3
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shop page",
+     "url": "https://gs.ctrip.com/html5/you/shops/182/1915346.html"
+    },
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 1915346; address from SearchPoiOverview",
+   "confidence": "high",
+   "matchesExisting": null,
+   "notes": "Address: 电影院市场一楼, 月身宝殿南门旁."
+  },
+  {
+   "id": "ctrip-shop:143744507",
+   "name": "大厦庵",
+   "category": "temple",
+   "subcategory": "Ctrip shopping-list POI without merchant tag; nunnery 大厦庵",
+   "address": "池州市青阳县化城路45号",
+   "rawCoordinate": {
+    "longitude": 117.808876,
+    "latitude": 30.484398,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.7970209,
+    "latitude": 30.4810335
+   },
+   "local": {
+    "x": -1389.3,
+    "z": 107.2
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 8005000143744507; address from SearchPoiOverview",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Listed under Ctrip shopping (parentPoiId 10542350) but it is a temple/nunnery; address 化城路45号."
+  },
+  {
+   "id": "ctrip-shop:54523997",
+   "name": "九华街-小卖部",
+   "category": "shop",
+   "subcategory": "超市&便利店 (convenience kiosk)",
+   "address": null,
+   "rawCoordinate": {
+    "longitude": 117.81545,
+    "latitude": 30.483053,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.8036422,
+    "latitude": 30.4795825
+   },
+   "local": {
+    "x": -754.0,
+    "z": 268.1
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shop page",
+     "url": "https://gs.ctrip.com/html5/you/shops/182/3463678.html"
+    },
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 3463678",
+   "confidence": "medium",
+   "matchesExisting": null,
+   "notes": "Overview API returned no record; name/tag/point from the list only. Point is ~700 m east of 九华街 on the 东崖 side."
+  },
+  {
+   "id": "ctrip-shop:98170",
+   "name": "九华街",
+   "category": "shop",
+   "subcategory": "shopping street/area 九华街 (area POI)",
+   "address": "安徽省池州市青阳县九华山景区内",
+   "rawCoordinate": {
+    "longitude": 117.82479,
+    "latitude": 30.485834,
+    "crs": "BD-09"
+   },
+   "wgs84": {
+    "longitude": 117.8130457,
+    "latitude": 30.4822109
+   },
+   "local": {
+    "x": 148.3,
+    "z": -23.4
+   },
+   "insideBbox": true,
+   "sources": [
+    {
+     "name": "Ctrip shoppingPoiSearch API (districtId 182)",
+     "url": "https://m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch"
+    },
+    {
+     "name": "Ctrip SearchPoiOverview API",
+     "url": "https://m.ctrip.com/restapi/soa2/11557/SearchPoiOverview"
+    }
+   ],
+   "evidence": "shoppingPoiList[].geoPoint (coordinate 'bd09', also extendInfo.bd09Location) from POST m.ctrip.com/restapi/soa2/18423/shoppingPoiSearch districtId=182; Ctrip zone '九华山上'; businessId 8005000000098170; address from SearchPoiOverview",
+   "confidence": "low",
+   "matchesExisting": null,
+   "notes": "Area-type POI for the whole 九华街 street; the single published point is ~1.7 km east of the 九华街 core (near 下闵园), so it is not a usable street position."
+  }
+ ],
+ "unlocated": [],
+ "notes": [
+  "platformReportedTotal = 547 restaurants (listRestaurant districtId 182) + 83 shopping POIs (shoppingPoiSearch districtId 182).",
+  "Restaurants: 547 checked, 86 inside the bounds and kept, 461 dropped as outside (mostly 柯村/九华新区 around lat 30.55, 青阳县城 around 30.64, 池州, 朱备, 庙前, 陵阳 and others).",
+  "Shopping: 83 checked, 7 inside and kept, 76 dropped as outside. Of the 7, 3 have no merchant tag and are not really shops: 太白书堂 (historic site), 大厦庵 (nunnery) and 九华街 (area POI). They are kept with category sight/temple/shop and low or medium confidence so the orchestrator can decide.",
+  "No restaurant tagged with the Ctrip categories teahouse, 佛具 or 香烛 was found inside the bounds, and Ctrip's shopping list has no 佛具/香烛/茶叶 shop inside the bounds. Inside-bounds shopping is limited to 2 特产店, 1 silver-jewellery shop and 1 convenience kiosk.",
+  "CRS: getRestaurantDetail/restaurantDetail publish baiduCoord (BD-09) together with gaodeCoord and googleCoord (GCJ-02). gaodeCoord equals bd09togcj02(baiduCoord) within 1e-6 deg on all 547 records, so baiduCoord is stored as the raw BD-09 value. shoppingPoiSearch geoPoint is labelled 'bd09' and matches extendInfo.bd09Location.",
+  "The converted WGS84 points for the 9 Ctrip restaurants already in site/data/geodata.json match the existing values within 1e-7 deg (same conversion).",
+  "All 11 food places already in geodata.json are matched: the 9 Ctrip restaurants by id, 肯德基 by the Overture point (about 7 m away), and 钟楼宾馆 (OSM node 5211941738) as the probable same premises as Ctrip 钟楼美食城 (about 6 m away). 75 of the 86 restaurants are new.",
+  "Hotel restaurants: 聚龙大酒店·餐厅 and 东崖宾馆·自助餐厅 (already in the data), 茂居餐厅, 集梦私房菜 and 如山mini餐厅 are dining outlets of lodgings already in geodata.json. See each entry's notes.",
+  "Points are the platform's listing points, not building surveys. Many restaurants share one market building: 电影院市场 (around 117.7947, 30.4806) and 月亮湾市场 (around 117.7981, 30.4799). 九鼎人家饭店 and 随忆私房菜 share the address 白马新村197号 and nearly the same point.",
+  "Confidence rule: high = specific 九华街-area address and a point within 1.2 km of the 九华街 core; medium = vague or outlying address, or a special case described in the entry's notes; low = the address contradicts the point (钟楼美食城, 宁家饭店餐饮, 绿滋肴, 九华街 area POI).",
+  "Just outside the north edge (lat 30.5078 to 30.5134, 乔安村/佛光大道): 九华山食悦山房餐厅 153770146, 九华山凯来山庄 30230951, 九华山幸福农庄 33595170, 灯花土菜馆(佛光大道店) 33594707 and 九华山神光岭生态农庄 130680037. They are dropped here but would be kept if the bounds grow.",
+  "Requests per host: m.ctrip.com 525, you.ctrip.com 102 (1 of them the captcha redirect), gs.ctrip.com 3, bd-s.tripcdn.cn about 12 (page JS bundles, to find the API contracts). No login, no captcha solving, no proxy or UA rotation.",
+  "Stored fields are limited to name, category, address, coordinates, ids and URLs. Phones, ratings, prices and reviews were dropped from the records and from the raw responses kept in tmp-food-shop-ctrip/."
+ ]
+}

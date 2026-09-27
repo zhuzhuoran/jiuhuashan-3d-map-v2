@@ -1,0 +1,1624 @@
+{
+ "key": "critic",
+ "retrievedAt": "2026-09-27",
+ "goal": "every locatable business and place, correct positions, realistic buildings",
+ "inputsRead": {
+  "research": [
+   "lodging-ctrip.json",
+   "food-shop-ctrip.json",
+   "other-platforms.json",
+   "temples-sights.json",
+   "streets-villages.json",
+   "open-data.json",
+   "architecture-temples.json",
+   "architecture-town.json",
+   "terrain-candidate.json",
+   "terrain-candidate-513.json (header only)",
+   "terrain-report.json",
+   "render-audit.json"
+  ],
+  "verify": [
+   "verify-lodging-ctrip.json",
+   "verify-food-shop-ctrip.json",
+   "verify-other-platforms.json",
+   "verify-temples-sights.json",
+   "verify-streets-villages.json",
+   "verify-open-data.json",
+   "verify-architecture-town.json",
+   "verify-architecture-temples.json",
+   "verify-terrain.json"
+  ],
+  "reference": [
+   "site/data/geodata.json (107 places, 1426 buildings)"
+  ],
+  "skipped": "tmp-* directories (per instructions)",
+  "discrepancies": [
+   "verify-temples-sights.json on disk (05:03) reports errorRate 0.028 and 4 requiredFixes; the orchestrator summary for that key quotes 0.036, 7 conflicting pairs and a 九华镇卫生院→九华山医院 (509 m) issue. The file on disk was used; the 卫生院 link is covered below from temples-sights legacyResolution (508 m, low).",
+   "architecture-town.json was rewritten by a concurrent run at 06:38 (26 planningRules, 16 notes), not the 23/13 in the orchestrator summary; verify-architecture-town.json checked the 06:38 version.",
+   "render-audit.json is partial=true with empty findings, topPriorities and screenshots, although 21 PNGs exist in research/r3/render-audit/. No render QA of the r3 data exists yet."
+  ]
+ },
+ "method": "Offline cross-dataset dedupe over 2162 records (2055 research entries + 107 geodata places) with union-find. Hard links: normalised platform id, matchesExisting, temples-sights crossChecks <=250 m, open-data sameFeatureKey, legacyResolution best source (high/medium), verifier-listed duplicate pairs, Fliggy->360 twins. Soft links: normalised name core + category group + distance, best-first, with guards (never join two Ctrip hotel ids or two geodata places). Records flagged BD-09-mislabel, unreliable open pin, wrong position, platform-closed, derived centroid, road/line, area label or legacy estimate are kept in clusters but never used as the position. Business pins were also tested against the 1426 building footprints and against the address-village hulls in streets-villages.json. Scratch script: scratchpad critic_dedupe.py (not in the project).",
+ "gaps": [
+  {
+   "id": "G1",
+   "topic": "Lodging: 360-only records probably include stale or renamed businesses",
+   "detail": "After dedupe there are 682 lodging POIs: 364 live Ctrip listings (248 of them also in 360) plus 318 found only in 360. 63 of the 318 sit within 5 m of a Ctrip pin that has a different name, 169 within 5-25 m, 57 within 25-80 m and 29 more than 80 m away. The 2025 九华镇 report counts 420 operating 民宿 for the whole township, and Ctrip alone already lists 364 inside the bounds. 360 only marks 19 records as closed or moved, and 231 of its 773 business records have no house number. Treat 360-only lodging as unverified for current status.",
+   "action": "Keep Ctrip as the lodging layer. Show 360-only lodging as a secondary, unverified tier. Hide the 63 co-located different-name pins until a second source confirms them. A Tianditu or Amap key-based search is the cheapest cross-check."
+  },
+  {
+   "id": "G2",
+   "topic": "Shops, especially 香烛/佛具 (incense and Buddhist goods)",
+   "detail": "There are 48 shop POIs, mostly 360 convenience stores, supermarkets and gift shops. Ctrip has no 佛具/香烛/茶叶 shop inside the bounds, 360 has 2 香烛 and 1 宗教用品, and OSM has no shop tags. Yet the 九华街 old street is lined with open-front incense stalls (architecture-town shopfrontDetails).",
+   "action": "Needs a POI source with small-merchant coverage: Amap, Baidu or Tencent official Web Service APIs with a developer key, Tianditu search, or Meituan/Dianping (blocked). Otherwise render the old-street shopfront rule as generic stalls and do not claim individual shops."
+  },
+  {
+   "id": "G3",
+   "topic": "Public facilities and transport stops",
+   "detail": "The data has 3 public toilets, 11 parking POIs (6 of them unnamed OSM car parks), 5 banks and 1 ATM. There is no fire station, and 九华山风景区人民医院 is unlocated; 360 only has 九华镇卫生院, 508 m from the geodata 九华山医院 estimate. 13 official shuttle stops have no coordinate (神光岭, 月身宝殿, 小天台, 平冈, 上闵园, 吊兰桥, 芙蓉桥, 月亮湾, 龙庵, 电影院, 三角洲, 消防站, 九华山庄). The 景区检票口 has no published point either. The 青阳县旅游厕所汇总表 page returned 404.",
+   "action": "Retry the ahqy.gov.cn toilet list and search jiuhuashan.gov.cn for a 公厕/停车场 list. Stops may only be placed where a public source gives a coordinate. Otherwise keep them unlocated and show only route order."
+  },
+  {
+   "id": "G4",
+   "topic": "Unresolved legacy places in geodata.json (no published coordinate)",
+   "detail": "5 legacy_estimate places have no published point in any dataset: 观音峰, 景区检票口, 九华山医院, 天然睡佛, 佛门戒石. legacyResolution recommends removing 佛门戒石. It says 天然睡佛 is the 小花台+大花台 landform, while the Qunar and 360 天然睡佛 pins mark the viewing spot on 东崖 (1.93 km away). The identity of 观音峰 is unclear, with 4 candidate points 0.57-2.45 km apart.",
+   "action": "Remove 佛门戒石. Label 天然睡佛 as an area or landform label rather than a pin. Keep 景区检票口 only as a label merged into 迎仙桥车站. Leave 观音峰 and 九华山医院 unlocated until a source names them."
+  },
+  {
+   "id": "G5",
+   "topic": "Legacy places with a published point that has not been applied yet",
+   "detail": "18 legacy geodata places now match a published point: 上禅堂 93 m, 通慧禅林 135 m, 闵公殿→闵公禅寺 97 m, 回香阁 82 m, 睡佛观景台 79 m, 龙庵 50 m, 天池古庵 30-47 m, 净洁精舍 14-35 m, 飞来观音峰 18 m, 大觉禅寺 358 m, 古拜经台 318 m, 太白井 266 m, 花台高空栈道 267 m, 慧居寺 433 m, 闵园尼庵群 471 m; legacy_osm 百岁宫缆车站 7-13 m, 天台索道站 20-33 m, 花台正顶 217 m (legacyResolution). Low-confidence moves: 闵园尼庵群, 花台高空栈道, 观音峰.",
+   "action": "Apply the high-confidence moves. Apply the medium ones (回香阁, 睡佛观景台, 龙庵, 太白井, 慧居寺) with a note. Keep the low ones as legacy until corroborated."
+  },
+  {
+   "id": "G6",
+   "topic": "Buildings do not reflect the architecture research",
+   "detail": "All 1426 buildings have heightQuality=estimated. There are 1318 houses at 2 levels and 63 at 3; architecture-town observes a basin of mostly 3-4 storeys with 新村 typically 3 and a maximum of 5. roofColor is grey on 1421 buildings, while the research finds about half red-brown/terracotta in the central and northern clusters. There is no wall-colour attribute, so temple-owned yellow walls cannot be shown. Only 6 temple precincts (39 buildings) are tagged, although architecture-temples covers 24 landmarks. The 534 supplementary buildings are Overture ML roofprints, and no OSM building has height or roof tags.",
+   "action": "After applying the verifier fixes (main-road typical storeys 3, not 4; yellow walls not universal; storey limits <=3/<=2), assign levels, roof colour and wall colour by area rule. Add a precinct tag for each of the 24 architecture-temples landmarks."
+  },
+  {
+   "id": "G7",
+   "topic": "Business pins far from any building footprint",
+   "detail": "Of the 903 lodging/food/cafe/shop POIs, 347 are inside a footprint, 455 within 15 m, 47 at 15-30 m, 25 at 30-60 m and 29 over 60 m. The 54 over 30 m cluster in 白马新村 (10), 灯塔新村 (5), 中闵园 (5) and the outskirts (河东 5, 猫碗里 5, 天台 3). These points to missing footprints or to pin errors.",
+   "action": "Check those areas against imagery for missing footprints before adding buildings; do not generate random houses."
+  },
+  {
+   "id": "G8",
+   "topic": "Architecture coverage of smaller temples",
+   "detail": "The data has 116 temple POIs plus 82 hall records, but architecture-temples covers 24 landmarks. There is no per-temple data for 华天禅寺, 聚龙寺, 无量寺, 净戒禅院, 观音洞, 老虎洞, 闵公禅寺, 天池寺/天池古庵 (1 hall) or 龙池庵 (0 halls). 9 hall records in architecture-temples are search-excerpt-only yet marked documented. The newest photos for the town rules are from 2010 street level and 2018 overlooks, so the 2025-26 old-street renovation is not captured.",
+   "action": "Use the generic temple-run rule for the rest, labelled inferred. Fetch 2023-2026 photos: Ctrip hotel albums work with plain requests, and Commons category listings can be sorted by date."
+  },
+  {
+   "id": "G9",
+   "topic": "Sources not tried or not usable",
+   "detail": "Not tried: 天地图 (Tianditu) search API (free key, CGCS2000≈WGS84, so no offset), and the Amap, Baidu and Tencent official Web Service APIs with a developer key, which avoid the captcha of the web front-ends. Also not tried: Mapillary or street-level imagery for storeys and facades, satellite imagery for roof colour and missing footprints, and county 民宿 registration/等级评定 lists and 企业信用 records (addresses only). Blocked: Amap web, Baidu web, Tencent web, Meituan/Dianping, Mafengwo, Tongcheng, Fliggy page 2+, the Ctrip sight list and map, and the MCA 地名库. Unusable: Foursquare OS (gated) and Qunar hotels (JS shell).",
+   "action": "Ask the user whether they have a Tianditu or Amap key. Both are legitimate, rate-limited APIs that would close G1-G3."
+  },
+  {
+   "id": "G10",
+   "topic": "Bounds and edge areas",
+   "detail": "5 Ctrip restaurants lie just outside the north edge (乔安村/佛光大道, lat 30.5078-30.5134). 柯村, the 游客服务中心, 大愿文化园 and 南庄 (the first stops of the uphill bus) are outside the bounds. 硚庵村 is 28 m and 熊家 7 m inside the edge. 36 Ctrip lodgings were dropped as outside.",
+   "action": "This is a scope decision. If the bounds grow north to about 30.515, the dropped records are already in the raw data."
+  },
+  {
+   "id": "G11",
+   "topic": "Terrain swap side effects on POIs",
+   "detail": "The Copernicus artifact blob (117.7995-117.8015E, 30.4955-30.4975N; up to +85 m versus SRTM) has 6 research POIs in it or at its edge: 龙池瀑布 x2, 观瀑台 x2, 九华山华云饭店 and 九华乡. Nearby roads rise up to 18 m. The building bases also need a rebuild.",
+   "action": "Patch the blob (for example with the NASADEM/ALOS mean where Copernicus is more than 30 m above both) before adopting the candidate, then re-run build_data.py."
+  },
+  {
+   "id": "G12",
+   "topic": "Temple halls and sub-features",
+   "detail": "There are 82 Qunar hall/building records and 11 incense burner/bell records. 39 Qunar names carry the misleading 九华山风景区天台- prefix, although 35 of them are in 九华街/闵园 temples.",
+   "action": "Render halls only as labels inside their parent precinct at close zoom. Strip the prefix. Do not render censers or bells."
+  }
+ ],
+ "conflicts": {
+  "landmarksAndPlaces": [
+   {
+    "name": "大古峰",
+    "a": "qunar:47504029 (at 花台索道站, 56 m)",
+    "b": "osm:node/9057574198 = geodata 大古峰",
+    "distanceM": 2682,
+    "resolution": "use OSM; drop the Qunar point"
+   },
+   {
+    "name": "飞来观音峰 / 观音峰",
+    "a": "360:f60e06e2d9ba9608 飞来观音峰 (天台 trail)",
+    "b": "geodata 飞来观音峰 (东崖; = qunar:19972168, 18 m)",
+    "distanceM": 2066,
+    "resolution": "the 360 point is the 天台 观音峰, not 飞来观音峰; 观音峰 identity is unresolved (geodata legacy vs 360 567 m, vs qunar:8667928 1655 m, vs overture:c564b515 2447 m)"
+   },
+   {
+    "name": "天然睡佛",
+    "a": "geodata legacy (花台 landform, 117.8245,30.4796)",
+    "b": "qunar:47022259 / 360:c6336cf108251a4a (东崖 viewing spot)",
+    "distanceM": 1927,
+    "resolution": "different features: the landform is an area label, and the viewing spot merges with 睡佛观景台 (35-45 m)"
+   },
+   {
+    "name": "九华山风景区-天台",
+    "a": "qunar:716813 (area label)",
+    "b": "天台峰顶 / 天台禅寺",
+    "distanceM": 1185,
+    "resolution": "area label; do not place"
+   },
+   {
+    "name": "祇园寺",
+    "a": "overture:d23eb6ed / enwiki:Zhiyuan Temple (Mount Jiuhua)",
+    "b": "osm:way/1420764837 = geodata 祇园寺",
+    "distanceM": 1042,
+    "resolution": "Meta/Wikipedia copy, not a CRS pattern; ignore. Other Overture copies are 58 m and 100 m away."
+   },
+   {
+    "name": "肉身宝殿",
+    "a": "enwiki:Shrine of Living Buddha",
+    "b": "osm:way/1544549312 = geodata",
+    "distanceM": 1033,
+    "resolution": "BD-like offset with a 187 m residual; ignore"
+   },
+   {
+    "name": "BD-09 mislabelled open-data family (8 records)",
+    "a": "enwiki/wikidata/overture copies of 化城寺, 甘露寺 x2, 上禅堂, 旃檀林, 百岁宫, Julong Hotel",
+    "b": "OSM/geodata",
+    "distanceM": "1165-1205 (0-97 after BD->WGS)",
+    "resolution": "never place at wgs84; the OSM record in the same cluster wins"
+   },
+   {
+    "name": "慧居寺",
+    "a": "geodata legacy",
+    "b": "qunar:9599652 (433 m); overture:a407d457 / wikidata:Q11074148 (1602 m, enwiki-derived)",
+    "distanceM": 433,
+    "resolution": "move to Qunar (medium); ignore the open-data pin. 慧居寺下院 (360, 189 m) is a separate compound."
+   },
+   {
+    "name": "芙蓉峰",
+    "a": "360:9e6c29b23ade7d05 (in town)",
+    "b": "osm:node/9231395112 = geodata",
+    "distanceM": 627,
+    "resolution": "use OSM"
+   },
+   {
+    "name": "小花台",
+    "a": "360:4420d95ae71aa99c (address 陵阳镇)",
+    "b": "qunar:46207097 / osm:node/8629905340 = geodata",
+    "distanceM": 757,
+    "resolution": "use OSM/Qunar"
+   },
+   {
+    "name": "飞来峰",
+    "a": "360:5d24f3805f71cb88",
+    "b": "osm:node/9229332534 = geodata",
+    "distanceM": 508,
+    "resolution": "use OSM"
+   },
+   {
+    "name": "百岁宫",
+    "a": "osm:way/610262587 (building tagged 百岁宫)",
+    "b": "osm:way/1544544288 = geodata",
+    "distanceM": 580,
+    "resolution": "already discarded in geodata; overture:1496cb5b (226 m S) also ignored"
+   },
+   {
+    "name": "小天台",
+    "a": "osm:node/8629905203 temple (+ qunar:10005060 27 m, 360 小天台 102 m)",
+    "b": "osm:node/10118844272 peak = geodata 小天台 (category temple)",
+    "distanceM": 455,
+    "resolution": "geodata 小天台 temple sits on the peak node; put the temple label at 8629905203 and a peak label at 10118844272"
+   },
+   {
+    "name": "蜡烛峰",
+    "a": "qunar:47153308",
+    "b": "osm:node/9229332219 = geodata",
+    "distanceM": 383,
+    "resolution": "use OSM"
+   },
+   {
+    "name": "天台索道站",
+    "a": "overture:538b6a9f",
+    "b": "geodata (legacy_osm) / osm:way/609568574 天台索道下站 20 m",
+    "distanceM": 300,
+    "resolution": "use OSM station"
+   },
+   {
+    "name": "九华镇卫生院 vs 九华山医院",
+    "a": "360:c3919472a71ec50f",
+    "b": "geodata 九华山医院 (legacy)",
+    "distanceM": 508,
+    "resolution": "probably different institutions; do not link"
+   },
+   {
+    "name": "凤凰松",
+    "a": "360:5592c898d6154eab",
+    "b": "osm:node/8629905227 = geodata",
+    "distanceM": 120,
+    "resolution": "use OSM"
+   },
+   {
+    "name": "天台 (peak) vs 天台禅寺",
+    "a": "overture:1ed35c26 九華山天台 (matched to peak 天台)",
+    "b": "osm:way/541481978 天台寺 29 m; peak node 85 m",
+    "distanceM": 85,
+    "resolution": "the pin belongs to the temple, not the peak"
+   },
+   {
+    "name": "same-name pairs 500-1000 m apart (temples-sights)",
+    "a": "生态茶园 qunar:56903097 / 360:cb79aab4676fdf10",
+    "b": "闵园竹海 779 m; 文殊洞 498 m; 闵园景区 479 m (area); 楞严坛 360 vs qunar 428 m; 滴水观音 x2 qunar 1136 m (possibly 2 statues); 百岁宫缆车 360 vs qunar 398 m (lower vs upper station)",
+    "distanceM": 973,
+    "resolution": "mark as conflicting; keep one or none"
+   },
+   {
+    "name": "village/area points",
+    "a": "九华镇 geonames 475 m; 闵园 geonames 391 m; 乔庵村 vs 硚庵村 275-370 m",
+    "b": "OSM place nodes",
+    "distanceM": 475,
+    "resolution": "coarse sources; use OSM or the 360 place point"
+   },
+   {
+    "name": "names that differ but are the same place",
+    "a": "月身宝殿=肉身宝殿; 祇/祗/只园寺=祗园禅寺; 通慧禅林=通慧禅寺=通慧庵 (compound); 闵公殿→闵公禅寺; 天池古庵=天池寺 (20 m); 旃檀林=旃檀禅林; 甘露古寺=甘露寺; 虎形山/虎型山; 平冈/平岗; 凤形/凤行/风行新村; 硚庵/乔安/桥安/乔庵; 祗民社区=只民社区; 龙池路=S219/S228 in-park section; 简禾祇苑=简禾只苑",
+    "b": "",
+    "distanceM": null,
+    "resolution": "alias table in the merge step"
+   }
+  ],
+  "businesses": {
+   "samePlatformOrAddressFarPins": [
+    {
+     "what": "Ctrip same address 凤形新村59号",
+     "ids": [
+      "ctrip:28634825 九华山净悦民宿",
+      "ctrip:44331537 九华山茂居酒店 (geodata)"
+     ],
+     "distanceM": 647
+    },
+    {
+     "what": "Ctrip same address 上闵园24号",
+     "ids": [
+      "ctrip:133580747",
+      "ctrip:135762129"
+     ],
+     "distanceM": 355
+    },
+    {
+     "what": "Ctrip GCJ-02 vs BD-09 for one listing",
+     "ids": [
+      "ctrip:1210174 九华山归心小筑"
+     ],
+     "distanceM": 132
+    },
+    {
+     "what": "address 下闵园21号 but the pin is in the 九华街 basin (both platforms share the pin)",
+     "ids": [
+      "ctrip:84998054 九华山一粟民宿",
+      "360:1bf4e343bce91c71 九华山山村小院"
+     ],
+     "distanceM": 1413,
+     "note": "distance from the pin to the 下闵园 address hull; not flagged by the verifier"
+    },
+    {
+     "what": "address 中闵园60号, pin outside the 中闵园 hull",
+     "ids": [
+      "ctrip:49555686 东红农家乐",
+      "360:c4445fa30c7bdf73 九华山天然居酒店"
+     ],
+     "distanceM": 441
+    },
+    {
+     "what": "address 凤形新村201号, pin outside the hull",
+     "ids": [
+      "ctrip:67427186 九华山云海楼民宿",
+      "360:e9170e8c1ce5d918"
+     ],
+     "distanceM": 427
+    },
+    {
+     "what": "360 pin contradicts its address (白马新村28号)",
+     "ids": [
+      "360:58800d477270553f 德克士(九华大愿王餐厅)"
+     ],
+     "distanceM": 1898
+    },
+    {
+     "what": "360 pin contradicts its address (灯塔新村11号)",
+     "ids": [
+      "360:5db63f5bc3bc17e9 馨会宾馆"
+     ],
+     "distanceM": 983
+    },
+    {
+     "what": "same name, Ctrip vs 360",
+     "ids": [
+      "ctrip-restaurant:24781191 九华山太白酒家",
+      "360:81692fb1a78858c2 太白酒家"
+     ],
+     "distanceM": 169
+    },
+    {
+     "what": "same premises, different category",
+     "ids": [
+      "ctrip:12121026 竹林山庄 (lodging)",
+      "geodata 九华山竹林山庄 (food)"
+     ],
+     "distanceM": 17
+    },
+    {
+     "what": "same address, possible double listing",
+     "ids": [
+      "ctrip:12121026",
+      "ctrip:88622416 (灯塔新村163号)"
+     ],
+     "distanceM": 11
+    },
+    {
+     "what": "same address, possible double listing",
+     "ids": [
+      "ctrip:107636703 闵源居",
+      "ctrip:135877002 闵闲居 (下闵园22号)"
+     ],
+     "distanceM": 2
+    }
+   ],
+   "addressVsPinSummary": {
+    "rule": "pin more than 250 m outside the address-village hull (灯塔/白马/凤形/上中下闵园)",
+    "lodging-ctrip": "3/233",
+    "food-shop-ctrip": "0/31",
+    "other-platforms": "13/410"
+   },
+   "sameNameDifferentPins": [
+    {
+     "distanceM": 2927,
+     "a": {
+      "id": "360map:eb18a5aa5dcff906",
+      "name": "九华山松苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790888,
+       30.479682
+      ]
+     },
+     "b": {
+      "id": "360map:cbec2e8efb2d7865",
+      "name": "松苑大酒店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795382,
+       30.505786
+      ]
+     }
+    },
+    {
+     "distanceM": 2896,
+     "a": {
+      "id": "ctrip:131829652",
+      "name": "九华山松苑酒店",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.79542,
+       30.505504
+      ]
+     },
+     "b": {
+      "id": "360map:eb18a5aa5dcff906",
+      "name": "九华山松苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790888,
+       30.479682
+      ]
+     }
+    },
+    {
+     "distanceM": 2306,
+     "a": {
+      "id": "ctrip:12827298",
+      "name": "九华山小罗客栈",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.818806,
+       30.481195
+      ]
+     },
+     "b": {
+      "id": "360map:a7bd1e00de35961a",
+      "name": "小罗客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795285,
+       30.485474
+      ]
+     }
+    },
+    {
+     "distanceM": 2058,
+     "a": {
+      "id": "ctrip:5646584",
+      "name": "九华山笑妍民宿",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.797711,
+       30.484562
+      ]
+     },
+     "b": {
+      "id": "360map:f748e448c88c02f2",
+      "name": "青阳笑妍山庄(3号店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.818804,
+       30.481195
+      ]
+     }
+    },
+    {
+     "distanceM": 1996,
+     "a": {
+      "id": "ctrip:133354926",
+      "name": "九华山宁家民宿(肉身宝殿店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.795277,
+       30.485207
+      ]
+     },
+     "b": {
+      "id": "360map:b87b761274c32003",
+      "name": "九华山宁家民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.807457,
+       30.47062
+      ]
+     }
+    },
+    {
+     "distanceM": 1978,
+     "a": {
+      "id": "360map:033265ab0fa12941",
+      "name": "德克士(九华大愿王餐厅)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.794293,
+       30.481443
+      ]
+     },
+     "b": {
+      "id": "360map:58800d477270553f",
+      "name": "德克士(九华大愿王餐厅)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.813422,
+       30.4881
+      ]
+     }
+    },
+    {
+     "distanceM": 1958,
+     "a": {
+      "id": "ctrip:133354926",
+      "name": "九华山宁家民宿(肉身宝殿店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.795277,
+       30.485207
+      ]
+     },
+     "b": {
+      "id": "360map:e1a246d2c62052f1",
+      "name": "青阳宁家民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.807368,
+       30.470989
+      ]
+     }
+    },
+    {
+     "distanceM": 1740,
+     "a": {
+      "id": "360map:36707dbc52bef1ce",
+      "name": "吉祥农家乐(九华山二店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797215,
+       30.465052
+      ]
+     },
+     "b": {
+      "id": "360map:50ce33732819f376",
+      "name": "池州吉祥农家乐(九华山二店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.79041,
+       30.479599
+      ]
+     }
+    },
+    {
+     "distanceM": 1658,
+     "a": {
+      "id": "ctrip:6720108",
+      "name": "九华山如愿山庄(九华山上店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.787627,
+       30.484914
+      ]
+     },
+     "b": {
+      "id": "360map:5c2a4de38464f215",
+      "name": "青阳如愿山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798934,
+       30.473613
+      ]
+     }
+    },
+    {
+     "distanceM": 1428,
+     "a": {
+      "id": "360map:7ddc3b28f64f534e",
+      "name": "池州我想笑客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.812478,
+       30.485337
+      ]
+     },
+     "b": {
+      "id": "360map:83991bb99fda87cc",
+      "name": "池州我想笑客栈(化城路分店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798565,
+       30.480772
+      ]
+     }
+    },
+    {
+     "distanceM": 1422,
+     "a": {
+      "id": "360map:9d3504047b72b0e8",
+      "name": "九华山华云饭店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.799368,
+       30.49732
+      ]
+     },
+     "b": {
+      "id": "360map:ffe7168a46dc3255",
+      "name": "华云山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795575,
+       30.48492
+      ]
+     }
+    },
+    {
+     "distanceM": 1370,
+     "a": {
+      "id": "360map:eb1a652ef193f0ef",
+      "name": "九华山华云山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.794044,
+       30.485861
+      ]
+     },
+     "b": {
+      "id": "360map:9d3504047b72b0e8",
+      "name": "九华山华云饭店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.799368,
+       30.49732
+      ]
+     }
+    },
+    {
+     "distanceM": 762,
+     "a": {
+      "id": "360map:f7f08d52b533ff1d",
+      "name": "九华山国庆山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798402,
+       30.484768
+      ]
+     },
+     "b": {
+      "id": "360map:24292ba1883d0491",
+      "name": "池州九华山国庆山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790519,
+       30.485612
+      ]
+     }
+    },
+    {
+     "distanceM": 750,
+     "a": {
+      "id": "360map:0f3f096021159257",
+      "name": "九华山华兴大酒店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791836,
+       30.480768
+      ]
+     },
+     "b": {
+      "id": "360map:66a9cdb18eb13279",
+      "name": "池州华兴大酒店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797701,
+       30.485233
+      ]
+     }
+    },
+    {
+     "distanceM": 724,
+     "a": {
+      "id": "360map:d9b81c90481c5ad9",
+      "name": "九华山徽景山庄酒店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798424,
+       30.483329
+      ]
+     },
+     "b": {
+      "id": "360map:9c187c5c95260f77",
+      "name": "徽景山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791188,
+       30.485192
+      ]
+     }
+    },
+    {
+     "distanceM": 717,
+     "a": {
+      "id": "360map:1f401cc511b537a0",
+      "name": "九华山白云山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.786143,
+       30.48527
+      ]
+     },
+     "b": {
+      "id": "360map:2ff9a4ee5e0be48b",
+      "name": "白云土菜馆",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.793607,
+       30.484993
+      ]
+     }
+    },
+    {
+     "distanceM": 674,
+     "a": {
+      "id": "360map:c4445fa30c7bdf73",
+      "name": "九华山天然居酒店",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.804083,
+       30.476208
+      ]
+     },
+     "b": {
+      "id": "360map:3d627a56baddfd38",
+      "name": "青阳天然居民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.807427,
+       30.470865
+      ]
+     }
+    },
+    {
+     "distanceM": 606,
+     "a": {
+      "id": "360map:1bc0dfe8ea65a486",
+      "name": "九华山佛缘人家客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798437,
+       30.48352
+      ]
+     },
+     "b": {
+      "id": "360map:b45d896c55118a49",
+      "name": "佛缘人家",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.792137,
+       30.483856
+      ]
+     }
+    },
+    {
+     "distanceM": 599,
+     "a": {
+      "id": "360map:43468b33b173a422",
+      "name": "九华山荣昌山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798265,
+       30.483666
+      ]
+     },
+     "b": {
+      "id": "360map:c157f748513b518f",
+      "name": "荣昌山庄(九华山店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.79205,
+       30.48421
+      ]
+     }
+    },
+    {
+     "distanceM": 565,
+     "a": {
+      "id": "ctrip:111548341",
+      "name": "杰雅民宿(九华山上店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.804108,
+       30.471585
+      ]
+     },
+     "b": {
+      "id": "360map:e538503067329625",
+      "name": "九华山杰雅民宿(芙蓉路分店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.804312,
+       30.476673
+      ]
+     }
+    },
+    {
+     "distanceM": 565,
+     "a": {
+      "id": "360map:e538503067329625",
+      "name": "九华山杰雅民宿(芙蓉路分店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.804312,
+       30.476673
+      ]
+     },
+     "b": {
+      "id": "360map:56c9d597808aca73",
+      "name": "杰雅民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.804108,
+       30.471585
+      ]
+     }
+    },
+    {
+     "distanceM": 564,
+     "a": {
+      "id": "360map:ab13e1a310fbbcc1",
+      "name": "九华山鑫森宾馆",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791151,
+       30.479583
+      ]
+     },
+     "b": {
+      "id": "360map:562e89a5098f3459",
+      "name": "鑫森宾馆",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.792102,
+       30.484598
+      ]
+     }
+    },
+    {
+     "distanceM": 551,
+     "a": {
+      "id": "360map:07c8038afb9ccbd7",
+      "name": "九华山西苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.802746,
+       30.480174
+      ]
+     },
+     "b": {
+      "id": "360map:be9ef159cd9570f0",
+      "name": "池州九华山 西苑山庄公寓(3号店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797059,
+       30.480838
+      ]
+     }
+    },
+    {
+     "distanceM": 523,
+     "a": {
+      "id": "360map:741bf1887a237a9c",
+      "name": "佛缘山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796868,
+       30.484189
+      ]
+     },
+     "b": {
+      "id": "360map:df80b95cfdcd3df8",
+      "name": "佛缘山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795262,
+       30.479679
+      ]
+     }
+    },
+    {
+     "distanceM": 499,
+     "a": {
+      "id": "360map:ac5b3b028539559d",
+      "name": "九华山和瑞居",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795458,
+       30.480002
+      ]
+     },
+     "b": {
+      "id": "360map:f5432997f6025790",
+      "name": "九华山和瑞居",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790801,
+       30.482001
+      ]
+     }
+    },
+    {
+     "distanceM": 475,
+     "a": {
+      "id": "ctrip:14481339",
+      "name": "九华山满红农家乐",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.803178,
+       30.468765
+      ]
+     },
+     "b": {
+      "id": "360map:e6dca43d6be80081",
+      "name": "九华山满红民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.807478,
+       30.470892
+      ]
+     }
+    },
+    {
+     "distanceM": 475,
+     "a": {
+      "id": "ctrip:14481339",
+      "name": "九华山满红农家乐",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.803178,
+       30.468765
+      ]
+     },
+     "b": {
+      "id": "360map:55cf5012f20f8d00",
+      "name": "池州九华山满红民宿(3号店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.807478,
+       30.470892
+      ]
+     }
+    },
+    {
+     "distanceM": 438,
+     "a": {
+      "id": "360map:62791c1de0f134aa",
+      "name": "池州花筑·九华山静心朴宿民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.799313,
+       30.487433
+      ]
+     },
+     "b": {
+      "id": "360map:2f94cfcb4c83dc6b",
+      "name": "花筑·九华山静心朴宿民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797865,
+       30.483684
+      ]
+     }
+    },
+    {
+     "distanceM": 435,
+     "a": {
+      "id": "ctrip:1643958",
+      "name": "九华山西苑山庄(化城寺店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.798251,
+       30.48071
+      ]
+     },
+     "b": {
+      "id": "360map:07c8038afb9ccbd7",
+      "name": "九华山西苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.802746,
+       30.480174
+      ]
+     }
+    },
+    {
+     "distanceM": 435,
+     "a": {
+      "id": "360map:e343ae48af3b7f10",
+      "name": "九华山西苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798251,
+       30.48071
+      ]
+     },
+     "b": {
+      "id": "360map:07c8038afb9ccbd7",
+      "name": "九华山西苑山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.802746,
+       30.480174
+      ]
+     }
+    },
+    {
+     "distanceM": 429,
+     "a": {
+      "id": "360map:46bad439f6a86c46",
+      "name": "九华山宏兴山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.78919,
+       30.481818
+      ]
+     },
+     "b": {
+      "id": "360map:2e2e61e785207eda",
+      "name": "池州宏兴山庄客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790637,
+       30.485477
+      ]
+     }
+    },
+    {
+     "distanceM": 241,
+     "a": {
+      "id": "ctrip:11537563",
+      "name": "九华山晓晓宾馆",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.794178,
+       30.498182
+      ]
+     },
+     "b": {
+      "id": "360map:92c75f8d61652e5e",
+      "name": "池州风景区晓晓宾馆",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796676,
+       30.498406
+      ]
+     }
+    },
+    {
+     "distanceM": 230,
+     "a": {
+      "id": "360map:e317ba69bb69019a",
+      "name": "九华山久缘山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795168,
+       30.486306
+      ]
+     },
+     "b": {
+      "id": "360map:d987a9a5d315e318",
+      "name": "池州九华山久缘山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.79428,
+       30.484383
+      ]
+     }
+    },
+    {
+     "distanceM": 200,
+     "a": {
+      "id": "360map:089e43dc6d981e87",
+      "name": "九华山祥子农家乐",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.792697,
+       30.484496
+      ]
+     },
+     "b": {
+      "id": "360map:c4444fc80492e706",
+      "name": "祥子农家乐",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791007,
+       30.485556
+      ]
+     }
+    },
+    {
+     "distanceM": 198,
+     "a": {
+      "id": "ctrip:2644234",
+      "name": "九华山洁意山庄(旃檀林殿店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.797923,
+       30.479398
+      ]
+     },
+     "b": {
+      "id": "360map:9333130b8ecef727",
+      "name": "池州洁意山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796226,
+       30.478377
+      ]
+     }
+    },
+    {
+     "distanceM": 198,
+     "a": {
+      "id": "360map:4b53802b9251e26a",
+      "name": "九华山洁意山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797923,
+       30.479398
+      ]
+     },
+     "b": {
+      "id": "360map:9333130b8ecef727",
+      "name": "池州洁意山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796226,
+       30.478377
+      ]
+     }
+    },
+    {
+     "distanceM": 180,
+     "a": {
+      "id": "360map:eb1a652ef193f0ef",
+      "name": "九华山华云山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.794044,
+       30.485861
+      ]
+     },
+     "b": {
+      "id": "360map:ffe7168a46dc3255",
+      "name": "华云山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795575,
+       30.48492
+      ]
+     }
+    },
+    {
+     "distanceM": 176,
+     "a": {
+      "id": "ctrip:117030928",
+      "name": "九华山述里民宿(肉身宝殿店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.790879,
+       30.481321
+      ]
+     },
+     "b": {
+      "id": "360map:519842818af2bdff",
+      "name": "九华山述里民宿(肉身宝殿店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.790978,
+       30.47974
+      ]
+     }
+    },
+    {
+     "distanceM": 138,
+     "a": {
+      "id": "360map:365934156a51544f",
+      "name": "九华山佛慧山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.792278,
+       30.484518
+      ]
+     },
+     "b": {
+      "id": "360map:a13f4ca7c765b48e",
+      "name": "池州九华山 佛慧山庄公寓",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791395,
+       30.4855
+      ]
+     }
+    },
+    {
+     "distanceM": 129,
+     "a": {
+      "id": "360map:a7d42a3a6495e684",
+      "name": "九华山回忆客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.791873,
+       30.48126
+      ]
+     },
+     "b": {
+      "id": "360map:2a3f90f9e9fb57cd",
+      "name": "池州回忆客栈",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.793148,
+       30.481613
+      ]
+     }
+    },
+    {
+     "distanceM": 128,
+     "a": {
+      "id": "ctrip:133531809",
+      "name": "九华山森屿民宿(百岁宫店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.795788,
+       30.482817
+      ]
+     },
+     "b": {
+      "id": "360map:117dde95543ad045",
+      "name": "九华山森屿民宿(百岁宫店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796538,
+       30.481867
+      ]
+     }
+    },
+    {
+     "distanceM": 119,
+     "a": {
+      "id": "ctrip:78240669",
+      "name": "九华山栖然山居精品民宿(化城寺店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.79648,
+       30.483652
+      ]
+     },
+     "b": {
+      "id": "360map:c007105f0bde594e",
+      "name": "栖然山居精品民宿",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.796045,
+       30.484653
+      ]
+     }
+    },
+    {
+     "distanceM": 115,
+     "a": {
+      "id": "ctrip:1643958",
+      "name": "九华山西苑山庄(化城寺店)",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.798251,
+       30.48071
+      ]
+     },
+     "b": {
+      "id": "360map:be9ef159cd9570f0",
+      "name": "池州九华山 西苑山庄公寓(3号店)",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.797059,
+       30.480838
+      ]
+     }
+    },
+    {
+     "distanceM": 97,
+     "a": {
+      "id": "ctrip:110656864",
+      "name": "九华山华天山庄",
+      "dataset": "lodging-ctrip",
+      "wgs84": [
+       117.798043,
+       30.484701
+      ]
+     },
+     "b": {
+      "id": "360map:b9f02189e7602da0",
+      "name": "池州九华山华天山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.798056,
+       30.48383
+      ]
+     }
+    },
+    {
+     "distanceM": 81,
+     "a": {
+      "id": "360map:9d104d4f8f8152fa",
+      "name": "九华山斌鹰山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.795564,
+       30.486244
+      ]
+     },
+     "b": {
+      "id": "360map:cd7793ef0c75d9fa",
+      "name": "九华山斌鹰山庄",
+      "dataset": "other-platforms",
+      "wgs84": [
+       117.794986,
+       30.485707
+      ]
+     }
+    }
+   ],
+   "coLocatedDifferentNames": "63 360-only lodging pins and 14 360-only food/cafe pins lie within 5 m of a Ctrip pin with a different name (for example 九华山丹丹山庄 / 九华山白月元民宿 at 芙蓉路11号, 0 m), probably predecessor names or shared geocodes."
+  }
+ },
+ "mergePlan": {
+  "safeNow": [
+   {
+    "dataset": "lodging-ctrip",
+    "entries": 364,
+    "why": "verdict usable, 0 required fixes, 0 compute errors, 12/12 samples confirmed",
+    "apply": "set 1210174 to medium; note the 2 possible same-property pairs; link 12121026 to geodata 九华山竹林山庄"
+   },
+   {
+    "dataset": "food-shop-ctrip",
+    "entries": "86 restaurants + 4 real shops",
+    "why": "verdict usable, 0 required fixes",
+    "apply": "merge 集梦私房菜/如山mini餐厅/茂居餐厅 into their lodging markers (same premises); hide the 4 low-confidence records (钟楼美食城, 宁家饭店餐饮, 绿滋肴, 九华街 area POI); treat 大厦庵 and 太白书堂 as sights to cross-check"
+   },
+   {
+    "dataset": "OSM-derived records (osm:* in open-data, streets-villages and temples-sights, excluding roads)",
+    "entries": 68,
+    "why": "identical to osm-current.json to within 0.07 m",
+    "apply": "render the 3 aerialway/funicular ways as lines (fix the 百岁宫缆车 vertex note); collapse the 17 莲花大道 segments to one road"
+   },
+   {
+    "dataset": "temples-sights, high-confidence entries and high-confidence legacyResolution items",
+    "entries": "72 high + 11 legacy items (6 moves or renames: 上禅堂, 通慧禅林, 闵公殿->闵公禅寺, 花台正顶, 大觉禅寺, 古拜经台; 5 keeps)",
+    "why": "two independent sources within 80 m; 0 compute or sample errors"
+   }
+  ],
+  "fixFirst": [
+   {
+    "dataset": "other-platforms",
+    "verdict": "usable-with-fixes (0.024)",
+    "requiredFixes": [
+     "13 missing matchesExisting (祇园寺 x2, 肉身宝殿 x2, 甘露寺, 3 cable-car lower stations, 通慧禅林, 心灵驿栈, 云栖澜山, 简禾只苑, 提拉米酥)",
+     "merge about 10 same-place 360 pairs within 30 m and review 利和生客栈 (55 m) and 斌鹰山庄 (81 m)",
+     "merge the 10 Fliggy entries into their 360 twins",
+     "re-check 慧居寺下院 -> 慧居寺 (189 m)"
+    ],
+    "extra": "match against lodging-ctrip.json, which was produced after this file: 248 cross-platform lodging matches were found here. Set 360-only lodging to unverified (G1)."
+   },
+   {
+    "dataset": "temples-sights",
+    "verdict": "usable-with-fixes (0.028)",
+    "requiredFixes": [
+     "merge 4 duplicates (聚龙禅寺/聚龙寺, 一线天 x2, 花台索道 x2, 华天禅寺大雄宝殿 x2)",
+     "link qunar:721683 -> 天台禅寺 and 360:6487d06abd32b979 -> 凤凰松车站; review 罗汉墩禅寺 and 九华街-乘车处",
+     "downgrade 大古峰 (qunar), 芙蓉峰 (360) and 小花台 (360)",
+     "strip the 九华山风景区天台- prefix from 35 names"
+    ]
+   },
+   {
+    "dataset": "streets-villages",
+    "verdict": "usable-with-fixes",
+    "requiredFixes": [
+     "move the 3 derived hull centroids (凤形新村, 白马新村, 电影院市场) to unlocated or area polygons",
+     "merge 祗民社区/只民社区; alias 灯塔 -> 灯塔新村",
+     "rename the 九华街 market entry",
+     "fix the 百岁宫缆车 first-vertex note",
+     "null the loose matchesExisting (百岁宫缆车 and its upper station -> 百岁宫, 打鼓岭古道 -> 打鼓岭)",
+     "render the 3 lines as lines"
+    ],
+    "extra": "360:9c285ba54c3a01b7 景区观光车售票处 is used here and in temples-sights, but 360 flags it 该点已搬迁或关闭 (other-platforms closedOrMoved); 方家古村落 in temples-sights has the same problem."
+   },
+   {
+    "dataset": "open-data",
+    "verdict": "usable-with-fixes",
+    "requiredFixes": [
+     "never place the 8 suspectedCrs=BD-09 records at wgs84",
+     "downgrade overture:d23eb6ed and annotate the 2 unflagged ~1 km enwiki pins",
+     "give Overture records record-level sources",
+     "rename geonames:1805187 to Jiuhuajie",
+     "do not move geodata 观音峰/慧居寺/古拜经台 onto open-data pins",
+     "collapse the 莲花大道 segments"
+    ]
+   },
+   {
+    "dataset": "architecture-town",
+    "verdict": "usable-with-fixes (0.143)",
+    "requiredFixes": [
+     "main-road typical storeys 4 -> 3",
+     "yellow walls observed at 祇园寺, not universal; 闵园 wall colour contested",
+     "tag the core/control zone membership as inferred; 天台 limit keeps only the 服务部 rule",
+     "3层以下 = <=3, 2层以下 = <=2",
+     "add the 疏解型/控制型 settlement classes",
+     "fix the Geopark citation; 420 民宿 is township-wide",
+     "refresh counts"
+    ]
+   },
+   {
+    "dataset": "architecture-temples",
+    "verdict": "usable-with-fixes (0.08)",
+    "requiredFixes": [
+     "9 search-excerpt hall records -> secondary",
+     "祇园寺 大雄宝殿 35 m -> null render height",
+     "百岁宫 height -> null",
+     "update the 东崖禅寺 halls",
+     "mark the 肉身宝殿 705 m² and 回香阁/万佛塔 claims as inferences",
+     "化城寺 藏经楼 storeys 2-3",
+     "fix the 老龙庵 citation and the untagged sources"
+    ]
+   },
+   {
+    "dataset": "terrain",
+    "verdict": "usable-with-fixes (0.04)",
+    "requiredFixes": [
+     "re-run build_data.py after the swap",
+     "patch the artifact blob at 龙池瀑布/观瀑台",
+     "restate the cable-car MAE as sampling-sensitive (13.5 vs 22.6 m)",
+     "use N=513 only after the app.js Math.min loop fix"
+    ]
+   }
+  ],
+  "doNotPlace": {
+   "bd09Mislabel": 8,
+   "unreliableOpenPins": 12,
+   "wrongPositionRecords": 5,
+   "derivedCentroids": 3,
+   "platformClosedPinsInEntries": 3,
+   "areaLabels": 32,
+   "roadEntries": 30,
+   "lineEntries": 13,
+   "closedOrMoved360": 19,
+   "legacyOnlyGeodata": 5,
+   "note": "Counts are records; several of them collapse into the same cluster. Roads, lines and area labels are rendered as geometry or labels, not pins."
+  },
+  "dedupeStrategy": {
+   "ids": "Normalise 360map:/map360:/360: to 360:<pguid>. osm:<type>/<id> is shared across datasets. ctrip:<hotelId> (lodging) and ctrip-restaurant:/ctrip-shop: are separate namespaces and never compared by number. Also keep qunar:, fliggy:, overture:, wikidata:, enwiki: and geonames:. geodata places are keyed by name and sourceId (ctrip:<id> / ctrip-restaurant:<id>).",
+   "hardLinks": [
+    "same normalised id",
+    "matchesExisting resolved to a geodata name or sourceId, except the verifier-rejected loose links (百岁宫缆车/上站 -> 百岁宫, 打鼓岭古道 -> 打鼓岭, 天台索道/花台索道 lines -> stations, 慧居寺下院 -> 慧居寺, 九华镇卫生院 -> 九华山医院)",
+    "temples-sights crossChecks <= 250 m",
+    "open-data sameFeatureKey, except 小天台",
+    "legacyResolution bestSourceId (high/medium, keep/move/rename)",
+    "verifier duplicate pairs and the 10 Fliggy->360 twins",
+    "explicit links may cross category only between temple/sight/nature/village, or between lodging and food when the names match (same premises); gates, parking and restaurants of a hotel stay separate but related"
+   ],
+   "names": "Normalise: traditional->simplified; variants 月身=肉身, 祇/祗->只, 虎型=虎形, 凤行/风行=凤形, 平冈=平岗, 乔安/桥安/乔庵=硚庵; remove 池州/青阳/九华山(上)/九华山风景区(天台)-/花筑 and separators; take the (…) branch out as a qualifier; strip up to 2 type suffixes (民宿, 客栈, 山庄, 酒店, 宾馆, 饭店, 酒楼, 农家乐, 寺, 庵, 禅林 …).",
+   "thresholds": {
+    "exactCore": {
+     "lodging/food/shop/service/transport": 80,
+     "parking": 60,
+     "temple/sight": 150,
+     "nature/place": 250
+    },
+    "containmentRatio>=0.6": "half of the exact threshold",
+    "prefixOrSuffix": "<= 30 m, businesses only",
+    "genericNames": "<= 15 m (大雄宝殿, 客堂, 停车场, 公厕, 中国移动 …)"
+   },
+   "guards": [
+    "never merge two different Ctrip hotel ids (verifier: keep separate)",
+    "never merge two geodata places",
+    "different branch qualifiers, for example (化城寺店) vs (肉身宝殿店), never merge",
+    "candidates are applied best-first (exact, then containment, then prefix; nearest first)"
+   ],
+   "positionPrecedence": "OSM / geodata mapped > Ctrip (businesses) > Qunar > 360 > Overture/Wikidata. Never use legacy_estimate, BD-flagged, area-label, hall or sub-feature points as the position.",
+   "categoryPrecedence": "lodging-ctrip > geodata > food-shop-ctrip > representative record",
+   "renderTiers": {
+    "A": "OSM/geodata, Ctrip, or corroborated by 2 or more platforms",
+    "B": "single-platform medium (mostly 360 or Qunar)",
+    "C": "low, or 360-only within 5 m of a differently named Ctrip pin: hidden by default"
+   },
+   "result": "2162 records -> 1436 clusters (1372 with a usable published point); link edges used: {'same-id': 135, 'matchesExisting': 244, 'crossCheck': 53, 'sameFeatureKey': 2, 'legacyResolution': 1, 'verifier-pair': 24, 'fuzzy': 267}"
+  }
+ },
+ "counts": {
+  "basis": "Unique clusters after dedupe whose position comes from a published coordinate (not legacy_estimate, BD-flagged, area-label, closed or derived), all inside bounds [117.783, 30.457, 117.840, 30.507]. Temple halls and censers/bells are counted separately.",
+  "inputRecords": {
+   "lodging-ctrip": 364,
+   "food-shop-ctrip": 93,
+   "other-platforms": 1000,
+   "temples-sights": 389,
+   "streets-villages": 86,
+   "open-data": 123,
+   "geodata": 107
+  },
+  "uniqueLocatedPOIs": {
+   "lodging": 682,
+   "food": 159,
+   "cafe": 14,
+   "shop": 48,
+   "temple": 116,
+   "sight": 46,
+   "nature": 100,
+   "place/village": 40,
+   "service/public": 51,
+   "transport": 22,
+   "parking": 11
+  },
+  "uniqueLocatedPOIsTotal": 1289,
+  "hallAndSubFeatureRecords": 83,
+  "newVsExistingGeodata": {
+   "new": 1189,
+   "matchExistingPlace": 100,
+   "newByCategory": {
+    "lodging": 654,
+    "food": 149,
+    "cafe": 14,
+    "shop": 48,
+    "temple": 90,
+    "sight": 46,
+    "nature": 74,
+    "place/village": 37,
+    "service/public": 51,
+    "transport": 15,
+    "parking": 11
+   }
+  },
+  "confidenceTiers": {
+   "high": 605,
+   "medium": 653,
+   "low": 31
+  },
+  "categoryByTier": {
+   "lodging": {
+    "high": 364,
+    "low": 11,
+    "medium": 307
+   },
+   "food": {
+    "high": 65,
+    "low": 4,
+    "medium": 90
+   },
+   "cafe": {
+    "high": 5,
+    "medium": 9
+   },
+   "shop": {
+    "high": 2,
+    "low": 1,
+    "medium": 45
+   },
+   "temple": {
+    "high": 49,
+    "low": 6,
+    "medium": 61
+   },
+   "sight": {
+    "high": 11,
+    "low": 1,
+    "medium": 34
+   },
+   "nature": {
+    "high": 49,
+    "low": 2,
+    "medium": 49
+   },
+   "place/village": {
+    "high": 36,
+    "low": 1,
+    "medium": 3
+   },
+   "service/public": {
+    "high": 6,
+    "low": 5,
+    "medium": 40
+   },
+   "transport": {
+    "high": 13,
+    "medium": 9
+   },
+   "parking": {
+    "high": 5,
+    "medium": 6
+   }
+  },
+  "lodgingBreakdown": {
+   "total": 682,
+   "withLiveCtripListing": 364,
+   "ctripAlsoIn360": 248,
+   "only360": 318,
+   "only360NearestCtripPin": {
+    "0-5m": 63,
+    "5-25m": 169,
+    "25-80m": 57,
+    ">80m": 29
+   }
+  },
+  "foodAndCafeBreakdown": {
+   "total": 173,
+   "withCtrip": 79,
+   "ctripAlsoIn360": 24,
+   "only360": 94,
+   "ctripDiningOutletsMergedIntoLodging": 6
+  },
+  "notPlaced": {
+   "clustersWithoutUsablePoint": 64,
+   "unlocatedRecordsInResearch": {
+    "other-platforms": 2,
+    "temples-sights": 14,
+    "streets-villages": 18
+   },
+   "legacyGeodataWithoutPublishedPoint": 5
+  },
+  "businessPinVsFootprint": {
+   "insideFootprint": 347,
+   "0-15m": 455,
+   "15-30m": 47,
+   "30-60m": 25,
+   ">60m": 29,
+   "total": 903
+  }
+ },
+ "notes": [
+  "Counts come from an automated dedupe with name normalisation and distance thresholds. Expect a few percent of both over-merges (prefix rule at <= 30 m) and missed merges (renamed businesses). The 318 360-only lodging POIs are the least certain part of the total.",
+  "Nothing in the project was modified except this file. The browser pane was not used."
+ ]
+}
