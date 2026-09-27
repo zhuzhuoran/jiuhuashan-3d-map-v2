@@ -1,0 +1,32 @@
+"""Package the verified static app as one portable, offline HTML file."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'site'
+bundle = (ROOT / 'build/app.bundle.js').read_text()
+html = (SITE / 'index.html').read_text()
+data = [json.loads((SITE / 'data' / name).read_text()) for name in ['terrain.json', 'geodata.json']]
+exports = {}  # the page no longer offers the GIS/CSV downloads (they list every business; the map names only 居之林)
+
+def safe(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+
+start = html.index('<script type="importmap">')
+end = html.index('</script>', start) + len('</script>')
+html = html[:start] + html[end:]
+html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + (SITE / 'style.css').read_text() + '</style>')
+html = html.replace('<link rel="stylesheet" href="mobile.css">', '<style>' + (SITE / 'mobile.css').read_text() + '</style>')
+import base64
+media = {str(f.relative_to(SITE)): 'data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode()
+         for f in sorted((SITE / 'media').rglob('*.jpg'))}  # owner photos shown in the 居之林 card
+payload = '<script>window.__JIUHUA_DATA__=' + safe(data) + ';window.__JIUHUA_EXPORTS__=' + safe(exports) + ';window.__JIUHUA_MEDIA__=' + safe(media) + ';</script>'
+payload += '<script type="module">' + bundle.replace('</script', '<\\/script') + '</script>'
+html = html.replace('<script type="module" src="app.js"></script>', payload)
+html = html.replace('<title>九华山 · 三维实地导览</title>', '<title>九华山 · 三维实地导览 · 离线版</title>')
+notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'scripts/lib/package/LICENSE').read_text()
+html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')
+destination = ROOT / '九华山三维地图-双击打开.html'
+destination.write_text(html)
+assert 'src="app.js"' not in html and 'href="style.css"' not in html
+print(f'{destination}\n{destination.stat().st_size:,} bytes; all rendering assets embedded')

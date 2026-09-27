@@ -1,0 +1,2015 @@
+{
+ "key": "architecture-temples",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "method": "Documentary extraction from the official 九华山地质公园规划 PDF (附表6 主要人文景点评价一览表, PDF pp.77-81, text saved in research/ and tmp), the official 九华山风景区 景区介绍 page (Content/show/770046, 2022), 佛教导航 (fjdh.cn) 九华山九十九座名寺 entries (2011, 山志-style text with dimensions), zh.wikipedia extracts (API), 中国风景名胜区协会 page, plus visual observation of dated Wikimedia Commons photos (2007-2024; downscaled contact sheets viewed, images deleted afterwards). Search-engine excerpts of pages that returned 403 are included only where nothing better exists and are labelled secondary/unverified.",
+ "sourcesTried": [
+  {
+   "name": "九华山地质公园规划 PDF 附表6",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf",
+   "result": "ok (pages 77-81 text)"
+  },
+  {
+   "name": "九华山风景区 景区介绍 (official)",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+   "result": "ok: 闵园尼庵, 慧居禅寺, 天台"
+  },
+  {
+   "name": "佛教导航 fjdh.cn 九华山九十九座名寺",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/",
+   "result": "ok: 甘露寺, 旃檀禅林, 通慧庵, 拜经台, 慧居寺, 上禅堂, 化城寺, 肉身宝殿, 东崖禅寺, 龙庵, 回香阁 (11 pages)"
+  },
+  {
+   "name": "zh.wikipedia API extracts",
+   "url": "https://zh.wikipedia.org/w/api.php",
+   "result": "ok: 9 articles; one 429 on search (backed off)"
+  },
+  {
+   "name": "中国风景名胜区协会 九华山",
+   "url": "http://www.china-npa.org/info/1446.jspx",
+   "result": "ok (saved earlier)"
+  },
+  {
+   "name": "Wikimedia Commons imageinfo/search",
+   "url": "https://commons.wikimedia.org/w/api.php",
+   "result": "ok: 50+ dated photos viewed as contact sheets; no photos found for 甘露寺, 回香阁, 东崖禅寺, 慧居寺, 西天寺, 大觉禅寺; one 429 on search"
+  },
+  {
+   "name": "meet99 五百罗汉堂/回香阁/尼庵群",
+   "url": "https://www.meet99.com/jingdian-jiuhuashan-506.html",
+   "result": "ok but thin"
+  },
+  {
+   "name": "travel.sina.com.cn 甘露寺",
+   "url": "http://travel.sina.com.cn/spot/ganlusi.html",
+   "result": "ok: 琉璃瓦顶, 5 levels"
+  },
+  {
+   "name": "iwenbo.fun heritage 3606 (祇园寺)",
+   "url": "https://www.iwenbo.fun/heritage/3606.html",
+   "result": "ok (earlier attempt)"
+  },
+  {
+   "name": "WebSearch excerpts",
+   "url": "(search engine)",
+   "result": "used only for 东崖禅寺 rebuild, 大觉禅寺, 西天寺, 万福寺, 五百罗汉堂 dims, 百岁宫下院 — labelled secondary"
+  }
+ ],
+ "blockedSources": [
+  "zhuanlan.zhihu.com (403 to WebFetch)",
+  "baike.baidu.com (403 to WebFetch)",
+  "www.pusa123.com (403 via curl, socket hang-up via WebFetch)"
+ ],
+ "landmarks": [
+  {
+   "name": "化城寺",
+   "aliases": [
+    "化成寺",
+    "九华山化城寺"
+   ],
+   "orientation": "坐北朝南 (zh.wikipedia 化城寺: 化城寺坐北朝南; npa 1446: 南对芙蓉峰，北倚白云山). Faces the round plaza and 月牙池 to the south.",
+   "layout": "Symmetric single axis, 四进院落 on 3 stepped terraces (台基) rising toward the back; rectangular courtyard with 8 inset Ming/Qing steles between 3rd and 4th ranges. Brick-timber, 民居式. Building area 3500 m². Plaza + 放生池 in front.",
+   "halls": [
+    {
+     "name": "灵官殿(第一进/山门殿)",
+     "order": 1,
+     "storeys": null,
+     "footprint": "depth 16.5 m, 5 bays (面阔5间); 2 small 天井, 厢房 both sides",
+     "height": null,
+     "roofType": "硬山 + 马头墙",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78: 第一进灵宫殿进深16.5米，面阔5间…台基比平面高出3.7米; 全寺…硬山顶、马头墙"
+    },
+    {
+     "name": "天王殿(第二进)",
+     "order": 2,
+     "storeys": null,
+     "footprint": "20 m wide × 20.5 m deep, open hall with 四落水天井, half-corridors E/W",
+     "height": null,
+     "roofType": "硬山 + 马头墙",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78: 天王殿，宽20米，进深20.5米…台基比第一进高出1.5米"
+    },
+    {
+     "name": "大雄宝殿(第三进)",
+     "order": 3,
+     "storeys": null,
+     "footprint": "depth 20.5 m; 3 藻井 (centre 九龙戏珠)",
+     "height": null,
+     "roofType": "硬山 + 马头墙",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78: 第三进是大殿，进深20.5米，有藻井3只"
+    },
+    {
+     "name": "藏经楼(第四进)",
+     "order": 4,
+     "storeys": 3,
+     "footprint": "depth 14 m",
+     "height": "20 m",
+     "roofType": "硬山 (民居式, Ming style retained)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78: 最后一进为3层藏经楼，高20米，进深14米，其台基比大殿高出2.7米…仍保持明代建筑风貌"
+    },
+    {
+     "name": "山门立面 (observed)",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": "dark grey tile",
+     "wallColour": "white (粉墙) with dark trim; three arched openings; stepped 马头墙 gables",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Huacheng_Temple_04.jpg (2018-07-09)"
+    },
+    {
+     "name": "大雄宝殿 front (observed)",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": "red-lacquered timber lattice front, red columns",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Huacheng_Temple_01.jpg (2018-07-09)"
+    }
+   ],
+   "features": [
+    "放生池 (月牙池) in front with stone parapet and stone plaza (化城广场) — observed Huacheng_Temple_03/九华山化成寺.jpg",
+    "Front stair flight up to 山门 with pair of stone lions (observed)",
+    "Terrace rises 3.7 m / 1.5 m / 2.7 m between ranges (plan)",
+    "8 stone steles in courtyard wall (plan)",
+    "马头墙 gables (plan+observed)",
+    "Round plaza (圆形广场) in front with crescent 月牙池 in the middle; 娘娘塔 site with a well on the plaza (fjdh)",
+    "Gate and 藏经楼 16th-c.; 大雄宝殿 and 后厅 19th-c. rebuilds; brick outer walls, tiled roofs, timber frame (fjdh)",
+    "Now used as 九华山 history/relics museum (fjdh)"
+   ],
+   "wallColour": "white (粉墙) — observed; NOT yellow",
+   "roofColour": "dark grey (青/灰) tiles — observed",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p78 (printed 72): 化城寺 full description"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Huacheng_Temple_04.jpg",
+     "what": "CC0 photo 2018: white facade, 3 arches, grey roofs, stone lions"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Huacheng_Temple_03.jpg",
+     "what": "CC0 photo 2018: 放生池 with stone parapet, plaza"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%8C%96%E6%88%90%E5%AF%BA.jpg",
+     "what": "CC BY-SA 4.0 photo 2019: temple across the pond, white walls, grey roofs"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/化城寺",
+     "what": "zh.wikipedia (rev 2025-03-24): 坐北朝南; axis 灵宫殿、天王殿、大雄宝殿、藏经楼"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/110036175533.html",
+     "what": "佛教导航 化城寺 entry: plaza/月牙池/娘娘塔址, build dates, 3500 m²"
+    }
+   ],
+   "conflicts": [
+    "Sutra hall storeys: plan says 3-storey 藏经楼 20 m high; architecture-references.json noted other sources say 2 storeys — unresolved.",
+    "Area: plan 3500 m² agrees with fjdh 3500 m²."
+   ]
+  },
+  {
+   "name": "祇园寺",
+   "aliases": [
+    "祗园寺",
+    "祇园禅寺",
+    "祗园禅寺"
+   ],
+   "orientation": "山门 deliberately off the main-hall axis (歪置), said to face 化城寺; main-hall facing direction not confirmed from a primary source (a search-engine summary said 坐东朝西 — unverified). Location: E of 迎仙桥 at the W foot of 东崖 (npa 1446).",
+   "layout": "zh.wikipedia axis: 山门 → 天王殿 → 大雄宝殿 → 三进殿 and 堂屋. Traditional 山门–天王殿(弥勒殿)–大殿–配殿 sequence but irregular, compact, hugging the slope; 9 (plan) / 10+ (iwenbo) single buildings on 4 terraces: T1 (5 m) 灵官殿, 弥勒殿, 客堂, 斋堂, 退居寮; T2 (2 m) 大雄宝殿; T3 (6 m) 方丈寮, 库院; T4 (3 m) 光明讲堂 (2-storey open hall). Only 弥勒殿 and 大雄宝殿 are 宫殿式; the rest 民居式. Building area 6600 m².",
+   "halls": [
+    {
+     "name": "山门 (灵官殿 gate)",
+     "order": 1,
+     "storeys": null,
+     "footprint": "5 bays wide (宽五间)",
+     "height": "'高三间' (3-bay-high gate tower)",
+     "roofType": "3-tier eaves (门头三层廊檐), upturned dragon-head corners",
+     "roofColour": "golden-yellow glazed tile (金黄色琉璃瓦)",
+     "wallColour": "yellow (observed)",
+     "certainty": "documented",
+     "evidence": "iwenbo.fun heritage/3606 + observed Commons Jiuhuashan_zhiyuansi.jpg (2024) and 2010-10-16_03: multi-tier yellow-tiled gate with yellow walls"
+    },
+    {
+     "name": "弥勒殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "宫殿式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78: 除弥勒殿和大雄宝殿属宫殿式建筑外，余皆民居式"
+    },
+    {
+     "name": "大雄宝殿",
+     "order": 3,
+     "storeys": null,
+     "footprint": "25 m wide × 19 m deep",
+     "height": "35 m",
+     "roofType": "宫殿式 (large hip-gable; exact type not stated)",
+     "roofColour": "golden-yellow glazed tile with 堆花彩瓷 ridge figures and 鱼龙正吻",
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "iwenbo.fun heritage/3606: 大雄宝殿高35米，阔25米，进深19米; on terrace 2 (2 m)"
+    },
+    {
+     "name": "大雄宝殿 side wall (observed, identification probable)",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": "red, tall, arched windows",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:九华山祗园寺,_2010-10-16_01.jpg"
+    },
+    {
+     "name": "客堂/斋堂/退居寮",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78; iwenbo terrace 1"
+    },
+    {
+     "name": "方丈寮/库院",
+     "order": 4,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "iwenbo: 第三层台基高六米"
+    },
+    {
+     "name": "光明讲堂",
+     "order": 5,
+     "storeys": 2,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式 敞厅两层楼",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "iwenbo: 第四层台基高三米，为敞厅两层楼的光明讲堂"
+    }
+   ],
+   "features": [
+    "Off-axis 山门 facing 化城寺 (iwenbo)",
+    "浮雕莲花甬道 of 100+ stone slabs; floors of 三尺见方罗底青砖 (iwenbo)",
+    "Large paved forecourt with bronze pagoda-shaped incense burner (observed 2010/2024)",
+    "Yellow perimeter walls with round-arch gate '入三摩地' and stone steps (observed panoramio 2010)",
+    "Stream (溪流) and pines used as setting (plan)"
+   ],
+   "wallColour": "yellow (observed on gate and enclosure walls; the principal hall side observed red)",
+   "roofColour": "golden-yellow glazed tile (documented for gate and main hall; observed)",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p78 (printed 72): 祗园寺: 9 buildings, only 弥勒殿/大雄宝殿 宫殿式, 6600 m²"
+    },
+    {
+     "url": "https://www.iwenbo.fun/heritage/3606.html",
+     "what": "heritage guide: 4 terraces with heights, 大雄宝殿 35×25×19 m, gate 5 bays 3-tier eaves 金黄色琉璃瓦"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_zhiyuansi.jpg",
+     "what": "CC0 photo 2024-11-28: yellow-walled, yellow-tiled multi-eave gate, plaza"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E7%A5%97%E5%9B%AD%E5%AF%BA,_2010-10-16_03.jpg",
+     "what": "2010 photo: yellow walls, stacked yellow roofs"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E5%85%A5%E4%B8%89%E6%91%A9%E5%9C%B0_-_panoramio.jpg",
+     "what": "2010 photo: yellow wall with arched gate 入三摩地, stairs"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/祗园寺",
+     "what": "zh.wikipedia (rev 2025-08-10): 宫殿式; axis 山门、天王殿、大雄宝殿、三进殿和堂屋; largest Buddha on the mountain"
+    },
+    {
+     "url": "http://www.china-npa.org/info/1446.jspx",
+     "what": "npa: 东崖西麓的迎仙桥东; first of four 丛林"
+    }
+   ],
+   "conflicts": [
+    "Building count: plan says 9, iwenbo says 10+ (adds 藏经楼).",
+    "35 m main-hall height is from a secondary heritage site, not the plan; treat as documented-secondary."
+   ]
+  },
+  {
+   "name": "肉身宝殿",
+   "aliases": [
+    "月身宝殿",
+    "肉身殿",
+    "金地藏塔(殿内)"
+   ],
+   "orientation": "山门面北 (plan p78, fjdh); zh.wikipedia: 坐南朝北, facing Korea; npa 1446: 门朝西南 — see conflicts. Stair of 81 steps up to the hall (npa).",
+   "layout": "Single main hall on 神光岭 ridge enclosing the 7-storey octagonal wooden pagoda (金地藏塔, 17 m) that houses the 3-storey stone stupa; half-moon 拜台 in front; stair from 化城寺 side (commonly '81 steps', not in plan). Flanking yellow-walled side halls and square 重檐 钟楼/鼓楼 pavilions (observed). Separate 山门 (red three-arch gate) below the stairs.",
+   "halls": [
+    {
+     "name": "肉身宝殿 (main hall)",
+     "order": 2,
+     "storeys": 1,
+     "footprint": "3 bays (面阔3间), depth 16 m; 20 stone columns in a surrounding gallery (回廊)",
+     "height": "15 m",
+     "roofType": "重檐歇山 (歇山重檐顶，戗角凌空)",
+     "roofColour": "iron tiles (铁瓦) — dark grey/black (observed)",
+     "wallColour": "red (红墙) — plan; observed red columns/facade with yellow medallions",
+     "certainty": "documented",
+     "evidence": "plan p78; observed Commons Roushen_Hall_01, Roushen_Temple_1..3 (2018/2019)"
+    },
+    {
+     "name": "金地藏塔 (inside hall)",
+     "order": 2,
+     "storeys": 7,
+     "footprint": "octagonal, on 1.8 m white-marble base",
+     "height": "17 m",
+     "roofType": "wooden 7-storey 8-sided pagoda with gold canopy",
+     "roofColour": "red timber",
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78 & p79 (金地藏塔): 七级八面木质宝塔，高17米; red wooden"
+    },
+    {
+     "name": "山门 (main gate below)",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "multi-tier dark-tiled gate roofs over three red arched openings (牌楼式门楼)",
+     "roofColour": "dark grey",
+     "wallColour": "red",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Main_Gate_to_Roushen_Temple.jpg (2019)"
+    },
+    {
+     "name": "钟楼 / 鼓楼",
+     "order": 2,
+     "storeys": 2,
+     "footprint": "small square pavilion",
+     "height": null,
+     "roofType": "重檐 (two-tier) hipped/歇山 pavilion roof",
+     "roofColour": "dark grey",
+     "wallColour": "timber, white-marble balustrade platform",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Roushen_Hall_05.jpg and _06.jpg (2018)"
+    },
+    {
+     "name": "side halls flanking the terrace",
+     "order": 2,
+     "storeys": 1,
+     "footprint": null,
+     "height": null,
+     "roofType": "歇山 small",
+     "roofColour": "dark grey",
+     "wallColour": "yellow",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Roushen_Temple_1.jpg/Roushen_Temple.jpg (2019)"
+    }
+   ],
+   "features": [
+    "Half-moon worship platform (半月形拜台) with iron tripod (plan)",
+    "Long straight stone stair with white-stone balustrades (observed)",
+    "Bronze/iron pagoda-shaped incense burners on terrace (observed)",
+    "White marble floor inside (plan)",
+    "华表 in front of the hall (zh.wikipedia)",
+    "38 white-marble relief panels on the base/altars (fjdh)",
+    "Plaques '肉身宝殿' over '东南第一山' on the S door (npa); gallery on 20 stone columns"
+   ],
+   "wallColour": "red (main hall, plan) / yellow (side halls, observed)",
+   "roofColour": "iron tile, dark grey-black (plan + observed)",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p78 (printed 72): 肉身宝殿: 15 m, 重檐歇山, 铁瓦, 红墙, 面阔3间 进深16 m, 石柱20根, 山门面北, 半月形拜台"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p79 (printed 73): 金地藏塔: 7-storey 8-sided red wooden pagoda 17 m over 3-storey stone stupa"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Roushen_Temple_1.jpg",
+     "what": "CC BY-SA 2019: 重檐 dark roof, red facade, yellow side halls, stair"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Main_Gate_to_Roushen_Temple.jpg",
+     "what": "2019: red three-arch gate with tiered dark roofs"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Roushen_Hall_05.jpg",
+     "what": "2018: two-tier pavilion (钟/鼓楼)"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/肉身寶殿",
+     "what": "zh.wikipedia (rev 2025-03-24): 坐南朝北; 铁瓦; 华表; 17 m 7-level 8-sided wooden pagoda"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/064953175573.html",
+     "what": "佛教导航 肉身宝殿 entry: 15 m, 山门面北, 红墙, 歇山重檐, 铁瓦, 3 bays × 16 m, 建筑面积705平方米"
+    },
+    {
+     "url": "http://www.china-npa.org/info/1446.jspx",
+     "what": "npa: 殿高15米，门朝西南; 81 steps"
+    }
+   ],
+   "conflicts": [
+    "Pagoda 17 m inside a 15 m hall (plan) — datum mismatch; do not render pagoda through roof.",
+    "Area: plan 19314 m² vs fjdh 705 m² — 705 m² fits the 3-bay × 16 m hall; 19314 m² likely the whole 神光岭 precinct.",
+    "Orientation: north (plan/fjdh/zh.wikipedia) vs south-west (npa)."
+   ]
+  },
+  {
+   "name": "百岁宫",
+   "aliases": [
+    "万年禅寺",
+    "百岁宫万年禅寺"
+   ],
+   "orientation": "Slope falls south→north (南高北低); front gate on the uphill (south) side appears single-storey; north/back reads 5 storeys.",
+   "layout": "No separate single buildings: one 5-storey castle-like block (山门, 大殿, 肉身殿, 库院, 斋堂, 僧舍, 客房 all in one) with a single 皖南民居 hipped roof draining into internal 天井 (四落水). Boulders penetrate 4 floors. 民居式, 4937 m².",
+   "halls": [
+    {
+     "name": "整体楼体",
+     "order": null,
+     "storeys": 5,
+     "footprint": "main hall 19 m × 14 m inside; east wing 2 storeys (10 m) from front",
+     "height": "front ~10 m; back elevation claimed 55 m (see conflicts)",
+     "roofType": "皖南民居式 四落水 with 天井 (single continuous roof)",
+     "roofColour": "dark grey tile",
+     "wallColour": "white (粉墙)",
+     "certainty": "documented",
+     "evidence": "plan p78; observed Commons Baisui_Palace_06/07/10, 九华山百岁宫.jpg (white walls, grey tiles)"
+    },
+    {
+     "name": "大殿",
+     "order": 2,
+     "storeys": 1,
+     "footprint": "19 m wide × 14 m deep; 九龙戏珠 藻井; altar on a 4.5 m × 2 m rock",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "肉身殿",
+     "order": 3,
+     "storeys": null,
+     "footprint": "same level as 大殿, with 天井 and cistern in front",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "山门 (observed)",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "small tiled gate canopy (门罩) on white wall",
+     "roofColour": "dark grey",
+     "wallColour": "white",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Baisui_Palace_06.jpg (2018) — plaque 百岁宫 over door, red lanterns"
+    }
+   ],
+   "features": [
+    "Curved 放生池 with stone balustrade on the ridge path near the temple (observed Baisui_Palace_09)",
+    "Stone stair lanes with white-walled buildings stepping down the cliff (observed)",
+    "From 九华街 the ridge-top complex reads as a fortress on rock (plan: 古城堡)"
+   ],
+   "wallColour": "white",
+   "roofColour": "dark grey tile",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p78 (printed 72): 百岁宫: 5-storey 城堡式 single block, 19×14 m hall, 四落水天井 roof, 4937 m²"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Baisui_Palace_06.jpg",
+     "what": "2018 CC0: white wall gate"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Baisui_Palace_10.jpg",
+     "what": "2018 CC0: white multi-storey blocks with grey roofs stepping down"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Baisui_Palace_09.jpg",
+     "what": "2018 CC0: curved pond"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E5%B1%B1%E9%A1%B6%E7%9A%84%E7%99%BD%E5%B2%81%E5%AE%AB_-_panoramio.jpg",
+     "what": "2010 distant view: ridge cluster incl. a red-roofed pavilion and a yellow-walled multi-storey block (identity of those buildings not verified)"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/百岁宫",
+     "what": "zh.wikipedia (rev 2025-04-11): 5-storey block combining 山门, 大殿, 肉身殿, 库房, 斋堂, 僧舍, 客房, 东司"
+    }
+   ],
+   "conflicts": [
+    "East wall 55 m / 5 storeys (plan) is disproportionate; earlier notes excluded it. Keep ~5 storeys, height unverified.",
+    "Distant 2010 photo shows yellow-walled and red-roofed buildings on the ridge, while the historic block is white/grey — likely newer ancillary halls; not identified."
+   ]
+  },
+  {
+   "name": "上禅堂",
+   "aliases": [
+    "上禅堂寺"
+   ],
+   "orientation": "座南朝北 (zh.wikipedia); 山门 opened in the EAST gable wall (plan p79, zh.wikipedia); gate deliberately skewed (山门有意扭曲以辟邪, fjdh).",
+   "layout": "Single brick-timber complex on 3 terraces (plan): 照壁 in front forming a small platform yard; 山门 in east gable wall → 弥勒殿 (one slope bay joined to the gate) → 大殿 of two joined halls under one 四落水 roof with a 天井 between them (天井 covered with 明瓦 per fjdh) → 韦陀殿 facing the main hall → 3-storey 客堂 behind 韦陀殿. 大雄宝殿 0.7 m above 韦陀殿; 韦陀殿 5.5 m above the guest block's lowest floor. Late-Qing 民居式. Separate 观音殿 (1758, partly burnt 1957) and 万佛楼 (Guangxu) documented historically (fjdh).",
+   "halls": [
+    {
+     "name": "山门 (east gable-wall gate)",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "joined to one-slope bay of 弥勒殿",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79: 山门开在东山墙…山门上接一坡间，即为弥勒殿"
+    },
+    {
+     "name": "弥勒殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "大雄宝殿 (two joined halls)",
+     "order": 3,
+     "storeys": null,
+     "footprint": "14 m wide × 28.5 m deep",
+     "height": "10 m",
+     "roofType": "四落水 roof with central 天井 (明瓦-covered per fjdh)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79: 大殿由两个厅堂并连，四落水屋顶，中有天井。高10米，宽14米，进深28.5米; fjdh 064622175572: 两殿间天井明瓦覆盖"
+    },
+    {
+     "name": "韦陀殿",
+     "order": 4,
+     "storeys": null,
+     "footprint": "0.7 m lower terrace than main hall",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "客堂",
+     "order": 5,
+     "storeys": 3,
+     "footprint": null,
+     "height": "upper two floors 10 m; lowest floor below 韦陀殿 level",
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79: 韦陀殿后是3层楼阁的客堂…其上两个楼层高10米"
+    },
+    {
+     "name": "walls/pavilion (observed)",
+     "order": null,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "small 重檐 pavilion with upturned corners (identity not verified)",
+     "roofColour": "dark grey tile",
+     "wallColour": "ochre-yellow walls; red columns",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:Shangchantang_01.jpg, _05.jpg, _06.jpg (CC0, 2018-07-09)"
+    }
+   ],
+   "features": [
+    "照壁 in front of the gate (plan)",
+    "Rock inscription 金沙泉 (observed Shangchantang_04)",
+    "Stone stair flights and grey-stone retaining wall with carved inscription panel (observed Shangchantang_01/03)",
+    "Garden with walls, paths, bamboo (fjdh)"
+   ],
+   "wallColour": "yellow (observed 2018)",
+   "roofColour": "dark grey tile (observed, pavilion); main hall roof colour not observed",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p79 (printed 73): 上禅堂: east-wall gate, 照壁, 10×14×28.5 m hall, 3 terraces, 2397 m²"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/上禅堂",
+     "what": "zh.wikipedia (rev 2024-12-14): 座南朝北，唯独山门开在东墙"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/064622175572.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 上禅堂: 1987 rebuilt 1280 m²; 山门有意扭曲; 两殿间天井明瓦覆盖"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Shangchantang_01.jpg",
+     "what": "CC0 2018: yellow wall, 重檐 red-column pavilion with grey tiles, stone stair"
+    }
+   ],
+   "conflicts": [
+    "Building area: plan 2397 m² vs fjdh 1280 m² (1987 rebuild).",
+    "Plan says 大殿南对韦陀殿 while zh.wikipedia says 座南朝北 — sequence direction within the complex unresolved."
+   ]
+  },
+  {
+   "name": "天台禅寺",
+   "aliases": [
+    "天台寺",
+    "地藏禅寺",
+    "地藏禅林",
+    "天台正顶"
+   ],
+   "orientation": "坐北朝南 (plan p81). zh.wikipedia: 门对古拜经台 (拜经台 lies W/SW).",
+   "layout": "Highest temple on the mountain, lying across a col: E screened by 青龙背 ridge, S wall formed by 玉屏台, W and N tied to boulders. An 8 m high stone platform levels the site; the halls' undersides are raised (架空) over water cisterns. 3 groups of 民居式 halls; zh.wikipedia: 三进渐式 (stepped three ranges), highest eave meets the summit rock. 山门 is a stone arch tunnel in the south gable of the main hall, 3.4 m diameter × 4.2 m deep, leading straight into the main hall's 2nd floor. Behind the main hall a side door leads to 观音殿, guest rooms and 云水堂. 3468 m², 宫殿式 (plan).",
+   "halls": [
+    {
+     "name": "山门 (stone arch tunnel)",
+     "order": 1,
+     "storeys": null,
+     "footprint": "arch Ø3.4 m, depth 4.2 m",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p81"
+    },
+    {
+     "name": "大殿 / 万佛楼",
+     "order": 2,
+     "storeys": 2,
+     "footprint": "10 m wide × 13 m deep",
+     "height": null,
+     "roofType": "歇山, two-tier eaves (observed side view)",
+     "roofColour": "dark grey tile",
+     "wallColour": "red timber front, white plastered upper walls/gable",
+     "certainty": "documented",
+     "evidence": "plan p81: 大殿（亦称万佛楼）宽10米，深13米; observed Commons 天台大雄宝殿侧面, 天台万佛楼 (2010)"
+    },
+    {
+     "name": "大雄宝殿 (observed front)",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "upswept-eave tiled roof",
+     "roofColour": "dark grey tile",
+     "wallColour": "red columns, painted beams, lattice doors",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:天台大雄宝殿_-_panoramio.jpg (2010-10-17)"
+    },
+    {
+     "name": "佛殿 (single-storey, observed)",
+     "order": 3,
+     "storeys": 1,
+     "footprint": null,
+     "height": null,
+     "roofType": "gabled tiled roof",
+     "roofColour": "dark grey tile",
+     "wallColour": "white, arched windows",
+     "certainty": "observed",
+     "evidence": "https://commons.wikimedia.org/wiki/File:天台佛殿_-_panoramio.jpg (2010-10-17)"
+    },
+    {
+     "name": "观音殿 / 客房 / 云水堂",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p81"
+    }
+   ],
+   "features": [
+    "8 m stone podium over cisterns (plan)",
+    "Long stone stair up the cliff to the podium (observed Tiantai,_Jiuhuashan.jpg 2019)",
+    "捧日亭 / 青龙背 / 玉屏台 around (plan, fjdh search excerpt)"
+   ],
+   "wallColour": "red timber + white plaster (observed); not yellow",
+   "roofColour": "dark grey tile (observed)",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=81",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p81 (printed 75): 天台寺: 坐北朝南, 8 m platform, arch gate 3.4×4.2 m, 大殿/万佛楼 10×13 m, 3468 m²"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/天台寺_(安徽)",
+     "what": "zh.wikipedia: 三进渐式殿宇, 门对古拜经台"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:天台大雄宝殿侧面_-_panoramio.jpg",
+     "what": "CC BY 3.0 2010: 歇山 gable, two-tier dark-tile eaves"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Tiantai,_Jiuhuashan.jpg",
+     "what": "CC BY-SA 4.0 2019: multi-eave hall on stone podium atop stair"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_tiantaisi.jpg",
+     "what": "CC0 2024: view down from the temple, grey-roofed small buildings"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+     "what": "official guide: 峰顶 地藏寺 古名天台寺; also 万佛寺, 捧日亭 on the summit"
+    }
+   ],
+   "conflicts": [
+    "Search excerpt (fjdh aggregate) says 天台寺 is built as 五进楼阁 like 百岁宫/甘露寺; zh.wikipedia says 三进; plan says 3 groups."
+   ]
+  },
+  {
+   "name": "古拜经台",
+   "aliases": [
+    "拜经台",
+    "大愿庵"
+   ],
+   "orientation": "Old group 坐东朝西 (plan p81, fjdh); rebuilt 大雄宝殿 坐北朝西南 (fjdh).",
+   "layout": "Long narrow group on the W side platform of 天台峰 between cliffs; 大雄宝殿 as the centre (众星捧月). Entry from the W stone-slab path through 灵官殿 (W of main hall). 地藏殿 behind (N) the main hall; two 寮房 blocks (2 and 5 storeys) down-slope due S; 万佛殿 E of main hall; 客堂/餐厅 SE down-slope. Cable-car (闵园→天台) upper station below to the S. Total 4420 m² (plan).",
+   "halls": [
+    {
+     "name": "灵官殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": "100 m²",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh 203614175600"
+    },
+    {
+     "name": "大雄宝殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": "18 m × 17 m (520 m²)",
+     "height": "16 m",
+     "roofType": "宫殿式 双重檐翘角 (重檐)",
+     "roofColour": "orange-red glazed tile (observed 2010)",
+     "wallColour": "yellow (observed)",
+     "certainty": "documented",
+     "evidence": "fjdh: 大雄宝殿坐北朝西南，宫殿式，双重檐翘角，砖木结构；高16米、长18米、宽17米; observed Commons 九华山古拜经台,_2010-10-17_01.jpg"
+    },
+    {
+     "name": "地藏殿 (upper floor 祖师殿/藏经楼)",
+     "order": 3,
+     "storeys": 2,
+     "footprint": "300 m²",
+     "height": null,
+     "roofType": "宫殿式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    },
+    {
+     "name": "寮房 (two blocks)",
+     "order": 4,
+     "storeys": "2 and 5",
+     "footprint": "1700 m² total",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": "white/grey (observed multi-storey block below)",
+     "certainty": "documented",
+     "evidence": "plan p81 + fjdh; observed 2010"
+    },
+    {
+     "name": "万佛殿",
+     "order": 5,
+     "storeys": 3,
+     "footprint": "4 bays; 13 m × 8 m (1000 m²)",
+     "height": "ridge 13 m",
+     "roofType": "徽派",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p81: 徽派建筑，3层，4开间，脊高13米、长13米、宽8米"
+    },
+    {
+     "name": "客堂/餐厅",
+     "order": 6,
+     "storeys": "2 and 3",
+     "footprint": "400 m²",
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    }
+   ],
+   "features": [
+    "Rock with 'footprints' of 地藏 (plan)",
+    "Named rocks 大鹏听经石, 金龟朝北斗 etc. (fjdh)",
+    "Cliff-edge site; cable-car terminal below (fjdh)"
+   ],
+   "wallColour": "yellow (observed 2010, 2024)",
+   "roofColour": "orange-red glazed tile on main halls (observed 2010); some grey-tile ancillary buildings",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=81",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p81 (printed 75): 拜经台: layout, 万佛殿 dims, 4420 m²"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/203614175600.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 拜经台: hall orientations, dims, areas"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:九华山古拜经台,_2010-10-17_01.jpg",
+     "what": "CC BY 3.0 2010: yellow walls, orange-red 重檐 roofs, multi-storey block below"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_gubaijingtai.jpg",
+     "what": "CC0 2024-12-09: dark lattice hall front, yellow wall"
+    }
+   ],
+   "conflicts": [
+    "Roof 'red' is an observation of glazed tile colour in 2010 photos under strong sun — exact glaze (red vs orange) not documented."
+   ]
+  },
+  {
+   "name": "万佛塔",
+   "aliases": [
+    "华严宝塔",
+    "九华山铜塔"
+   ],
+   "orientation": "Free-standing on the ridge south of 回香阁 (fjdh 回香阁 entry planned a 7-storey 华严宝塔 on the ridge S of the hall).",
+   "layout": "Single 8-sided 7-storey open-air bronze pagoda on a terrace/plaza; ground storey wrapped by a one-storey veranda (副阶) with balustrade (observed).",
+   "halls": [
+    {
+     "name": "万佛塔",
+     "order": 1,
+     "storeys": 7,
+     "footprint": "octagonal; base veranda wider than tower (observed)",
+     "height": "33 m",
+     "roofType": "7 tiers of upturned octagonal eaves + finial",
+     "roofColour": "bronze (cast copper), dark patina on eaves (observed)",
+     "wallColour": "bronze/gold",
+     "certainty": "documented",
+     "evidence": "plan p80: 全铜露天佛塔，塔身八面七层，塔高33米; observed Commons Wanfo_Pagoda_1..3.JPG (2008-09-26)"
+    }
+   ],
+   "features": [
+    "Bronze veranda railing and stair at base (observed)",
+    "Visible from 九华街 (plan)"
+   ],
+   "wallColour": "bronze",
+   "roofColour": "bronze",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p80 (printed 74): 万佛塔: first all-bronze open-air pagoda, 8 sides 7 storeys 33 m"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Wanfo_Pagoda_1.JPG",
+     "what": "CC BY-SA 3.0 2008: whole pagoda, 7 eaves, veranda base"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Wanfo_Pagoda_3.JPG",
+     "what": "2008: base veranda detail"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/081908175642.html",
+     "what": "回香阁 entry: planned 7-level 华严宝塔 on ridge S of main hall"
+    }
+   ],
+   "conflicts": [
+    "Donor (曹德旺) and name 华严宝塔 only in a search-engine excerpt of meet99/zhihu pages — unverified."
+   ]
+  },
+  {
+   "name": "回香阁",
+   "aliases": [
+    "华严禅寺",
+    "华严庵"
+   ],
+   "orientation": "坐北朝南 (main hall and 配殿; fjdh).",
+   "layout": "On 华严岭 at the S end of 东岩, on the stone-step pilgrim route from 九华街 to 天台. 大雄宝殿 (1998–99) on the old hall site; two 配殿 W of it on 华严岭 (1988–90, front & back halls); 2-storey 斋堂 (1996). Planned: 山门殿 in front of the main hall, 地藏殿 on the W 配殿 site, a memorial hall E, and the pagoda on the ridge S (built as 万佛塔). 宫殿式, 1249.4 m² (plan).",
+   "halls": [
+    {
+     "name": "配殿 (two, front and back)",
+     "order": 1,
+     "storeys": null,
+     "footprint": "414 m² total",
+     "height": null,
+     "roofType": "宫殿式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh 081908175642: 1988～1990年…新建两幢配殿，坐北朝南，前后两殿，宫殿式"
+    },
+    {
+     "name": "大雄宝殿",
+     "order": 2,
+     "storeys": 2,
+     "footprint": "21 m × 19 m (560 m²)",
+     "height": "18 m",
+     "roofType": "重檐翘角 (重檐; 歇山 per search excerpt)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh: 大雄宝殿，坐北朝南，2层，宫殿式，重檐翘角，全木结构。长21米、宽19米、高18米"
+    },
+    {
+     "name": "斋堂",
+     "order": 3,
+     "storeys": 2,
+     "footprint": "269 m²",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    }
+   ],
+   "features": [
+    "华严井 in the SE hollow, ~1 m mouth (fjdh)",
+    "13 m 迎客松 to the SW (fjdh)",
+    "万佛塔 on the ridge nearby"
+   ],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p79 (printed 73): 回香阁: 宫殿式, 1249.4 m²"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/081908175642.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 回香阁: orientations, hall dims, areas"
+    }
+   ],
+   "conflicts": [
+    "Roof/wall colours not observed this round."
+   ]
+  },
+  {
+   "name": "旃檀禅林",
+   "aliases": [
+    "旃檀林",
+    "大悲宝殿",
+    "大悲楼"
+   ],
+   "orientation": "New hall group: 坐南朝北, 品字形 (2016 visit, in architecture-references.json). Historic 大雄宝殿 lies due S of the front hall (plan) — consistent with a north-facing axis.",
+   "layout": "Historic core (plan p79/fjdh): 4 厅堂式 民居 + 宫殿式 大雄宝殿. E: monks'/kitchen block, open hall, 3-storey with small internal 天井; W: 云水堂, 4 bays, 2 storeys, small 天井; between them the 前厅 partitioned into 弥勒殿/韦陀殿 (20.5 m deep, 2-storey lofts both sides); narrow paved closed court in front, 四落水天井 behind; 大雄宝殿 due S; 花厅 '山中天' (2 storeys) W of the hall. New (1988+): 大悲宝殿 etc. on a 3000+ m² site (npa), with 华严/大愿 halls, a marble 四柱三门 牌楼 (2016 visit).",
+   "halls": [
+    {
+     "name": "前厅 (弥勒殿/韦陀殿)",
+     "order": 1,
+     "storeys": null,
+     "footprint": "depth 20.5 m, 2-storey lofts both sides",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79; fjdh 064204175571"
+    },
+    {
+     "name": "大雄宝殿 (historic)",
+     "order": 2,
+     "storeys": null,
+     "footprint": "11.5 m wide × 15.5 m deep",
+     "height": "18 m",
+     "roofType": "歇山 大顶 飞檐翘角",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "东 僧房/斋房",
+     "order": null,
+     "storeys": 3,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居 with 内落水 small 天井",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "西 云水堂",
+     "order": null,
+     "storeys": 2,
+     "footprint": "4 bays",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "花厅 山中天",
+     "order": null,
+     "storeys": 2,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "大悲宝殿 (new)",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": "主楼 六丈三尺 (~21 m)",
+     "roofType": "重檐歇山 (observed)",
+     "roofColour": "maroon/red-brown glazed tile (observed)",
+     "wallColour": "yellow walls, red columns, blue-green painted brackets (observed)",
+     "certainty": "documented",
+     "evidence": "npa 1446: 主楼高达六丈三尺, 占地3000多平方米; observed Commons 九华山大悲殿.jpg (2019) and Dabeilou_jinHua_1.jpg (2007)"
+    }
+   ],
+   "features": [
+    "Carved nine-dragon stone ramp (御路) in the centre of the front stair (observed 大悲楼前九龙雕塑 2010, 九华山大悲殿.jpg 2019)",
+    "Stone lions and white balustrades at the stair (observed)",
+    "Marble 四柱三门 牌楼 with three-tier eaves (2016 visit, per architecture-references.json)"
+   ],
+   "wallColour": "yellow (new halls, observed)",
+   "roofColour": "maroon/red-brown glazed tile on new halls (observed); historic parts not observed",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p79 (printed 73): 旃檀林: historic composition and hall dims, 8450 m²"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/064204175571.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 旃檀禅林: 2849 m², same composition text"
+    },
+    {
+     "url": "http://www.china-npa.org/info/1446.jspx",
+     "what": "中国风景名胜区协会: 大悲宝殿 1988+ new hall, 主楼六丈三尺, site 3000+ m²"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%A4%A7%E6%82%B2%E6%AE%BF.jpg",
+     "what": "CC BY-SA 4.0 2019: 重檐歇山 maroon glazed roof, yellow walls, dragon ramp"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Dabeilou_jinHua_1.jpg",
+     "what": "CC BY-SA 3.0 2007: one of three halls, same colours"
+    },
+    {
+     "url": "https://www.temple.mebou.org/event_detail.php?event_id=69",
+     "what": "2016 visit (cited in architecture-references.json): 3 halls 坐南朝北 品字形, 琉璃瓦重檐歇山, marble 牌楼"
+    }
+   ],
+   "conflicts": [
+    "Area: plan 8450 m² vs fjdh 2849 m².",
+    "Hall names: 大悲/华严/大愿 (2016 visit) vs 大悲/大愿/大行 (official itinerary page) — unresolved (see architecture-references.json)."
+   ]
+  },
+  {
+   "name": "甘露寺",
+   "aliases": [
+    "甘露庵",
+    "甘露禅林",
+    "九华山佛学院"
+   ],
+   "orientation": "坐南朝北 (plan p78).",
+   "layout": "Irregular; 3 groups of 民居 + 宫殿式 大雄宝殿 stepping up the slope below 定心石 on the north road (plan). North (front): 韦陀殿 and 知客堂 groups on a 2.5 m platform, 3-storey (知客堂 shows 4 rows of windows but has 3 floors). S of 韦陀殿: 大雄宝殿 on a 6.8 m platform, with half-corridor and internal 天井 in front. E of the hall: 2-storey 走马通楼 (祖师殿, 方丈寮, 禅房, 客房). Entry: through the gate, out a side door of the 山门, up tens of steps, and into the main hall from the side (plan); npa: the gate opens onto a back wall, reach the hall via side-wall doors; 5 levels overall. 3 天井, 100+ windows. 6573.9 m² (plan).",
+   "halls": [
+    {
+     "name": "山门",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78 / npa: 正门…进门后即见后墙，不与院落相通"
+    },
+    {
+     "name": "韦陀殿",
+     "order": 2,
+     "storeys": 3,
+     "footprint": "on 2.5 m platform",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "知客堂",
+     "order": 2,
+     "storeys": 3,
+     "footprint": "on 2.5 m platform; 4 rows of windows",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "大雄宝殿",
+     "order": 3,
+     "storeys": null,
+     "footprint": "17 m wide × 15.5 m deep, on 6.8 m platform",
+     "height": "15 m",
+     "roofType": "歇山",
+     "roofColour": "glazed tile (secondary)",
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "走马通楼 (祖师殿/方丈寮/禅房/客房)",
+     "order": 4,
+     "storeys": 2,
+     "footprint": "22 m deep × 15 m wide",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p78"
+    },
+    {
+     "name": "玉佛楼 / 禅堂 / 法堂",
+     "order": null,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "npa 1446 (names only)"
+    }
+   ],
+   "features": [
+    "定心石 beside the temple (npa)",
+    "Mountain road loops around the temple (plan: 盘山公路环抱)"
+   ],
+   "wallColour": null,
+   "roofColour": "glazed tile (琉璃瓦顶, travel.sina.com.cn); exact colour not observed",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p78 (printed 72): 甘露寺: 坐南朝北, platforms, hall dims, 歇山, 6573.9 m²"
+    },
+    {
+     "url": "http://www.china-npa.org/info/1446.jspx",
+     "what": "npa: building list, gate to back wall, 5 levels"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/065302175575.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 甘露寺: 3500 m²"
+    },
+    {
+     "url": "http://travel.sina.com.cn/spot/ganlusi.html",
+     "what": "sina travel: 依山而建，高达5层，琉璃瓦顶; repeats plan layout text"
+    }
+   ],
+   "conflicts": [
+    "Area: plan 6573.9 m² vs fjdh 3500 m².",
+    "Colours not observed this round.",
+    "Search excerpt (unverified) says roofs are 硬山两落水或四落水 for the 民居 groups."
+   ]
+  },
+  {
+   "name": "慧居寺",
+   "aliases": [
+    "慧居禅寺",
+    "慧庆庵"
+   ],
+   "orientation": "Not documented; at 中闵园 on the W foot of 天台, backed by high mountain (official guide; plan).",
+   "layout": "Central axis: 大雄宝殿 → 地藏殿 → 藏经楼 (zh.wikipedia). 民居式 (plan). Main hall rebuilt 1938, repaired 1982. Official guide: composed of 韦驮殿, 弥勒殿, 地藏殿 etc.; in 1997 a 藏经楼 and 山门殿 (宫殿式) were built on the slope S of the main hall, with a 九天圣母殿 under the 藏经楼.",
+   "halls": [
+    {
+     "name": "大雄宝殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "zh.wikipedia 慧居寺; plan p80 (1938 hall)"
+    },
+    {
+     "name": "地藏殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "zh.wikipedia"
+    },
+    {
+     "name": "藏经楼",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "zh.wikipedia"
+    },
+    {
+     "name": "藏经楼 (1997, with 九天圣母殿 below)",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "宫殿式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046"
+    },
+    {
+     "name": "山门殿 (1997)",
+     "order": 0,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "宫殿式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046"
+    },
+    {
+     "name": "韦驮殿 / 弥勒殿",
+     "order": null,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046"
+    }
+   ],
+   "features": [],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p80 (printed 74): 慧居寺: 民居式, 2134 m²"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/慧居寺",
+     "what": "zh.wikipedia (rev 2024-12-19): axis 大雄宝殿、地藏殿、藏经楼"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/065138175574.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 慧居寺: 541 m²"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+     "what": "official 景区介绍 (2022-07-13): 慧居禅寺 halls, 1997 藏经楼 + 山门殿 宫殿式 on S slope"
+    }
+   ],
+   "conflicts": [
+    "Area: plan 2134 m² vs fjdh 541 m².",
+    "Axis order from zh.wikipedia (大雄宝殿→地藏殿→藏经楼) vs official guide placing the 1997 藏经楼 on the slope S of the main hall — direction of axis unknown."
+   ]
+  },
+  {
+   "name": "通慧禅林",
+   "aliases": [
+    "通慧庵",
+    "通慧寺"
+   ],
+   "orientation": "Complex 坐东朝西 (fjdh). Now split in three: 通慧禅林 = main hall and everything N of it, 山门 faces N; 通慧庵 = S of main hall + 大花厅, 山门 faces S; 通慧寺 = 小花厅.",
+   "layout": "5 民居式 brick-timber halls on uneven terraces at the W foot of 东崖, SE end of 九华街; overall 通高 10 m, 硬山. Centre 大殿; 南殿 S; 后殿 大花厅 E of 南殿 on 4 m platform; 小花厅 NE behind main hall; 斋堂/僧房 N; 观音殿 (1995) N side; 韦驮殿 (1998) S of 南殿. Walled on the SW; stream in front. 2580 m² (fjdh).",
+   "halls": [
+    {
+     "name": "大殿",
+     "order": 1,
+     "storeys": 2,
+     "footprint": "16 m × 16 m, 四落水天井",
+     "height": "~10 m (通高)",
+     "roofType": "硬山",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh 082500175646"
+    },
+    {
+     "name": "南殿",
+     "order": 2,
+     "storeys": 3.5,
+     "footprint": "10.5 m × 12.5 m; faces S",
+     "height": "13 m",
+     "roofType": "硬山",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    },
+    {
+     "name": "后殿 大花厅",
+     "order": 3,
+     "storeys": 3.5,
+     "footprint": "12 m × 12 m on 4 m platform; faces E",
+     "height": "13 m",
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    },
+    {
+     "name": "小花厅",
+     "order": 4,
+     "storeys": 2,
+     "footprint": "3 bays, 9 m × 4 m",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    },
+    {
+     "name": "观音殿 (1995)",
+     "order": 5,
+     "storeys": 3,
+     "footprint": "6.5 m × 12 m (230 m²)",
+     "height": "10 m",
+     "roofType": "民居式",
+     "roofColour": "青灰筒瓦 (grey barrel tile)",
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    },
+    {
+     "name": "韦驮殿 (1998)",
+     "order": 6,
+     "storeys": null,
+     "footprint": "10 m × 8 m (108 m²)",
+     "height": "9 m",
+     "roofType": "卷蓬, 飞檐 (RC frame)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh"
+    }
+   ],
+   "features": [
+    "Stream in front, old trees; SW courtyard wall (fjdh)",
+    "Two separate gates (N and S)"
+   ],
+   "wallColour": null,
+   "roofColour": "grey (观音殿 documented 青灰筒瓦)",
+   "evidence": [
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/082500175646.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 通慧庵: full hall list with dims/orientations"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p80 (printed 74): 通慧庵: 民居/宫殿式, 2918 m²"
+    }
+   ],
+   "conflicts": [
+    "Area: plan 2918 m² vs fjdh 2580 m².",
+    "Plan says 民居、宫殿式 mix; fjdh lists only 民居式 + one RC 韦驮殿 — newer 宫殿式 halls may exist (not verified)."
+   ]
+  },
+  {
+   "name": "龙池庵",
+   "aliases": [],
+   "orientation": null,
+   "layout": "Rebuilt 1987; 民居式 nunnery, 1190 m² (plan). No hall list found.",
+   "halls": [],
+   "features": [],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p79 (printed 73): 龙池庵: Tang origin, rebuilt 1987, 民居式, 1190 m²"
+    }
+   ],
+   "conflicts": [
+    "Architecture details not found this round."
+   ]
+  },
+  {
+   "name": "龙庵",
+   "aliases": [
+    "老龙庵",
+    "水陆殿"
+   ],
+   "orientation": "坐北朝南 (plan p80, fjdh).",
+   "layout": "W of 化城寺. 2-storey 民居 main hall with a gatehouse in front; 韦驮殿 (1997–98) on the old gatehouse site serving 龙庵/新龙庵/长生庵; new 月牙池 in the forecourt.",
+   "halls": [
+    {
+     "name": "门楼 / 韦驮殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": "门楼 10 m × 7 m; 韦驮殿 10 m × 8 m (80 m²)",
+     "height": "韦驮殿 8 m",
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "fjdh 082200175644"
+    },
+    {
+     "name": "大殿楼",
+     "order": 2,
+     "storeys": 2,
+     "footprint": "23 m × 26 m",
+     "height": "15 m",
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p80; fjdh"
+    }
+   ],
+   "features": [
+    "月牙池 85 m² with white-stone lotus-petal balustrade and stone lions (fjdh)"
+   ],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p80 (printed 74): 老龙庵: 坐北朝南, 2 storeys, 15×23×26 m, 1344 m²"
+    },
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/082200175644.html",
+     "what": "佛教导航 九华山九十九座名寺 entry (2011, 九华山志-style text): 龙庵: same dims, 1266 m², 韦驮殿, 月牙池"
+    }
+   ],
+   "conflicts": [
+    "Area 1344 (plan) vs 1266 m² (fjdh)."
+   ]
+  },
+  {
+   "name": "天池庵",
+   "aliases": [
+    "天池古庵"
+   ],
+   "orientation": null,
+   "layout": "2 storeys, 8 bays, 民居式, 644.42 m² (plan).",
+   "halls": [
+    {
+     "name": "main range",
+     "order": 1,
+     "storeys": 2,
+     "footprint": "8 bays",
+     "height": null,
+     "roofType": "硬山-type 民居 roofs (observed)",
+     "roofColour": "dark grey tile",
+     "wallColour": "yellow",
+     "certainty": "documented",
+     "evidence": "plan p80; observed Commons 天池古庵_-_panoramio.jpg (2010)"
+    }
+   ],
+   "features": [
+    "Pond in front with railings (observed 天池古庵旁边的池塘 2010)"
+   ],
+   "wallColour": "yellow (observed)",
+   "roofColour": "dark grey (observed)",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6 主要人文景点评价一览表, PDF p80 (printed 74): 天池庵: 2 storeys 8 bays"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:天池古庵_-_panoramio.jpg",
+     "what": "CC BY 3.0 2010: yellow walls, grey roofs, pond"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "name": "闵园尼庵群",
+   "aliases": [
+    "闵园尼庵",
+    "Minyuan nunneries"
+   ],
+   "orientation": "Varies per nunnery (胜鬘精舍 坐东朝西; 永兴茅蓬 坐东南朝西北; 华严洞 cave 坐南朝北).",
+   "layout": "20+ small nunneries scattered through the 闵园 bamboo valley along the 龙溪 and the stone-step route to 天台. Small ones: 1–2 ranges, single gate, shrine hall in the middle with living rooms in both wings; medium ones: two-range 厅堂式 buildings with a central 天井 and inward-draining roofs. Most sit in walled yards with flower rooms or vegetable plots (official guide).",
+   "halls": [
+    {
+     "name": "香山茅蓬",
+     "order": null,
+     "storeys": null,
+     "footprint": "3 bays (民房三开间) with lofts on both sides; 274 m²",
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046; plan p80"
+    },
+    {
+     "name": "胜鬘精舍 (安乐堂)",
+     "order": null,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式; timber frame, rubble-stone walls (小石块垒墙); faces W",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046: 殿坐东朝西，木质构架，小石块垒墙"
+    },
+    {
+     "name": "九华莲社",
+     "order": null,
+     "storeys": null,
+     "footprint": "2 ranges, 4 bays",
+     "height": null,
+     "roofType": "民居式; rubble-stone walls, timber frame",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046 (S of 凤凰松)"
+    },
+    {
+     "name": "九莲精舍",
+     "order": null,
+     "storeys": 2,
+     "footprint": "main hall 400 m² (largest nunnery in 闵园)",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046"
+    },
+    {
+     "name": "接引庵",
+     "order": null,
+     "storeys": 1,
+     "footprint": "4 bays",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046 (E of 华严岭, W of 中闵园, on the 九华街→天台 path)"
+    },
+    {
+     "name": "潮音精舍",
+     "order": null,
+     "storeys": 2,
+     "footprint": "3 bays; 308.73 m²",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p80"
+    },
+    {
+     "name": "永兴茅蓬",
+     "order": null,
+     "storeys": 2,
+     "footprint": "5 bays; 327 m²; faces NW",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p80: 坐东南朝西北，2层5开间"
+    },
+    {
+     "name": "华严洞 / 华严寺 (with 海慧寺, 毗卢茅蓬)",
+     "order": null,
+     "storeys": null,
+     "footprint": "natural cave 35 m², facing N; gatehouse '华严古洞'; 2-storey loft E side; 331.5 m²",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "official guide 770046; plan p80"
+    },
+    {
+     "name": "吊桥寺 (吊桥庵)",
+     "order": null,
+     "storeys": null,
+     "footprint": "5 rooms: centre 3-bay shrine hall, monks' rooms each side; enclosed glazed front corridor with small doors E and W; 402 m²",
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p80"
+    },
+    {
+     "name": "喇嘛塔",
+     "order": null,
+     "storeys": null,
+     "footprint": "octagonal base, bulbous body, 9 相轮, canopy Ø0.58 m, gourd finial",
+     "height": "3.88 m",
+     "roofType": "Yuan-style lama stupa (stone)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p80"
+    }
+   ],
+   "features": [
+    "Official formula: 白墙褐瓦、马头墙，天井院落杂回廊；地板楼板隔墙板，正厅供佛居两厢",
+    "Square spring well (井泉) in 香山茅蓬 yard (official guide)",
+    "Bamboo sea, tea terraces, 龙溪 stream (official guide)"
+   ],
+   "wallColour": "white (白墙) per official guide; some rubble-stone walls",
+   "roofColour": "brown/dark tile (褐瓦) per official guide",
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+     "what": "九华山风景区 official 景区介绍 (published 2022-07-13): 闵园尼庵: 白墙褐瓦、小外窗、马头墙; per-nunnery descriptions"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6, PDF p80 (printed 74): 香山茅蓬, 潮音精舍, 永兴茅蓬, 华严寺, 吊桥寺, 喇嘛塔"
+    }
+   ],
+   "conflicts": [
+    "A search-engine excerpt (unknown page) described 闵园 as '黄墙、灰瓦'; the official guide says 白墙褐瓦 — official text preferred, individual nunneries may have repainted walls yellow (not observed this round)."
+   ]
+  },
+  {
+   "name": "东崖禅寺",
+   "aliases": [
+    "东崖寺",
+    "东崖上院",
+    "东崖精舍",
+    "晏坐堂"
+   ],
+   "orientation": "坐北朝南 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+   "layout": "Upper temple on the huge rock of the 东崖 summit (alt. 871 m, fjdh). History: Ming 晏坐堂 → 东崖精舍; late Ming 大雄宝殿 + 天籁轩; 1870 rebuilt 大雄宝殿 + 万佛楼, 地藏殿, 禅堂; early Republic a 5-storey 走马通楼 dormitory; burnt 1933 (fjdh). Rebuilt 1995–96 on the old site, 民居 style, with 大雄宝殿 and 地藏殿 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified). The lower temple (东崖下院, 1920) beside 化城寺 became 东崖宾馆 in 1980 (fjdh).",
+   "halls": [
+    {
+     "name": "大雄宝殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居风格 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "search excerpt of zhihu 九华遍路 series"
+    },
+    {
+     "name": "地藏殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "search excerpt of zhihu 九华遍路 series"
+    }
+   ],
+   "features": [
+    "Rock inscriptions on the W face of 晏坐岩 (云深处, 云舫, 飞身处, 千峰坐照, 海阔天空…) (plan p80 东崖寺石刻群)",
+    "Summit boulder site overlooking 九华街 (fjdh)"
+   ],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/083500175652.html",
+     "what": "佛教导航 东崖禅寺 entry: site 871 m on rock, history, 1933 fire, 下院→东崖宾馆 1980"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+     "what": "九华山地质公园规划 附表6, PDF p80 (printed 74): 东崖寺石刻群 inscriptions on 东崖 W cliff"
+    },
+    {
+     "url": "https://zhuanlan.zhihu.com/p/226137413",
+     "what": "cited via search-engine excerpt only (403): 1995–1996 rebuilt, 坐北朝南, 民居风格, 大雄宝殿和地藏殿"
+    }
+   ],
+   "conflicts": [
+    "No primary dimensions/colours found for the rebuilt temple."
+   ]
+  },
+  {
+   "name": "大觉禅寺",
+   "aliases": [
+    "大觉寺"
+   ],
+   "orientation": null,
+   "layout": "At 上闵园; 大雄宝殿 rebuilt on the original site (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified).",
+   "halls": [
+    {
+     "name": "大雄宝殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "宫殿式, all-timber mortise-and-tenon (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "roofColour": "copper tiles (铜瓦) (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "search excerpt of zhihu 九华山99座寺院之99：大觉禅寺"
+    }
+   ],
+   "features": [
+    "大觉桥 over the 龙溪 (official guide lists 大觉 among the bridges)"
+   ],
+   "wallColour": null,
+   "roofColour": "copper tile (secondary)",
+   "evidence": [
+    {
+     "url": "https://zhuanlan.zhihu.com/p/258624696",
+     "what": "search-engine excerpt only (403)"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+     "what": "九华山风景区 official 景区介绍 (published 2022-07-13): 龙溪 bridges include 大觉"
+    }
+   ],
+   "conflicts": [
+    "Unverified secondary description."
+   ]
+  },
+  {
+   "name": "西天寺",
+   "aliases": [],
+   "orientation": "坐东朝西 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+   "layout": "Largest nunnery on the mountain; 宫殿式 halls combined with 皖南民居; expanded 2002–2008 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified).",
+   "halls": [],
+   "features": [],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://zhuanlan.zhihu.com/p/226137413",
+     "what": "search-engine excerpt only (403)"
+    }
+   ],
+   "conflicts": [
+    "Only secondary excerpt; Commons 2010 distant photo near 百岁宫 ridge shows yellow-walled blocks but identity not verified."
+   ]
+  },
+  {
+   "name": "万福寺",
+   "aliases": [
+    "万福庵"
+   ],
+   "orientation": "坐东朝西 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+   "layout": "Founded Daoguang era; built into the slope; 2-storey 民居式 on a rubble-stone base; flower beds and vegetable plots around (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified).",
+   "halls": [
+    {
+     "name": "main building",
+     "order": 1,
+     "storeys": 2,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "search excerpt (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)"
+    }
+   ],
+   "features": [
+    "Stone-built foundation terrace (secondary)"
+   ],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://zhuanlan.zhihu.com/p/226137413",
+     "what": "search-engine excerpt only (403)"
+    }
+   ],
+   "conflicts": [
+    "Only secondary excerpt."
+   ]
+  },
+  {
+   "name": "五百罗汉堂",
+   "aliases": [
+    "百岁宫五百罗汉堂"
+   ],
+   "orientation": "坐东朝西 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+   "layout": "Annex of 百岁宫 on 插霄峰/摩天岭, S of 百岁宫; built 1995–1998; 仿古宫殿式 2-storey hall (meet99). (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified): 15 m high, 35 m long, 18 m wide, 1260 m², 粉墙碧瓦, double flying eaves.",
+   "halls": [
+    {
+     "name": "罗汉堂",
+     "order": 1,
+     "storeys": 2,
+     "footprint": "35 m × 18 m (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "height": "15 m (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "roofType": "仿古宫殿式, 双层飞檐 (重檐)",
+     "roofColour": "碧瓦 (green/blue-green glazed) (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "wallColour": "粉墙 (white/pink plaster) (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+     "certainty": "documented",
+     "evidence": "meet99 506 (1995–98, 2-storey 仿古宫殿式); dims from search excerpt"
+    }
+   ],
+   "features": [],
+   "wallColour": "粉墙 (secondary)",
+   "roofColour": "碧瓦 (secondary)",
+   "evidence": [
+    {
+     "url": "https://www.meet99.com/jingdian-jiuhuashan-506.html",
+     "what": "meet99: built 1995–1998, 仿古宫殿式两层楼宇"
+    }
+   ],
+   "conflicts": [
+    "Dims/colours only from a search-engine excerpt."
+   ]
+  },
+  {
+   "name": "百岁宫下院",
+   "aliases": [],
+   "orientation": "坐北朝南 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)",
+   "layout": "3 courtyards: 门楼 → 玉佛殿 → 斋堂; 3-storey 寮房 on both E and W sides; 皖南民居 white walls, brown tiles, 马头墙 (search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified).",
+   "halls": [
+    {
+     "name": "门楼",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "(search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)"
+    },
+    {
+     "name": "玉佛殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "(search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)"
+    },
+    {
+     "name": "斋堂",
+     "order": 3,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "(search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)"
+    },
+    {
+     "name": "东/西 寮房",
+     "order": null,
+     "storeys": 3,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "(search-engine excerpt; source page returned 403 to direct fetch — secondary, unverified)"
+    }
+   ],
+   "features": [
+    "马头墙 (secondary)"
+   ],
+   "wallColour": "white (secondary)",
+   "roofColour": "brown tile (secondary)",
+   "evidence": [
+    {
+     "url": "https://zhuanlan.zhihu.com/p/226137413",
+     "what": "search-engine excerpt only (403)"
+    }
+   ],
+   "conflicts": [
+    "Location within 九华街 not verified; not in existing geodata."
+   ]
+  },
+  {
+   "name": "小天台",
+   "aliases": [
+    "小天台寺"
+   ],
+   "orientation": null,
+   "layout": "Nunnery founded 1919; surviving 大雄宝殿, 玉佛殿 and some wing rooms; 民居式, 876 m² (plan).",
+   "halls": [
+    {
+     "name": "大雄宝殿",
+     "order": 1,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": "民居式",
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    },
+    {
+     "name": "玉佛殿",
+     "order": 2,
+     "storeys": null,
+     "footprint": null,
+     "height": null,
+     "roofType": null,
+     "roofColour": null,
+     "wallColour": null,
+     "certainty": "documented",
+     "evidence": "plan p79"
+    }
+   ],
+   "features": [],
+   "wallColour": null,
+   "roofColour": null,
+   "evidence": [
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+     "what": "九华山地质公园规划 附表6, PDF p79 (printed 73): 小天台寺"
+    }
+   ],
+   "conflicts": []
+  }
+ ],
+ "notes": [
+  "Coverage: 24 landmarks (all requested except 大愿文化园, skipped as outside bounds). Plan-only/minimal: 龙池庵 (no hall data), 小天台. Secondary-only: 大觉禅寺, 西天寺, 万福寺, 百岁宫下院, 五百罗汉堂 dimensions, rebuilt 东崖禅寺.",
+  "Yellow-wall verification (observed in dated photos): 祇园寺 (gate + enclosure, 2010/2024), 上禅堂 (2018), 旃檀禅林 new 大悲宝殿 group (2007/2019), 古拜经台 (2010/2024), 天池古庵 (2010), 肉身宝殿 flanking side halls (2019). NOT yellow: 化城寺 (white 粉墙, grey tile), 百岁宫 historic block (white, grey tile), 肉身宝殿 main hall (red walls, iron tile), 天台禅寺 (red timber + white plaster, grey tile), 闵园 nunneries (official: 白墙褐瓦 马头墙). Not observed: 甘露寺, 回香阁, 东崖禅寺, 慧居寺, 通慧禅林, 西天寺, 万福寺, 大觉禅寺, 龙池庵.",
+  "Roof colours observed: yellow glazed = 祇园寺; maroon/red-brown glazed = 旃檀禅林 大悲宝殿 group; orange-red glazed = 古拜经台 main halls; dark iron tile = 肉身宝殿; bronze = 万佛塔; grey/dark tile = 化城寺, 百岁宫, 天台禅寺, 上禅堂 pavilion, 天池庵. 甘露寺 documented as 琉璃瓦顶 (colour unknown).",
+  "Orientation summary: 化城寺 S; 肉身宝殿 N (conflict: npa says SW); 上禅堂 N with E-wall gate; 甘露寺 N; 天台禅寺 S; 古拜经台 old group W, new main hall SW; 回香阁 S; 通慧 complex W (gates N and S); 旃檀禅林 new halls N; 龙庵 S; 永兴茅蓬 NW; 胜鬘精舍 W; secondary: 东崖禅寺 S, 西天寺 W, 万福寺 W, 五百罗汉堂 W, 百岁宫下院 S.",
+  "Building-area conflicts between the plan PDF and fjdh are listed per landmark; fjdh figures are 1990s-2000s and usually smaller. 肉身宝殿 705 m² (fjdh) replaces the unusable 19314 m² plan figure for the hall itself.",
+  "Dates: plan PDF uploaded 2025-06 but text reads like a ~2011 plan (99 m statue 'to be completed 2012'); fjdh entries 2011; photos 2007-2024. Post-2019 rebuilds may not be reflected.",
+  "certainty: 'documented' = stated in a cited text (secondary search excerpts flagged inside the strings); 'observed' = seen in the cited dated photo; no 'inferred' values were added. Unknown values are null.",
+  "No coordinates in this file (schema did not ask); match names to site/data/geodata.json places (all 24 names or their aliases exist there except 百岁宫下院, 天池庵 is '天池古庵', 龙庵 is '龙庵')."
+ ]
+}

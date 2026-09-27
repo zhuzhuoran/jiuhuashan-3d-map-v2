@@ -1,0 +1,393 @@
+{
+ "key": "verify-open-data",
+ "target": "/Users/zhuzhuoran/Desktop/九华山三维地图-实景增强版/research/r3/open-data.json",
+ "verifiedAt": "2026-09-27",
+ "checkedAll": true,
+ "checkedAllDetail": "All 123 entries recomputed with scripts/lib/package/index.js (crs WGS84 identity; BD-09 via bd09togcj02+gcj02towgs84). wgs84, local x/z and insideBbox match for 123/123, max deviation <1 m. All 8 wgs84IfBd09 values reproduce within 0.005 m. Every entry's rawCoordinate and name also match the agent's own raw dumps (overpass-raw.json, overture-places.geojson, wikidata-raw.json, geonames-bbox.json, geo-en.wikipedia.json) within 0.5 m. The only exception is geonames:1805187, where the name 'Jiuhuajie (九华街)' adds a Chinese name GeoNames does not have. Self-reported counts are correct: osm 75, overture 26, wikidata 13, enwiki 4, geonames 5; 89 entries matched covering 55 geodata places; 35 coordinateDisagreements; 8 suspectedCrs=BD-09; unlocated is empty; 7 dropped as outside the bbox. The fresh Overpass dump has the same 130 elements, tags and node positions as research/osm-current.json. Overture ids and geometries are identical to research/overture-places-fallback.geojson.",
+ "schemaCheck": {
+  "requiredFieldsPresent": "123/123 (all ENTRY fields present; categories and confidence values valid; every rawCoordinate has crs WGS84)",
+  "sourceUrl": "123/123 have at least one http(s) source URL. Issues: (a) all 26 Overture entries point to the generic page https://docs.overturemaps.org/guides/places/ rather than a record-level reference. (b) 4 OSM entries (osm:node/8429160268, osm:node/8629905229, osm:node/8629905254, osm:relation/12746783) have a second source whose 'url' is 'overture:<id>', not a URL.",
+  "extraFields": "sameFeatureKey, osmTags, overtureConfidence/overtureCategories, labels/wikidataP31, suspectedCrs/wgs84IfBd09 (additive, fine)"
+ },
+ "computeMismatches": [],
+ "duplicates": [
+  {
+   "type": "same platform id",
+   "result": "none"
+  },
+  {
+   "type": "same platform, same name within 30 m",
+   "items": [
+    "osm:way/986097621 & osm:way/986097622 莲花大道 20.2 m",
+    "osm:way/1420310006 & osm:way/1420310007 莲花大道 26.6 m"
+   ],
+   "assessment": "Adjacent segments of one road (bridge / split ways), not duplicate POIs. There are 17 莲花大道 segment entries whose points are bounding-box centres. Suggest one road record, or leaving roads out of the POI list."
+  },
+  {
+   "type": "cross-source same feature within 30 m (by design, same sameFeatureKey)",
+   "items": [
+    "osm:way/541481978 天台寺 / overture:f692b791 天台禅寺 0.1 m",
+    "osm:way/609561169 万佛塔 / overture:dc89ea62 萬佛塔 7.7 m",
+    "osm:way/609757872 化城寺 / overture:e3939247 11.4 m / wikidata:Q10901768 29.6 m",
+    "osm:node/5777196028 聚龙大酒店 / overture:0862af2c 24.4 m",
+    "overture:a407d457 慧居寺 / wikidata:Q11074148 0.0 m",
+    "overture:7eda5edf 化城寺 / enwiki:Huacheng Temple 0.0 m",
+    "overture:d23eb6ed 祗园寺 / enwiki:Zhiyuan Temple 0.0 m",
+    "overture:04e63f2c 甘露寺 / wikidata:Q15951271 0.0 m"
+   ],
+   "assessment": "Handled with sameFeatureKey, so these are not errors. The pairs at 0.0 m are Overture (Meta) copies of Wikipedia coordinates. They are not independent confirmations and must not be counted as two sources."
+  },
+  {
+   "type": "near-same name, different sameFeatureKey, within 30 m",
+   "items": [
+    "overture:1ed35c26 九華山天台 (key 天台, matched to geodata peak 天台 85 m away) is 28.7 m from osm:way/541481978 天台寺 and 28.6 m from overture:f692b791 天台禅寺"
+   ],
+   "assessment": "Ambiguous identity. The pin is nearer the temple than the 天台 peak node (osm:node/5236019642), so the match to peak 天台 is uncertain."
+  },
+  {
+   "type": "same feature repeated within one platform",
+   "items": [
+    "Overture 祇园寺 x3 (318f151a 58 m, d7d6f9ce 100 m, d23eb6ed 1042 m)",
+    "Overture 化城寺 x2 (e3939247 correct, 7eda5edf BD-shifted)",
+    "Wikidata Q16078843 + Q16620188 (duplicate items for 祇园寺, noted by the agent)",
+    "OSM 百岁宫 x2 (temple polygon way/1544544288 and building way/610262587 580 m east)",
+    "OSM 小天台 x2 (temple node 8629905203 and peak node 10118844272, 455 m apart, same key)"
+   ],
+   "assessment": "Disclosed or visible in coordinateDisagreements. Downstream should pick one record per feature."
+  },
+  {
+   "type": "near-duplicates of geodata.json places not marked matchesExisting",
+   "items": [
+    "osm:way/541482371 百岁宫缆车 (aerialway line, centre 205 m from geodata 百岁宫缆车站)",
+    "osm:way/595805093 天台索道 (line; geodata 天台索道站 592 m)",
+    "osm:way/595923475 花台索道 (line; geodata 花台索道站 1.4 km)",
+    "overture:12d6515d 九華山-地藏王菩薩道場 55 m from geodata 祇园寺 (a mountain-level page pinned in town)",
+    "wikidata:Q4467982 Тяньчи (храм) 55 m from geodata 东崖禅寺 (identity unknown; BD-09 conversion lands 878 m from 天池古庵, so there is no hidden BD match)"
+   ],
+   "assessment": "None is clearly the same feature: the lines are not stations and the page pins are generic. Leaving them unmatched is acceptable. The aerialway lines could be linked to their stations."
+  }
+ ],
+ "samples": [
+  {
+   "id": "osm:node/7349783840",
+   "verdict": "confirmed",
+   "detail": "OSM API: name 龙池庵, v4 2024-04-19, no addr:* tags (address null is correct), position identical (0.00 m)"
+  },
+  {
+   "id": "osm:node/8629905254",
+   "verdict": "confirmed",
+   "detail": "OSM API: name 下闵园 place=hamlet, v1, no addr:*, 0.00 m"
+  },
+  {
+   "id": "osm:node/9057583954",
+   "verdict": "confirmed",
+   "detail": "OSM API: name 罗汉墩, v2, no addr:*, 0.00 m"
+  },
+  {
+   "id": "osm:node/9231699716",
+   "verdict": "confirmed",
+   "detail": "OSM API: name 龙池峡谷 natural=valley, v1, no addr:*, 0.00 m"
+  },
+  {
+   "id": "osm:way/560008306",
+   "verdict": "confirmed",
+   "detail": "OSM API way/full: name 九华河, v11; bounding-box centre recomputed from nodes 0.00 m from rawCoordinate"
+  },
+  {
+   "id": "osm:way/986097621",
+   "verdict": "confirmed",
+   "detail": "OSM API way/full: name 莲花大道, v2 2026-03-25; bounding-box centre 0.00 m"
+  },
+  {
+   "id": "osm:way/1420310006",
+   "verdict": "confirmed",
+   "detail": "OSM API way/full: name 莲花大道 (bridge, S228), v2; bounding-box centre 0.00 m"
+  },
+  {
+   "id": "overture:dc89ea62-95fa-40e3-a788-5ef30f01af48",
+   "verdict": "confirmed",
+   "detail": "Independent overturemaps --no-stac download (release 2026-09-23.1, small bbox): name 萬佛塔, locality Chiuhua, point identical, meta record 192386901320630"
+  },
+  {
+   "id": "overture:f278fb4b-7301-4e9c-b1e2-d3b9302dbf03",
+   "verdict": "confirmed",
+   "detail": "Independent Overture download: name 聚龙宾馆, locality Chiuhua, point identical"
+  },
+  {
+   "id": "overture:e3939247-f275-4a37-9ce0-775a0d839331",
+   "verdict": "confirmed",
+   "detail": "Independent Overture download: name 化城寺。九華山, locality Qingyang, point identical"
+  },
+  {
+   "id": "wikidata:Q10868196",
+   "verdict": "confirmed",
+   "detail": "Special:EntityData: zh label 上禅堂, P31 Q5393308, P625 30.482079/117.80586 precision 0.00032 with reference P143=Q328 (imported from en.wikipedia), no address property. Matches the entry. The BD-09 suspicion holds: raw is 1197 m from the Overture 上禅堂 pin and 24 m after conversion."
+  },
+  {
+   "id": "enwiki:Baisui Palace",
+   "verdict": "confirmed",
+   "detail": "en.wikipedia prop=coordinates: 30.486561, 117.815581 (type landmark), wikibase_item Q15942561. ja.wikipedia 百歳宮 gives 30.48666667, 117.81555556 (within 30 m), as the entry states."
+  },
+  {
+   "id": "geonames:10799838 (extra, not counted)",
+   "verdict": "confirmed",
+   "detail": "geonames.org page: Minyuancun, 30.47331, 117.80376, matches"
+  }
+ ],
+ "sampleSummary": "12 of 12 confirmed, 0 mismatch, 0 unreachable (7 OSM API, 3 Overture re-download, 1 Wikidata, 1 en.wikipedia; plus one extra GeoNames check). Sampling was every 10th entry starting at index 5. OSM API, Wikidata, Wikipedia and GeoNames all answered HTTP 200 with no captcha.",
+ "crsCheck": {
+  "method": "OSM way bounding-box centres recomputed from research/osm-current.json node lists, compared with the published (declared WGS84) point and with its BD-09→WGS84 conversion.",
+  "expectedBd09OffsetHere_m": {
+   "east": 1139,
+   "north": 374
+  },
+  "results": [
+   {
+    "landmark": "化城寺",
+    "osm": [
+     117.797156,
+     30.481153
+    ],
+    "id": "enwiki:Huacheng Temple",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1173,
+    "rawOffsetEN_m": [
+     1113,
+     375
+    ],
+    "bd09ToWgsToOsm_m": 25
+   },
+   {
+    "landmark": "化城寺",
+    "osm": [
+     117.797156,
+     30.481153
+    ],
+    "id": "overture:7eda5edf-77db-4307-85d6-71d19df17aa0",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1173,
+    "rawOffsetEN_m": [
+     1113,
+     375
+    ],
+    "bd09ToWgsToOsm_m": 25
+   },
+   {
+    "landmark": "化城寺",
+    "osm": [
+     117.797156,
+     30.481153
+    ],
+    "id": "wikidata:Q10901768",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 30,
+    "rawOffsetEN_m": [
+     16,
+     -25
+    ],
+    "bd09ToWgsToOsm_m": 1190
+   },
+   {
+    "landmark": "化城寺",
+    "osm": [
+     117.797156,
+     30.481153
+    ],
+    "id": "overture:e3939247-f275-4a37-9ce0-775a0d839331",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 11,
+    "rawOffsetEN_m": [
+     6,
+     -10
+    ],
+    "bd09ToWgsToOsm_m": 1195
+   },
+   {
+    "landmark": "百岁宫",
+    "osm": [
+     117.803925,
+     30.48351
+    ],
+    "id": "enwiki:Baisui Palace",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1167,
+    "rawOffsetEN_m": [
+     1118,
+     338
+    ],
+    "bd09ToWgsToOsm_m": 49
+   },
+   {
+    "landmark": "百岁宫",
+    "osm": [
+     117.803925,
+     30.48351
+    ],
+    "id": "wikidata:Q15942561",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 33,
+    "rawOffsetEN_m": [
+     -13,
+     31
+    ],
+    "bd09ToWgsToOsm_m": 1199
+   },
+   {
+    "landmark": "百岁宫",
+    "osm": [
+     117.803925,
+     30.48351
+    ],
+    "id": "overture:1496cb5b-4518-4e0c-b6ac-443eb894eca7",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 226,
+    "rawOffsetEN_m": [
+     13,
+     -225
+    ],
+    "bd09ToWgsToOsm_m": 1272
+   },
+   {
+    "landmark": "甘露寺",
+    "osm": [
+     117.796726,
+     30.496977
+    ],
+    "id": "wikidata:Q15951271",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1205,
+    "rawOffsetEN_m": [
+     1134,
+     412
+    ],
+    "bd09ToWgsToOsm_m": 39
+   },
+   {
+    "landmark": "甘露寺",
+    "osm": [
+     117.796726,
+     30.496977
+    ],
+    "id": "overture:04e63f2c-93f3-4c2b-8433-78055f812072",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1205,
+    "rawOffsetEN_m": [
+     1134,
+     412
+    ],
+    "bd09ToWgsToOsm_m": 39
+   },
+   {
+    "landmark": "旃檀林",
+    "osm": [
+     117.796651,
+     30.479446
+    ],
+    "id": "wikidata:Q11085335",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": "BD-09",
+    "rawToOsm_m": 1174,
+    "rawOffsetEN_m": [
+     1127,
+     335
+    ],
+    "bd09ToWgsToOsm_m": 39
+   },
+   {
+    "landmark": "肉身宝殿",
+    "osm": [
+     117.793161,
+     30.478704
+    ],
+    "id": "enwiki:Shrine of Living Buddha",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 1040,
+    "rawOffsetEN_m": [
+     958,
+     405
+    ],
+    "bd09ToWgsToOsm_m": 187
+   },
+   {
+    "landmark": "肉身宝殿",
+    "osm": [
+     117.793161,
+     30.478704
+    ],
+    "id": "wikidata:Q17163601",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 61,
+    "rawOffsetEN_m": [
+     -17,
+     59
+    ],
+    "bd09ToWgsToOsm_m": 1198
+   },
+   {
+    "landmark": "祗园寺",
+    "osm": [
+     117.799699,
+     30.483298
+    ],
+    "id": "enwiki:Zhiyuan Temple (Mount Jiuhua)",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 1048,
+    "rawOffsetEN_m": [
+     437,
+     950
+    ],
+    "bd09ToWgsToOsm_m": 915
+   },
+   {
+    "landmark": "祗园寺",
+    "osm": [
+     117.799699,
+     30.483298
+    ],
+    "id": "wikidata:Q16078843",
+    "declaredCrs": "WGS84",
+    "suspectedCrs": null,
+    "rawToOsm_m": 39,
+    "rawOffsetEN_m": [
+     -26,
+     -29
+    ],
+    "bd09ToWgsToOsm_m": 1230
+   }
+  ],
+  "conclusion": "The BD-09 finding is confirmed. For 化城寺, 百岁宫, 甘露寺 and 旃檀林, the Wikipedia-derived coordinates (enwiki, the Wikidata items imported from enwiki, and the Overture/Meta copies) are offset 1113–1134 m east and 335–412 m north of OSM, i.e. 1167–1205 m. That matches the expected BD-09 shift (1139 E / 374 N). After BD-09→WGS84 they land 25–49 m from OSM. The Wikidata items without the enwiki import (Q10901768 化城寺, Q15942561 百岁宫, Q17163601 肉身寶殿, Q16078843 祗园寺) are 30–61 m from OSM, so they are true WGS84. Two related records are not flagged. enwiki:Shrine of Living Buddha (肉身寶殿) is offset 958 E / 405 N (1040 m), a BD-like shift, but conversion still leaves 187 m, so it stays unflagged under the 70 m rule. enwiki:Zhiyuan Temple and its copy overture:d23eb6ed are offset 437 E / 950 N (1048 m), which is not a CRS pattern. Wikidata Q111405499 equals the Ctrip BD-09 point of ctrip:437569 exactly (117.810455, 30.486352), as claimed."
+ },
+ "otherFindings": [
+  "overture:d23eb6ed 祗园寺 has confidence 'medium' but is about 1.04 km from OSM/geodata 祇园寺. It is a Meta copy of the enwiki coordinate, and its notes carry no warning.",
+  "enwiki:Shrine of Living Buddha and enwiki:Zhiyuan Temple have notes=null although they are about 1.04 km off. They appear only in coordinateDisagreements, with likelyCause null.",
+  "overture:1496cb5b 百歲宮 is 'medium' but 226 m south of OSM 百岁宫. overture:538b6a9f 天台索道 is 300 m from geodata 天台索道站.",
+  "Three coordinateDisagreements blame the geodata legacy estimate: 观音峰 2.4 km, 慧居寺 1.6 km, 古拜经台 632 m. The other side is an unverified Meta page pin or a Wikipedia-derived coordinate from the BD-shifted family (慧居寺 = enwiki 'Huiju Temple' point). overture:c564b515 九華山觀音峰 (category mountain) is pinned in the town area west of 化城寺. The record does not establish which side is right, and these points should not be used to move geodata places.",
+  "Summary wording: BD conversion gives 0 m for Julong Hotel and 97 m for 上禅堂 against geodata (24 m against Overture), not uniformly '25–52 m'."
+ ],
+ "errorRate": 0.0,
+ "errorRateBasis": "0 of 12 re-fetched samples mismatched and 0 of 123 computed fields mismatched. Separately, 11 of 123 entries (8.9%) carry a published position about 1 km or more from the real feature: 8 are flagged suspectedCrs=BD-09 and 3 are not flagged (overture:d23eb6ed, enwiki:Zhiyuan Temple, enwiki:Shrine of Living Buddha). The file transcribes its sources faithfully; these errors come from the sources.",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "Consumers must not place the 8 suspectedCrs=BD-09 entries at 'wgs84', which keeps the wrong published value. Use wgs84IfBd09 only as a hint, or drop them in favour of the OSM record in the same sameFeatureKey cluster.",
+  "Downgrade overture:d23eb6ed-f58a-4029-9f79-e561b6630f90 (祗园寺) to low confidence and add a note that it is a copy of the enwiki coordinate about 1.04 km off. Add notes to enwiki:Zhiyuan Temple (Mount Jiuhua) and enwiki:Shrine of Living Buddha, which are currently null, explaining the roughly 1 km disagreement; the latter shows a BD-like offset with a 187 m residual.",
+  "Give Overture entries record-level sources (Overture id + release + upstream meta record_id / the socials URL) instead of only the generic docs URL. Replace the 'overture:<id>' pseudo-URLs in the 4 OSM entries' division sources with a name/id field.",
+  "Keep the GeoNames source name: set geonames:1805187 name to 'Jiuhuajie' and move '九华街' to notes, since GeoNames has no Chinese name for it.",
+  "Treat the coordinateDisagreements with likelyCause 'geodata point is a legacy estimate' (观音峰, 慧居寺, 古拜经台) as unresolved. Do not move geodata places onto the Overture/Wikidata points without an independent source.",
+  "Optional: collapse the 17 莲花大道 segment entries into one road record, or leave roads out of the POI list; pick one record per feature in the 祇园寺, 化城寺, 百岁宫 and 小天台 clusters."
+ ],
+ "notes": [
+  "Scratch evidence in research/r3/tmp-verify-open-data/: OSM API responses, the Overture sample download, Wikidata/Wikipedia API JSON, crscheck.json, and the recompute/crs scripts. The one fetched HTML page (GeoNames) was deleted. The agent's files were not modified."
+ ]
+}

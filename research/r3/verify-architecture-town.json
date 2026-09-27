@@ -1,0 +1,250 @@
+{
+ "key": "verify-architecture-town",
+ "target": "research/r3/architecture-town.json",
+ "retrievedAt": "2026-09-27",
+ "targetFileState": "re-read at 07:21 CST; mtime 06:38:38, 48133 bytes, partial=false, rules=8, planningRules=26, shopfrontDetails=10, notes=16",
+ "method": "Re-fetched each cited URL with curl (>=1.2 s between requests to the same host): jiuhuashan.gov.cn pages 1710976, 1669392, 1119335, 1713770, 1656439, 773018, 775915, 1671816, 1630883 and 1670465; both master-plan PDFs (text via pypdf); the Commons API for 12 photos (metadata) and downscaled or cropped views of 6 photos plus 2 official photos; Ctrip hotel pages 436601, 831729, 110572682 and 116950670 plus 6 exterior album photos; cncn 157633; anhuinews 7768429; chizhou 693039. One WebSearch and one WebFetch (Qunar) were used for the 闵园 description. Also checked against architecture-references.json, the project osm-current.json and the target's own obs.jsonl.",
+ "samples": [
+  {
+   "claim": "名镇保护规划 notice (2026-01-21): 九华街片区 core zone 7.5 ha, control zone 80 ha; 闵园片区 core 3.6 ha, control 7.7 ha; total 98.8 ha",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+   "verdict": "supported",
+   "quote": "九华街片区核心保护范围为化城寺、肉身殿、祇园寺、百岁宫等……总面积为7.5公顷；闵园片区核心保护范围……总面积为3.6公顷 … 建设控制地带……总面积为80公顷 … 7.7公顷 (发布日期 2026-01-21)",
+   "area": "九华街 old street / 闵园"
+  },
+  {
+   "claim": "名镇 plan: core zone no new build/extension except infrastructure; existing height kept; new infrastructure ridge <= 9 m; control zone new ridge <= 12 m",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+   "verdict": "supported",
+   "quote": "核心保护范围内，不得进行新建、扩建活动。但是，新建、扩建必要的基础设施和公共服务设施除外 … 屋脊高度原则上不超过9米 … 新建建筑屋脊高度原则上不超过12米",
+   "area": "all 九华街 areas",
+   "note": "Rule text verified; which areas fall in core vs control zone is not stated in the text (no zoning map checked) - see problems."
+  },
+  {
+   "claim": "名镇 plan lists 7 historical buildings incl. 九华老街章辛联民宅 and 章华民宅",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+   "verdict": "supported",
+   "quote": "保护太白书堂、九华老街章辛联民宅、九华老街章华民宅等7处历史建筑",
+   "area": "九华街 old street"
+  },
+  {
+   "claim": "Official 九华街 page photo: 化城寺 across the pond with flanking 2-storey white shops, red-brown hipped roof, red posts, black-gold signboard, umbrellas",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/773018.html",
+   "verdict": "supported",
+   "quote": "[photo 773018_88e3654…png viewed] left row: 2 storeys, white, red-brown hipped tile roof, red ground-floor posts, black signboard with gold characters, patio umbrellas; page 发布时间 2025-06-18",
+   "area": "化城广场 / 放生池"
+  },
+  {
+   "claim": "Commons 九华街上 (2010, geotag 30.483084,117.798913): 4-storey 聚龙大酒店 with per-window tile hoods and deep bracketed eave; ~7 m asphalt road",
+   "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E4%B8%8A_-_panoramio.jpg",
+   "verdict": "overstated",
+   "quote": "[full-resolution image viewed] geotag and date match (Taken on 17 October 2010); per-window grey-tile hoods and deep bracketed eave confirmed, but the white hotel has 3 rows of windows along its whole length = 3 storeys, not 4. The only name evidence is a roadside direction sign '聚龙大酒店 JULONG HOTEL ←'.",
+   "area": "main-road strip",
+   "note": "Main-road rule storeys.typical=4 leans on this photo; other cited main-road photos are 3 (龙泉饭店), 2+attic (天马土菜馆), 2-3 (Ctrip 芙蓉路60号)."
+  },
+  {
+   "claim": "Ctrip 110572682 exterior photo, 芙蓉路60号: modernised 2-3 storey white house, dark aluminium glazing, black canopy, grey plinth",
+   "url": "https://hotels.ctrip.com/hotels/110572682.html",
+   "verdict": "supported",
+   "quote": "address '安徽青阳九华镇芙蓉路60号'; 外观 album photos show white 2-3 storey house, dark-grey aluminium glazing, black flat canopy, dark-grey tile plinth; 开业：2023",
+   "area": "main-road strip"
+  },
+  {
+   "claim": "Commons 东崖宾馆 (2010, geotag 30.479797,117.797357): stepped wings 2-5 storeys",
+   "url": "https://commons.wikimedia.org/wiki/File:%E4%B8%9C%E5%B4%96%E5%AE%BE%E9%A6%86_-_panoramio.jpg",
+   "verdict": "supported",
+   "quote": "[image viewed] GPS 30.479797 117.797357, Taken on 16 October 2010; white stepped blocks, 2-storey front wing rising to ~5-storey rear block, dark-grey tile gables with stepped parapets",
+   "area": "large hotels"
+  },
+  {
+   "claim": "Ctrip 436601 (东崖宾馆): opened 1982, renovated 2018, described as 徽派酒店",
+   "url": "https://hotels.ctrip.com/hotels/436601.html",
+   "verdict": "supported",
+   "quote": "开业：1982 … 装修：2018 … 徽派酒店，入则宁静致远，出则菩提花开",
+   "area": "large hotels"
+  },
+  {
+   "claim": "2018 overlook from 百岁宫: white walls, roughly half red-brown and half grey roofs, 3-4 storey houses, few flat roofs",
+   "url": "https://commons.wikimedia.org/wiki/File:Overlooking_Jiuhua_Town_from_Baisui_Palace_01.jpg",
+   "verdict": "supported",
+   "quote": "[full-resolution crops viewed] GPS 30.483510 117.803840, 2018-07-09; mixed red-brown/terracotta and dark-grey pitched roofs, large hotel slabs dark grey, mostly 3-4 storey white buildings, few flat roofs",
+   "area": "hillside 新村",
+   "note": "Colour share is an eyeball estimate; red-brown looks at least as common as grey."
+  },
+  {
+   "claim": "Ctrip 831729 exterior photo, 灯塔新村164号: pent eave, 马头墙, LED sign, balustraded terrace",
+   "url": "https://hotels.ctrip.com/hotels/831729.html",
+   "verdict": "supported",
+   "quote": "address '安徽青阳九华镇灯塔新村164号'; 外观 photos show red LED scrolling band ('心灵驿栈精品酒店欢迎您'), grey-tile pent eave with lights, timber-balustraded terrace; 开业：2018",
+   "area": "hillside 新村",
+   "note": "'3 storeys + rooftop rooms' not visible in the 3 exterior photos checked."
+  },
+  {
+   "claim": "九华镇 2025 H1 report: 420 guesthouses operating; 40 renovation agreements; 5 rebuilds supervised; 16 outdoor signs approved, 4 removed, 17 sign clean-ups; 九华老街 historic-building repair in design",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1669392.html",
+   "verdict": "supported",
+   "quote": "完成镇域 420家经营中民宿基本信息统计 … 签订居民房屋整体装修和简易装修协议40户 … 全过程监管5户居民房屋拆建 … 沿街占道广告牌集中清理及安全隐患排查行动 17次，审批户外广告标牌16户，拆除未经审批户外广告牌4处 … 九华老街历史建筑修缮项目设计方已进场作业",
+   "area": "hillside 新村 / whole town",
+   "note": "'420 … in the town' should read township-wide (镇域, incl. 闵园)."
+  },
+  {
+   "claim": "2011 news: 31 闵园 nunneries unified (wall colour, 马头墙 style, traditional wooden lattice doors/windows, stone-slab paths); shop signboards redesigned in 仿古 style; street facades unified",
+   "url": "https://m.cncn.com/news/157633",
+   "verdict": "supported",
+   "quote": "对闵园31座古尼庵群落进行统一整治，内容包括墙面色调统一，马头墙样式统一，门窗全部采用传统木格 … 对店名招牌进行了统一样式的仿古设计。对沿街建筑立面逐步进行了建筑风貌整治，统一了立面形式和色调",
+   "area": "闵园 / shopfronts"
+  },
+  {
+   "claim": "Ctrip sight page (via search summary): 20+ nunneries, 白墙褐瓦, 马头墙, 天井回廊, small exterior windows",
+   "url": "https://gs.ctrip.com/html5/you/sight/qingyang2613/65691.html",
+   "verdict": "unreachable",
+   "quote": "gs.ctrip.com 301 -> m.ctrip.com webapp (JS-only, static HTML has no description); you.ctrip.com -> verify.ctrip.com captcha (stopped). Search-index snippet of the page: '这些尼庵一律白墙褐瓦、小外窗、马头墙'. Qunar (touch.travel.qunar.com/poi/8666711) instead says '一律黄墙褐瓦、小外窗、马头墙' and '黄墙黛瓦'; a Ctrip user note says '白墙黛瓦'.",
+   "area": "闵园",
+   "note": "Wall colour of the nunneries is contradicted between published descriptions."
+  },
+  {
+   "claim": "Master plan text 2024-2035: 旅游村 (闵园 1.6 ha) building height 'below 3 storeys'; 旅游点 (下闵园 0.9 ha) 'below 2 storeys'; 居民点 1-2 storeys, residential <=3, public <=4",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf",
+   "verdict": "supported",
+   "quote": "旅游村……建筑高度控制在3层以下 … 下闵园0.9公顷……建筑高度控制在2层以下 … 建筑应以1-2层为主，控制居住建筑高度不超过3层，公共建筑不超过4层",
+   "area": "闵园",
+   "note": "Source text verified, but '以下' is inclusive in Chinese regulatory usage (<=3 / <=2), while the file writes '< 3' / '< 2'."
+  },
+  {
+   "claim": "天台 heightLimit: master plan Level-3 zone service facilities < 2 storeys; 旅游点 < 2 storeys (applied to the summit area)",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf",
+   "verdict": "overstated",
+   "quote": "针对零散于二级保护区包围之中的三级保护区……建筑高度控制在2层以下 ; for 天台景区: 服务设施主要依托闵园旅游村和灵活设置的若干服务部",
+   "area": "天台",
+   "note": "The <2-storey rule is only for Level-3 enclaves inside Level-2 zones, and 天台 is not a 旅游点; only the 服务部 rule is documented for 天台. Tagged [documented] but its applicability is inferred."
+  },
+  {
+   "claim": "Master plan 说明书: buildings around temples keep 皖南民居 style; storeys preferably below 2",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf",
+   "verdict": "supported",
+   "quote": "建筑风格应保持皖南民居风格，使用传统材料，沿用传统色彩。建筑层数宜低于2层。",
+   "area": "九华街 old street / temple-run"
+  },
+  {
+   "claim": "Commons 祗园宾馆 (2010): 3-4 storeys, ochre-yellow walls, yellow glazed entrance pavilion",
+   "url": "https://commons.wikimedia.org/wiki/File:%E7%A5%97%E5%9B%AD%E5%AE%BE%E9%A6%86_-_panoramio.jpg",
+   "verdict": "supported",
+   "quote": "[image viewed] ochre-yellow block, 3 window rows on the left plus a taller part above a stone podium; yellow glazed-tile pavilion on red columns; vertical plaque reads '祇园寺接待所'; white stone balustraded stair",
+   "area": "temple-run"
+  },
+  {
+   "claim": "Official 九华街 page photo: yellow-walled temple gate block (4 storeys) in snow",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/773018.html",
+   "verdict": "overstated",
+   "quote": "[photo 773018_8f70e4…png viewed] plaque reads '祇园禅寺' - it is the 祇园寺 gate itself; yellow walls with 3 rows of windows (ground + 2) and a triple-eave gate tower; not 4 storeys",
+   "area": "temple-run"
+  },
+  {
+   "claim": "管委会 2025 progress: 灯塔-阳明 和美村居 80% done, 白云-凤形 moved to 2026; 54 anti-theft window grilles removed at 46 temples",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1713770.html",
+   "verdict": "supported",
+   "quote": "灯塔-阳明和美村居项目已完成总工程量的80%；白云-凤形节点项目因设计方案调整，已申报列入2026年政府性投资计划 … 推进第二批46家寺院'一寺一策'整改……拆除防盗网54扇",
+   "area": "hillside 新村"
+  },
+  {
+   "claim": "十四五 plan (2021): village buildings mainly 2-3 storeys, strictly limit 4+; keep 粉墙黛瓦/马头墙; restore 芙蓉路 pedestrian street with full motor-vehicle ban",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1119335.html",
+   "verdict": "supported",
+   "quote": "村庄建筑应以 2-3 层为主，严格限制 4 层及以上建筑数量 … 恢复和完善九华街芙蓉路步行街功能，全线机动车禁行",
+   "area": "main roads / 新村"
+  },
+  {
+   "claim": "老田吴村 plan (analogue): core 2 storeys, eave <= 6.5 m, ridge <= 9 m, pitched roofs; control zone 3 storeys",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1656439.html",
+   "verdict": "supported",
+   "quote": "核心保护范围内建筑层数控制在二层，檐口高度不应超过 6.5米，屋脊不应超过9米，采用坡屋顶 … 建设控制地带内建筑层数应控制在三层",
+   "area": "analogue"
+  },
+  {
+   "claim": "九华街区(太白书堂节点) renovation: started Nov 2023, >26 million CNY, 祇园寺-芙蓉桥-太白书堂-龙泉饭店 line (added by the concurrent 'resumed run 2')",
+   "url": "http://travel.anhuinews.com/sxbb/chizhou/202408/t20240815_7768429.html",
+   "verdict": "supported",
+   "quote": "去年11月，九华山风景区管委会投资2600多万元，启动九华街区(太白书堂节点)综合环境整治工程，整治沿祇园寺—芙蓉桥—太白书堂—龙泉饭店一线及其周边环境",
+   "area": "main roads (芙蓉路)"
+  }
+ ],
+ "samplesChecked": 21,
+ "samplesUnreachable": 1,
+ "problems": [
+  {
+   "severity": "medium",
+   "type": "overstated-observation",
+   "where": "rules[Main roads…].storeys and evidence (聚龙大酒店)",
+   "detail": "The 聚龙大酒店 photo shows a 3-storey building (3 window rows along the whole facade), not 4. The main-road rule sets storeys.typical=4, but every cited main-road photo is 2-3 storeys (聚龙 3, 龙泉饭店 3, 天马土菜馆 2 + attic, Ctrip 芙蓉路60号 2-3). The only support for 4-5 storeys is the overlook and 东崖宾馆 (a separate rule). The hotel's identity is also inferred from a roadside direction sign. The source obs.jsonl line 8 has the same error."
+  },
+  {
+   "severity": "medium",
+   "type": "overstated-observation",
+   "where": "rules[Temple-run].evidence (773018 photo 1)",
+   "detail": "The official photo is the 祇园禅寺 gate itself (plaque '祇园禅寺'), 3 storeys plus a gate tower, not a '4-storey temple gate block'. As a temple it belongs with architecture-temples rather than 'temple-run buildings inside the town'."
+  },
+  {
+   "severity": "medium",
+   "type": "overgeneralisation / contradiction with architecture-references.json",
+   "where": "notes 'Walls: … ochre-yellow walls mark temple-owned buildings'; rules[Temple-run].wall",
+   "detail": "Yellow is observed at 祇园寺 and its 接待所, but is not a general marker for temple-owned buildings. architecture-references.json records 化城寺 visuallyObserved wall '白', which the official 773018 photo 2 confirms. 聚龙寺 and 祇园寺 ancillary buildings are recorded as '民居' style. The file's own obs.jsonl line 20 records 祗园素宾馆 as a white building with 马头墙. For 闵园 nunneries, published descriptions conflict: Ctrip (search snippet) '白墙褐瓦', Qunar '黄墙褐瓦'/'黄墙黛瓦', a Ctrip user note '白墙黛瓦'. The file presents 白墙褐瓦 as documented and does not mention the conflict."
+  },
+  {
+   "severity": "medium",
+   "type": "inference labelled documented",
+   "where": "heightLimit of 老街, 化城广场, main-road strip, 天台",
+   "detail": "The 名镇 plan text defines the core zone only as '四处国保单位保护范围及周边建筑集中区域' and publishes no zone boundaries in the notice. Assigning the old street and pond rows to the core zone, and 化城路/芙蓉路 to the control zone, is an inference but is tagged [documented]. For 天台, the Level-3 (<2 storeys) rule applies only to Level-3 enclaves surrounded by Level-2 zones, and 天台 is not a 旅游点. The plan says 天台 services rely on 闵园旅游村 and 服务部."
+  },
+  {
+   "severity": "low",
+   "type": "translation",
+   "where": "planningRules 旅游村/旅游点; rules[闵园].heightLimit; rules[天台].heightLimit",
+   "detail": "'3层以下'/'2层以下' are rendered as '< 3'/'< 2 storeys'. In Chinese regulatory usage 以下 includes the number (<=3, <=2), and the rules' own storeys.max values (闵园 3, 天台 2) already assume the inclusive reading, so the text and the numbers disagree. '宜低于2层' for temple surroundings is correctly strict (<2)."
+  },
+  {
+   "severity": "low",
+   "type": "omission",
+   "where": "rules[Hillside 新村].heightLimit; planningRules 居民点",
+   "detail": "Master plan 说明书 tables 5-3/5-4 classify 九华镇 settlements. 疏解型 (population and built land to shrink, relocation): 祇民社区 民主; 芙蓉社区 太白、阳明、白马、芙蓉; 闵园社区 上闵园. 控制型 (no increase in total built land, 1-2 storeys, residential <=3): 中闵园、下闵园; 祇民社区 凤形、白云、灯塔. The file applies a generic '居民点 (控制型/发展型)' rule to all 新村 and never mentions that 白马/阳明/上闵园 are 疏解型."
+  },
+  {
+   "severity": "low",
+   "type": "uncited / weakly cited",
+   "where": "planningRules 'Geopark plan 2011-2025'; '420 guesthouses'",
+   "detail": "The geopark-plan rule cites only the site homepage (https://www.jiuhuashan.gov.cn/), with a local text copy as the source. architecture-references.json cites a different geopark plan PDF (file_cz/54/202506/…e047a66e.pdf). '420 guesthouses operating in the town' is township-wide (镇域 incl. 闵园), not 九华街 alone. The official 九华街 page instead says '九华街现建有各类宾馆、饭店、旅社50余家'."
+  },
+  {
+   "severity": "low",
+   "type": "file changed after self-report",
+   "where": "whole file",
+   "detail": "The file was rewritten at 06:38:38, after the self-report, by the concurrent 'resumed run 2'. It now has 26 planningRules and 16 notes, not the reported 23 and 13 (rules=8 and shopfrontDetails=10 unchanged). A housekeeping note still says p/ was 'left in place', but tmp-architecture-town/p/ no longer exists. The 3 added planning rules were spot-checked and are supported (anhuinews 7768429, chizhou 693039 which redirects to Content/show, jiuhuashan 1670465)."
+  },
+  {
+   "severity": "info",
+   "type": "blocked source",
+   "where": "verification",
+   "detail": "you.ctrip.com/sight/qingyang2613/65691.html redirected to verify.ctrip.com (captcha), so that source was not used further. gs.ctrip.com redirects to a JS-only m.ctrip.com page."
+  },
+  {
+   "severity": "info",
+   "type": "physical plausibility",
+   "where": "storeys, dimensions",
+   "detail": "No implausible values found. Storeys range 1-5; a 9 m ridge fits 2 storeys plus roof and 12 m fits 3 storeys plus roof at 3.0-3.3 m per storey; a 25-30 degree pitch, 0.3-1.0 m eaves, 4-6 m lanes and a ~7 m main road are all plausible. OSM claim re-checked: 892 building ways, 1 with building:levels, no roof/height tags. Storey heights, pitch and roof/马头墙 shares are correctly labelled inferred."
+  }
+ ],
+ "errorRate": 0.143,
+ "errorRateBasis": "3 overstated / 21 checkable samples (1 unreachable excluded); 0 unsupported",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "Main-road strip: correct evidence text to '3-storey' for the 九华街上/聚龙 photo (and obs.jsonl line 8). Lower storeys.typical from 4 to 3 unless new evidence shows 4. Mark the 聚龙大酒店 identity as inferred from a direction sign.",
+  "Temple-run rule: re-describe the 773018 photo 1 evidence as the 祇园禅寺 gate (3 storeys plus gate tower). Restate the wall rule as 'yellow observed at 祇园寺 and its 接待所; not universal', citing 化城寺 white (architecture-references.json and the official photo) and 祗园素宾馆 white (own obs). Mark 闵园 nunnery wall colour as conflicting (白墙 vs 黄墙) instead of documented.",
+  "heightLimit fields: keep the rule text as [documented] but tag zone membership (old street and pond in the core zone; 化城路/芙蓉路 in the control zone) as [inferred], or verify it against the 名镇 plan zoning map. For 天台, drop the Level-3/旅游点 rules or tag them inferred and keep only the 服务部 rule.",
+  "Translate '3层以下' as '<= 3 storeys' and '2层以下' as '<= 2 storeys' in planningRules and the 闵园/天台 heightLimit text. Keep '宜低于2层' as '< 2'.",
+  "Add the master plan 说明书 settlement classification (tables 5-3/5-4) to planningRules and the 新村 rule. 疏解型: 民主, 太白, 阳明, 白马, 芙蓉, 上闵园. 控制型: 中闵园, 下闵园, 凤形, 白云, 灯塔.",
+  "Give the Geopark-plan planning rule a specific document URL or drop it. Reword '420 guesthouses operating in the town' as '420 operating 民宿 in the township (镇域)'.",
+  "Update the orchestrator counts to the current file (planningRules=26, notes=16) and remove or refresh the stale 'p/ left in place' housekeeping note."
+ ],
+ "blockedSources": [
+  "you.ctrip.com (redirect to verify.ctrip.com captcha)"
+ ]
+}

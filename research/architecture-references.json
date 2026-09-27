@@ -1,0 +1,249 @@
+{
+  "retrievedAt": "2026-09-26",
+  "method": "Documentary descriptions, not a measured digital twin. Footprints supply horizontal geometry; facade details remain inferred.",
+  "sources": {
+    "plan": {
+      "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf",
+      "title": "九华山地质公园规划",
+      "pdfPages": [
+        78,
+        79,
+        80
+      ],
+      "printedPages": [
+        72,
+        73,
+        74
+      ]
+    },
+    "currentItinerary": {
+      "url": "https://www.jiuhuashan.gov.cn/jhsdzgy/Content/show/773420.html",
+      "title": "九华山一日游：7小时经典路线"
+    },
+    "culturalInventory": {
+      "url": "https://www.jiuhuashan.gov.cn/Content/show/300307.html",
+      "title": "九华山人文资源一览表"
+    },
+    "photo": {
+      "url": "https://www.jiuhuashan.gov.cn/Content/show/770111.html",
+      "imageUrl": "https://www.jiuhuashan.gov.cn/file_cz/54/content_base64_images/770111_145576a92585482bb8ad1f778c3929d0.png",
+      "usage": "Reference only; image reuse license not established"
+    },
+    "templeVisit2016": {
+      "url": "https://www.temple.mebou.org/event_detail.php?event_id=69",
+      "title": "2016妙觉心善寺九华山联合朝圣参访（旃檀林）",
+      "sourceType": "firsthand_temple_visit",
+      "date": "2016-10-10"
+    },
+    "panoramaZhantan": {
+      "url": "https://www.360cities.net/image/jiuhuashan-316a-panorama-cube-equi",
+      "title": "Jiuhuashan Sandalwood Palace Temple (316) 旃檀禅林",
+      "sourceType": "photographer_panorama",
+      "usage": "Visual reference/link only; reuse license not established"
+    }
+  },
+  "landmarks": [
+    {
+      "id": "huacheng",
+      "name": "化城寺",
+      "source": "plan",
+      "sourcePrintedPage": 72,
+      "documented": {
+        "courtyardSequences": 4,
+        "terraceLevels": 3,
+        "roof": "硬山",
+        "gable": "马头墙",
+        "structure": "砖木",
+        "entryDepthM": 16.5,
+        "entryBays": 5,
+        "tianwangWidthM": 20,
+        "tianwangDepthM": 20.5,
+        "mainHallDepthM": 20.5,
+        "sutraDepthM": 14,
+        "terraceRisesM": [
+          3.7,
+          1.5,
+          2.7
+        ]
+      },
+      "visuallyObserved": {
+        "source": "photo",
+        "wall": "白",
+        "roof": "旧青褐瓦",
+        "archedEntranceCount": 3,
+        "details": [
+          "红灯笼",
+          "石阶",
+          "双石狮",
+          "石砌池岸",
+          "木窗"
+        ]
+      },
+      "uncertain": {
+        "sutraHeightM": 20,
+        "sutraLevelsInPlan": 3,
+        "note": "其他资料藏经楼有2层说法，层高未实测"
+      },
+      "renderingInference": "四进院落与分级台地，不宜统一黄色宫殿屋顶"
+    },
+    {
+      "id": "qiyuan",
+      "name": "祇园寺",
+      "aliases": [
+        "祗园寺",
+        "祇园禅寺"
+      ],
+      "source": "plan",
+      "sourcePrintedPage": 72,
+      "documented": {
+        "principalStructures": 9,
+        "palaceHalls": [
+          "弥勒殿",
+          "大雄宝殿"
+        ],
+        "otherBuildingsStyle": "民居",
+        "layout": "依坡紧凑错落"
+      },
+      "uncertain": {
+        "hallHeightsM": null,
+        "exactRidgeOrientation": null
+      },
+      "renderingInference": "取轮廓长轴定屋脊，主殿与寮房区别"
+    },
+    {
+      "id": "baisui",
+      "name": "百岁宫",
+      "source": "plan",
+      "sourcePrintedPage": 72,
+      "documented": {
+        "compoundLevels": 5,
+        "mainHallWidthM": 19,
+        "mainHallDepthM": 14,
+        "roof": "天井四面内落水",
+        "slopeDirection": "南高北低"
+      },
+      "uncertain": {
+        "excludedEastWallHeightM": 55,
+        "reason": "源文55m与5层比例异常，未独立验证，不采用"
+      },
+      "renderingInference": "悬崖连续楼体，正面低背面高，避免孤立塔楼"
+    },
+    {
+      "id": "roushen",
+      "name": "肉身宝殿",
+      "aliases": [
+        "月身宝殿"
+      ],
+      "source": "plan",
+      "sourcePrintedPage": 72,
+      "documented": {
+        "hallHeightM": 15,
+        "depthM": 16,
+        "frontBays": 3,
+        "stoneColumnCount": 20,
+        "roof": "重檐歇山",
+        "tile": "铁瓦",
+        "wall": "红",
+        "entranceDirection": "北",
+        "frontPlatform": "半月形"
+      },
+      "uncertain": {
+        "interiorTowerHeightM": 17,
+        "reason": "塔17m与殿15m基准不明，不渲染穿顶塔"
+      },
+      "renderingInference": "暗色双檐、石柱环廊、山坡台阶"
+    },
+    {
+      "id": "zhantan",
+      "name": "旃檀禅林",
+      "aliases": [
+        "旃檀林"
+      ],
+      "source": "plan",
+      "sourcePrintedPage": 73,
+      "documented": {
+        "historicMainHallWidthM": 11.5,
+        "historicMainHallDepthM": 15.5,
+        "historicMainHallHeightM": 18,
+        "eastDormitoryLevels": 3,
+        "westDormitoryLevels": 2,
+        "historicRoof": "歇山"
+      },
+      "currentVisualDescription": {
+        "source": "templeVisit2016",
+        "halls": [
+          "大悲宝殿",
+          "华严宝殿",
+          "大愿宝殿"
+        ],
+        "hallOrder": "入口视角从左到右",
+        "hallLayout": "坐南朝北，品字形",
+        "roof": "琉璃瓦重檐歇山",
+        "gate": "四柱三门大理石牌楼，三层叠檐",
+        "sourceDate": "2016-10-10"
+      },
+      "uncertain": {
+        "newHallDimensionsM": null,
+        "warning": "旧大雄殿尺寸不能套给三大新殿",
+        "hallNamingConflict": "官方一日游网页写大悲/大愿/大行；参访记录写大悲/华严/大愿，同文又称大雄殿。展示建议保留整体旃檀禅林名称，不将大行作为核实标签。"
+      },
+      "renderingInference": "三大体量与宽阶，历史寮房保留小天井"
+    },
+    {
+      "id": "shangchan",
+      "name": "上禅堂",
+      "source": "plan",
+      "sourcePrintedPage": 73,
+      "documented": {
+        "heightM": 10,
+        "widthM": 14,
+        "depthM": 28.5,
+        "entryWallDirection": "东",
+        "terraceLevels": 3
+      }
+    },
+    {
+      "id": "wanfo",
+      "name": "万佛塔",
+      "source": "plan",
+      "sourcePrintedPage": 74,
+      "documented": {
+        "heightM": 33,
+        "levels": 7,
+        "sides": 8,
+        "material": "铜"
+      }
+    },
+    {
+      "id": "julongtemple",
+      "name": "聚龙寺",
+      "source": "plan",
+      "sourcePrintedPage": 73,
+      "documented": {
+        "levels": 2,
+        "orientation": "坐北朝南",
+        "style": "民居"
+      }
+    },
+    {
+      "id": "yingxianbridge",
+      "name": "迎仙桥",
+      "source": "culturalInventory",
+      "documented": {
+        "spanM": 7,
+        "lengthM": 9.2,
+        "widthM": 5.4,
+        "heightM": 5.5,
+        "archCount": 1,
+        "material": "石",
+        "type": "实腹拱"
+      }
+    }
+  ],
+  "confidencePolicy": {
+    "documented": "源文断言，可能年代较旧，不代表本次测绘",
+    "visuallyObserved": "仅代表已查看照片角度和拍摄时状态",
+    "renderingInference": "展示推断，非逐房测量",
+    "unknownDimensions": "null，不补伪精确数值"
+  }
+}

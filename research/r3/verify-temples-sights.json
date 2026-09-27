@@ -1,0 +1,435 @@
+{
+ "key": "verify-temples-sights",
+ "target": "research/r3/temples-sights.json",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "checkedAll": true,
+ "schemaCheck": {
+  "entries": 389,
+  "unlocated": 14,
+  "legacyResolution": 23,
+  "topLevelKeysOk": true,
+  "partialFlag": false,
+  "countsMatchSelfReport": "yes: temple 208, nature 98, sight 69, transport 13, service 1; confidence high 72 / medium 252 / low 65; matchesExisting 57; unlocated 14; legacyResolution 23",
+  "idPlatforms": {
+   "qunar": 315,
+   "map360": 62,
+   "osm": 12
+  },
+  "crs": {
+   "GCJ-02": 377,
+   "WGS84": 12
+  },
+  "everyEntryHasSourceUrl": true,
+  "everyEntryHasRawCoordinateWithCrs": true,
+  "minorIssues": [
+   "address is null on 14 entries (12 OSM features and 2 Qunar pages that have no address: qunar:45971644 大厦庵, qunar:9599662); the schema expects a string",
+   "map360 source URLs are map.360.cn/?pid=... links; the coordinate itself comes from the restapi.map.360.cn keyword search"
+  ]
+ },
+ "computeCheck": {
+  "method": "All 389 entries recomputed with scripts/lib/package (gcj02towgs84 for GCJ-02, identity for WGS84), local x/z from the given formula, and insideBbox from the model bounds",
+  "maxWgs84DiffMetres": 0.0071,
+  "maxLocalDiffMetres": 0.069,
+  "insideBboxMismatches": 0,
+  "crossCheckDistanceMaxDiffMetres": 0.99,
+  "rawDataConsistency": "All 315 Qunar and 62 map360 raw coordinates, names and addresses match tmp-temples-sights/qunar-pois.json and map360-snapshot.json exactly. All 12 OSM entries match osm-current.json: 11 nodes at 0 m, and the 花台索道上站 way centroid within 5 m."
+ },
+ "computeMismatches": [],
+ "duplicates": [
+  {
+   "type": "cross-platform duplicate",
+   "ids": [
+    "qunar:9599665",
+    "map360:c8fbfe04e1d994a0"
+   ],
+   "names": [
+    "聚龙禅寺",
+    "聚龙寺"
+   ],
+   "distanceMetres": 7.9,
+   "note": "same temple listed twice, and neither entry cross-references the other"
+  },
+  {
+   "type": "cross-platform duplicate",
+   "ids": [
+    "qunar:8670571",
+    "map360:39ed5b7ab5cbfaaa"
+   ],
+   "names": [
+    "九华山风景区天台-一线天",
+    "裂隙(一线天)"
+   ],
+   "distanceMetres": 8.0,
+   "note": "same feature. The Qunar entry cross-checks a different 360 record, and this 360 record was kept as its own entry"
+  },
+  {
+   "type": "same-platform duplicate",
+   "ids": [
+    "map360:f3e0ac69ac818a8f",
+    "map360:9d250f22525545c0"
+   ],
+   "names": [
+    "花台索道下站",
+    "九华山花台索道"
+   ],
+   "distanceMetres": 7.2,
+   "note": "the same lower cableway station. Only 花台索道下站 is marked matchesExisting 花台索道站; the other entry is 41 m from that geodata place and unmarked"
+  },
+  {
+   "type": "cross-platform duplicate",
+   "ids": [
+    "qunar:57093100",
+    "map360:caa52e6132f9f2b6"
+   ],
+   "names": [
+    "华天禅寺-大雄宝殿",
+    "大雄宝殿"
+   ],
+   "distanceMetres": 3.2,
+   "note": "same hall of 华天禅寺"
+  },
+  {
+   "type": "possible duplicate",
+   "ids": [
+    "qunar:47531174",
+    "qunar:47314311"
+   ],
+   "names": [
+    "舍文化馆",
+    "九华山佛学文化馆"
+   ],
+   "distanceMetres": 6.5,
+   "note": "might be the same museum; not confirmed"
+  },
+  {
+   "type": "missed geodata match",
+   "ids": [
+    "qunar:721683"
+   ],
+   "names": [
+    "九华山风景区-天台寺"
+   ],
+   "existing": "天台禅寺 (mapped)",
+   "distanceMetres": 40,
+   "note": "high-confidence entry that also cross-checks OSM 天台寺 at 43 m, but matchesExisting is null. No entry is linked to 天台禅寺"
+  },
+  {
+   "type": "missed geodata match",
+   "ids": [
+    "map360:6487d06abd32b979"
+   ],
+   "names": [
+    "九华山凤凰松客运站"
+   ],
+   "existing": "凤凰松车站 (mapped)",
+   "distanceMetres": 56,
+   "note": "the same bus station; matchesExisting is null"
+  },
+  {
+   "type": "probable missed geodata match",
+   "ids": [
+    "qunar:47389794"
+   ],
+   "names": [
+    "罗汉墩禅寺"
+   ],
+   "existing": "罗汉墩 (nature, mapped)",
+   "distanceMetres": 23,
+   "note": "matchesExisting is null"
+  },
+  {
+   "type": "probable missed geodata match",
+   "ids": [
+    "qunar:47337482"
+   ],
+   "names": [
+    "九华街-乘车处"
+   ],
+   "existing": "虎形山车站 (mapped)",
+   "distanceMetres": 23,
+   "note": "matchesExisting is null"
+  },
+  {
+   "type": "same name, conflicting positions, not flagged",
+   "ids": [
+    "qunar:47504029",
+    "osm:node/9057574198"
+   ],
+   "names": [
+    "大古峰",
+    "大古峰"
+   ],
+   "distanceMetres": 2678,
+   "note": "The Qunar point (medium, no note) is 56 m from the geodata 花台索道站, not on the peak. It is almost certainly an entrance or area geocode. The OSM peak matches geodata 大古峰 at 0 m"
+  },
+  {
+   "type": "same name, conflicting positions, not flagged",
+   "ids": [
+    "map360:9e6c29b23ade7d05",
+    "osm:node/9231395112"
+   ],
+   "names": [
+    "芙蓉峰",
+    "芙蓉峰"
+   ],
+   "distanceMetres": 629,
+   "note": "The 360 point (medium, address only 池州市青阳县) is in town, 357 m from 九华山医院. The OSM peak matches geodata"
+  },
+  {
+   "type": "same name, conflicting positions, not flagged",
+   "ids": [
+    "map360:4420d95ae71aa99c",
+    "qunar:46207097"
+   ],
+   "names": [
+    "小花台",
+    "小花台"
+   ],
+   "distanceMetres": 759,
+   "note": "Qunar is 13 m from the OSM 小花台 node and is marked high. The 360 point (medium, address 陵阳镇) is off"
+  },
+  {
+   "type": "same name, conflicting positions (area-like), not flagged",
+   "ids": [
+    "qunar:47295867",
+    "map360:49bd1309a247036d"
+   ],
+   "names": [
+    "闵园竹海",
+    "闵园竹海"
+   ],
+   "distanceMetres": 781,
+   "note": "both medium"
+  },
+  {
+   "type": "same name, conflicting positions, not flagged",
+   "ids": [
+    "qunar:51820315",
+    "map360:b86afe996cf523ad"
+   ],
+   "names": [
+    "九华山风景区-文殊洞",
+    "文殊洞"
+   ],
+   "distanceMetres": 499,
+   "note": "both medium"
+  },
+  {
+   "type": "same name, conflicting positions, not flagged",
+   "ids": [
+    "qunar:56903097",
+    "map360:cb79aab4676fdf10"
+   ],
+   "names": [
+    "生态茶园",
+    "生态茶园"
+   ],
+   "distanceMetres": 976,
+   "note": "both medium"
+  },
+  {
+   "type": "acknowledged in notes",
+   "ids": [
+    "map360:5d24f3805f71cb88",
+    "osm:node/9229332534"
+   ],
+   "names": [
+    "飞来峰",
+    "飞来峰"
+   ],
+   "distanceMetres": 508,
+   "note": "both are marked matchesExisting 飞来峰; the notes say OSM is better"
+  },
+  {
+   "type": "sub-feature clutter",
+   "ids": [
+    "qunar:50751609",
+    "qunar:50752457",
+    "qunar:47325358",
+    "map360:7dd0f9a5031d40f2"
+   ],
+   "names": [
+    "无量寺大钟",
+    "无量寺香炉",
+    "净戒禅院-香炉",
+    "九华山风景区-净洁精舍香炉"
+   ],
+   "distanceMetres": "0.9-4",
+   "note": "Censers and bells within 4 m of their parent temple. These are not separate places; the model should not give them separate labels"
+  }
+ ],
+ "namingIssue": {
+  "summary": "39 entries have Qunar names that start with 九华山风景区天台-. 35 of them lie more than 1 km from 天台, and their Qunar addresses place them in 祗园禅寺, 东崖禅寺, 月身宝殿, 回香阁, 西天寺 or 闵园尼庵群. The coordinates are consistent with those addresses, but the 天台- prefix is Qunar's parent-POI label and is misleading as a display name.",
+  "examples": [
+   "qunar:19972162 九华山风景区天台-楞严坛 (祗园禅寺药师殿内, 29 m from 祇园寺)",
+   "qunar:57093111 九华山风景区天台-地藏殿 (东崖禅寺内, 37 m from 东崖禅寺)",
+   "qunar:23343862 九华山风景区天台-灵官殿 (月身宝殿内)"
+  ]
+ },
+ "samples": [
+  {
+   "id": "qunar:702707",
+   "index": 0,
+   "name": "九华山风景区",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.823687,30.4769817 identical to file"
+  },
+  {
+   "id": "qunar:56868323",
+   "index": 32,
+   "name": "滴水观音",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.7990176,30.4760336 identical to file"
+  },
+  {
+   "id": "qunar:50594209",
+   "index": 64,
+   "name": "九华山风景区-女娲池",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8265206,30.47132 identical to file"
+  },
+  {
+   "id": "qunar:47531174",
+   "index": 96,
+   "name": "舍文化馆",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8000072,30.4785133 identical to file"
+  },
+  {
+   "id": "qunar:47405648",
+   "index": 128,
+   "name": "茶碑亭",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.7989256,30.4757121 identical to file"
+  },
+  {
+   "id": "qunar:47304944",
+   "index": 160,
+   "name": "弥勒佛像",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.7980039,30.4788002 identical to file"
+  },
+  {
+   "id": "qunar:47135929",
+   "index": 192,
+   "name": "文殊古院",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8198934,30.4795508 identical to file"
+  },
+  {
+   "id": "qunar:46325030",
+   "index": 224,
+   "name": "药师茅蓬",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8120278,30.4668661 identical to file"
+  },
+  {
+   "id": "qunar:24393104",
+   "index": 256,
+   "name": "放生池",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8025445,30.4780285 identical to file"
+  },
+  {
+   "id": "qunar:10025318",
+   "index": 288,
+   "name": "吉祥松",
+   "verdict": "confirmed",
+   "detail": "Qunar touch POI page HTTP 200; name, address and GCJ-02 117.8346039,30.4824482 identical to file"
+  },
+  {
+   "id": "map360:a907f642d42369d5",
+   "index": 320,
+   "name": "月身塔",
+   "verdict": "confirmed",
+   "detail": "360 restapi keyword search HTTP 200, pguid found among 1 results; name, address and GCJ-02 117.798162,30.476553 identical to file"
+  },
+  {
+   "id": "map360:c3919472a71ec50f",
+   "index": 352,
+   "name": "九华山风景区九华镇卫生院",
+   "verdict": "confirmed",
+   "detail": "360 restapi keyword search HTTP 200, pguid found among 10 results; name, address and GCJ-02 117.798066,30.480019 identical to file"
+  }
+ ],
+ "sampleMethod": "Every 32nd entry (indices 0-352): 10 Qunar and 2 map360. Qunar pages were fetched from touch.travel.qunar.com/poi/<id> and parsed for SOURCE_NAME, POI_LAT/POI_LNG and the address. For map360, the restapi.map.360.cn keyword search was repeated and the pguid located. The requests were spaced about 1.8 s apart, and no captcha appeared. Two Qunar samples (50594209 and 46325030) were fetched again at the end with identical results.",
+ "crsCheck": {
+  "verdict": "GCJ-02 label correct",
+  "detail": [
+   {
+    "landmark": "百岁宫",
+    "entry": "qunar:721253",
+    "osm": "way/1544544288",
+    "convertedM": 13,
+    "rawUnconvertedM": 593,
+    "insideOsmPolygon": true
+   },
+   {
+    "landmark": "化城寺",
+    "entry": "qunar:721244",
+    "osm": "way/609757872",
+    "convertedM": 15,
+    "rawUnconvertedM": 566,
+    "insideOsmPolygon": true
+   },
+   {
+    "landmark": "肉身宝殿",
+    "entry": "qunar:721762",
+    "osm": "way/1544549312",
+    "convertedM": 36,
+    "rawUnconvertedM": 551,
+    "insideOsmPolygon": true
+   },
+   {
+    "landmark": "东崖禅寺",
+    "entry": "qunar:8605171",
+    "osm": "node/8629885151",
+    "convertedM": 13,
+    "rawUnconvertedM": 573
+   },
+   {
+    "landmark": "天台寺",
+    "entry": "qunar:721683",
+    "osm": "way/541481978",
+    "convertedM": 40,
+    "rawUnconvertedM": 618,
+    "insideOsmPolygon": false
+   },
+   {
+    "landmark": "百岁宫 (360)",
+    "entry": "map360 pguid 90f3fb7c904cd426 (snapshot)",
+    "convertedM": 2,
+    "rawUnconvertedM": 581
+   },
+   {
+    "landmark": "化城寺 (360)",
+    "entry": "map360 pguid 665a2621d65e28fb (snapshot)",
+    "convertedM": 26,
+    "rawUnconvertedM": 559
+   }
+  ],
+  "summary": "Converted Qunar and 360 positions land 2-40 m from the OSM landmark geometry (63 m for the large 旃檀林 polygon), and 3 of them fall inside the OSM temple polygon. Unconverted raw positions sit a consistent 551-618 m away, which is the GCJ-02 offset. A BD-09 mislabel would leave an extra offset of about 1 km; none was seen."
+ },
+ "errorRate": 0.028,
+ "errorRateBasis": "0 of 389 compute mismatches and 0 of 12 sample mismatches. Substantive data defects affect 11 of 389 entries (2.8%): 4 redundant duplicate entries, 4 same-place records with a missed or probable geodata match, and 3 same-name records whose position is most likely wrong but is marked medium with no note (大古峰 qunar, 芙蓉峰 360, 小花台 360).",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "Merge or drop the duplicates: map360:c8fbfe04e1d994a0 聚龙寺 (duplicates qunar:9599665 聚龙禅寺), map360:39ed5b7ab5cbfaaa 裂隙(一线天) (duplicates qunar:8670571), map360:9d250f22525545c0 九华山花台索道 (duplicates map360:f3e0ac69ac818a8f 花台索道下站), and map360:caa52e6132f9f2b6 大雄宝殿 (duplicates qunar:57093100 华天禅寺-大雄宝殿).",
+  "Set matchesExisting: qunar:721683 九华山风景区-天台寺 -> 天台禅寺 and map360:6487d06abd32b979 九华山凤凰松客运站 -> 凤凰松车站. Review qunar:47389794 罗汉墩禅寺 -> 罗汉墩 and qunar:47337482 九华街-乘车处 -> 虎形山车站.",
+  "Downgrade to low and add a conflict note for qunar:47504029 大古峰 (2.7 km from the OSM peak, at the 花台索道 station), map360:9e6c29b23ade7d05 芙蓉峰 (629 m from the OSM peak, in town) and map360:4420d95ae71aa99c 小花台 (759 m from the Qunar/OSM 小花台). Do not use these points for peak labels.",
+  "When importing, strip the misleading '九华山风景区天台-' prefix from the display names of the 35 Qunar entries located in 九华街/闵园; their addresses say which temple they are in."
+ ],
+ "recommendedFixes": [
+  "Mark the same-name pairs that disagree by 500-1000 m (闵园竹海, 文殊洞, 生态茶园) as conflicting, or keep only one of each.",
+  "Do not render censer and bell sub-features (无量寺大钟/香炉, 净戒禅院-香炉, 净洁精舍香炉) as separate labels.",
+  "Use an empty string instead of null for the 14 missing addresses, or allow null in the schema."
+ ],
+ "blockedSources": [],
+ "notes": [
+  "An earlier session of this verifier was interrupted. Its scripts and small outputs in tmp-verify-temples-sights/ were reviewed, re-run against the current temples-sights.json (mtime 04:05, unchanged) and gave the same results.",
+  "The 23 legacyResolution items are internally consistent: each currentModelLonLat equals the geodata lon/lat, bestLonLat equals the cited entry or crossCheck point, and distanceMetres matches within 2 m. For 3 items the bestSourceId is a crossCheck record rather than an entry (净洁精舍 map360:e9f16725aea2cde5, 天池古庵 qunar:9599673, 天台索道站 OSM first vertex), and these were confirmed in the raw files.",
+  "The legacy position judgements that rest on web search (天然睡佛, 飞来观音峰, 闵公殿 -> 闵公禅寺, 景区检票口) were not independently re-researched.",
+  "No captcha or block was encountered in this verification (Qunar touch pages and the 360 restapi both returned HTTP 200)."
+ ]
+}

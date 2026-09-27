@@ -1,0 +1,81 @@
+{
+ "key": "render-audit",
+ "partial": true,
+ "retrievedAt": "2026-09-27",
+ "findings": [],
+ "perf": {
+  "desktop": {
+   "viewport": "1440x900 @2x, headless Chrome 154 (puppeteer) on Apple M4",
+   "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+   "canvasPx": {
+    "w": 2880,
+    "h": 1800,
+    "dpr": 2
+   },
+   "loadToReadyMs": 764,
+   "mapVerificationLog": {
+    "version": "2026-09-26-r2",
+    "buildings": 1426,
+    "places": 107,
+    "businesses": 38,
+    "trees": 56000,
+    "roads": 147,
+    "coordinateSystem": "WGS84 / local east-south metres",
+    "randomHouses": 0,
+    "detailModel": "mapped footprints + inferred facades",
+    "drawCalls": 377,
+    "triangles": 7021029,
+    "visibleLabels": 39
+   },
+   "diagnosticsAfter2.5s": {
+    "drawCalls": 374,
+    "triangles": 7020993,
+    "visibleLabels": 39,
+    "trees": 56000,
+    "buildings": 1426
+   },
+   "fpsHeadlessChrome": 60.1,
+   "consoleErrors": []
+  },
+  "mobile": {
+   "viewport": "390x844 @3x mobile UA+touch emulation, headless Chrome 154 on Apple M4",
+   "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+   "canvasPx": {
+    "w": 585,
+    "h": 1266,
+    "dpr": 3
+   },
+   "loadToReadyMs": 517,
+   "mapVerificationLog": {
+    "version": "2026-09-26-r2",
+    "buildings": 1426,
+    "places": 107,
+    "businesses": 38,
+    "trees": 22000,
+    "roads": 147,
+    "coordinateSystem": "WGS84 / local east-south metres",
+    "randomHouses": 0,
+    "detailModel": "mapped footprints + inferred facades",
+    "drawCalls": 374,
+    "triangles": 3090490,
+    "visibleLabels": 19
+   },
+   "diagnosticsAfter2.5s": {
+    "drawCalls": 374,
+    "triangles": 3090490,
+    "visibleLabels": 19,
+    "trees": 22000,
+    "buildings": 1426
+   },
+   "fpsHeadlessChrome": 60.1,
+   "consoleErrors": []
+  }
+ },
+ "topPriorities": [],
+ "screenshots": [],
+ "notes": [
+  "resumed at 04:04; 19 desktop screenshots from interrupted attempt (01:12-01:30) are current: app.js unchanged since 2026-09-26 23:28",
+  "server on 8768 was down at resume; restarted python http.server serving site/ (read-only)",
+  "perf re-measured 04:2x with tmp-render-audit/perf_both.cjs (local headless Chrome, not shared pane)"
+ ]
+}

@@ -1,0 +1,149 @@
+{
+  "retrievedAt": "2026-09-26",
+  "entries": [
+    {
+      "id": "ctrip-restaurant:78647251",
+      "name": "提拉米酥·咖啡·甜品(肉身宝殿店)",
+      "category": "cafe",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/78647251.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华山风景区九华镇白马新村67号（肉身宝殿山门对面）",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.8049432,
+        "latitude": 30.4857451,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:10560661",
+      "name": "九华山聚龙大酒店·餐厅",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/10560661.html",
+      "retrievedAt": "2026-09-26",
+      "address": "池州市九华山风景区化城路2号(景区检票口旁边)",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.81059,
+        "latitude": 30.486462,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:16630274",
+      "name": "董家小厨徽宜饭店(肉身殿店)",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/16630274.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华山一一一风景区芙蓉路肉身殿北门广场(木之缘)二楼",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.805689,
+        "latitude": 30.485007,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:24397593",
+      "name": "胜品饭店",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24397593.html",
+      "retrievedAt": "2026-09-26",
+      "address": "芙蓉路化城寺向西120米路西电影院市场",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.806635,
+        "latitude": 30.483847,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:43226270",
+      "name": "九华山竹林山庄",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/43226270.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华山灯塔新村163号",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.8072687,
+        "latitude": 30.4878605,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:24781067",
+      "name": "上海饭店(芙蓉路店)",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/24781067.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华山财神殿东涯宾馆马路向前走月亮湾市场2层(大悲楼中间)",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.809823,
+        "latitude": 30.483433,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:28591604",
+      "name": "曾福兴",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/28591604.html",
+      "retrievedAt": "2026-09-26",
+      "address": "化城路11号（东崖宾馆旁边）",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.8098841,
+        "latitude": 30.4838539,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:30139033",
+      "name": "东崖宾馆·自助餐厅",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/30139033.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华镇化城路8号(九华山景区内)",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.810389,
+        "latitude": 30.484618,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    },
+    {
+      "id": "ctrip-restaurant:127688671",
+      "name": "九华山芙蓉食府",
+      "category": "restaurant",
+      "source": "https://you.ctrip.com/yougourmet/restdetail/jiuhuamountain182/127688671.html",
+      "retrievedAt": "2026-09-26",
+      "address": "九华山风景区九华镇白马新村66号",
+      "status": "public_listing_not_live_operation_verified",
+      "coordinateStatus": "listed_point_not_building_survey",
+      "rawCoordinate": {
+        "longitude": 117.805038,
+        "latitude": 30.485643,
+        "crs": "BD-09",
+        "mapType": "bd"
+      }
+    }
+  ]
+}

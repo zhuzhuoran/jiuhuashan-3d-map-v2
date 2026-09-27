@@ -1,0 +1,536 @@
+{
+ "key": "verify-terrain",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "verifiedFiles": [
+  "/Users/zhuzhuoran/Desktop/九华山三维地图-实景增强版/research/r3/terrain-candidate.json",
+  "/Users/zhuzhuoran/Desktop/九华山三维地图-实景增强版/research/r3/terrain-candidate-513.json",
+  "/Users/zhuzhuoran/Desktop/九华山三维地图-实景增强版/research/r3/terrain-report.json"
+ ],
+ "formatOk": true,
+ "formatChecks": {
+  "method": "Decoded in Node 24 with app.js lines 15-19 verbatim (atob -> Uint8Array -> DataView.getUint16(i*2,true)/4; hAt bilinear).",
+  "terrain-candidate.json": {
+   "W": 5469.2,
+   "D": 5545.0,
+   "N": 257,
+   "decodedBytes": 132098,
+   "expectedBytes": 132098,
+   "min": 121.5,
+   "max": 1336.25,
+   "NaN": 0,
+   "zeroCells": 0,
+   "saturatedCells": 0,
+   "hMinOk": true,
+   "fileBytes": 226007,
+   "originalFileBytes": 226007,
+   "allOtherKeysIdenticalToSiteTerrain": true
+  },
+  "terrain-candidate-513.json": {
+   "W": 5469.2,
+   "D": 5545.0,
+   "N": 513,
+   "decodedBytes": 526338,
+   "min": 121.5,
+   "max": 1336.5,
+   "NaN": 0,
+   "hMin": "Math.min(...H) throws RangeError: Maximum call stack size exceeded in V8/Node 24 (confirmed); JavaScriptCore (macOS jsc) handles 513^2 but throws at 1025^2 (confirmed)",
+   "evenNodesEqual257Grid": "exactly (max diff 0)",
+   "otherKeysIdentical": true
+  },
+  "extent": "Grid nodes span lon 117.78300-117.84000, lat 30.50700-30.45700 exactly = model bbox; W=0.057*95950, D=0.05*110900.",
+  "independentResample": "Read Copernicus GLO-30 COG (AWS, N30 E117) myself with rasterio and bilinearly sampled at all 66,049 grid nodes with my own pixel-centre code: candidate minus my resample mean 0.000, RMS 0.072, max 0.125 m (= 0.25 m quantisation only). Geolocation and orientation correct.",
+  "registration": "Best horizontal shift of Copernicus vs current (SRTM) grid is 5 m E (std of difference 7.39 vs 7.57 m at zero shift): no misregistration.",
+  "voidsSeams": "No NaN/zero/saturated cells, no flat 5x5 patches (range<0.5 m: 0 of 64,009), no column/row seam spikes (max column-mean jump ratio 1.46 vs 1.53 in current). Candidate is smoother than current (Laplacian max 37.8 vs 116 m)."
+ },
+ "samples": [
+  {
+   "name": "十王峰",
+   "lon": 117.82,
+   "lat": 30.46,
+   "x": 640.4,
+   "z": 2059.9,
+   "candidate_appHAt": 1324.06,
+   "current_appHAt": 1322.1,
+   "copernicusGLO30_directCOG": 1324.31,
+   "terrariumZ14_direct": 1322.38,
+   "srtm30m_opentopodata": 1320.0,
+   "aster30m_opentopodata": 1309.0,
+   "copernicusGLO90_openMeteo": 1288.0,
+   "candidate_max60m": 1335.7,
+   "current_max60m": 1322.2,
+   "report": {
+    "atPoint_cop30": 1324.3,
+    "atPoint_current": 1322.1,
+    "candidate": 1337.2,
+    "current": 1322.2,
+    "published": 1342,
+    "samplingRule": "max within 60 m of the point"
+   },
+   "publishedElevation": {
+    "published": 1342,
+    "src": "https://www.jiuhuashan.gov.cn/Content/show/300304.html ; http://www.china-npa.org/info/1446.jspx ; https://www.jiuhuashan.gov.cn/Content/show/300308.html"
+   }
+  },
+  {
+   "name": "九华街 (化城寺)",
+   "lon": 117.8,
+   "lat": 30.48,
+   "x": -1376.3,
+   "z": 93.4,
+   "candidate_appHAt": 605.26,
+   "current_appHAt": 604.01,
+   "copernicusGLO30_directCOG": 605.81,
+   "terrariumZ14_direct": 604.0,
+   "srtm30m_opentopodata": 604.0,
+   "aster30m_opentopodata": 600.0,
+   "copernicusGLO90_openMeteo": 614.0,
+   "candidate_max60m": 613.5,
+   "current_max60m": 609.2,
+   "report": {
+    "atPoint_cop30": 605.8,
+    "atPoint_current": 604.0,
+    "candidate": 608.1,
+    "current": 607.1,
+    "published": 647.3,
+    "samplingRule": "median within 300 m of 化城寺"
+   },
+   "publishedElevation": {
+    "published": "647.3 (九华街 climate station) / ~640 (化城盆地) / avg 650",
+    "src": "https://www.jiuhuashan.gov.cn/Content/show/300308.html ; https://www.jiuhuashan.gov.cn/Content/show/773018.html ; https://www.jiuhuashan.gov.cn/Content/show/770046.html"
+   }
+  },
+  {
+   "name": "天台",
+   "lon": 117.82,
+   "lat": 30.47,
+   "x": 791.6,
+   "z": 1574.4,
+   "candidate_appHAt": 1284.17,
+   "current_appHAt": 1269.15,
+   "copernicusGLO30_directCOG": 1284.49,
+   "terrariumZ14_direct": 1270.08,
+   "srtm30m_opentopodata": 1270.0,
+   "aster30m_opentopodata": 1271.0,
+   "copernicusGLO90_openMeteo": 1236.0,
+   "candidate_max60m": 1285.8,
+   "current_max60m": 1275,
+   "report": {
+    "atPoint_cop30": 1284.5,
+    "atPoint_current": 1269.1,
+    "candidate": 1286.3,
+    "current": 1275.0,
+    "published": 1306,
+    "samplingRule": "max within 60 m of the point"
+   },
+   "publishedElevation": {
+    "published": 1306,
+    "src": "https://www.jiuhuashan.gov.cn/Content/show/300304.html ; https://www.jiuhuashan.gov.cn/Content/show/770046.html"
+   }
+  },
+  {
+   "name": "百岁宫",
+   "lon": 117.8,
+   "lat": 30.48,
+   "x": -724.5,
+   "z": -169.6,
+   "candidate_appHAt": 818.04,
+   "current_appHAt": 805.04,
+   "copernicusGLO30_directCOG": 818.0,
+   "terrariumZ14_direct": 804.98,
+   "srtm30m_opentopodata": 804.0,
+   "aster30m_opentopodata": 804.0,
+   "copernicusGLO90_openMeteo": 787.0,
+   "candidate_max60m": 830.2,
+   "current_max60m": 828.2,
+   "report": {
+    "atPoint_cop30": 818.0,
+    "atPoint_current": 805.0,
+    "candidate": 830.9,
+    "current": 828.2,
+    "published": 871,
+    "samplingRule": "max within 60 m of the point"
+   },
+   "publishedElevation": {
+    "published": "871 (插霄峰, not the temple point)",
+    "src": "https://www.jiuhuashan.gov.cn/Content/show/300304.html"
+   }
+  },
+  {
+   "name": "凤凰松",
+   "lon": 117.8,
+   "lat": 30.47,
+   "x": -640.5,
+   "z": 1157.2,
+   "candidate_appHAt": 640.14,
+   "current_appHAt": 639.71,
+   "copernicusGLO30_directCOG": 640.06,
+   "terrariumZ14_direct": 639.79,
+   "srtm30m_opentopodata": 640.0,
+   "aster30m_opentopodata": 633.0,
+   "copernicusGLO90_openMeteo": 639.0,
+   "candidate_max60m": 648.9,
+   "current_max60m": 647.4
+  },
+  {
+   "name": "花台索道上站",
+   "lon": 117.83,
+   "lat": 30.49,
+   "x": 1649.8,
+   "z": -356.9,
+   "candidate_appHAt": 1149.24,
+   "current_appHAt": 1160.42,
+   "copernicusGLO30_directCOG": 1148.69,
+   "terrariumZ14_direct": 1160.57,
+   "srtm30m_opentopodata": 1161.0,
+   "aster30m_opentopodata": 1152.0,
+   "copernicusGLO90_openMeteo": 1122.0,
+   "candidate_max60m": 1190.7,
+   "current_max60m": 1186.7
+  },
+  {
+   "name": "花台索道站(下)",
+   "lon": 117.81,
+   "lat": 30.5,
+   "x": -376.4,
+   "z": -2288.3,
+   "candidate_appHAt": 311.55,
+   "current_appHAt": 312.07,
+   "copernicusGLO30_directCOG": 311.44,
+   "terrariumZ14_direct": 311.93,
+   "srtm30m_opentopodata": 313.0,
+   "aster30m_opentopodata": 316.0,
+   "copernicusGLO90_openMeteo": 330.0,
+   "candidate_max60m": 338.9,
+   "current_max60m": 332.5
+  },
+  {
+   "name": "肉身宝殿",
+   "lon": 117.79,
+   "lat": 30.48,
+   "x": -1750.9,
+   "z": 368,
+   "candidate_appHAt": 675.46,
+   "current_appHAt": 678.34,
+   "copernicusGLO30_directCOG": 675.59,
+   "terrariumZ14_direct": 678.35,
+   "srtm30m_opentopodata": 678.0,
+   "aster30m_opentopodata": 676.0,
+   "copernicusGLO90_openMeteo": 686.0,
+   "candidate_max60m": 696.5,
+   "current_max60m": 692.5,
+   "report": {
+    "atPoint_cop30": 675.6,
+    "atPoint_current": 678.3,
+    "candidate": 697.3,
+    "current": 692.5,
+    "published": 700,
+    "samplingRule": "max within 60 m of the point"
+   }
+  },
+  {
+   "name": "东崖禅寺",
+   "lon": 117.8,
+   "lat": 30.48,
+   "x": -784.6,
+   "z": 355.6,
+   "candidate_appHAt": 799.96,
+   "current_appHAt": 800.54,
+   "copernicusGLO30_directCOG": 802.91,
+   "terrariumZ14_direct": 802.29,
+   "srtm30m_opentopodata": 800.0,
+   "aster30m_opentopodata": 793.0,
+   "copernicusGLO90_openMeteo": 756.0,
+   "candidate_max60m": 803,
+   "current_max60m": 809.5
+  },
+  {
+   "name": "闵园",
+   "lon": 117.81,
+   "lat": 30.47,
+   "x": -466.5,
+   "z": 1240.6,
+   "candidate_appHAt": 675.5,
+   "current_appHAt": 675.13,
+   "copernicusGLO30_directCOG": 676.21,
+   "terrariumZ14_direct": 675.31,
+   "srtm30m_opentopodata": 675.0,
+   "aster30m_opentopodata": 675.0,
+   "copernicusGLO90_openMeteo": 664.0,
+   "candidate_max60m": 682.3,
+   "current_max60m": 684.8
+  },
+  {
+   "name": "甘露寺",
+   "lon": 117.8,
+   "lat": 30.5,
+   "x": -1415.7,
+   "z": -1668,
+   "candidate_appHAt": 260.78,
+   "current_appHAt": 261.66,
+   "copernicusGLO30_directCOG": 260.7,
+   "terrariumZ14_direct": 262.14,
+   "srtm30m_opentopodata": 261.0,
+   "aster30m_opentopodata": 248.0,
+   "copernicusGLO90_openMeteo": 249.0,
+   "candidate_max60m": 279.3,
+   "current_max60m": 279.3
+  },
+  {
+   "name": "大花台峰",
+   "lon": 117.83,
+   "lat": 30.48,
+   "x": 1561.3,
+   "z": -150.6,
+   "candidate_appHAt": 1266.95,
+   "current_appHAt": 1267.85,
+   "copernicusGLO30_directCOG": 1267.62,
+   "terrariumZ14_direct": 1268.09,
+   "srtm30m_opentopodata": 1267.0,
+   "aster30m_opentopodata": 1261.0,
+   "copernicusGLO90_openMeteo": 1200.0,
+   "candidate_max60m": 1269.6,
+   "current_max60m": 1267.8,
+   "report": {
+    "atPoint_cop30": 1267.6,
+    "atPoint_current": 1267.8,
+    "candidate": 1271.2,
+    "current": 1267.8,
+    "published": 1299,
+    "samplingRule": "max within 60 m of the point"
+   },
+   "publishedElevation": {
+    "published": 1299,
+    "src": "https://www.jiuhuashan.gov.cn/Content/show/773076.html"
+   }
+  },
+  {
+   "name": "largest-change cell N of 九华街",
+   "lon": 117.8,
+   "lat": 30.5,
+   "x": -1111.1,
+   "z": -1645.8,
+   "candidate_appHAt": 318.92,
+   "current_appHAt": 233.88,
+   "copernicusGLO30_directCOG": 319.03,
+   "terrariumZ14_direct": 233.3,
+   "srtm30m_opentopodata": 245.0,
+   "aster30m_opentopodata": 264.0,
+   "copernicusGLO90_openMeteo": 276.0,
+   "candidate_max60m": 349.4,
+   "current_max60m": 359.2
+  }
+ ],
+ "sampleSummary": {
+  "candidate_minus_directCopernicusCOG": "mean -0.4, mean|d| 0.5, max 2.9 m (13 points; the 2.9 m is 东崖 ridge edge = 21 m grid vs 30 m source interpolation)",
+  "current_minus_terrariumZ14_direct": "mean -0.3, mean|d| 0.4, max 1.8 m -> confirms current terrain.json = AWS terrarium z14",
+  "current_minus_opentopodata_srtm30m": "mean -0.6, mean|d| 1.5 m -> current is SRTM-derived",
+  "candidate_minus_opentopodata_srtm30m": "mean +7.1, mean|d| 9.5 m (excluding the outlier cell: small, consistent with report +3.4 m mean / 8.3 m RMS)",
+  "candidate_minus_opentopodata_aster30m": "mean +9.8, mean|d| 11.0 m",
+  "report_atPoint_values": "All 6 overlapping report atPoint cop30/current values reproduced within 0.1 m by direct COG read / terrarium tiles (十王峰 1324.3/1322.1, 九华街 605.8/604.0, 天台 1284.5/1269.1, 百岁宫 818.0/805.0, 肉身宝殿 675.6/678.3, 大花台 1267.6/1267.8).",
+  "peaksVsPublished": "On the app grid (max within 60 m): 十王峰 candidate 1335.7 vs published 1342 (current 1322.2); 天台 1285.8 vs 1306 (current 1275.0). 九华街/化城寺 at-point 605.3 (candidate) vs published 647.3/640/650: all DEMs (SRTM 604, ASTER 600, Cop30 606, GLO-90 614) agree ~40 m below the published figure, as the report says."
+ },
+ "publishedElevationChecks": [
+  {
+   "claim": "十王峰 1342 m",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+    "http://www.china-npa.org/info/1446.jspx"
+   ]
+  },
+  {
+   "claim": "天台峰/天台正顶 1306 m",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+    "https://www.jiuhuashan.gov.cn/Content/show/770046.html"
+   ]
+  },
+  {
+   "claim": "大花台正顶 1299 m; 花台索道 高差 824 m",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/773076.html"
+   ]
+  },
+  {
+   "claim": "罗汉峰 1280 m, 钵盂峰 1143 m",
+   "status": "verified",
+   "urls": [
+    "http://www.china-npa.org/info/1446.jspx"
+   ]
+  },
+  {
+   "claim": "莲台峰 1218, 钵孟峰 1143, 大古峰 1136, 芙蓉峰 900, 插霄峰 871 m",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/300304.html"
+   ]
+  },
+  {
+   "claim": "天台索道 全长1350米 高差476米; 九华街 平均海拔650m",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/770046.html"
+   ]
+  },
+  {
+   "claim": "九华街(647.3m) climate station",
+   "status": "verified (cited URL /News/show/300308.html 302-redirects to /Content/show/300308.html)",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/300308.html"
+   ]
+  },
+  {
+   "claim": "九华街 海拔约640米的化城盆地",
+   "status": "verified",
+   "urls": [
+    "https://www.jiuhuashan.gov.cn/Content/show/773018.html"
+   ]
+  },
+  {
+   "claim": "百岁宫缆车 全长452米 上下站高差223米 (secondary travel-agency page)",
+   "status": "verified text; source is secondary",
+   "urls": [
+    "http://www.059517u.com/sight/568.html"
+   ]
+  },
+  {
+   "claim": "神光岭 700 m",
+   "status": "not checked (report already marks it unverified and excludes it)"
+  }
+ ],
+ "otherReportClaimsChecked": [
+  {
+   "claim": "candidate-current mean +3.4, RMS 8.3, p95 15.7, max 85.6 m",
+   "status": "reproduced (3.37 / 8.28 / 15.75 / 85.50 on the quantised grid)"
+  },
+  {
+   "claim": "mean slope 26.4 -> 27.8 deg",
+   "status": "reproduced (26.43 -> 27.84)"
+  },
+  {
+   "claim": "building bases: 495 >2 m below, 142 >5 m, 172 >2 m above if build_data.py not re-run",
+   "status": "reproduced within rounding (499 / 141 / 173); stored bases reproduce exactly from current grid, build_data.py reads W,D,N from site/data/terrain.json and has no network calls"
+  },
+  {
+   "claim": "profiles: candidate 3-7 m higher on average, maxima 4-12 m higher",
+   "status": "consistent with report arrays (3.3-6.5 m, 4.0-11.8 m); 百岁宫 start values match my sampling"
+  },
+  {
+   "claim": "cable-car height-difference MAE 9.5 m candidate vs 19.5 m current, candidate closer on 3/3",
+   "status": "direction reproduced, magnitude not: on the app grid at OSM node-mean centroids I get 13.5 vs 22.6 m (花台 +11.9/+21.9, 天台 +13.4/+23.2, 百岁宫 -15.3/-22.7). Upper stations sit on steep slopes where moving the sample 15 m changes Copernicus by 16-24 m, so this check is weaker than presented.",
+   "stations": [
+    {
+     "pair": "花台索道",
+     "published": 824,
+     "upper": [
+      1158.5,
+      1147.5
+     ],
+     "lower": [
+      312.6,
+      311.6
+     ],
+     "diffCurrent": 845.9,
+     "diffCandidate": 835.9,
+     "errCur": 21.9,
+     "errCand": 11.9
+    },
+    {
+     "pair": "天台索道",
+     "published": 476,
+     "upper": [
+      701.5,
+      697
+     ],
+     "lower": [
+      1200.7,
+      1186.4
+     ],
+     "diffCurrent": -499.2,
+     "diffCandidate": -489.4,
+     "errCur": -975.2,
+     "errCand": -965.4
+    },
+    {
+     "pair": "百岁宫缆车",
+     "published": 223,
+     "upper": [
+      607,
+      606.5
+     ],
+     "lower": [
+      807.3,
+      814.2
+     ],
+     "diffCurrent": -200.3,
+     "diffCandidate": -207.7,
+     "errCur": -423.3,
+     "errCand": -430.7
+    }
+   ]
+  },
+  {
+   "claim": "largest change at 117.79992E 30.49684N, Copernicus 319 vs ALOS 260 / NASADEM 263 / current 234; cause not determined",
+   "status": "confirmed and larger than described: it is a contiguous 115-cell (~5 ha) blob centred ~117.8008E 30.4968N, mean +50.6 m, max +85.5 m vs current, next to 莲花大道 (primary access road) and 九华河. Independent values at its 3 worst cells: SRTM30m 236-245, ASTER30m ~269, candidate 311-319. Road vertices within 400 m rise up to +18 m. Other >30 m clusters (NE corner near 大古峰, 117.833-117.838E 30.497-30.500N; and 117.8075E 30.4853N east of the 百岁宫 ridge) are mixed-sign and neither source is clearly right there."
+  }
+ ],
+ "reportAccuracy": "High. Format, decoding, extent, quantisation, all global metrics, slope, building-shift counts, profiles, atPoint values and all 14 published figures were independently reproduced. One quantitative overstatement: the cable-car MAE (9.5 vs 19.5 m) depends on the sampling point and recomputes to 13.5 vs 22.6 m on the app grid; the conclusion (candidate closer on 3/3) holds. The 107-outlier-cell caveat understates that the main one is a single contiguous ~5 ha +50-85 m bump beside the main access road. The peak improvement is partly because the DSM's canopy bias offsets 30 m summit smoothing, which the report states in its DSM caveat.",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "When adopting terrain-candidate.json as site/data/terrain.json, re-run scripts/build_data.py so building bases are recomputed (otherwise ~499 of 1,426 buildings sink >2 m into the ground and ~173 float >2 m above it).",
+  "Handle the Copernicus artifact blob at ~117.7995-117.8015E, 30.4955-30.4975N (115 cells, up to +85 m vs SRTM, ~+45 m vs ASTER, next to 莲花大道/九华河): either patch those cells (e.g. with the NASADEM/ALOS mean where Copernicus exceeds both by >30 m) or explicitly accept it.",
+  "Correct the report's cable-car figures to say they are sampling-sensitive (app-grid recompute 13.5 vs 22.6 m MAE, ±16-24 m at upper stations for 15 m shifts) and give the working URL https://www.jiuhuashan.gov.cn/Content/show/300308.html.",
+  "Do not use terrain-candidate-513.json unless app.js line 18 hMin=Math.min(...H) is replaced with a loop (V8 RangeError confirmed)."
+ ],
+ "sourcesTried": [
+  {
+   "name": "Copernicus GLO-30 COG (AWS)",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E117_00_DEM/Copernicus_DSM_COG_10_N30_00_E117_00_DEM.tif",
+   "result": "ok; windowed read with rasterio, 13 points and full-grid resample"
+  },
+  {
+   "name": "AWS Terrain Tiles terrarium z14",
+   "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/{x}/{y}.png",
+   "result": "ok; 5 tiles, 13 points"
+  },
+  {
+   "name": "OpenTopoData srtm30m",
+   "url": "https://api.opentopodata.org/v1/srtm30m",
+   "result": "ok; 2 requests (13 + 18 points)"
+  },
+  {
+   "name": "OpenTopoData aster30m",
+   "url": "https://api.opentopodata.org/v1/aster30m",
+   "result": "ok; 2 requests"
+  },
+  {
+   "name": "Open-Meteo elevation (Copernicus GLO-90, not independent of GLO-30)",
+   "url": "https://api.open-meteo.com/v1/elevation",
+   "result": "ok; 2 requests"
+  },
+  {
+   "name": "jiuhuashan.gov.cn pages 300304, 770046, 773076, 773018, 300308",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+   "result": "ok (News/show/300308 302 -> Content/show/300308)"
+  },
+  {
+   "name": "china-npa.org 1446",
+   "url": "http://www.china-npa.org/info/1446.jspx",
+   "result": "ok"
+  },
+  {
+   "name": "059517u.com sight 568",
+   "url": "http://www.059517u.com/sight/568.html",
+   "result": "ok"
+  }
+ ],
+ "blockedSources": [],
+ "notes": [
+  "The 神光岭 700 m and 107-cell ALOS/NASADEM outlier count were not rechecked (would need the agent's ALOS/NASADEM windows); the largest outlier was checked independently with SRTM30m/ASTER30m.",
+  "The cable-car recheck used OSM station node-mean centroids from research/osm-current.json; polygon-area centroids give different values again (百岁宫 upper 787.5 vs 814.4 m raw Copernicus), confirming the sensitivity.",
+  "Scratch files kept in tmp-verify-terrain: small JSON API responses and scripts; bulky HTML, grids and .npy removed."
+ ]
+}

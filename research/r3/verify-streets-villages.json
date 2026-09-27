@@ -1,0 +1,286 @@
+{
+ "key": "verify-streets-villages",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "target": "research/r3/streets-villages.json",
+ "checkedAll": true,
+ "checkSummary": {
+  "entries": 86,
+  "unlocated": 18,
+  "routes": "The stop orders of all 3 routes match jiuhuashan.gov.cn 773634 (2026-04-05) and 730866 (2025-01-01), re-fetched.",
+  "recompute": "All 86 entries recomputed with scripts/lib/package (gcj02towgs84; 53 GCJ-02, 33 WGS84; no BD-09). Max wgs84 deviation 0.066 m and max local deviation 0.11 m. insideBbox is correct for all entries and every entry is inside. Hull vertices are all inside the bounds. Borderline entries: 熊家 is 7 m inside the south edge and 硚庵村 28 m inside the north edge.",
+  "osmCrossCheck": "All 24 osm: entries match research/osm-current.json to 0.07 m or less (nodes, polygon centroids, first vertex or middle vertex as each note states).",
+  "schema": "All required ENTRY keys are present. Categories and confidence values are valid. There are no duplicate ids or platform ids. 14 entries list a local file (research/r3/tmp-streets-villages/address_groups.json) as a source URL. Two derived entries (凤形新村, 白马新村) have no http source at all, and 电影院市场 has only a gov page. The 53 360 entries give the generic https://m.map.360.cn/ as their URL, with the pguid only in the source name.",
+  "privacy": "No phone numbers in the file. The two phone-like strings are an OSM node id (13055483475) and part of 360 id a15164787328a126."
+ },
+ "computeMismatches": [],
+ "duplicates": [
+  {
+   "type": "in-file same place, variant spelling",
+   "ids": [
+    "360:28011ee09d787589",
+    "360:2f1d35efb0d2127e"
+   ],
+   "names": [
+    "祗民社区",
+    "只民社区"
+   ],
+   "distanceM": 39,
+   "action": "merge, or keep one and record the other as an alias. 祗民村 (360:ad600b4b310f2ad7), 214-237 m away, is probably the same community too."
+  },
+  {
+   "type": "in-file near-duplicate name",
+   "ids": [
+    "360:351ffe142effbcd3",
+    "360:e7a4ceca03c852b0"
+   ],
+   "names": [
+    "灯塔新村",
+    "灯塔"
+   ],
+   "distanceM": 83,
+   "action": "make 灯塔 an alias of 灯塔新村, or drop it as a duplicate label"
+  },
+  {
+   "type": "in-file same name, different features",
+   "ids": [
+    "360:b3640e5280cba3fa",
+    "360:0c71ea5f869e0be2"
+   ],
+   "names": [
+    "九华街 (district, road)",
+    "九华街 (综合市场, 化城路13号, service)"
+   ],
+   "distanceM": 54,
+   "action": "rename the market entry, e.g. 九华街综合市场, so there are no two 九华街 labels"
+  },
+  {
+   "type": "in-file co-located (identical coordinate)",
+   "ids": [
+    "360:217fced3a68d8e5e",
+    "360:225e467b3908f526"
+   ],
+   "names": [
+    "凤凰松游客服务分中心",
+    "天台景区-索道售票处"
+   ],
+   "distanceM": 0,
+   "action": "the producer already notes it. Keep both but render as one marker or offset them."
+  },
+  {
+   "type": "line entry duplicates station point",
+   "ids": [
+    "osm:way/595805093",
+    "osm:way/609568574"
+   ],
+   "names": [
+    "天台索道",
+    "天台索道下站"
+   ],
+   "distanceM": 16,
+   "action": "render the line from lineEndpoints/OSM geometry, not as a point marker"
+  },
+  {
+   "type": "line entry duplicates station point",
+   "ids": [
+    "osm:way/541482371",
+    "osm:way/930752490"
+   ],
+   "names": [
+    "百岁宫缆车",
+    "百岁宫缆车上站"
+   ],
+   "distanceM": 7,
+   "action": "same as above"
+  },
+  {
+   "type": "line entry duplicates station point",
+   "ids": [
+    "osm:way/595923475",
+    "osm:way/930752486"
+   ],
+   "names": [
+    "花台索道",
+    "花台索道下站"
+   ],
+   "distanceM": 16,
+   "action": "same as above"
+  },
+  {
+   "type": "geodata near-duplicate not marked (review)",
+   "ids": [
+    "360:20880e4aee302152"
+   ],
+   "names": [
+    "小天台 (360 place name)",
+    "geodata 小天台 (temple, OSM node 10118844272)"
+   ],
+   "distanceM": 507,
+   "action": "the 360 point is 102 m from a second OSM 小天台 node (8629905203). Two OSM 小天台 nodes 507 m apart need a decision before both show up as labels."
+  },
+  {
+   "type": "loose matchesExisting",
+   "ids": [
+    "osm:way/541482371",
+    "osm:way/930752490",
+    "osm:way/930752522"
+   ],
+   "names": [
+    "百岁宫缆车 -> 百岁宫",
+    "百岁宫缆车上站 -> 百岁宫",
+    "打鼓岭古道 -> 打鼓岭"
+   ],
+   "distanceM": [
+    226,
+    223,
+    131
+   ],
+   "action": "these are related features, not the same place. Set matchesExisting to null, or to 百岁宫缆车站 for the line."
+  }
+ ],
+ "samples": [
+  {
+   "id": "360:351ffe142effbcd3",
+   "index": 0,
+   "verdict": "confirmed",
+   "detail": "360 API re-query 灯塔新村: same pguid and name, x/y 117.801369/30.482158 (GCJ-02) exact, type 行政地标;行政区划;村庄. 360 address 池州市青阳县九华山风景区 (the entry has address null)."
+  },
+  {
+   "id": "360:880b1e266efea1f6",
+   "index": 7,
+   "verdict": "confirmed",
+   "detail": "硚庵村: pguid, name and 117.799812/30.504264 exact; address 池州市青阳县九华乡."
+  },
+  {
+   "id": "360:0b212ca63ffbefb8",
+   "index": 14,
+   "verdict": "confirmed",
+   "detail": "香炉石: pguid, name and 117.796307/30.48021 exact; address 池州市青阳县九华镇."
+  },
+  {
+   "id": "360:b20b522e2beed029",
+   "index": 21,
+   "verdict": "confirmed",
+   "detail": "天台湾: pguid, name and 117.790857/30.472362 exact."
+  },
+  {
+   "id": "360:22bf5406b1de0280",
+   "index": 28,
+   "verdict": "confirmed",
+   "detail": "Query 九华河东 returns pguid 22bf5406b1de0280 named 河东 at 117.800793/30.500891 exact; address 池州市青阳县九华乡."
+  },
+  {
+   "id": "360:f1561607e538333d",
+   "index": 35,
+   "verdict": "confirmed",
+   "detail": "五里亭: pguid, name and 117.8399/30.4716 exact; address 池州市青阳县五里亭."
+  },
+  {
+   "id": "360:2f1d35efb0d2127e",
+   "index": 42,
+   "verdict": "confirmed",
+   "detail": "只民社区: pguid, name and 117.796352/30.481767 exact (type 住宅小区;...;村庄级地名). It duplicates 祗民社区 39 m away."
+  },
+  {
+   "id": "address-road:佛光大道",
+   "index": 49,
+   "verdict": "confirmed",
+   "detail": "OSM way 37001992 (re-fetched) has its middle vertex at 117.7963266/30.4971703, matching the entry. OSM names this way 莲花大道/S228. Gov page 773634 (2026-04-05) confirms the name 'S219省道/佛光大道' for the approach road. The name-to-way assignment is inferred, and the entry already has confidence low."
+  },
+  {
+   "id": "osm:node/5212167017",
+   "index": 56,
+   "verdict": "confirmed",
+   "detail": "OSM API node: 30.4691328/117.8021287, amenity=bus_station, name 凤凰松公交站."
+  },
+  {
+   "id": "osm:way/930752490",
+   "index": 63,
+   "verdict": "confirmed",
+   "detail": "OSM way: an unnamed aerialway=station polygon. Centroid 117.80372/30.481533, about 1 m from the entry. The name 上站 is inferred from the funicular end."
+  },
+  {
+   "id": "osm:way/609946480",
+   "index": 70,
+   "verdict": "confirmed",
+   "detail": "OSM way amenity=parking polygon; centroid within 2 m."
+  },
+  {
+   "id": "360:0ca57409b1ccd4a9",
+   "index": 77,
+   "verdict": "confirmed",
+   "detail": "迎仙桥游客服务分中心: pguid, name, address 池州市青阳县S228九华山景区 and 117.804523/30.481926 exact."
+  }
+ ],
+ "extraChecks": [
+  "Fresh 360 re-query 老虎洞 (360:d653e9e9e1e2e239): name and 117.808561/30.4865 exact.",
+  "Fresh OSM API node 8629905254 下闵园: 30.482774/117.811321, place=hamlet, exact. The 360 下闵园 POI is 33 m away (per producer). 下闵园 is about 1.3 km north of the 闵园 node. Two sources agree, so it is accepted."
+ ],
+ "crsCheck": {
+  "result": "pass",
+  "detail": "GCJ-02 -> WGS84 conversions land 8-102 m from independent OSM positions. Leaving the raw GCJ-02 unconverted would put them 520-630 m off, so the CRS labels are correct and no consistent offset remains.",
+  "landmarks": [
+   {
+    "entry": "360:d653e9e9e1e2e239 老虎洞",
+    "osm": "node/8629905118 老虎洞 (also geodata 老虎洞)",
+    "convertedDistM": 8,
+    "rawUnconvertedDistM": 572
+   },
+   {
+    "entry": "360:0ca57409b1ccd4a9 迎仙桥游客服务分中心",
+    "osm": "node/13055483475 迎仙桥公交站",
+    "convertedDistM": 33,
+    "rawUnconvertedDistM": 577
+   },
+   {
+    "entry": "360:217fced3a68d8e5e 凤凰松游客服务分中心",
+    "osm": "node/5212167017 凤凰松公交站",
+    "convertedDistM": 51,
+    "rawUnconvertedDistM": 628
+   },
+   {
+    "entry": "360:20880e4aee302152 小天台",
+    "osm": "node/8629905203 小天台",
+    "convertedDistM": 102,
+    "rawUnconvertedDistM": 524
+   }
+  ],
+  "wgs84Entries": "All 24 OSM-sourced WGS84 entries equal osm-current.json to 0.07 m or less."
+ },
+ "errorRate": 0.0,
+ "errorRateBasis": "0 of 12 samples mismatched and 0 of 86 entries have compute mismatches. The remaining issues are labels, duplicates and rules, not coordinates: about 8 of 86 entries need a fix (3 derived points, 2 duplicate labels, 1 same-name label, 1 wrong note, 2 loose matchesExisting).",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "The points of derived:address-hull/凤形新村, derived:address-hull/白马新村 and derived:address-hull/电影院市场 are hull centroids computed from business pins, not published coordinates, which breaks the rule against estimated coordinates. Move them to unlocated, keeping the hull as supplementary polygon data, or make the consumer never place them as published points. They also lack an http source.",
+  "Merge 祗民社区 (360:28011ee09d787589) and 只民社区 (360:2f1d35efb0d2127e), 39 m apart and the same community, and treat 祗民村 as an alias. Make 灯塔 (360:e7a4ceca03c852b0) an alias of 灯塔新村 (83 m).",
+  "Rename 360:0c71ea5f869e0be2 '九华街' (综合市场, 化城路13号) so it does not share a label with the 九华街 district entry 54 m away.",
+  "osm:way/541482371 百岁宫缆车: rawCoordinate.note says 'first vertex (lower end)', but the first vertex is the upper end at 百岁宫, 7 m from 百岁宫缆车上站. The lower end is the last vertex, 117.7998574/30.4813278. Fix the note, or use the lower end to match the other two lines.",
+  "Set matchesExisting to null, or to a relation field, for 百岁宫缆车 and 百岁宫缆车上站 (both point to the 百岁宫 temple 223-226 m away) and for 打鼓岭古道 (to 打鼓岭, 131 m).",
+  "Render the 3 line entries (天台索道, 百岁宫缆车, 花台索道) as lines from lineEndpoints/OSM geometry, not as point markers. Their points duplicate station entries 7-16 m away."
+ ],
+ "optionalFixes": [
+  "Give each 360 entry a record-specific URL (the API query URL used, or a pguid link) instead of the generic https://m.map.360.cn/.",
+  "Fill address for 360 place entries where 360 returns one (e.g. 灯塔新村 '池州市青阳县九华山风景区').",
+  "Decide which of the two OSM 小天台 nodes (8629905203 and 10118844272, 507 m apart) is the temple and which is the place name before both are shown."
+ ],
+ "sourcesUsed": [
+  {
+   "name": "360 Map API restapi.map.360.cn/api/simple",
+   "result": "OK, 10 samples plus 老虎洞 re-queried, no captcha"
+  },
+  {
+   "name": "OSM API api.openstreetmap.org/api/0.6",
+   "result": "OK, 7 elements"
+  },
+  {
+   "name": "jiuhuashan.gov.cn Content/show/773634 and 730866",
+   "result": "OK; HTML deleted after extraction"
+  }
+ ],
+ "blockedSources": [],
+ "notes": [
+  "Resumed from an interrupted verify attempt. It had already fetched raw 360/OSM/gov data for the 12 samples, which is kept in tmp-verify-streets-villages/raw. This run recomputed everything independently (recompute2.js), re-ran the OSM, duplicate and CRS checks, and made 2 fresh requests (360 老虎洞, OSM node 8629905254).",
+  "Samples: every 7th entry (indices 0, 7, ..., 77).",
+  "The villages, hulls and address-road entries were not checked against the business addresses behind them (address_groups.json); only their geometry and bounds were recomputed."
+ ]
+}

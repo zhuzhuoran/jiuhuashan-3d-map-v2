@@ -1,0 +1,266 @@
+{
+ "key": "verify-architecture-temples",
+ "verifiedFile": "/Users/zhuzhuoran/Desktop/九华山三维地图-实景增强版/research/r3/architecture-temples.json",
+ "retrievedAt": "2026-09-27",
+ "method": "Re-opened the cited URLs independently. Downloaded the official plan PDF (200, 584,700 bytes) and extracted pp.77–82 with pypdf. Fetched 8 fjdh pages, iwenbo 3606, china-npa 1446, jiuhuashan.gov.cn 770046, sina 甘露寺, meet99 506 and zh.wikipedia API extracts (4 titles) by curl, with at least 1.5 s between requests to the same host. Viewed 5 Commons thumbnails (downscaled). Ran 2 WebSearch queries to test the excerpt-only claims and fetched 2 accessible pages about 东崖禅寺 (chanzl.com, nbgjz.com; the latter had no relevant text). Compared the file against research/architecture-references.json. Scanned all 91 hall records for storey/height ratios, certainty labels and missing citations.",
+ "samples": [
+  {
+   "claim": "化城寺 藏经楼 (4th range) is 3 storeys, 20 m high, 14 m deep (certainty documented)",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+   "verdict": "supported",
+   "quote": "最后一进为3层藏经楼，高20米，进深14米，其台基比大殿高出2.7米",
+   "note": "Textually supported, but 6.7 m per storey is high for a Ming 民居式 building; the conflict with 2-storey sources is recorded in the file."
+  },
+  {
+   "claim": "化城寺 faces south (坐北朝南)",
+   "url": "https://zh.wikipedia.org/wiki/化城寺",
+   "verdict": "supported",
+   "quote": "化城寺坐北朝南，中轴线分别为灵宫殿、天王殿、大雄宝殿、藏经楼"
+  },
+  {
+   "claim": "化城寺 gate facade observed: white 粉墙, three arched openings, stepped 马头墙 gables, stone lions",
+   "url": "https://commons.wikimedia.org/wiki/File:Huacheng_Temple_04.jpg",
+   "verdict": "supported",
+   "quote": "Commons caption '九华山化城寺 山门' (2018-07-09); photo viewed: white walls, 3 arches, stepped gables, pair of stone lions, red lanterns"
+  },
+  {
+   "claim": "祇园寺 大雄宝殿 is 35 m high, 25 m wide, 19 m deep, on the 2nd terrace (2 m)",
+   "url": "https://www.iwenbo.fun/heritage/3606.html",
+   "verdict": "supported",
+   "quote": "第二层台基高二米，筑大雄宝殿。大雄宝殿高３５米，阔２５米，进深１９米",
+   "note": "The text supports it, but the size is physically implausible (see problems). The number uses full-width digits, so a search for '35米' misses it."
+  },
+  {
+   "claim": "祇园寺 gate tower: yellow walls, three tiers of golden-yellow glazed eaves (observed 2024 + documented)",
+   "url": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_zhiyuansi.jpg",
+   "verdict": "supported",
+   "quote": "iwenbo: '门头三层廊檐，覆盖金黄色琉璃瓦'; photo (2024-11-28) viewed, plaque reads 祇園禪寺, walls yellow",
+   "note": "Commons caption is the misleading '九華山　山頂入口', but the plaque identifies 祇园寺."
+  },
+  {
+   "claim": "肉身宝殿 main hall: 15 m high, 山门面北, red walls, 重檐歇山, iron tiles, 3 bays × 16 m deep, 20 stone columns",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+   "verdict": "supported",
+   "quote": "殿宇高15米，山门面北，红墙森严…歇山重檐顶，戗角凌空。铁瓦盖顶…立石柱20根。殿宇面阔3间，进深16米"
+  },
+  {
+   "claim": "肉身宝殿: fjdh building area 705 m² 'fits the hall itself' and replaces the plan's 19,314 m²",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/064953175573.html",
+   "verdict": "overstated",
+   "quote": "肉身殿以塔为龛，构造罕见。建筑面积705平方米",
+   "note": "The 705 m² figure is quoted correctly. The claim that it 'fits the 3-bay × 16 m hall' is the agent's own inference and no source says it (3 bays × 16 m ≈ 20 × 16 ≈ 320 m²)."
+  },
+  {
+   "claim": "肉身宝殿 npa: door faces south-west; 81 steps; plaques 肉身宝殿 / 东南第一山 on the south door",
+   "url": "http://www.china-npa.org/info/1446.jspx",
+   "verdict": "supported",
+   "quote": "殿高15米，门朝西南。入殿须登八十一级台阶…可见南门厅上两块匾额：上额书“肉身宝殿”，下额书“东南第一山”"
+  },
+  {
+   "claim": "百岁宫: one 5-storey block; front shows 1 storey; east wing 2 storeys 10 m; back east wall 55 m; 大殿 19 × 14 m; slope falls S→N",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+   "verdict": "supported",
+   "quote": "从山门正面看大殿，它只是一层楼，而大殿东侧的厢房是两层楼，通高只有10米。但从它的后门看，东侧墙高达55米，为五层楼…大殿宽19米，进深14米",
+   "note": "The 10 m applies to the east-side 厢房, not to the whole front, as the file's height string 'front ~10 m' suggests. 55 m for 5 storeys is implausible, and the file already flags it."
+  },
+  {
+   "claim": "上禅堂: gate in the east gable wall; 大殿 of two joined halls, 10 m high, 14 m wide, 28.5 m deep; 3-storey 客堂",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=79",
+   "verdict": "supported",
+   "quote": "山门开在东山墙…大殿由两个厅堂并连，四落水屋顶，中有天井。高10米，宽14米，进深28.5米。大殿南对韦陀殿，韦陀殿后是3层楼阁的客堂"
+  },
+  {
+   "claim": "上禅堂 faces north (座南朝北), gate in the east wall",
+   "url": "https://zh.wikipedia.org/wiki/上禅堂",
+   "verdict": "supported",
+   "quote": "其座南朝北，唯独山门开在东墙",
+   "note": "The plan's '大殿南对韦陀殿' leaves the direction ambiguous; the file records this conflict."
+  },
+  {
+   "claim": "上禅堂 walls ochre-yellow; 重檐 pavilion with dark grey tile and red columns (observed 2018)",
+   "url": "https://commons.wikimedia.org/wiki/File:Shangchantang_01.jpg",
+   "verdict": "supported",
+   "quote": "Photo viewed (2018-07-09): yellow wall with plaque, double-eave grey-tile pavilion with red columns, plaques '滴水观音'/'金沙泉'",
+   "note": "The pavilion can be identified from its plaques as the 滴水观音 pavilion (zh.wikipedia: 后院为观音阁…滴水观音). The file says 'identity not verified'."
+  },
+  {
+   "claim": "古拜经台 rebuilt 大雄宝殿 faces SW, palace style, double eaves, 16 m high, 18 × 17 m; old group faces W",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/203614175600.html",
+   "verdict": "supported",
+   "quote": "拜经台原为一组狭长的建筑群，坐东朝西…大雄宝殿坐北朝西南，宫殿式，双重檐翘角，砖木结构；高16米、长18米、宽17米"
+  },
+  {
+   "claim": "古拜经台 main halls: yellow walls, orange-red glazed tile (observed 2010)",
+   "url": "https://commons.wikimedia.org/wiki/File:九华山古拜经台,_2010-10-17_01.jpg",
+   "verdict": "supported",
+   "quote": "Photo viewed (Taken on 17 October 2010): yellow-walled double-eave hall with orange-red glazed roofs; grey-tile ancillary blocks and a multi-storey white/grey 寮房 block below"
+  },
+  {
+   "claim": "回香阁 大雄宝殿 (1998–99): faces south, 2 storeys, palace style, double eaves, 21 × 19 m, 18 m high",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/081908175642.html",
+   "verdict": "supported",
+   "quote": "在原大殿旧址新建大雄宝殿，坐北朝南，2层，宫殿式，重檐翘角，全木结构。长21米、宽19米、高18米"
+  },
+  {
+   "claim": "回香阁 layout: the pagoda on the ridge to the south was 'built as 万佛塔'",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/081908175642.html",
+   "verdict": "overstated",
+   "quote": "慧光法师拟…在大殿南边岭上建7层华严宝塔",
+   "note": "The source describes a planned 7-storey 华严宝塔. Equating it with the built 33 m bronze 万佛塔 is an inference, and the file's own 万佛塔 conflict says the name link is unverified."
+  },
+  {
+   "claim": "万佛塔: all-bronze open-air pagoda, 8 sides, 7 storeys, 33 m",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=80",
+   "verdict": "supported",
+   "quote": "为我国第一座全铜露天佛塔（现代塔），塔身八面七层，塔高33米，从九华街区望去清晰可见"
+  },
+  {
+   "claim": "通慧 complex faces W; 南殿 3.5 storeys 13 m; 大花厅 faces E on a 4 m platform; 1995 观音殿 3 storeys 10 m with 青灰筒瓦",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/082500175646.html",
+   "verdict": "supported",
+   "quote": "寺坐东朝西…南殿坐北朝南，3层半楼阁。长10.5米、宽12.5米、高13米。后殿…坐西朝东，俗称“大花厅”，筑在高4米的台基上"
+  },
+  {
+   "claim": "龙庵 faces south; 2-storey 民居; 15 m high, 23 × 26 m; 1997–98 韦驮殿 8 m",
+   "url": "https://www.fjdh.cn/ffzt/fjhy/jsy2011/09/082200175644.html",
+   "verdict": "supported",
+   "quote": "庵坐北朝南，民居式，2层楼宇。高15米、长23米、宽26米…新建韦驮殿，坐北朝南。高8米",
+   "note": "The plan PDF p80 lists this as '老龙庵' (entry 24). fjdh confirms '俗称“老龙庵”', so it is the same temple."
+  },
+  {
+   "claim": "甘露寺 faces north (坐南朝北); 韦陀殿/知客堂 3 storeys; 大雄宝殿 15 m",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=78",
+   "verdict": "supported",
+   "quote": "坐南朝北…韦陀殿和知客堂两组建筑布置在高2.5米的台基上，3层楼阁…韦陀殿南对高15米的大雄宝殿"
+  },
+  {
+   "claim": "甘露寺 glazed tile roofs (琉璃瓦顶)",
+   "url": "http://travel.sina.com.cn/spot/ganlusi.html",
+   "verdict": "supported",
+   "quote": "寺依山而建，高达5层，琉璃瓦顶，金光闪耀"
+  },
+  {
+   "claim": "闵园 nunneries: 白墙褐瓦、马头墙; 胜鬘精舍 faces W with timber frame and rubble-stone walls; 九莲精舍 2 storeys",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/770046.html",
+   "verdict": "supported",
+   "quote": "这些尼庵一律白墙褐瓦、小外窗、马头墙…殿坐东朝西，木质构架，小石块垒墙…该殿两层楼宇"
+  },
+  {
+   "claim": "旃檀禅林 大悲宝殿 main building 六丈三尺 (~21 m), site over 3000 m²",
+   "url": "http://www.china-npa.org/info/1446.jspx",
+   "verdict": "supported",
+   "quote": "主楼高达六丈三尺…整个工程占地3000多平方米"
+  },
+  {
+   "claim": "天台禅寺 faces south; gate is a 3.4 m stone arch tunnel 4.2 m deep; 大殿 (万佛楼) 10 × 13 m; 8 m stone platform",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf#page=81",
+   "verdict": "supported",
+   "quote": "坐北朝南，木石结构…筑高8米的石台基…一直径3.4米的卷拱石洞，进深4.2米…大殿（亦称万佛楼）宽10米，深13米"
+  },
+  {
+   "claim": "五百罗汉堂 built 1995–98 as a 2-storey 仿古宫殿式 hall",
+   "url": "https://www.meet99.com/jingdian-jiuhuashan-506.html",
+   "verdict": "supported",
+   "quote": "寺院兴建于1995年至1998年，是一座仿古宫殿式的两层楼宇建筑",
+   "note": "The dimensions (15 m, 35 × 18 m, 粉墙碧瓦, faces W) come only from a search excerpt. A rerun of WebSearch returns the same excerpt, which is consistent but still secondary."
+  },
+  {
+   "claim": "东崖禅寺 rebuilt 1995–96, faces south, 民居 style, halls 大雄宝殿 + 地藏殿 (certainty 'documented' via a zhihu excerpt)",
+   "url": "https://zhuanlan.zhihu.com/p/226137413",
+   "verdict": "unreachable",
+   "quote": "zhihu 403 (not re-fetched). Independent page chanzl.com/archives/2239: '1995年，东崖上院在释果慈主持下重新修建，现佛教建筑主要有大殿、圆通殿、寮房等。寺院还在继续扩建。'",
+   "note": "The 1995 rebuild is corroborated. 坐北朝南 and 民居风格 could not be corroborated. The current hall list names 圆通殿 and 寮房, not 地藏殿, which fjdh gives as an 1870 hall."
+  }
+ ],
+ "sampleCount": 26,
+ "checkedReachable": 25,
+ "counts": {
+  "supported": 23,
+  "overstated": 2,
+  "unsupported": 0,
+  "unreachable": 1
+ },
+ "problems": [
+  {
+   "type": "physically-implausible",
+   "landmark": "祇园寺",
+   "detail": "大雄宝殿 height 35 m (iwenbo) on a hall 25 m wide × 19 m deep: the height is 1.4 times the width. Taihedian is 35 m including its terrace with a 64 m frontage. As a render height this would be far off. The references file has hallHeightsM null. The file stores 35 m as a documented height with no plausibility caveat."
+  },
+  {
+   "type": "physically-implausible",
+   "landmark": "化城寺",
+   "detail": "藏经楼 3 storeys and 20 m (6.7 m per storey) for a Ming 民居式 block. The conflict with 2-storey sources is noted in the file, but storeys=3 and height=20 m are still stored as documented values."
+  },
+  {
+   "type": "physically-implausible",
+   "landmark": "百岁宫",
+   "detail": "The height field reads 'front ~10 m; back elevation claimed 55 m'. 55 m for 5 storeys (11 m per storey) is implausible and architecture-references.json excludes it. The plan's 10 m refers to the east-side 厢房, not the whole front."
+  },
+  {
+   "type": "physically-implausible",
+   "landmark": "肉身宝殿",
+   "detail": "金地藏塔 17 m inside a 15 m hall (plan). The file flags this correctly, so no fix is needed beyond not rendering the pagoda through the roof."
+  },
+  {
+   "type": "inference-labelled-as-documented",
+   "landmark": "肉身宝殿",
+   "detail": "'705 m² fits the 3-bay × 16 m hall itself' is the agent's reasoning, and the self-report states it as fact. 3 bays × 16 m gives roughly 300–400 m² of footprint. The 705 m² figure itself is quoted correctly."
+  },
+  {
+   "type": "inference-labelled-as-documented",
+   "landmark": "回香阁 / 万佛塔",
+   "detail": "The planned 7-storey 华严宝塔 (fjdh) is presented as 'built as 万佛塔' in the 回香阁 layout and as the 万佛塔 orientation source."
+  },
+  {
+   "type": "certainty-field-misleading",
+   "landmark": "东崖禅寺, 大觉禅寺, 万福寺, 五百罗汉堂, 百岁宫下院",
+   "detail": "9 hall records have certainty='documented' although their only source is a search-engine excerpt of a page that returned 403. The caveat exists only inside free-text strings, so a consumer filtering on certainty would treat them as documented."
+  },
+  {
+   "type": "contradiction/outdated",
+   "landmark": "东崖禅寺",
+   "detail": "chanzl.com lists the current halls after the 1995 rebuild as 大殿、圆通殿、寮房 and says '寺院还在继续扩建'. The file lists 大雄宝殿 and 地藏殿. 地藏殿 is an 1870 hall per fjdh, and 坐北朝南/民居风格 could not be corroborated."
+  },
+  {
+   "type": "uncited-claim",
+   "landmark": "several",
+   "detail": "Features with no source tag: 回香阁 '万佛塔 on the ridge nearby'; 通慧禅林 'Two separate gates (N and S)' (this is actually in fjdh: 山门朝北 / 山门朝南); 万福寺 'Stone-built foundation terrace'; 百岁宫下院 '马头墙'; 闵园 formula (this is in gov 770046). Minor."
+  },
+  {
+   "type": "coverage-vs-references",
+   "landmark": "聚龙寺",
+   "detail": "architecture-references.json documents 聚龙寺 (plan p79: 坐北朝南, 2层, 民居), but it is not among the 24 landmarks. The references file has no other contradiction: 化城寺, 百岁宫, 肉身宝殿, 旃檀禅林, 上禅堂 and 万佛塔 values agree, apart from wording such as 化城寺 roof '旧青褐瓦' vs 'dark grey'."
+  },
+  {
+   "type": "citation-detail",
+   "landmark": "龙庵",
+   "detail": "The plan PDF entry is named 老龙庵 (p80, No.24), not 龙庵. The data are correct because fjdh confirms 俗称“老龙庵”, but the plan citation should name the entry."
+  },
+  {
+   "type": "source-age",
+   "landmark": "all",
+   "detail": "The plan text is about 2011 (the 99 m statue is described as 'to be completed 2012') and the fjdh entries are from 2011. The file discloses this. 东崖禅寺 is still being expanded, so recent rebuilds may be missing."
+  }
+ ],
+ "errorRate": 0.08,
+ "errorRateDefinition": "(unsupported + overstated) / reachable samples",
+ "verdict": "usable-with-fixes",
+ "requiredFixes": [
+  "Set certainty to 'secondary' (or add a machine-readable flag) on the 9 hall records sourced only from search excerpts: 东崖禅寺 x2, 大觉禅寺 x1, 万福寺 x1, 五百罗汉堂 x1, 百岁宫下院 x4. Do not leave them as 'documented'.",
+  "祇园寺 大雄宝殿: keep 35 m only as a quoted claim. Add a note that it is physically implausible for a 25 × 19 m hall and do not use it as the render height, leaving the height null as architecture-references.json does.",
+  "百岁宫: put null in the height field and move '55 m' into conflicts only. Restate the 10 m as 'east 厢房 2 storeys, 10 m high (seen from the front)'.",
+  "东崖禅寺: update the halls to the corroborated list (大殿, 圆通殿, 寮房; 1995 rebuild; still expanding, per chanzl.com/archives/2239). Mark 地藏殿 as historic (1870, fjdh) and orientation/style as unverified.",
+  "Label two inferences as inferences: 肉身宝殿 '705 m² fits the hall itself' and 回香阁 'planned 华严宝塔 built as 万佛塔'.",
+  "化城寺 藏经楼: keep storeys and height as a plan claim in conflict with 2-storey sources and do not give them 'documented' weight for rendering. Optionally set storeys to null or '2–3'.",
+  "Name the plan entry '老龙庵 (No.24, p80)' in the 龙庵 citation, and add source tags to the 5 untagged features."
+ ],
+ "blockedSources": [
+  "zhuanlan.zhihu.com (not re-fetched; 403 per producer; WebSearch excerpt only)"
+ ],
+ "notes": [
+  "Every quoted plan, fjdh, npa, gov, iwenbo, sina and meet99 passage was found verbatim, so no fabricated quotes were found.",
+  "Commons File:Jiuhuashan_zhiyuansi.jpg is captioned '九華山　山頂入口', but the plaque visible in the photo reads 祇園禪寺, so using it for 祇园寺 is correct.",
+  "Counts in the file match the self-report: 24 landmarks, 91 halls, partial=false. Certainty labels are 81 documented and 10 observed; no hall is labelled inferred.",
+  "Scratch: tmp-verify-architecture-temples/ keeps the text extracts (*.txt), zhwp-*.json, cm-verify.json and the scripts. The PDF, HTML and images were deleted."
+ ]
+}

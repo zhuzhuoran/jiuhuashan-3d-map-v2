@@ -1,0 +1,858 @@
+{
+ "key": "architecture-town",
+ "retrievedAt": "2026-09-27",
+ "partial": false,
+ "rules": [
+  {
+   "area": "九华街 老街 - old commercial lanes around 化城寺 (九华老街 historic street core, stone-slab lanes)",
+   "storeys": {
+    "min": 1,
+    "typical": 2,
+    "max": 3
+   },
+   "wall": "White render over masonry with a grey granite plinth (~0.3-0.6 m); many fronts have a dark-red painted timber apron band below the upper windows.",
+   "roof": "Small clay pantile pitched roofs (gable, some hipped) in grey or weathered brown-red; stepped 马头墙 party walls rise above the roofline every few bays and at gable ends (white, dark tile coping).",
+   "eaves": "Front eave overhang ~0.5-0.8 m on dark timber brackets/fascia; many fronts also have a narrow grey-tile pent eave (披檐) between ground and first floor.",
+   "groundFloor": "Whole frontage is an open shop bay with dark or red-brown timber frames and lattice transoms; incense, candles and 佛具 on yellow-cloth tables pushed out into the lane; shop floors often raised on stone platforms with steps.",
+   "balconies": "Rare on the old lanes; occasional continuous timber gallery.",
+   "windows": "Upper floor: dark-brown timber lattice casements opening outward; some aluminium replacements; split A/C units on facades.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "weathered/streaked white render",
+     "hexApprox": "#D8D6CF"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "weathered brown-red clay pantile roof (褐瓦)",
+     "hexApprox": "#8A4B35"
+    },
+    {
+     "what": "dark-brown timber frames, lattice, eave fascia",
+     "hexApprox": "#3A2A1F"
+    },
+    {
+     "what": "red-brown painted timber apron band / shop posts",
+     "hexApprox": "#7B2D22"
+    },
+    {
+     "what": "black lacquer signboard",
+     "hexApprox": "#1B1A18"
+    },
+    {
+     "what": "gold/yellow signboard characters",
+     "hexApprox": "#C8A24A"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    },
+    {
+     "what": "red lanterns / red banners",
+     "hexApprox": "#C82A20"
+    }
+   ],
+   "heightLimit": "[documented] 九华镇历史文化名镇保护规划 (公示 2026-01-21): 九华街片区 core protection zone (7.5 ha around 化城寺, 肉身殿, 祇园寺, 百岁宫): no new building or extension except necessary infrastructure/public services; existing buildings keep their existing height when repaired; new infrastructure ridge <= 9 m; keep lane alignment and the scale relation between lanes and buildings. Master plan 说明书: buildings around temples preferably < 2 storeys.",
+   "streetWidth": "[observed] lanes about 4-6 m, granite flags, frequent flights of stone steps",
+   "fieldBasis": {
+    "storeys": "observed",
+    "wall": "observed",
+    "roof": "observed",
+    "eaves": "observed (estimated from photos)",
+    "groundFloor": "observed",
+    "windows": "observed",
+    "heightLimit": "documented"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%282%29.jpg",
+     "what": "2010 photo series 九华街的店铺 (8 photos, c11-c18): 2-storey shophouse rows, 马头墙 party walls, open shop bays, lattice windows"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%286%29.jpg",
+     "what": "old street from an upper window: brown-red pantiles, 0.5-0.8 m eaves, red apron band, black-gold signboards (佛光阁, 宴宾楼), yellow-cloth incense tables"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+     "what": "名镇保护规划 公示: zones, height rules, 7 historical buildings incl. 九华老街章辛联民宅 and 章华民宅"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf",
+     "what": "master plan 说明书: temple surroundings < 2 storeys, 皖南民居 style, unified plaques/ads/lighting"
+    }
+   ],
+   "certainty": "observed"
+  },
+  {
+   "area": "九华街 化城广场 / 放生池 ring (shop rows around the pond, 九华街广场, bank)",
+   "storeys": {
+    "min": 1,
+    "typical": 2,
+    "max": 3
+   },
+   "wall": "White render; 2-storey rows with a low upper floor; 3-storey houses behind.",
+   "roof": "Hipped and gable roofs in separate bays with broken ridge lines, red-brown and dark-grey clay tile mixed; small stepped/curved white gable parapets (马头墙) at bay ends; the CCB building has full stepped 马头墙 at both ends.",
+   "eaves": "~0.6-1.0 m; on the pond-side rows the eave is carried forward on posts to form a continuous covered walkway (arcade) along the whole row.",
+   "groundFloor": "Continuous glazed or open shopfronts behind the arcade; arcade posts are white round columns on one row and red-painted square timber posts on another; black horizontal signboard with gold characters over each bay; colourful patio umbrellas.",
+   "balconies": "None seen.",
+   "windows": "Small upper windows, dark-red/brown timber frames, some lattice.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "weathered brown-red clay pantile roof (褐瓦)",
+     "hexApprox": "#8A4B35"
+    },
+    {
+     "what": "newer terracotta/orange tile roof",
+     "hexApprox": "#B4623F"
+    },
+    {
+     "what": "red-brown painted timber apron band / shop posts",
+     "hexApprox": "#7B2D22"
+    },
+    {
+     "what": "black lacquer signboard",
+     "hexApprox": "#1B1A18"
+    },
+    {
+     "what": "gold/yellow signboard characters",
+     "hexApprox": "#C8A24A"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    },
+    {
+     "what": "red lanterns / red banners",
+     "hexApprox": "#C82A20"
+    }
+   ],
+   "heightLimit": "[documented] same core-zone rule as the old street (keep existing height; new infrastructure ridge <= 9 m).",
+   "fieldBasis": {
+    "storeys": "observed",
+    "roof": "observed",
+    "eaves": "observed (estimated)",
+    "groundFloor": "observed",
+    "heightLimit": "documented"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E6%94%BE%E7%94%9F%E6%B1%A0%E6%97%81%E8%BE%B9%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%281%29.jpg",
+     "what": "2010: ~60-70 m 2-storey pond-side row with white round-column arcade"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B9%BF%E5%9C%BA%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio.jpg",
+     "what": "2010: plaza shop rows, colonnade, umbrellas, 3-storey houses behind"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E5%9B%BD%E5%BB%BA%E8%AE%BE%E9%93%B6%E8%A1%8C_-_panoramio.jpg",
+     "what": "2010: bank, 2 storeys + attic, stepped 马头墙 both ends"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773018.html",
+     "what": "official 九华街 page (2025): photo of 化城寺 across the pond with flanking 2-storey white shops, red-brown hipped roof, red posts, black-gold signboard"
+    }
+   ],
+   "certainty": "observed"
+  },
+  {
+   "area": "Main roads and hotel/restaurant strip in the 九华街 basin (化城路, 芙蓉路, the road past 祇园寺 / 聚龙大酒店, 东崖 area)",
+   "storeys": {
+    "min": 2,
+    "typical": 4,
+    "max": 5
+   },
+   "wall": "White render dominant; some 1990s blocks in pale beige/pink; granite retaining walls and terraces where the ground slopes.",
+   "roof": "Pitched (hipped or gable) dark-grey or red-brown tile; gable ends finished as 马头墙 or curved/triangular parapets with dark coping; very few flat roofs.",
+   "eaves": "Top eave deep (~0.8-1.0 m) with dark timber fascia/brackets on hotels; some hotels have a small grey-tile hood over every window (聚龙大酒店) or a pent eave per floor.",
+   "groundFloor": "Glazed restaurant/shop/hotel fronts; black signboard with gold characters, or the name in large black calligraphy painted on the white wall; red lanterns; A/C units.",
+   "balconies": "Occasional, with metal railings; timber galleries on some restaurants (天马土菜馆).",
+   "windows": "Dark timber lattice or dark-framed aluminium; lattice (花窗) bands on top floors; renovated houses use large dark-framed glazing.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "weathered/streaked white render",
+     "hexApprox": "#D8D6CF"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "weathered brown-red clay pantile roof (褐瓦)",
+     "hexApprox": "#8A4B35"
+    },
+    {
+     "what": "newer terracotta/orange tile roof",
+     "hexApprox": "#B4623F"
+    },
+    {
+     "what": "dark-brown timber frames, lattice, eave fascia",
+     "hexApprox": "#3A2A1F"
+    },
+    {
+     "what": "black lacquer signboard",
+     "hexApprox": "#1B1A18"
+    },
+    {
+     "what": "gold/yellow signboard characters",
+     "hexApprox": "#C8A24A"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    },
+    {
+     "what": "red lanterns / red banners",
+     "hexApprox": "#C82A20"
+    },
+    {
+     "what": "dark-grey aluminium window frames (renovated houses)",
+     "hexApprox": "#3C3F42"
+    }
+   ],
+   "heightLimit": "[documented] 名镇保护规划 construction-control zone (80 ha around the four national key temples): existing buildings keep existing height when rebuilt; new buildings ridge <= 12 m; height, volume, appearance and colour strictly controlled. Master plan: 旅游镇 (九华街) strictly limit buildings of 4+ storeys.",
+   "fieldBasis": {
+    "storeys": "observed",
+    "wall": "observed",
+    "roof": "observed",
+    "eaves": "observed (estimated)",
+    "groundFloor": "observed",
+    "heightLimit": "documented",
+    "roadAssignment": "inferred from photo geotags and Ctrip addresses"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E4%B8%8A_-_panoramio.jpg",
+     "what": "2010, geotag 30.483084,117.798913 (near 祇园寺): 4-storey 聚龙大酒店 with per-window tile hoods and deep bracketed eave; ~7 m asphalt road"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E9%BE%99%E6%B3%89%E9%A5%AD%E5%BA%97_-_panoramio.jpg",
+     "what": "2010: 3-storey 龙泉饭店, gable-front parapet, lattice band, painted name"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E9%A3%8E%E5%8D%8E%E9%85%92%E6%A5%BC_-_panoramio.jpg",
+     "what": "2010: 风华酒楼 lattice casements, bracketed eaves, black-gold signboard"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E9%A9%AC%E5%9C%9F%E8%8F%9C%E9%A6%86_-_panoramio.jpg",
+     "what": "2010: 2 storeys + attic with full-width timber balcony gallery, ~1-1.2 m eave"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/110572682.html",
+     "what": "Ctrip exterior photo, 芙蓉路60号: modernised 2-3 storey white house, dark aluminium glazing, black canopy, grey plinth, small stepped gable"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/106278876.html",
+     "what": "Ctrip photo, 化城路67号: courtyard with grey-tile pitched roofs, white walls, dark timber frames"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+     "what": "construction-control-zone height rule"
+    }
+   ],
+   "certainty": "observed"
+  },
+  {
+   "area": "Large hotels (东崖宾馆 and similar institutional hotels)",
+   "storeys": {
+    "min": 2,
+    "typical": 3,
+    "max": 5
+   },
+   "wall": "White render.",
+   "roof": "Dark-grey tile hipped/gable roofs; 徽派-style gable ends (stepped or plain with thin dark coping); one flat-topped 4-storey block with parapet pilasters behind 东崖宾馆.",
+   "eaves": "Moderate (~0.5-0.8 m).",
+   "groundFloor": "Projecting entrance porch with white piers and small upturned caps, dark timber doors, dark plaque with gold characters; landscaped forecourt / car park.",
+   "balconies": "Few.",
+   "windows": "Regular rows of plain rectangular windows with dark frames.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "dark-brown timber frames, lattice, eave fascia",
+     "hexApprox": "#3A2A1F"
+    },
+    {
+     "what": "black lacquer signboard",
+     "hexApprox": "#1B1A18"
+    },
+    {
+     "what": "gold/yellow signboard characters",
+     "hexApprox": "#C8A24A"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    }
+   ],
+   "heightLimit": "[documented] construction-control-zone rule (new ridge <= 12 m); master plan limits 4+ storey buildings.",
+   "fieldBasis": {
+    "all": "observed",
+    "opened/renovated": "documented on Ctrip page (开业 1982, 装修 2018; described as 徽派酒店)"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B8%9C%E5%B4%96%E5%AE%BE%E9%A6%86_-_panoramio.jpg",
+     "what": "2010, geotag 30.479797,117.797357: stepped wings 2-5 storeys"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/436601.html",
+     "what": "Ctrip exterior photo (night) and text: opened 1982, renovated 2018, 徽派酒店"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Overlooking_Jiuhua_Town_from_Baisui_Palace_05.jpg",
+     "what": "2018 overlook, full-res crops: town in several valley-pocket clusters split by forested spurs; hillside houses mostly 3-4 storeys, footprints roughly 10-15 x 12-20 m, packed on terraces; roofs about half grey, half terracotta/orange-red (new roofs brightest), few flat roofs, one roof fully covered by solar panels; near a road with a yellow-bus lot, 4-5 storey hotel/institutional slabs 40-60 m long on L/U plans with grey hipped roofs and rows of balconies with red-brown railings; almost nothing above 5 storeys. [added by resumed run 2]"
+    }
+   ],
+   "certainty": "observed"
+  },
+  {
+   "area": "Hillside 新村 housing, mostly family guesthouses (灯塔新村, 白马新村, 凤形/凤行新村, 聚龙, 阳明, 白云 clusters on the slopes around the basin)",
+   "storeys": {
+    "min": 2,
+    "typical": 3,
+    "max": 5
+   },
+   "wall": "White render (some small white ceramic tile cladding); dark-grey tile or brick plinth on renovated houses.",
+   "roof": "Pitched hipped/gable; in the 2018 overlook roughly half the roofs are red-brown/terracotta and half dark grey; stepped 马头墙 gable ends common on newer/renovated houses; small pitched rooftop rooms or dormers; some flat roofs used as terraces with glass or metal railings; occasional blue corrugated rooftop sheds.",
+   "eaves": "Short (~0.3-0.6 m) on modern houses; a continuous grey-tile pent eave between ground and first floor is common.",
+   "groundFloor": "Guesthouse lobby or dining room with glazed doors; stone-balustraded terraces above granite retaining walls; forecourt parking; red lanterns strung along balustrades; red LED scrolling signs on some.",
+   "balconies": "Common on upper floors, metal or stone balustrades.",
+   "windows": "Aluminium, dark-grey or white frames; large glazing on renovated houses.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "weathered/streaked white render",
+     "hexApprox": "#D8D6CF"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "weathered brown-red clay pantile roof (褐瓦)",
+     "hexApprox": "#8A4B35"
+    },
+    {
+     "what": "newer terracotta/orange tile roof",
+     "hexApprox": "#B4623F"
+    },
+    {
+     "what": "dark-grey aluminium window frames (renovated houses)",
+     "hexApprox": "#3C3F42"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    },
+    {
+     "what": "red lanterns / red banners",
+     "hexApprox": "#C82A20"
+    },
+    {
+     "what": "blue corrugated rooftop sheds (occasional)",
+     "hexApprox": "#3E6EA6"
+    }
+   ],
+   "heightLimit": "[documented] master plan 居民点 rule: buildings mainly 1-2 storeys, residential max 3 storeys, public max 4, pitched roofs, 皖南民居 style. [observed] Actual stock is mostly 3-4 storeys, a few 5, i.e. above the current rule (existing buildings keep their height).",
+   "fieldBasis": {
+    "storeys": "observed",
+    "roof": "observed",
+    "colour share": "observed (estimate from one 2018 overlook)",
+    "heightLimit": "documented"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Overlooking_Jiuhua_Town_from_Baisui_Palace_01.jpg",
+     "what": "2018 overlook from 百岁宫: white walls, ~half red-brown and half grey roofs, 3-4 storey houses, few flat roofs"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%AE%BE%E9%A6%86%E7%BE%A4_-_panoramio_%283%29.jpg",
+     "what": "2010 hillside hotel cluster (5 photos): 2-4 storeys on retaining walls, lanterns, balconies"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/831729.html",
+     "what": "Ctrip exterior photo, 灯塔新村164号: 3 storeys + rooftop rooms, pent eave, 马头墙, LED sign, balustraded terrace"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/104437530.html",
+     "what": "Ctrip exterior photo, 白马新村73号: renovated 2-3 storey white house, grey-tile pent eave, dark-framed glazing"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/104610256.html",
+     "what": "Ctrip photo, 凤形新村197号: flat roof terrace with glass balustrade"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1669392.html",
+     "what": "九华镇 2025 H1 report: 420 guesthouses operating in the town; renovation and rebuilding under permit"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf",
+     "what": "master plan 居民点 storey rules"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Overlooking_Jiuhua_Town_from_Baisui_Palace_05.jpg",
+     "what": "2018 overlook, full-res crops: town in several valley-pocket clusters split by forested spurs; hillside houses mostly 3-4 storeys, footprints roughly 10-15 x 12-20 m, packed on terraces; roofs about half grey, half terracotta/orange-red (new roofs brightest), few flat roofs, one roof fully covered by solar panels; near a road with a yellow-bus lot, 4-5 storey hotel/institutional slabs 40-60 m long on L/U plans with grey hipped roofs and rows of balconies with red-brown railings; almost nothing above 5 storeys. [added by resumed run 2]"
+    }
+   ],
+   "certainty": "observed"
+  },
+  {
+   "area": "闵园 (上/中/下闵园) village and nunnery group, incl. the 凤凰松 approach",
+   "storeys": {
+    "min": 1,
+    "typical": 2,
+    "max": 3
+   },
+   "wall": "White walls; nunneries described as 白墙褐瓦 with small exterior windows; some village guesthouses clad in white ceramic tile.",
+   "roof": "Nunneries: brown/grey tile pitched roofs with 马头墙 and courtyards (天井回廊); village houses pitched grey tile; very low density among tall conifers.",
+   "eaves": "Short, traditional (~0.3-0.5 m) [inferred].",
+   "groundFloor": "Residential, farmhouse restaurants and small guesthouses; nunneries enclosed with courtyard.",
+   "balconies": "Rare.",
+   "windows": "Nunneries: traditional timber lattice doors/windows (unified in the late-2000s renovation); guesthouses: aluminium with tinted glass.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "weathered brown-red clay pantile roof (褐瓦)",
+     "hexApprox": "#8A4B35"
+    },
+    {
+     "what": "dark-brown timber frames, lattice, eave fascia",
+     "hexApprox": "#3A2A1F"
+    },
+    {
+     "what": "gold/yellow signboard characters",
+     "hexApprox": "#C8A24A"
+    }
+   ],
+   "heightLimit": "[documented] master plan: 闵园 旅游村 buildings < 3 storeys; 下闵园 旅游点 < 2 storeys; 中闵园 in Level-2 protection zone. 名镇保护规划 闵园片区: core 3.6 ha (慧居寺, 观音峰下院 and surroundings) keep existing height, new infrastructure ridge <= 9 m; control zone 7.7 ha new ridge <= 12 m.",
+   "fieldBasis": {
+    "nunnery style": "documented (tourism descriptions, 2011 news)",
+    "village houses": "observed (2 photos)",
+    "凤凰松 area": "inferred - no photo found"
+   },
+   "evidence": [
+    {
+     "url": "https://gs.ctrip.com/html5/you/sight/qingyang2613/65691.html",
+     "what": "Ctrip sight page (via search summary): 20+ nunneries, 白墙褐瓦, 马头墙, 天井回廊, small exterior windows"
+    },
+    {
+     "url": "https://m.cncn.com/news/157633",
+     "what": "2011 news: 31 闵园 nunneries unified (wall colour, 马头墙 style, traditional wooden lattice doors/windows, stone-slab paths)"
+    },
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E9%97%B5%E5%9B%AD%E9%A6%99%E5%BA%84_-_panoramio.jpg",
+     "what": "2010, geotag 30.472275,117.809873: single-storey white hotel with grey hipped roof"
+    },
+    {
+     "url": "https://hotels.ctrip.com/hotels/116950670.html",
+     "what": "Ctrip exterior photo, 下闵园2号: 2-3 storey white-tile-clad guesthouse with 马头墙 end"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html",
+     "what": "闵园片区 zones and height rules"
+    }
+   ],
+   "certainty": "documented"
+  },
+  {
+   "area": "天台 / summit ridge and cable-car upper area (non-temple buildings)",
+   "storeys": {
+    "min": 1,
+    "typical": 1,
+    "max": 2
+   },
+   "wall": "White walls; stone terraces.",
+   "roof": "Dark-grey tile with upturned ridge ends and eave corners; ridge ornaments.",
+   "eaves": "Open verandas on red-painted timber columns.",
+   "groundFloor": "Vegetarian eateries / rest stops opening onto stone terraces; small glazed modern annexes.",
+   "balconies": "None.",
+   "windows": "Timber doors/windows, red or dark.",
+   "colours": [
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "red-painted timber columns/doors",
+     "hexApprox": "#A3302A"
+    },
+    {
+     "what": "grey granite plinth, steps, paving, retaining walls",
+     "hexApprox": "#9C9A93"
+    }
+   ],
+   "heightLimit": "[documented] master plan: Level-3 zone service facilities < 2 storeys; 旅游点 < 2 storeys; 服务部 kiosks small, low-saturation colours.",
+   "fieldBasis": {
+    "all": "observed from one 2010 photo; inferred for the rest"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E5%8F%B0%E7%B4%A0%E9%A3%9F%E9%A6%86_-_panoramio.jpg",
+     "what": "2010, geotag 30.467242,117.820379: summit eatery, 1-2 storeys, red veranda posts"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf",
+     "what": "level-3 zone and 服务部 rules"
+    }
+   ],
+   "certainty": "inferred"
+  },
+  {
+   "area": "Temple-run buildings inside the town (temple guesthouses/素斋, temple offices and gates)",
+   "storeys": {
+    "min": 1,
+    "typical": 3,
+    "max": 4
+   },
+   "wall": "Ochre-yellow walls (temple colour). Ordinary houses and shops are white, not yellow.",
+   "roof": "Dark tile or yellow glazed tile; upturned eaves on gate pavilions; red columns.",
+   "eaves": "Traditional deep eaves on gate pavilions.",
+   "groundFloor": "Temple gates / guesthouse entrances with white stone balustraded stairs.",
+   "balconies": "None seen.",
+   "windows": "Small, dark frames.",
+   "colours": [
+    {
+     "what": "temple ochre-yellow wall",
+     "hexApprox": "#D8A035"
+    },
+    {
+     "what": "dark-grey clay pantile roof / 马头墙 coping",
+     "hexApprox": "#4B4E52"
+    },
+    {
+     "what": "yellow glazed roof tile",
+     "hexApprox": "#E0B23A"
+    },
+    {
+     "what": "red columns",
+     "hexApprox": "#A3302A"
+    },
+    {
+     "what": "white lime/cement render (clean)",
+     "hexApprox": "#F0EEE8"
+    }
+   ],
+   "heightLimit": "[documented] core-zone rules; temple surroundings preferably < 2 storeys.",
+   "fieldBasis": {
+    "all": "observed"
+   },
+   "evidence": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:%E7%A5%97%E5%9B%AD%E5%AE%BE%E9%A6%86_-_panoramio.jpg",
+     "what": "2010: 祗园宾馆 3-4 storeys, ochre-yellow walls, yellow glazed entrance pavilion"
+    },
+    {
+     "url": "https://www.jiuhuashan.gov.cn/Content/show/773018.html",
+     "what": "official 2025 page photo: yellow-walled temple gate block (4 storeys) in snow"
+    }
+   ],
+   "certainty": "observed"
+  }
+ ],
+ "planningRules": [
+  {
+   "rule": "Scenic-area buildings: layout, height, volume, form, style and colour tone must harmonise with surrounding landscape (九华山风景名胜区管理条例, provincial regulation 2002, amended; art. on 建筑物布局、高度、体量、造型、风格和色调). No numeric limit in the regulation itself.",
+   "url": "https://www.jiuhuashan.gov.cn/Content/show/775915.html"
+  },
+  {
+   "rule": "Master plan 2024-2035 (text), 古镇名村: village buildings mainly 1-2 storeys, strictly limit the number of 3+ storey buildings; stepped with terrain, keep view corridors; local materials; no skylights or floor-to-ceiling windows inconsistent with tradition; retain 粉墙黛瓦 (white-washed walls, dark-grey tiles) and 马头墙 (horse-head gable walls) and other 皖南民居 elements; Roman columns and mosaic tiles strictly forbidden; courtyard walls, railings, steps in plain local materials.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035, 九华街区 zoning: the 九华街 basin is Level-2 protection zone (严格限制建设) except the eastern forested slopes and national key temples (Level-1); 中闵园 entirely Level-2.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035, 旅游镇 (九华街 is one; tourism-service land 12 ha): new/extended/rebuilt service facilities must stress local tradition and style; strictly limit the number of buildings of 4 storeys and above (说明书 wording: 4层及以上公共建筑).",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035, 旅游村 (闵园 1.6 ha cap, 黄石溪, 龙口, 百花, 黑虎松...): building height controlled to below 3 storeys (建筑高度控制在3层以下).",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035, 旅游点 (下闵园 0.9 ha, 苏家宕, 翠峰寺, 神龙谷...): building height controlled to below 2 storeys.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202501/202501213cdf8a961f8a44389732c4fb9c4447ca.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035, 居民点 (控制型/发展型): village buildings mainly 1-2 storeys, residential buildings max 3 storeys, public buildings max 4 storeys; 说明书 adds: all residential buildings built/renovated in local 皖南民居 traditional style with local materials, 坡屋顶形式为主 (pitched roofs predominant); no real-estate development.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035 说明书, temple surroundings (寺院外部环境): buildings around temples should keep 皖南民居 style, traditional materials and traditional colours; storeys preferably below 2; plaques/advertising/lighting around temples to be unified in style, size, material and texture.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035 说明书, 服务部 (small service kiosks/rest stations): discreet siting, small volume, low-saturation colours, no loudspeaker hawking. 游客中心: preferably under 3 storeys in local architectural form.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf"
+  },
+  {
+   "rule": "Master plan 2024-2035 说明书, current-state diagnosis: many residences in 九华镇 converted into hotels (大量民宅改建为宾馆设施), affecting 风貌; built-up area of 九华镇 roughly doubled vs the 1980s; most residents run hotels/restaurants and many want to enlarge their houses.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf"
+  },
+  {
+   "rule": "九华山风景区'十四五'发展(旅游)规划 (older wording, 2021): 传统村庄风貌保护 - village buildings mainly 2-3 storeys, strictly limit 4+ storeys; keep 粉墙黛瓦、马头墙 等传统徽派建筑元素; no Roman columns/mosaic tiles. Also: restore 芙蓉路 pedestrian street (full motor-vehicle ban), pedestrianise 祇园寺-旃檀林-月身宝殿 road, continue 九华街 环境综合整治 and 老街风貌恢复.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1119335.html"
+  },
+  {
+   "rule": "Geopark plan 2011-2025 (池州市政府 2011): control residential height, form, style and colour by zone, keep 徽派民居 character as far as possible.",
+   "url": "https://www.jiuhuashan.gov.cn/ (geopark plan PDF linked from the 公园规划 section; local copy geopark-plan.txt)"
+  },
+  {
+   "rule": "村（居）民建房部门职责分工 (征求意见稿, 2025/26): 环境资源保护处 checks design schemes against the scenic area's 建筑风貌管控 requirements and floor area / storey counts; township publicises 风貌管控.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1671816.html"
+  },
+  {
+   "rule": "'十一五' retrospective (2011 news): since 2006 the core area follows '只拆不建，只出不进'; ~200,000 m2 of buildings demolished (bus station, markets, stalls, offices, some self-built houses); shop name boards were uniformly redesigned in 仿古 (antique) style; street facades were progressively renovated to a unified form and colour tone; overhead lines (6 km) buried; 闵园 31 nunneries unified (wall colour, 马头墙 style, traditional wooden lattice doors/windows, stone-slab paths).",
+   "url": "https://m.cncn.com/news/157633"
+  },
+  {
+   "rule": "2024 管委会 key-work report: continue updating signage and 提升九华老街等区域风貌 (upgrade the look of the 九华 old street area).",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1630883.html"
+  },
+  {
+   "rule": "九华镇历史文化名镇保护规划 (公示 2026-01-21; horizon 2030/2035): protected area 98.8 ha in two parts - 九华街片区 87.5 ha (core 7.5 ha around 化城寺, 肉身殿, 祇园寺, 百岁宫; construction-control zone 80 ha) and 闵园片区 11.3 ha (core 3.6 ha around 慧居寺 and 观音峰下院; control zone 7.7 ha).",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html"
+  },
+  {
+   "rule": "名镇 plan, core zone: no new build/extension except necessary infrastructure and public services; repaired buildings keep their existing height; new infrastructure/public buildings ridge height <= 9 m; keep lane alignment, historic layout, traditional street-front house forms and the scale relation between lanes and buildings.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html"
+  },
+  {
+   "rule": "名镇 plan, construction-control zone: 'strict control, harmonious style'; no buildings harming traditional character; no repairs/decoration that change the original look; height, volume, appearance and colour strictly controlled; existing buildings keep their height when rebuilt; new buildings ridge height <= 12 m.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html"
+  },
+  {
+   "rule": "名镇 plan: buildings in 4 classes (22 protected monuments + 76 unlisted relics; 7 historical buildings incl. 太白书堂, 九华老街章辛联民宅, 九华老街章华民宅; traditional-style buildings to be repaired 'one house, one plan' without changing their exterior; other buildings to be improved). Protected setting includes 龙溪河, 366 old trees, the pilgrim path, bridges 芙蓉桥, 迎仙桥, 回龙桥 and wells 龙泉井, 太白井.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1710976.html"
+  },
+  {
+   "rule": "Master plan 2024-2035 说明书: Level-3 protection zone service facilities - scattered layout, height below 2 storeys.",
+   "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202609/20260923164548487fc0vsp.pdf"
+  },
+  {
+   "rule": "Analogue only (老田吴村 名村 plan, outside the model area, same authority): core zone 2 storeys, eave <= 6.5 m, ridge <= 9 m, pitched roofs; colours grey, white, 青 and natural wood; lanes in stone slab or pebbles; control zone 3 storeys. It shows the numbers this authority uses; it is not a rule for 九华街.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1656439.html"
+  },
+  {
+   "rule": "九华镇 2025 H1 report: 420 guesthouses operating in the town; a 居民个人住宅建设申报实施方案 is being prepared and a 居民房屋室内外装修管理办法（试行） is in force (40 renovation agreements Jan-May, 5 rebuilds supervised); 32 illegal structures (352 m2) demolished; 16 outdoor signs approved, 4 unapproved removed, 17 clean-ups of street-occupying sign boards; 九华老街 historic-building repair project in design; 白马新村 rockfall mitigation works.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1669392.html"
+  },
+  {
+   "rule": "管委会 2025 work progress: 九华街区 signage made and installed; paving and planting at 百岁山庄 and 东崖广场; 旃檀林 surroundings plan drafted; 灯塔-阳明 '和美村居' micro-renovation 80% done, 白云-凤形 node moved to the 2026 plan; 九华老街 historic street to be protected and reused; 54 anti-theft window grilles removed at 46 temples in a fire-safety campaign.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1713770.html"
+  },
+  {
+   "rule": "九华街区(太白书堂节点)综合环境整治工程: started Nov 2023, >26 million CNY, covering the 祇园寺 - 芙蓉桥 - 太白书堂 - 龙泉饭店 line (the 芙蓉路 axis) and surroundings: 芙蓉桥 and pond node, 太白书堂 node, 太白广场 (incl. 天池), 闵公殿 terrace landscape, signage, and widened pavements. Implies the 芙蓉路 streetscape was renovated after the 2010/2018 photos.",
+   "url": "http://travel.anhuinews.com/sxbb/chizhou/202408/t20240815_7768429.html"
+  },
+  {
+   "rule": "九华老街 is a pedestrian commercial street (商业步行街: trade, food, lodging, leisure) in the core scenic area; named an Anhui provincial 旅游休闲街区 in the 2023 list (published 2024-03).",
+   "url": "https://www.chizhou.gov.cn/News/show/693039.html"
+  },
+  {
+   "rule": "管委会 2025 H1 key-work progress: 'micro-renovation, fine upgrading' (微改造、精提升) of nodes 百岁山庄三角洲, 东崖广场, 旃檀林周边, 虎形山停车场, and of the hillside-village nodes 聚龙-灯塔 and 白云-凤形; full renewal of scenic signage; protection of the 九华老街 历史文化街区; 46 enclosed anti-theft window cages (封闭式防盗窗) removed from temples.",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1670465.html"
+  }
+ ],
+ "shopfrontDetails": [
+  {
+   "element": "open shop bay",
+   "description": "The whole ground-floor frontage opens to the lane (no glass) on the old street; closed at night with timber boards or shutters (how they close was not seen in the photos).",
+   "where": "九华街 老街",
+   "certainty": "observed (closing method inferred)",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%283%29.jpg"
+  },
+  {
+   "element": "incense/佛具 stall",
+   "description": "Incense bundles, candle boxes and Buddhist goods piled on tables covered with yellow cloth, pushed out 1-2 m into the lane in front of the shop.",
+   "where": "九华街 老街, near temple gates",
+   "certainty": "observed",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%286%29.jpg"
+  },
+  {
+   "element": "signboard",
+   "description": "Horizontal black-lacquer board with gold/yellow characters above the opening, one per bay; shop name boards were redesigned in a uniform antique (仿古) style during the 2006-2010 clean-up; some hotels paint the name in black calligraphy straight onto the white wall; small vertical black boards stand at doors.",
+   "where": "all commercial streets",
+   "certainty": "observed + documented (2011 news)",
+   "evidence": "https://m.cncn.com/news/157633"
+  },
+  {
+   "element": "fascia / apron band",
+   "description": "Red-brown painted timber band between ground and first floor, or a narrow grey-tile pent eave (披檐) over the shopfront.",
+   "where": "old street, plaza, main roads",
+   "certainty": "observed",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E8%A1%97%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio_%281%29.jpg"
+  },
+  {
+   "element": "arcade",
+   "description": "Continuous covered walkway formed by the roof eave on posts (white round columns or red square posts) along the shop rows around the 放生池.",
+   "where": "化城广场 / 放生池",
+   "certainty": "observed",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E6%94%BE%E7%94%9F%E6%B1%A0%E6%97%81%E8%BE%B9%E7%9A%84%E5%BA%97%E9%93%BA_-_panoramio.jpg"
+  },
+  {
+   "element": "umbrellas",
+   "description": "Red/blue/green patio umbrellas in front of plaza shops.",
+   "where": "放生池 plaza",
+   "certainty": "observed (2010, 2025 official photo)",
+   "evidence": "https://www.jiuhuashan.gov.cn/Content/show/773018.html"
+  },
+  {
+   "element": "lanterns",
+   "description": "Red paper lanterns hung in street trees, under eaves and strung along stone balustrades of hotel terraces.",
+   "where": "everywhere in town",
+   "certainty": "observed",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%AE%BE%E9%A6%86%E7%BE%A4_-_panoramio_%281%29.jpg"
+  },
+  {
+   "element": "banners and LED signs",
+   "description": "Long red banners/boards with yellow characters on retaining walls; red LED scrolling text bands on guesthouse facades.",
+   "where": "hillside hotels and 新村 guesthouses",
+   "certainty": "observed",
+   "evidence": "https://hotels.ctrip.com/hotels/831729.html"
+  },
+  {
+   "element": "A/C units",
+   "description": "Split A/C outdoor units on brackets under windows on most facades.",
+   "where": "everywhere",
+   "certainty": "observed",
+   "evidence": "https://commons.wikimedia.org/wiki/File:%E9%A3%8E%E5%8D%8E%E9%85%92%E6%A5%BC_-_panoramio.jpg"
+  },
+  {
+   "element": "regulation",
+   "description": "Outdoor signs need approval and street-occupying boards are cleared regularly; plaques, advertising and lighting around temples are to be unified in style, size and material; no loudspeaker hawking at service kiosks.",
+   "where": "whole town",
+   "certainty": "documented",
+   "evidence": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1669392.html"
+  }
+ ],
+ "notes": [
+  "Certainty labels: 'documented' = written in an official plan/report or a published description; 'observed' = seen by me in a public photo (page URL given); 'inferred' = my own reasoning. Each rule also has a fieldBasis map; heightLimit text is tagged [documented]/[observed].",
+  "Photo dates: most street-level photos are Panoramio uploads on Wikimedia Commons from 2010-10-16/17; overlooks are from 2018-07-09; Ctrip hotel photos are 2018 or later; the official 九华街 page photos are undated (page 2025-06-18). The 2025-26 old-street repair and '和美村居' micro-renovation may have changed details since.",
+  "Plans vs reality: the rules ask for 1-2 storeys (villages) and at most 3 residential storeys, but photos show the basin is mostly 3-4 storeys with some 5-storey hotel slabs; existing buildings are allowed to keep their height. Render what the photos show, not the rule minimum.",
+  "Roof colour: the two earlier photo passes disagreed. A re-check of the 2018 百岁宫 overlook shows roughly half red-brown/terracotta and half dark-grey roofs in the central and northern clusters, with large hotel slabs dark grey. Local descriptions use '白墙褐瓦' (white walls, brown tiles), not only '粉墙黛瓦'. Suggested mix: about 50% grey, 40% brown-red, 10% bright terracotta (inferred).",
+  "Walls: ordinary buildings are white; ochre-yellow walls mark temple-owned buildings. Beige/pink appears only on a few 1990s blocks. White ceramic tile cladding occurs on some village houses, although the master plan bans mosaic tiles.",
+  "马头墙: stepped horse-head gables are common on shop rows, the plaza bank, renovated guesthouses and all 闵园 nunneries; plainer or curved gable parapets appear on hotels. Suggested use (inferred): put 马头墙 on the gable ends of about 60% of 九华街 core buildings and about 40% of 新村 houses.",
+  "Dimensions (inferred, not documented for 九华街): the analogue rule of 2 storeys with eave <= 6.5 m implies about 3.0-3.3 m per storey. A 9 m ridge fits 2 storeys plus roof, and a 12 m ridge fits about 3 storeys plus roof. Shop ground floors look about 3.3-3.6 m. Roof pitch looks about 25-30 degrees.",
+  "OSM footprints (research/osm-current.json): 892 building ways in the model bounds with no building:levels/roof tags (only 1 way has building:levels=4). Footprint areas grouped by nearest landmark within 700 m (grouping is my inference): 化城寺 n=336 median 140 m2 (IQR 86-234); 肉身宝殿 n=152 median 126 (86-214); 祇园寺 n=115 median 159 (107-241); 凤凰松 n=53 median 148 (102-218); 闵园 n=39 median 111 (78-171); 百岁宫 n=17 median 233; 天台 n=10 median 222; other n=156 median 127.",
+  "Street widths (observed): old-street lanes 4-6 m in granite flags with steps; the main road near 祇园寺 is about 7 m of asphalt with a centre line (2010).",
+  "Unverified search snippet: a 九华山 gov news page (News/show/300534) said houses in the core scenic area outside the relocation zone are capped at 140 m2 floor area (120 m2 in 九华乡). That page now returns 404, so the claim is not included in planningRules.",
+  "Not covered: per-building storey counts; separate style rules for 芙蓉路 vs 化城路 (the evidence cannot separate them); 凤凰松 street-level photos (none found); whether roller shutters are used (not seen); night lighting. Building-level current photos from 2023-2026 were not available from sources I could use without logging in.",
+  "Photos viewed: 42 Wikimedia Commons images (c00-c35 and n0-n5), 11 Ctrip hotel album images, and 2 official jiuhuashan.gov.cn images. All were deleted after the observations were recorded (observations log: tmp-architecture-town/obs.jsonl).",
+  "Housekeeping: another process was writing into tmp-architecture-town/p/ during this run (files dated 06:13-06:32, about 8 MB of images/HTML), probably the earlier attempt that was thought to be interrupted. I left p/ in place to avoid breaking it and deleted every other bulky image, HTML and PDF file.",
+  "Where guesthouse-type buildings concentrate (count of the 364 Ctrip lodging entries in research/r3/lodging-ctrip.json whose address contains the locality; addresses only, no geometry): 灯塔新村 74, 白马新村 66, 凤形新村 61, 芙蓉路 31, 化城路 23, 白云新村 19, 中闵园 14, 龙池路 14, 九华街 12, 上闵园 11, 下闵园 5, 凤行新村 2, 神光岭 1. 灯塔/白马/凤形 新村 hold the bulk of family guesthouses, so the hillside-新村 rule should cover most small buildings. [added by resumed run 2]",
+  "Seasonal decoration evidence (outside the model area): a 2021-12 tender by the scenic area's 市政园林管理所 bought and hung about 8818 sets of lanterns, Chinese knots and strings for the 2022 Spring Festival, at 柯村 (foot of the mountain), https://jcgcgl.com/notice/902.html. Red lanterns in the core town are photo-observed only. [added by resumed run 2]",
+  "2024-03 renovated guesthouse on 芙蓉路 (依闵居, https://www.iwz168.com/anh/jhsjq/3269.html): only interior photos public; they show large windows with dark-grey aluminium frames, the same as the Ctrip exterior photos of renovated guesthouses. [added by resumed run 2]"
+ ],
+ "sourcesTried": [
+  {
+   "name": "jiuhuashan.gov.cn (plans, reports, notices)",
+   "url": "https://www.jiuhuashan.gov.cn/",
+   "result": "ok; master plan 2024-2035 text+说明书, 名镇 protection plan notice 2026-01, 老田吴村 plan, 2024/2025 work reports, 九华镇 2025 H1 report, regulation 775915; News/show/300534 now 404"
+  },
+  {
+   "name": "Wikimedia Commons API (category/search/imageinfo)",
+   "url": "https://commons.wikimedia.org/wiki/Category:Jiuhuashan",
+   "result": "ok; 42 relevant town photos (2010 Panoramio, 2018 overlook); no 2019+ street photos found"
+  },
+  {
+   "name": "Ctrip hotel detail pages",
+   "url": "https://hotels.ctrip.com/hotels/436601.html",
+   "result": "ok for 11 pages (plain GET); exterior album photos used; no storey counts published"
+  },
+  {
+   "name": "cncn news 157633",
+   "url": "https://m.cncn.com/news/157633",
+   "result": "ok (2011 retrospective on demolitions, signage, 闵园 nunnery renovation)"
+  },
+  {
+   "name": "Zhihu article p/92587282 (九华街规划历史研究)",
+   "url": "https://zhuanlan.zhihu.com/p/92587282",
+   "result": "HTTP 403 - not used"
+  },
+  {
+   "name": "bytravel 闵园尼庵群",
+   "url": "http://www.bytravel.cn/landscape/57/yuanniqun.html",
+   "result": "empty reply - not used"
+  },
+  {
+   "name": "OSM Overpass dump (project file)",
+   "url": "research/osm-current.json",
+   "result": "892 footprints, no height/roof tags"
+  },
+  {
+   "name": "anhuinews travel (中安旅游网) 2024 articles",
+   "url": "http://travel.anhuinews.com/sxbb/chizhou/202408/t20240815_7768429.html",
+   "result": "ok; 2023-11 太白书堂节点 renovation along 芙蓉路 axis"
+  },
+  {
+   "name": "chizhou.gov.cn news 693039",
+   "url": "https://www.chizhou.gov.cn/News/show/693039.html",
+   "result": "ok; 九华老街 provincial leisure street"
+  },
+  {
+   "name": "jiuhuashan.gov.cn 2025 H1 key-work progress",
+   "url": "https://www.jiuhuashan.gov.cn/OpennessContent/show/1670465.html",
+   "result": "ok; node micro-renovations, temple anti-theft window removal"
+  },
+  {
+   "name": "iwz168.com guesthouse pages",
+   "url": "https://www.iwz168.com/anh/jhsjq/3269.html",
+   "result": "ok; interior photos only"
+  },
+  {
+   "name": "jcgcgl.com tender notice 902",
+   "url": "https://jcgcgl.com/notice/902.html",
+   "result": "ok; lantern tender at 柯村 (outside bbox)"
+  },
+  {
+   "name": "chiculture.org.hk 九华山佛教建筑布局",
+   "url": "https://chiculture.org.hk/sc/china-five-thousand-years/3657",
+   "result": "HTTP 403 via WebFetch - not used"
+  }
+ ],
+ "blockedSources": [
+  "zhuanlan.zhihu.com (HTTP 403)",
+  "bytravel.cn (empty reply)",
+  "chiculture.org.hk (HTTP 403)"
+ ]
+}
