@@ -1,5 +1,6 @@
 """Package the verified static app as one portable, offline HTML file."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,8 @@ media = {str(f.relative_to(SITE)): 'data:image/jpeg;base64,' + base64.b64encode(
          for f in sorted((SITE / 'media').rglob('*.jpg'))}  # owner photos shown in the 居之林 card
 payload = '<script>window.__JIUHUA_DATA__=' + safe(data) + ';window.__JIUHUA_EXPORTS__=' + safe(exports) + ';window.__JIUHUA_MEDIA__=' + safe(media) + ';</script>'
 payload += '<script type="module">' + bundle.replace('</script', '<\\/script') + '</script>'
-html = html.replace('<script type="module" src="app.js"></script>', payload)
+html, script_count = re.subn(r'<script type="module" src="app\.js(?:\?[^\"]*)?"></script>', lambda _: payload, html)
+assert script_count == 1, 'Expected one app entry script to embed'
 html = html.replace('<title>九华山 · 三维实地导览</title>', '<title>九华山 · 三维实地导览 · 离线版</title>')
 notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'scripts/lib/package/LICENSE').read_text()
 html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')

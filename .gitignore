@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 
 # Build outputs (regenerate with `sh scripts/build_offline.sh`)
-build/
+/build/
 九华山三维地图-双击打开.html
 九华山三维地图-本地交付包.zip
 

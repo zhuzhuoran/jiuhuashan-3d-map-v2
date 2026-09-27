@@ -26,6 +26,22 @@ sh scripts/build_offline.sh
 
 这条命令用 esbuild 打包 `site/app.js`，生成 `九华山三维地图-双击打开.html`。这个文件内嵌了全部程序、数据和照片，双击就能打开。生成的文件不放进仓库。
 
+## 微信扫码测试
+
+当前网页已发布到免费的 GitHub Pages：
+
+https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
+
+二维码、访问地址和发布回执位于 [发布结果](发布结果/上线说明.md)。这是可在微信内置浏览器打开的网页，供小范围扫码测试。页面已设置不建议搜索引擎收录；网址仍是公开可访问的。
+
+地图加载完成后会自动播放约 10 秒的半透明手机手势动画：双指同向滑动平移、单指拖动旋转、双指开合缩放。动画播放后自动淡出；触碰地图即可提前结束，左上方“操作指南”可以重播。
+
+手势可以从名称标签或地图背景上开始；轻点标签查看详情，拖动或双指操作不会误打开详情。运行 `sh scripts/test_map_input.sh` 可执行手势回归测试（使用 jsdom 和项目内的 OrbitControls；不替代手机微信实测）。
+
+## 微信云托管（备用部署方式）
+
+运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
+
 ## 目录
 
 | 路径 | 内容 |
