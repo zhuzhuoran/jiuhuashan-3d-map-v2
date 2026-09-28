@@ -39,6 +39,14 @@ SOHU = {'name': '搜狐 · 九华山一日游攻略', 'url': 'https://www.sohu.c
 
 # Stops are (label, place name in the data, note). A leg between two stops is a list of parts:
 # ('walk', via-points), ('funicular'|'cable', line name, forward?), ('bus', service name). `minutes` overrides the estimate.
+# A walk takes the quickest way over the mapped network through its via points, except that a via point given as S(x, z),
+# and the stop itself with ('walk', via-points, 'direct'), is walked to in a straight line: steps, open squares and
+# gateways the mapped footways miss.
+class S(tuple):
+    def __new__(cls, x, z):
+        return super().__new__(cls, (x, z))
+
+
 ROUTES = [
     {
         'id': 'juzhilin-halfday',
@@ -61,9 +69,15 @@ ROUTES = [
             ('迎仙桥游客服务分中心', '迎仙桥游客服务分中心', '在这里坐下山大巴出景区：6:30–17:30，节假日延至 22:00。'),
         ],
         'legs': [
-            {'parts': [('walk', [])], 'minutes': 9, 'minutesBy': '居之林业主'},
-            # the footway south from the gate stops 58 m short of the hall: the last stretch is the stair climb, drawn straight
-            {'parts': [('walk', [(-1795, 331)], 'direct')], 'note': '北门进，上台阶'},
+            # owner's way (2026-09-28): the steps beside 三角洲车站 down to 神光岭广场 (modelled by corrections.py, not on the
+            # mapped network) and the walk across the square go straight from the stop: down to the square's north tip,
+            # across it to the middle one of the three bridges in front of the gate, over the bridge to 北门
+            {'parts': [('walk', [(-1962, -148), S(-1934, -106), S(-1779, 48), S(-1786, 61)], 'direct')], 'minutes': 9, 'minutesBy': '居之林业主',
+             'note': '三角洲车站旁台阶下到神光岭广场，穿过广场到北门'},
+            # straight through the gate's central arch to the footway behind it, passing west of the house at the gate's
+            # east end (the mapped footways only reach it round by the stream; user 2026-09-28), then south along it. It
+            # stops 58 m short of the hall: the last stretch is the stair climb, drawn straight
+            {'parts': [('walk', [S(-1799.27, 96.71), (-1795, 331)], 'direct')], 'note': '北门进，上台阶'},
             {'parts': [('walk', [])], 'note': '南门下台阶'},
             {'parts': [('walk', [])]},
             {'parts': [('walk', [])]},
@@ -207,19 +221,22 @@ def measure(pts, walking=True, steps_nodes=None):
 
 
 def walk_part(a, b, via, direct=False):
-    """Quickest walk from a to b through the via points (with `direct`, straight from the last via to b)."""
-    pts, joins = [], []
-    anchors = [a] + list(via) + ([] if direct else [b])
-    for i, (p, q) in enumerate(zip(anchors, anchors[1:])):
+    """Quickest walk from a to b through the via points; S(x, z) via points, and b with `direct`, are reached straight."""
+    pts, joins = [tuple(a)], [None]
+    hops = list(via) + [S(*b) if direct else tuple(b)]
+    for k, q in enumerate(hops):
+        p = pts[-1]
+        if isinstance(q, S):  # sampled every ~8 m like the network, so climb and descent are measured along the ground
+            n = max(1, int(math.dist(p, q) // 8))
+            pts += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(1, n + 1)]; joins += [True] * n
+            joins[0] = True if joins[0] is None else joins[0]
+            continue
         (s, ds), (t, dt) = snap(WALK, *p), snap(WALK, *q)
+        joins[0] = ds > 2 if joins[0] is None else joins[0]
         seg = shortest(WALK, s, t, True)
-        if i == 0:
-            pts.append(tuple(p)); joins.append(ds > 2)
         pts += seg; joins += [False] * len(seg)
-        if i == len(anchors) - 2:
+        if k == len(hops) - 1 or isinstance(hops[k + 1], S):  # the stop, or where the next straight run starts
             pts.append(tuple(q)); joins.append(dt > 2)
-    if direct:
-        pts.append(tuple(b)); joins[-1] = True; joins.append(True)
     return pts, joins
 
 
