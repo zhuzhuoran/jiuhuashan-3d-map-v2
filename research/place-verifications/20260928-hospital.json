@@ -110,5 +110,13 @@
     "horizontal_overflow": false,
     "screenshot": "九华山医院合并-本地.png",
     "actual_phone_tested": false
+  },
+  "publication": {
+    "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+    "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "published_at": "2026-09-28T18:05:37Z",
+    "verified_at": "2026-09-28T18:13:50.920664+00:00",
+    "release_record": "发布结果/地点核验汇总-发布验证.json"
   }
 }

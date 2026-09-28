@@ -537,8 +537,8 @@
     "original_terrain_and_baisui_camera_restored": true,
     "gallery_and_place_verifications_retained": true
   },
-  "committed": false,
-  "published": false,
+  "committed": true,
+  "published": true,
   "rollback_checks": {
     "only_model_notes_removed_from_places": [
       "百岁宫",
@@ -567,5 +567,13 @@
       "console_warnings_and_errors": [],
       "screenshot": "research/sleeping-buddha/回退后-百岁宫与照片卡.png"
     }
+  },
+  "publication": {
+    "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+    "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "published_at": "2026-09-28T18:05:37Z",
+    "verified_at": "2026-09-28T18:13:50.920664+00:00",
+    "release_record": "发布结果/地点核验汇总-发布验证.json"
   }
 }

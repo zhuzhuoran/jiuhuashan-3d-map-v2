@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "9e4c6a962410d1b52672980343d089952b2c9be0",
+  "commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T14:38:44Z",
-  "verified_at": "2026-09-28T14:41:13.104394+00:00",
-  "public_assets_sha256_match_count": 2,
+  "published_at": "2026-09-28T18:05:37Z",
+  "verified_at": "2026-09-28T18:13:50.920664+00:00",
+  "public_assets_sha256_match_count": 35,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -66,7 +66,7 @@
     "actual_phone_gestures": "not_device_tested",
     "screenshot": "手势动画-手机.png"
   },
-  "local_backup": "backup/header-width-fix-20260928-223357",
+  "local_backup": "backup/place-review-release-20260929-020142",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "label_gesture_fix": {
@@ -309,7 +309,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "7 changed assets in the entrance release; unchanged resources were not re-fetched",
+  "public_assets_sha256_scope": "All 35 files in the current public repository; SHA-256 matches local site resources.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -396,7 +396,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
   },
-  "public_assets_verification_scope": "2 changed runtime files in the header-width fix; earlier asset checks retained below",
+  "public_assets_verification_scope": "All published files plus canonical homepage and the versioned app/data URLs.",
   "search_label_fix": {
     "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
     "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -544,5 +544,61 @@
     "offline_html_rebuilt": true,
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
+  },
+  "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+  "place_review_batch": {
+    "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+    "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "entry_version": "20260929-place-review",
+    "backup": "backup/place-review-release-20260929-020142",
+    "preflight": {
+      "map_input_tests": {
+        "passed": 15,
+        "failed": 0
+      },
+      "geometry_validation": "passed",
+      "offline_data_and_photos": "verified",
+      "sculpted_sleeping_buddha_model": "absent",
+      "visible_pending_places": 0
+    },
+    "status": "published_and_verified",
+    "published_at": "2026-09-28T18:05:37Z",
+    "verified_at": "2026-09-28T18:13:50.920664+00:00",
+    "pages_build": {
+      "status": "built",
+      "commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+      "created_at": "2026-09-28T18:05:10Z",
+      "updated_at": "2026-09-28T18:05:37Z",
+      "error": {
+        "message": null
+      }
+    },
+    "public_assets_sha256_match_count": 35,
+    "browser": {
+      "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "horizontal_overflow": false,
+      "hospital_alias_result": "九华镇卫生院",
+      "academy_alias_result": "甘露寺（九华山佛学院）",
+      "sleeping_buddha_search_includes": "百岁宫",
+      "photo_viewer": {
+        "count": 4,
+        "all_images_loaded": true,
+        "title": "天然睡佛照片"
+      },
+      "layer_options": [
+        "建筑细节",
+        "山林植被",
+        "地点标注",
+        "步道与台阶"
+      ],
+      "console_warnings_and_errors": [],
+      "screenshot": "发布结果/地点核验汇总-线上验证.png",
+      "actual_phone_wechat_test": "not performed in this release"
+    }
   }
 }
