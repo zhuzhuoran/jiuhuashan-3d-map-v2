@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "7dfdd5e1c60ae3668c6090bd4cd905d9eedf5c2c",
+  "commit": "3672858a6f9d634fac3c1d923b501c29a39298a1",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-27T19:43:57Z",
-  "verified_at": "2026-09-27T19:44:27.530168+00:00",
-  "public_assets_sha256_match_count": 22,
+  "published_at": "2026-09-28T01:43:38Z",
+  "verified_at": "2026-09-28T01:46:00.099517+00:00",
+  "public_assets_sha256_match_count": 29,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -19,7 +19,9 @@
     "search",
     "place_details",
     "featured_accommodation",
-    "all_six_photos_loaded"
+    "recommended_routes",
+    "route_map_stops_merged",
+    "delta_stop_search"
   ],
   "qr_roundtrip_verified": true,
   "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
@@ -89,5 +91,31 @@
     ],
     "actual_wechat_phone_validation": "awaiting_user_retest",
     "screenshot": "标签手势修复-线上验证.png"
+  },
+  "routes_and_performance": {
+    "source_commit": "564e892",
+    "routes": [
+      "juzhilin-halfday",
+      "tiantai-classic"
+    ],
+    "new_stop": "三角洲车站",
+    "phone_390x844": {
+      "triangles": 1044745,
+      "draw_calls": 82,
+      "lite_mode": true,
+      "msaa": false,
+      "quality_step": 0
+    },
+    "desktop_1440x900": {
+      "triangles": 8954967,
+      "draw_calls": 212,
+      "lite_mode": false,
+      "msaa": true
+    },
+    "before_optimisation_phone": {
+      "triangles": 2401691,
+      "draw_calls": 162
+    },
+    "verified_on": "headless Chrome emulation; real old phones not yet measured"
   }
 }
