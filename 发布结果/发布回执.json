@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
+  "commit": "9e4c6a962410d1b52672980343d089952b2c9be0",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T14:08:41Z",
-  "verified_at": "2026-09-28T14:09:22.331347+00:00",
+  "published_at": "2026-09-28T14:38:44Z",
+  "verified_at": "2026-09-28T14:41:13.104394+00:00",
   "public_assets_sha256_match_count": 2,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
@@ -66,7 +66,7 @@
     "actual_phone_gestures": "not_device_tested",
     "screenshot": "手势动画-手机.png"
   },
-  "local_backup": "backup/search-labels-fix-20260928-220536",
+  "local_backup": "backup/header-width-fix-20260928-223357",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "label_gesture_fix": {
@@ -396,7 +396,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
   },
-  "public_assets_verification_scope": "2 changed runtime files in the search-label fix; earlier asset checks retained below",
+  "public_assets_verification_scope": "2 changed runtime files in the header-width fix; earlier asset checks retained below",
   "search_label_fix": {
     "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
     "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -454,5 +454,95 @@
     "offline_html_rebuilt": true,
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/search-labels-fix-20260928-220536"
+  },
+  "header_width_fix": {
+    "source_commit": "b4ebee0f7073429899c9f2c4913607f2360af379",
+    "public_commit": "9e4c6a962410d1b52672980343d089952b2c9be0",
+    "stylesheet_version": "20260928-header-width",
+    "root_cause": "Below 820 CSS px the compact header filled the viewport with no maximum width, stretching the featured button until desktop layout took over",
+    "max_compact_header_width_css_px": 420,
+    "local_viewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        440,
+        900
+      ],
+      [
+        600,
+        900
+      ],
+      [
+        820,
+        1000
+      ],
+      [
+        821,
+        1000
+      ],
+      [
+        667,
+        375
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        960,
+        520
+      ],
+      [
+        725,
+        900
+      ]
+    ],
+    "online_viewports": [
+      [
+        725,
+        900
+      ],
+      [
+        821,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "comparison_725px": {
+      "before_header_width": 705,
+      "after_header_width": 420,
+      "before_button_width": 576.296875,
+      "after_button_width": 291.296875
+    },
+    "featured_button_opens_details": true,
+    "title_clipping": false,
+    "horizontal_overflow": false,
+    "online_files": {
+      "index.html": {
+        "status": 200,
+        "sha256": "935551338851260fd19a3d9571421d948d79a4a2dec9ef8e45c18c4674a508ac",
+        "matches_local": true
+      },
+      "mobile.css": {
+        "status": 200,
+        "sha256": "5280c91b7f3eaf815870ef538c11b5b8747138226d0ab3b23d35e3d52e3a2494",
+        "matches_local": true
+      }
+    },
+    "browser_console_errors": [],
+    "actual_phone_tested": false,
+    "screenshot": "顶部卡片宽度修复-线上.png",
+    "offline_html_rebuilt": true,
+    "local_zip_updated_and_readback_verified": true,
+    "backup": "backup/header-width-fix-20260928-223357"
   }
 }
