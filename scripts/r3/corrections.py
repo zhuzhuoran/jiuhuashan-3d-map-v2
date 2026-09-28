@@ -130,6 +130,24 @@ next(q for q in places if q['n'] == '虎形山车站')['note'] = '景区景交�
 next(q for q in places if q['n'] == '神光岭广场')['note'] = PLAZA_NOTE
 delta = next(q for q in places if q['n'] == '三角洲车站')
 delta['note'] = DELTA_NOTE
+# 2026-09-28: the owner circled the walking approach beside the narrow bus-stop loop,
+# north of the existing entrance buildings, and supplied a frontal photo. This locates
+# the entrance approximately, not to survey precision. Keep its model separate from OSM footprints.
+checkpoint = next(q for q in places if q['n'] == '景区检票口')
+CHECKPOINT_SOURCE = '用户 2026-09-28 在三维地图截图上圈出位置，并提供检票门廊实拍；按圈图与步行通道对应，位置和尺寸为近似'
+checkpoint.setdefault('previousPosition', {k: checkpoint[k] for k in ('x', 'z', 'lon', 'lat')})
+place_xz(checkpoint, -1160.0, -322.0)
+checkpoint.update(quality='user_confirmed', qualityLabel='用户圈图定位 · 位置近似', src=CHECKPOINT_SOURCE,
+                  note='景区步行检票入口，深色门廊上方有“九華山”字样，门下为验票通道。',
+                  positionNote='用户圈图确认的大致位置：原标注旁的步行通道上，已移到圈示路段；坐标由截图与现有道路对应，为近似位置，未经测量。',
+                  modelNote='按用户实拍制作简易模型，保留平顶门廊、金色字样、红色招牌、闸机、右侧值班亭和台阶；宽度、纵深与地面整平为示意。',
+                  modelQuality='user_photo_simplified', model={'kind': 'entrance-checkpoint', 'front': [-.5025, -.8646], 'dimensionsApproximate': True})
+fx, fz = checkpoint['model']['front']; norm = math.hypot(fx, fz); fx /= norm; fz /= norm
+entrance_corner = lambda u, v: [round(checkpoint['x'] + u * fz + v * fx, 2), round(checkpoint['z'] - u * fx + v * fz, 2)]
+entrance_area = {'id': 'r6-entrance-checkpoint-site', 'name': '景区检票口', 'kind': 'site', 'triangles': [],
+                 'source': CHECKPOINT_SOURCE,
+                 'ring': [entrance_corner(-10.3, -5), entrance_corner(10.3, -5), entrance_corner(10.3, 6.2), entrance_corner(-10.3, 6.2)]}
+G['areas'] = [a for a in G['areas'] if a.get('id') != entrance_area['id']] + [entrance_area]
 # 2026-09-28 (user): steps beside 三角洲车站 lead down from 莲花大道 to 神光岭广场, about 12 m lower, and the way to
 # 肉身宝殿北门 crosses the square. The DEM (30 m cells) smears that drop over the square's north-west half (625 m at the
 # tip, 614 m by the bridges), so grid points on or within 12 m of the square are lowered to 12 m below the road at the
@@ -213,6 +231,7 @@ jzl.update(featured=True, shortName='居之林民宿', p=1,
            positionNote='三维模型按业主提供的实拍照片建造；位置按门牌顺序（檀香缘 22 号与乡遇 18 号之间）和携程点位估计，现有卫星影像早于新建，轮廓待业主确认。')
 place_xz(jzl, *corner(25, 9))
 S['userConfirmed'] = sum(1 for q in places if q['quality'] == 'user_confirmed')
+S['legacyPlaces'] = sum(1 for q in places if q['quality'].startswith('legacy'))
 # Search scope (user, 2026-09-27): only temples, sights/nature/place names and public facilities are searchable; other
 # businesses stay on the map but out of search. Service/transport records are public only if they name a public
 # facility and are not a company, shop, bank or a hotel's own gate or car park.
@@ -228,12 +247,14 @@ for q in places:
 S['searchablePlaces'] = sum(1 for q in places if q['searchable'])
 G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
                     'places': {'神光岭广场': '用户确认名称，新增', '肉身宝殿北门': '原去哪儿“行愿无尽”点位，按用户确认移到门楼并改名',
+                               '景区检票口': CHECKPOINT_SOURCE,
                                '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
                                '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
                                '虎形山车站': '用户确认为景交车始发站、天台返程终点站'},
                     'movedBuildings': {k: v['note'] for k, v in MOVED.items()},
                     'addedRoads': {STEPS_ID: steps_way['source']},
                     'terrain': TERRAIN['corrections']}
+G['corrections']['addedAreas'][entrance_area['id']] = CHECKPOINT_SOURCE
 (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 
 gj = json.loads((DATA / 'buildings.geojson').read_text())
@@ -257,7 +278,7 @@ with (DATA / 'places.csv').open('w', encoding='utf-8-sig', newline='') as f:  # 
         w.writerow([q['n'], q['category'], q.get('address', ''), q['lon'], q['lat'], q['quality'], '、'.join(q.get('sourceFamilies', [])) or q.get('src', ''),
                     c.get('crs', 'WGS84'), c.get('longitude', ''), c.get('latitude', ''), ' | '.join(s['url'] for s in q.get('sources', [])), q.get('businessStatus', '')])
 prov = json.loads((DATA / 'provenance.json').read_text())
-for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'sights', 'platformListings', 'userConfirmed'):
+for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'sights', 'platformListings', 'userConfirmed', 'legacyPlaces'):
     prov['stats'][k] = S[k]
 prov['corrections'] = G['corrections']
 (DATA / 'provenance.json').write_text(json.dumps(prov, ensure_ascii=False, indent=1))

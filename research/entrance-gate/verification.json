@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "modelTrianglesWithoutSigns": 672,
+  "modelMaterialBatchesWithoutSigns": 8,
+  "terrainPatchTriangles": 2016,
+  "unchangedMainRoadSamples": 14616,
+  "checks": [
+    "coordinate frame roundtrip",
+    "terrain patch edge continuity",
+    "main road unchanged",
+    "five steps above ground",
+    "finite geometry",
+    "small model budget"
+  ],
+  "reference": "user-location.png and user-reference.png supplied by user on 2026-09-28",
+  "model_style": "simplified silhouette, as requested",
+  "location": {
+    "x": -1160.0,
+    "z": -322.0,
+    "approximate": true
+  },
+  "ui": {
+    "viewport": [
+      390,
+      844
+    ],
+    "search": "passed",
+    "near_view": "model visible above card",
+    "fixed_shell_scroll_top": 0,
+    "horizontal_overflow": false,
+    "console_errors": []
+  },
+  "map_input_regressions": {
+    "passed": 15,
+    "failed": 0
+  },
+  "stored_terrain_changed": false,
+  "other_places_changed": false,
+  "corrections_idempotent": true,
+  "actual_phone_tested": false
+}
