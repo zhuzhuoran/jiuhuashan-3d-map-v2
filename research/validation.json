@@ -17,7 +17,7 @@
     "buildings": 1424,
     "roads": 147,
     "water": 18,
-    "places": 1187,
+    "places": 1188,
     "businesses": 815,
     "osmBuildings": 892,
     "supplementaryBuildings": 532,
@@ -31,7 +31,7 @@
     "sights": 146,
     "villages": 37,
     "services": 62,
-    "transport": 16,
+    "transport": 17,
     "halls": 85,
     "multiSource": 49,
     "platformListings": 302,
@@ -63,8 +63,9 @@
     "levelsRankedByGlobfp": 717,
     "basesRaisedOnSlopes": 13,
     "partyWallEdges": 369,
-    "userConfirmed": 2,
-    "searchablePlaces": 338
+    "userConfirmed": 3,
+    "searchablePlaces": 339,
+    "routes": 2
   },
   "julong_anchor_difference_m": 26.96,
   "legacy_unverified_places": [

@@ -113,3 +113,24 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  .panel-open{right:calc(10px + var(--sr));bottom:calc(10px + var(--sb))}
  .btn .full{display:none}.btn .short{display:inline}
 }
+/* phones: 推荐路线 takes the bottom-left slot (the scene status is left to desktop); while a route is on the map the
+   bottom row becomes the route bar (preview, itinerary, close), and the sheet or a place card covers it when open */
+@media(max-width:820px){
+ .status{display:none}
+ .routes-open,.directory.closed~.routes-open{top:auto;right:auto;left:10px;bottom:calc(10px + var(--safe-bottom));min-height:44px;padding:10px 16px;z-index:5;opacity:1;transform:none;pointer-events:auto;transition:none}
+ .route-hud,body.with-panel .route-hud{top:auto;left:10px;right:10px;bottom:calc(10px + var(--safe-bottom));transform:none;max-width:none;z-index:5}
+ .route-hud .rh-text{flex:1}
+ body.route-on .routes-open,body.route-on .panel-open{visibility:hidden}
+ /* with the itinerary sheet up, the map strip above it is short: the gesture-guide button steps aside until it closes */
+ body.route-on:has(.directory:not(.closed)) .help-open{opacity:0;pointer-events:none}
+ .directory:not(.closed)~.route-hud,#app:has(.info-card.show) .route-hud{display:none}
+ .panel-tabs{margin:0 12px 8px}.panel-tabs button{padding:8px 0;font-size:13px}
+ .route-list{padding:2px 10px 10px}.route-detail{padding:0 14px 14px}
+ .route-stats b{font-size:12px}
+}
+@media(max-width:960px) and (orientation:landscape) and (max-height:520px){
+ .status{display:none}
+ .routes-open,.directory.closed~.routes-open{top:auto;right:auto;left:calc(9px + var(--sl));bottom:calc(10px + var(--sb));min-height:36px;padding:7px 14px;opacity:1;transform:none;pointer-events:auto;transition:none}
+ .route-hud,body.with-panel .route-hud{top:8px;bottom:auto;left:auto;right:calc(10px + var(--sr));transform:none;max-width:min(360px,48vw)}
+ .directory:not(.closed)~.route-hud,#app:has(.info-card.show) .route-hud{display:none}
+}
