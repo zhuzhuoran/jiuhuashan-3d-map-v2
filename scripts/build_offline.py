@@ -17,7 +17,7 @@ start = html.index('<script type="importmap">')
 end = html.index('</script>', start) + len('</script>')
 html = html[:start] + html[end:]
 html = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'style.css').read_text() + '</style>', html)
-html = html.replace('<link rel="stylesheet" href="mobile.css">', '<style>' + (SITE / 'mobile.css').read_text() + '</style>')
+html = re.sub(r'<link rel="stylesheet" href="mobile\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'mobile.css').read_text() + '</style>', html)
 import base64
 media = {str(f.relative_to(SITE)): 'data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode()
          for f in sorted((SITE / 'media').rglob('*.jpg'))}  # owner photos shown in the 居之林 card
@@ -30,5 +30,5 @@ notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'sc
 html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')
 destination = ROOT / '九华山三维地图-双击打开.html'
 destination.write_text(html)
-assert 'src="app.js"' not in html and 'href="style.css' not in html
+assert 'src="app.js"' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html
 print(f'{destination}\n{destination.stat().st_size:,} bytes; all rendering assets embedded')
