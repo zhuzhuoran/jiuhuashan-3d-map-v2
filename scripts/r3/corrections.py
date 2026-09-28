@@ -1,13 +1,19 @@
 """Imagery-checked corrections to the merged data (run after buildings.py, before fit_buildings.py). Idempotent.
 
+It also lowers the ground under 神光岭广场 in site/data/terrain.json (the user's 12 m drop from 莲花大道), so
+fit_buildings.py and routes.py, which run after it, see the corrected ground.
+
 Each entry says what was wrong and how it was checked. Overture machine-learned roofprints can pick up buildings that
 have since been demolished, or none at all; the ones below sit on open paved ground in current Esri World Imagery
 (z18, which lines up with the OSM footprints here) and in the user's own satellite view.
 """
+import base64
 import csv
 import json
+import math
+import struct
 from pathlib import Path
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +83,9 @@ def place_xz(p, x, z):
 
 
 places = G['places']
+PLAZA_NOTE = '香炉石东侧的铺装大广场，比西侧三角洲车站所在的莲花大道低约 12 米，从车站旁的台阶下来；南端过溪上三座石桥即肉身宝殿北门。'
+DELTA_NOTE = ('景区景交车站。从居之林民宿去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。'
+              '从天台回来的车开往虎形山车站，途经这里，可以在这里下车。车站旁有台阶下到神光岭广场（低约 12 米），穿过广场就到肉身宝殿北门。')
 gate = next((q for q in places if q['n'] in ('行愿无尽', '肉身宝殿北门')), None)
 if gate and gate['n'] == '行愿无尽':
     if gate['quality'] == 'platform_listing':
@@ -90,7 +99,7 @@ if not any(q['n'] == '神光岭广场' for q in places):
     plaza_place = {'n': '神光岭广场', 'shortName': '神光岭广场', 'category': 'sight', 'k': 'plaza', 'p': 2, 'zone': '九华街（镇区）',
                    'quality': 'user_confirmed', 'src': '用户确认名称；范围按 Esri 卫星影像描绘',
                    'sources': [{'name': 'Esri World Imagery（描绘范围所用影像）', 'url': 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9'}],
-                   'sourceFamilies': [], 'note': '香炉石东侧的铺装大广场，南端过溪上三座石桥即肉身宝殿北门。',
+                   'sourceFamilies': [], 'note': PLAZA_NOTE,
                    'positionNote': '名称由用户 2026-09-27 确认；广场范围按卫星影像描绘，为近似边界。', 'address': ''}
     place_xz(plaza_place, -1812, -8)
     places.append(plaza_place)
@@ -106,7 +115,7 @@ if not any(q['n'] == '三角洲车站' for q in places):
     tiantai_bus, loop_bus = lines['天台景区专线'], lines['九华街区环线公交']
     delta_stop = {'n': '三角洲车站', 'shortName': '三角洲车站', 'category': 'transport', 'k': 'bus', 'p': 2, 'zone': '九华街（镇区）',
                   'quality': 'user_confirmed', 'src': '用户在截图上标出位置并说明线路', 'sourceFamilies': [], 'aliases': ['三角洲站', '三角洲'],
-                  'note': '景区景交车站。从居之林民宿去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。从天台回来的车开往虎形山车站，途经这里，可以在这里下车。',
+                  'note': DELTA_NOTE,
                   'positionNote': '用户 2026-09-28 在截图上标出：神光岭广场西侧停车场旁的莲花大道路边。按截图与停车场、道路的位置换算，误差约 10–20 米。',
                   'address': '',
                   'transit': [{'route': '天台景区专线', 'stop': '三角洲', 'hours': tiantai_bus['hours'],
@@ -118,6 +127,48 @@ if not any(q['n'] == '三角洲车站' for q in places):
     S['transport'] += 1
 G['transit']['unlocatedStops'] = [s for s in G['transit']['unlocatedStops'] if s != '三角洲']
 next(q for q in places if q['n'] == '虎形山车站')['note'] = '景区景交车始发站，也是天台返程车的终点站；有大巴，6 公里盘山公路起点。'
+next(q for q in places if q['n'] == '神光岭广场')['note'] = PLAZA_NOTE
+delta = next(q for q in places if q['n'] == '三角洲车站')
+delta['note'] = DELTA_NOTE
+# 2026-09-28 (user): steps beside 三角洲车站 lead down from 莲花大道 to 神光岭广场, about 12 m lower, and the way to
+# 肉身宝殿北门 crosses the square. The DEM (30 m cells) smears that drop over the square's north-west half (625 m at the
+# tip, 614 m by the bridges), so grid points on or within 12 m of the square are lowered to 12 m below the road at the
+# stop. Points are only ever lowered and none of the stop's own cell moves, so reruns change nothing. The steps run
+# straight from the road edge by the stop (莲花大道 is 7 m wide) to the square's north tip, the way the user drew it;
+# app.js lays 15 cm risers on the corrected slope. Their width and step size are not surveyed.
+TERRAIN = json.loads((DATA / 'terrain.json').read_text())
+TN, TW, TD = TERRAIN['N'], TERRAIN['W'], TERRAIN['D']
+TH = list(struct.unpack('<' + 'H' * TN * TN, base64.b64decode(TERRAIN['h'])))
+
+
+def ground(x, z):  # the page's bilinear lookup (hAt)
+    u = min(TN - 1.001, max(0, (x + TW / 2) / TW * (TN - 1))); v = min(TN - 1.001, max(0, (z + TD / 2) / TD * (TN - 1)))
+    i, j = int(u), int(v); a, b = u - i, v - j
+    return ((TH[j * TN + i] * (1 - a) + TH[j * TN + i + 1] * a) * (1 - b) + (TH[(j + 1) * TN + i] * (1 - a) + TH[(j + 1) * TN + i + 1] * a) * b) / 4
+
+
+road_level = ground(delta['x'], delta['z'])
+plaza_level = road_level - 12
+for j in range(TN):
+    for i in range(TN):
+        x, z = -TW / 2 + i * TW / (TN - 1), -TD / 2 + j * TD / (TN - 1)
+        if TH[j * TN + i] > plaza_level * 4 and abs(x + 1850) < 150 and abs(z) < 150 and plaza.distance(Point(x, z)) < 12:
+            TH[j * TN + i] = round(plaza_level * 4)
+assert abs(ground(delta['x'], delta['z']) - road_level) < 1e-9, 'the stop must stay at road level'
+TERRAIN['h'] = base64.b64encode(struct.pack('<' + 'H' * TN * TN, *TH)).decode()
+TERRAIN['corrections'] = [{'area': '神光岭广场', 'level': round(plaza_level, 2),
+                           'rule': 'grid points on or within 12 m of the square lowered to 12 m below 莲花大道 at 三角洲车站 (never raised)',
+                           'source': '用户 2026-09-28：三角洲车站旁有台阶下到神光岭广场，主干道到广场约 12 米高差'}]
+(DATA / 'terrain.json').write_text(json.dumps(TERRAIN, separators=(',', ':')))
+STEPS_ID = 'r5-sanjiaozhou-steps'
+tip = (-1934.0, -106.0)  # inside the square's north tip, where the recommended route enters it
+run = math.hypot(tip[0] - delta['x'], tip[1] - delta['z'])
+head = (delta['x'] + (tip[0] - delta['x']) / run * 5, delta['z'] + (tip[1] - delta['z']) / run * 5)
+steps_way = {'id': STEPS_ID, 'name': '三角洲车站台阶', 'kind': 'steps', 'width': 5.4, 'bridge': False, 'model': 'stair',
+             'source': '用户 2026-09-28：三角洲车站旁的台阶下到神光岭广场，主干道到广场约 12 米高差；走向按用户在截图上画的路线，宽度和踏步尺寸为估计',
+             'pts': [[round(head[0], 2), round(head[1], 2)], list(tip)]}
+G['roads'] = [r for r in G['roads'] if r['id'] != STEPS_ID] + [steps_way]
+S['roads'] = len(G['roads'])
 # 居之林民宿 (the client's guesthouse, 凤形新村19号). The lodge is modelled by hand in app.js from the owner's photos;
 # its site is a rectangle along the service road: street numbers put it between 檀香缘 (#22, OSM 401) and 乡遇 (#18,
 # OSM 404), around the Ctrip point. Imagery at hand predates the rebuild, so the outline is an estimate (frame below).
@@ -178,9 +229,11 @@ S['searchablePlaces'] = sum(1 for q in places if q['searchable'])
 G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
                     'places': {'神光岭广场': '用户确认名称，新增', '肉身宝殿北门': '原去哪儿“行愿无尽”点位，按用户确认移到门楼并改名',
                                '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
-                               '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增',
+                               '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
                                '虎形山车站': '用户确认为景交车始发站、天台返程终点站'},
-                    'movedBuildings': {k: v['note'] for k, v in MOVED.items()}}
+                    'movedBuildings': {k: v['note'] for k, v in MOVED.items()},
+                    'addedRoads': {STEPS_ID: steps_way['source']},
+                    'terrain': TERRAIN['corrections']}
 (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 
 gj = json.loads((DATA / 'buildings.geojson').read_text())
@@ -204,7 +257,7 @@ with (DATA / 'places.csv').open('w', encoding='utf-8-sig', newline='') as f:  # 
         w.writerow([q['n'], q['category'], q.get('address', ''), q['lon'], q['lat'], q['quality'], '、'.join(q.get('sourceFamilies', [])) or q.get('src', ''),
                     c.get('crs', 'WGS84'), c.get('longitude', ''), c.get('latitude', ''), ' | '.join(s['url'] for s in q.get('sources', [])), q.get('businessStatus', '')])
 prov = json.loads((DATA / 'provenance.json').read_text())
-for k in ('buildings', 'osmBuildings', 'supplementaryBuildings', 'places', 'sights', 'platformListings', 'userConfirmed'):
+for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'sights', 'platformListings', 'userConfirmed'):
     prov['stats'][k] = S[k]
 prov['corrections'] = G['corrections']
 (DATA / 'provenance.json').write_text(json.dumps(prov, ensure_ascii=False, indent=1))
