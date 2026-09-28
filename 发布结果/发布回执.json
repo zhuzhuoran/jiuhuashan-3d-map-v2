@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "86a9236f64939fe0ba87b8a5fdb97f19841ee011",
+  "commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T13:55:59Z",
-  "verified_at": "2026-09-28T13:59:14.734355+00:00",
-  "public_assets_sha256_match_count": 7,
+  "published_at": "2026-09-28T14:08:41Z",
+  "verified_at": "2026-09-28T14:09:22.331347+00:00",
+  "public_assets_sha256_match_count": 2,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -66,7 +66,7 @@
     "actual_phone_gestures": "not_device_tested",
     "screenshot": "手势动画-手机.png"
   },
-  "local_backup": "backup/label-gesture-fix-20260928-033354",
+  "local_backup": "backup/search-labels-fix-20260928-220536",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "label_gesture_fix": {
@@ -395,5 +395,64 @@
     "offline_html_rebuilt": true,
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
+  },
+  "public_assets_verification_scope": "2 changed runtime files in the search-label fix; earlier asset checks retained below",
+  "search_label_fix": {
+    "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
+    "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
+    "entry_version": "20260928-search-labels",
+    "root_cause": "The saved search query kept filtering map labels after the places tab or directory panel was hidden",
+    "behavior": "Apply the query to map labels only while the places tab and directory panel are both visible; keep the query for reopening search and preserve category, layer and selected-place state",
+    "local_browser_viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "local_browser_checks": [
+      "initial",
+      "search_open",
+      "manual_close",
+      "reopen_search",
+      "switch_to_routes",
+      "select_result_auto_close",
+      "switch_to_layers",
+      "labels_layer_stays_disabled",
+      "empty_result",
+      "empty_result_closed",
+      "desktop_search_open",
+      "desktop_search_close"
+    ],
+    "online_browser_viewport": [
+      390,
+      844
+    ],
+    "online_browser_checks": [
+      "online_manual_close",
+      "online_select_result_auto_close"
+    ],
+    "online_files": {
+      "index.html": {
+        "status": 200,
+        "sha256": "9f9495e799510fd02160fed416515a27daab37d78b626608db8a32f9eccacf6a",
+        "matches_local": true
+      },
+      "app.js": {
+        "status": 200,
+        "sha256": "c0eb6b400283735558d5c38901ad348ce085dfca61d2a42e375844b22db80bf1",
+        "matches_local": true
+      }
+    },
+    "browser_console_errors": [],
+    "horizontal_overflow": false,
+    "actual_phone_tested": false,
+    "screenshot": "搜索关闭恢复名称-线上.png",
+    "offline_html_rebuilt": true,
+    "local_zip_updated_and_readback_verified": true,
+    "backup": "backup/search-labels-fix-20260928-220536"
   }
 }
