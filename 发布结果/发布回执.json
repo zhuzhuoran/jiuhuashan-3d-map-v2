@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "4d417a65562d3053734afe0023ba333b0569bf62",
+  "commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T12:57:58Z",
-  "verified_at": "2026-09-28T13:00:43.348236+00:00",
+  "published_at": "2026-09-28T13:22:44Z",
+  "verified_at": "2026-09-28T13:24:53.393672+00:00",
   "public_assets_sha256_match_count": 29,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
@@ -271,5 +271,42 @@
       "screenshot": "steps model seen on the live site from the square"
     },
     "actual_phone_validation": "awaiting_user_retest_on_mate_40e"
+  },
+  "pending_places_layer": {
+    "source_commit": "a4e144fa9d2c2c12c0369c0c85ddc348b2402e3f",
+    "previous_publication_commit": "4d417a65562d3053734afe0023ba333b0569bf62",
+    "label_before": "待核位置",
+    "label_after": "显示待核实地点",
+    "visible_pending_places": 15,
+    "hidden_pending_records": 332,
+    "checklist": "待核实地点清单.md",
+    "coordinates_changed": false,
+    "verified_assets": {
+      "index.html": {
+        "status": 200,
+        "sha256": "4ab0a125409a615287c5f67ced1f62eb05de4338d264e8b42ca22e845db80068",
+        "matches_local": true
+      },
+      "data/geodata.json": {
+        "status": 200,
+        "sha256": "be5f8497578ad41b3cd39bc8cd9d944b1a0fb05f940e245c05493d43dd964f0f",
+        "matches_local": true
+      }
+    },
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "live_checks": [
+      "new_label_visible",
+      "toggle_off_and_on",
+      "no_horizontal_overflow",
+      "no_console_warnings_or_errors"
+    ],
+    "actual_phone_tested": false,
+    "screenshot": "待核实地点-图层.png",
+    "offline_html_rebuilt": true,
+    "local_zip_updated_and_readback_verified": true,
+    "backup": "backup/pending-places-20260928-211922"
   }
 }
