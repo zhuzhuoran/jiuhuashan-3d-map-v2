@@ -1,0 +1,89 @@
+{
+  "date": "2026-09-29",
+  "place": "观音峰",
+  "originalReviewNumber": 15,
+  "userConfirmation": "观音峰的位置正确",
+  "backup": "backup/guanyin-peak-confirmed-20260929-014959",
+  "before": {
+    "n": "观音峰",
+    "x": -48.0,
+    "z": 1441.7,
+    "k": "scenic",
+    "p": 2,
+    "zone": "天台景区",
+    "note": "仍待核：identity unresolved (4 candidates 0.57-2.45 km apart); the 360 point is the 天台 观音峰",
+    "src": "估计",
+    "link": [
+      "慧居寺",
+      "古拜经台"
+    ],
+    "category": "nature",
+    "quality": "legacy_estimate",
+    "sources": [],
+    "lon": 117.81099973944762,
+    "lat": 30.468999999999998,
+    "modelQuality": "schematic",
+    "searchable": true
+  },
+  "after": {
+    "n": "观音峰",
+    "x": -48.0,
+    "z": 1441.7,
+    "k": "scenic",
+    "p": 2,
+    "zone": "天台景区",
+    "note": "",
+    "src": "用户 2026-09-29 确认",
+    "link": [
+      "慧居寺",
+      "古拜经台"
+    ],
+    "category": "nature",
+    "quality": "user_confirmed",
+    "sources": [],
+    "lon": 117.81099973944762,
+    "lat": 30.468999999999998,
+    "modelQuality": "schematic",
+    "searchable": true,
+    "qualityLabel": "用户确认现有位置",
+    "positionNote": "用户 2026-09-29 核验原编号 15：观音峰的现有地图位置正确；保留现有地图坐标。"
+  },
+  "changes": [
+    "保留现有坐标，标记用户已确认",
+    "将旧同名候选点分歧转存已解决核验历史",
+    "按用户要求删除待核实地点图层开关及其读取逻辑",
+    "同步资料说明与核验清单"
+  ],
+  "checks": {
+    "onlyThisPlaceChanged": [
+      "观音峰"
+    ],
+    "coordinatesUnchanged": true,
+    "otherGeometryUnchanged": true,
+    "visiblePendingPlaces": [],
+    "hiddenUnverifiedRecords": 332,
+    "legacyPlaces": 0,
+    "userConfirmed": 9,
+    "removedToggleReferences": true,
+    "geometryValidation": "passed",
+    "offlineDataMatches": true,
+    "offlineToggleRemoved": true,
+    "browser": {
+      "url": "http://127.0.0.1:8769/",
+      "layerOptions": [
+        "建筑细节",
+        "山林植被",
+        "地点标注",
+        "步道与台阶"
+      ],
+      "labelToggleOffVisibleCount": 0,
+      "labelToggleOnVisibleCount": 8,
+      "guanyinLabelClass": "maplabel c-nature selected",
+      "cardQuality": "用户确认现有位置",
+      "consoleWarningsAndErrors": [],
+      "screenshot": "research/place-verifications/观音峰确认与图层精简-本地.png"
+    }
+  },
+  "committed": false,
+  "published": false
+}

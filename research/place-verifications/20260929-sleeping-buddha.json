@@ -1,0 +1,571 @@
+{
+  "completed_on": "2026-09-29",
+  "source": "用户连续核验与图片参考",
+  "backup": "backup/place-review-12-13-20260928-234808",
+  "removed": {
+    "天然睡佛": {
+      "n": "天然睡佛",
+      "x": 1247.4,
+      "z": 266.2,
+      "k": "scenic",
+      "p": 1,
+      "zone": "花台景区",
+      "note": "山脊轮廓像卧佛，图中用虚线椭圆圈出",
+      "src": "估计",
+      "link": [
+        "花台高空栈道"
+      ],
+      "category": "nature",
+      "quality": "legacy_estimate",
+      "sources": [],
+      "lon": 117.82450052110474,
+      "lat": 30.479599639314696,
+      "modelQuality": "schematic",
+      "searchable": true
+    },
+    "花台高空栈道": {
+      "n": "花台高空栈道",
+      "x": 1487.2,
+      "z": -55.5,
+      "k": "scenic",
+      "p": 2,
+      "zone": "花台景区",
+      "note": "沿山脊从花台正顶往右延伸的栈道",
+      "src": "估计",
+      "link": [
+        "花台正顶",
+        "天然睡佛"
+      ],
+      "category": "nature",
+      "quality": "legacy_estimate",
+      "sources": [],
+      "lon": 117.82699973944763,
+      "lat": 30.482500450856627,
+      "modelQuality": "schematic",
+      "searchable": true
+    }
+  },
+  "updated": {
+    "天然睡佛（九华街及周边）": {
+      "before": {
+        "n": "天然睡佛（九华街及周边）",
+        "shortName": "天然睡佛",
+        "category": "nature",
+        "k": "rock/landform/inscriptio",
+        "p": 3,
+        "zone": "九华街及周边",
+        "x": -669.7,
+        "z": 59.2,
+        "lon": 117.8045203,
+        "lat": 30.4814662,
+        "quality": "multi_source",
+        "src": "360地图、去哪儿攻略",
+        "sources": [
+          {
+            "name": "360地图",
+            "url": "https://map.360.cn/?pid=c6336cf108251a4a"
+          },
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47022259"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar",
+          "360"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8098242,
+          "latitude": 30.4789555,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华镇",
+        "aliases": [
+          "九华山风景区-天然睡佛"
+        ],
+        "searchable": true
+      },
+      "after": {
+        "n": "天然睡佛（九华街及周边）",
+        "shortName": "天然睡佛",
+        "category": "nature",
+        "k": "rock/landform/inscriptio",
+        "p": 3,
+        "zone": "九华街及周边",
+        "x": -669.7,
+        "z": 59.2,
+        "lon": 117.8045203,
+        "lat": 30.4814662,
+        "quality": "multi_source",
+        "src": "360地图、去哪儿攻略",
+        "sources": [
+          {
+            "name": "360地图",
+            "url": "https://map.360.cn/?pid=c6336cf108251a4a"
+          },
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47022259"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar",
+          "360"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8098242,
+          "latitude": 30.4789555,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "天然睡佛观景：百岁宫是远眺天然睡佛的最佳位置。向花台方向望去，花岗岩群峰的轮廓宛如一尊仰卧佛像的脸部。",
+        "address": "池州市青阳县九华镇",
+        "aliases": [
+          "九华山风景区-天然睡佛"
+        ],
+        "searchable": true,
+        "viewing": {
+          "name": "天然睡佛",
+          "direction": "花台方向",
+          "source": "用户 2026-09-28 核验：天然睡佛由花台花岗岩群峰自然构成，从百岁宫向花台远眺可见；群峰的具体位置尚未确定，不标注山体坐标。",
+          "photos": [
+            {
+              "src": "media/sleeping-buddha/view-1.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛群峰的脸部轮廓"
+            },
+            {
+              "src": "media/sleeping-buddha/view-2.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "从百岁宫远眺天然睡佛全景"
+            },
+            {
+              "src": "media/sleeping-buddha/view-3.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛山峰轮廓近景"
+            },
+            {
+              "src": "media/sleeping-buddha/outline.png",
+              "width": 1086,
+              "height": 1448,
+              "alt": "天然睡佛轮廓示意：眼睛、鼻子、嘴巴、下巴和喉结"
+            }
+          ]
+        },
+        "displayName": "天然睡佛观景点",
+        "positionNote": "公开平台点位位于百岁宫附近，用于表示远眺观景位置；不是花台天然睡佛的山体坐标。"
+      }
+    },
+    "百岁宫": {
+      "before": {
+        "n": "百岁宫",
+        "x": -724.53,
+        "z": -169.59,
+        "k": "temple",
+        "p": 1,
+        "zone": "百岁宫-东崖山脊",
+        "note": "采用百岁宫寺院边界；舍弃距寺院范围约 600 米的冲突同名建筑标记。",
+        "src": "OSM",
+        "link": [
+          "五百罗汉堂",
+          "景区检票口"
+        ],
+        "category": "temple",
+        "quality": "mapped",
+        "sources": [
+          {
+            "name": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/1544544288"
+          },
+          {
+            "name": "九华山官方建筑资料",
+            "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf"
+          },
+          {
+            "name": "en.wikipedia \"Baisui Palace\"",
+            "url": "https://en.wikipedia.org/wiki/Baisui_Palace"
+          },
+          {
+            "name": "ja.wikipedia \"百歳宮\" (within 30 m of this point)",
+            "url": "https://ja.wikipedia.org/wiki/百歳宮"
+          },
+          {
+            "name": "OpenStreetMap（记录2）",
+            "url": "https://www.openstreetmap.org/way/610262587"
+          },
+          {
+            "name": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q15942561"
+          }
+        ],
+        "lon": 117.8039489,
+        "lat": 30.4835292,
+        "modelQuality": "schematic",
+        "architecture": "依崖叠建的五层整体楼体，院内设天井，面向不同坡面的楼层观感不同。模型采用寺院范围内的建筑轮廓，复原多层立面。",
+        "sourceFamilies": [
+          "osm",
+          "qunar",
+          "360",
+          "wikidata"
+        ],
+        "halls": [
+          {
+            "n": "楞严坛",
+            "x": -725.9,
+            "z": -186.0
+          },
+          {
+            "n": "大坛",
+            "x": -739.3,
+            "z": -218.1
+          },
+          {
+            "n": "地藏宝殿",
+            "x": -728.9,
+            "z": -162.7
+          }
+        ],
+        "searchable": true
+      },
+      "after": {
+        "n": "百岁宫",
+        "x": -724.53,
+        "z": -169.59,
+        "k": "temple",
+        "p": 1,
+        "zone": "百岁宫-东崖山脊",
+        "note": "天然睡佛观景：百岁宫是远眺天然睡佛的最佳位置。向花台方向望去，花岗岩群峰的轮廓宛如一尊仰卧佛像的脸部。",
+        "src": "OSM",
+        "link": [
+          "五百罗汉堂",
+          "景区检票口"
+        ],
+        "category": "temple",
+        "quality": "mapped",
+        "sources": [
+          {
+            "name": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/1544544288"
+          },
+          {
+            "name": "九华山官方建筑资料",
+            "url": "https://www.jiuhuashan.gov.cn/file_cz/54/202506/202506269aaa0b14711f440284eefd14e047a66e.pdf"
+          },
+          {
+            "name": "en.wikipedia \"Baisui Palace\"",
+            "url": "https://en.wikipedia.org/wiki/Baisui_Palace"
+          },
+          {
+            "name": "ja.wikipedia \"百歳宮\" (within 30 m of this point)",
+            "url": "https://ja.wikipedia.org/wiki/百歳宮"
+          },
+          {
+            "name": "OpenStreetMap（记录2）",
+            "url": "https://www.openstreetmap.org/way/610262587"
+          },
+          {
+            "name": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q15942561"
+          }
+        ],
+        "lon": 117.8039489,
+        "lat": 30.4835292,
+        "modelQuality": "schematic",
+        "architecture": "依崖叠建的五层整体楼体，院内设天井，面向不同坡面的楼层观感不同。模型采用寺院范围内的建筑轮廓，复原多层立面。",
+        "sourceFamilies": [
+          "osm",
+          "qunar",
+          "360",
+          "wikidata"
+        ],
+        "halls": [
+          {
+            "n": "楞严坛",
+            "x": -725.9,
+            "z": -186.0
+          },
+          {
+            "n": "大坛",
+            "x": -739.3,
+            "z": -218.1
+          },
+          {
+            "n": "地藏宝殿",
+            "x": -728.9,
+            "z": -162.7
+          }
+        ],
+        "searchable": true,
+        "positionNote": "采用百岁宫寺院边界；舍弃距寺院范围约 600 米的冲突同名建筑标记。",
+        "viewing": {
+          "name": "天然睡佛",
+          "direction": "花台方向",
+          "source": "用户 2026-09-28 核验：天然睡佛由花台花岗岩群峰自然构成，从百岁宫向花台远眺可见；群峰的具体位置尚未确定，不标注山体坐标。",
+          "photos": [
+            {
+              "src": "media/sleeping-buddha/view-1.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛群峰的脸部轮廓"
+            },
+            {
+              "src": "media/sleeping-buddha/view-2.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "从百岁宫远眺天然睡佛全景"
+            },
+            {
+              "src": "media/sleeping-buddha/view-3.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛山峰轮廓近景"
+            },
+            {
+              "src": "media/sleeping-buddha/outline.png",
+              "width": 1086,
+              "height": 1448,
+              "alt": "天然睡佛轮廓示意：眼睛、鼻子、嘴巴、下巴和喉结"
+            }
+          ]
+        }
+      }
+    },
+    "睡佛观景台": {
+      "before": {
+        "n": "睡佛观景台",
+        "x": -709.5,
+        "z": 57.5,
+        "k": "scenic",
+        "p": 1,
+        "zone": "百岁宫-东崖山脊",
+        "note": "山脊上的圆形平台，看天然睡佛的位置",
+        "src": "公开平台坐标",
+        "link": [
+          "百岁宫缆车上站",
+          "飞来观音峰",
+          "东崖禅寺"
+        ],
+        "category": "nature",
+        "quality": "platform_listing",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/45982942"
+          }
+        ],
+        "lon": 117.8041055,
+        "lat": 30.4814815,
+        "modelQuality": "schematic",
+        "rawCoordinate": {
+          "longitude": 117.80941,
+          "latitude": 30.4789719,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "positionNote": "2026-09-27 按公开平台坐标更正，距旧版估计点约 79 米。",
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "searchable": true
+      },
+      "after": {
+        "n": "睡佛观景台",
+        "x": -709.5,
+        "z": 57.5,
+        "k": "scenic",
+        "p": 1,
+        "zone": "百岁宫-东崖山脊",
+        "note": "天然睡佛观景：百岁宫是远眺天然睡佛的最佳位置。向花台方向望去，花岗岩群峰的轮廓宛如一尊仰卧佛像的脸部。",
+        "src": "公开平台坐标",
+        "link": [
+          "百岁宫缆车上站",
+          "飞来观音峰",
+          "东崖禅寺"
+        ],
+        "category": "nature",
+        "quality": "platform_listing",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/45982942"
+          }
+        ],
+        "lon": 117.8041055,
+        "lat": 30.4814815,
+        "modelQuality": "schematic",
+        "rawCoordinate": {
+          "longitude": 117.80941,
+          "latitude": 30.4789719,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "positionNote": "2026-09-27 按公开平台坐标更正，距旧版估计点约 79 米。",
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "searchable": true,
+        "viewing": {
+          "name": "天然睡佛",
+          "direction": "花台方向",
+          "source": "用户 2026-09-28 核验：天然睡佛由花台花岗岩群峰自然构成，从百岁宫向花台远眺可见；群峰的具体位置尚未确定，不标注山体坐标。",
+          "photos": [
+            {
+              "src": "media/sleeping-buddha/view-1.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛群峰的脸部轮廓"
+            },
+            {
+              "src": "media/sleeping-buddha/view-2.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "从百岁宫远眺天然睡佛全景"
+            },
+            {
+              "src": "media/sleeping-buddha/view-3.jpg",
+              "width": 671,
+              "height": 402,
+              "alt": "天然睡佛山峰轮廓近景"
+            },
+            {
+              "src": "media/sleeping-buddha/outline.png",
+              "width": 1086,
+              "height": 1448,
+              "alt": "天然睡佛轮廓示意：眼睛、鼻子、嘴巴、下巴和喉结"
+            }
+          ]
+        }
+      }
+    },
+    "花台正顶": {
+      "before": {
+        "n": "花台正顶",
+        "x": 1532.1,
+        "z": -174.4,
+        "k": "scenic",
+        "p": 1,
+        "zone": "花台景区",
+        "note": "花台索道上站所在",
+        "src": "公开平台坐标",
+        "link": [
+          "花台索道站",
+          "佛门戒石",
+          "花台高空栈道"
+        ],
+        "category": "nature",
+        "quality": "platform_listing",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47391731"
+          }
+        ],
+        "lon": 117.8274677,
+        "lat": 30.4835726,
+        "modelQuality": "schematic",
+        "rawCoordinate": {
+          "longitude": 117.8327144,
+          "latitude": 30.4810201,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "positionNote": "2026-09-27 按公开平台坐标更正，距旧版估计点约 217 米。",
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "searchable": true
+      },
+      "after": {
+        "n": "花台正顶",
+        "x": 1532.1,
+        "z": -174.4,
+        "k": "scenic",
+        "p": 1,
+        "zone": "花台景区",
+        "note": "花台索道上站所在",
+        "src": "公开平台坐标",
+        "link": [
+          "花台索道站",
+          "佛门戒石"
+        ],
+        "category": "nature",
+        "quality": "platform_listing",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47391731"
+          }
+        ],
+        "lon": 117.8274677,
+        "lat": 30.4835726,
+        "modelQuality": "schematic",
+        "rawCoordinate": {
+          "longitude": 117.8327144,
+          "latitude": 30.4810201,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "positionNote": "2026-09-27 按公开平台坐标更正，距旧版估计点约 217 米。",
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "searchable": true
+      }
+    }
+  },
+  "checks": {
+    "only_requested_points_removed": true,
+    "other_place_coordinates_unchanged": true,
+    "terrain_and_buildings_source_unchanged": true,
+    "routes_unchanged": true,
+    "corrections_idempotent": true,
+    "remaining_visible_pending": [
+      "闵园尼庵群",
+      "观音峰"
+    ]
+  },
+  "model": {
+    "status": "rolled_back",
+    "date": "2026-09-29",
+    "reason": "用户查看后认为效果不理想，要求回退。",
+    "backup": "backup/sleeping-buddha-rollback-20260929-003911",
+    "original_terrain_and_baisui_camera_restored": true,
+    "gallery_and_place_verifications_retained": true
+  },
+  "committed": false,
+  "published": false,
+  "rollback_checks": {
+    "only_model_notes_removed_from_places": [
+      "百岁宫",
+      "天然睡佛（九华街及周边）",
+      "睡佛观景台"
+    ],
+    "original_terrain_and_buildings_unchanged": true,
+    "other_data_unchanged": true,
+    "app_exactly_restored_to_before_relief": true,
+    "photos_preserved": 4,
+    "committed": false,
+    "published": false,
+    "offline_embedded_data_matches_current": true,
+    "offline_embedded_photos_match_current": true,
+    "offline_model_and_lookout_removed": true,
+    "offline_browser_open_verified": false,
+    "browser_validation": {
+      "actual_phone_tested": false,
+      "viewport": [
+        390,
+        844
+      ],
+      "original_baisui_toolbar_view_verified": true,
+      "photo_count": 4,
+      "lookout_button_count": 0,
+      "console_warnings_and_errors": [],
+      "screenshot": "research/sleeping-buddha/回退后-百岁宫与照片卡.png"
+    }
+  }
+}

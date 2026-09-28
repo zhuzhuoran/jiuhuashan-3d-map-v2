@@ -1,0 +1,41 @@
+{
+  "retrieved": "2026-09-29",
+  "display_policy": "按用户要求，页面不展示照片素材来源；文献引用保留出处。",
+  "photos": [
+    {
+      "file": "site/media/sleeping-buddha/view-1.jpg",
+      "url": "https://dimg04.c-ctrip.com/images/0104j120008hdwrjv0A1B_W_671_0_Q90.jpg?proc=autoorient",
+      "bytes": 70155,
+      "sha256": "b1f983039ab0230188ef440b152b24a19917f25bceb6584052e11bd1dda8173a",
+      "source_page": "https://you.ctrip.com/travels/chizhou825/3999193.html",
+      "author": "乐雅派旅游攻略",
+      "license": "not stated on page",
+      "display_credit": false
+    },
+    {
+      "file": "site/media/sleeping-buddha/view-2.jpg",
+      "url": "https://dimg04.c-ctrip.com/images/01009120008hdwgy97031_W_671_0_Q90.jpg?proc=autoorient",
+      "bytes": 74219,
+      "sha256": "3a01dba3988fc40c6bf6912024e00c962eb49570821e11c2e5eea7969a31012f",
+      "source_page": "https://you.ctrip.com/travels/chizhou825/3999193.html",
+      "author": "乐雅派旅游攻略",
+      "license": "not stated on page",
+      "display_credit": false
+    },
+    {
+      "file": "site/media/sleeping-buddha/view-3.jpg",
+      "url": "https://dimg04.c-ctrip.com/images/0106d120008hdwotbD9A3_W_671_0_Q90.jpg?proc=autoorient",
+      "bytes": 67067,
+      "sha256": "650f990dafb64c8d3ad50329bc7f88da1fedfae2ae217c71deaad1da96f4910f",
+      "source_page": "https://you.ctrip.com/travels/chizhou825/3999193.html",
+      "author": "乐雅派旅游攻略",
+      "license": "not stated on page",
+      "display_credit": false
+    }
+  ],
+  "user_reference": {
+    "file": "site/media/sleeping-buddha/outline.png",
+    "source": "用户提供的轮廓标注图",
+    "display_credit": false
+  }
+}

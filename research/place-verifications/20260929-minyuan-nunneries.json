@@ -1,0 +1,69 @@
+{
+  "date": "2026-09-29",
+  "source": "用户圈图确认多座尼姑庵聚集区",
+  "source_image": "research/place-verifications/闵园尼庵群-用户圈图.png",
+  "backup": "backup/minyuan-nunnery-confirmed-20260929-005351",
+  "before": {
+    "n": "闵园尼庵群",
+    "x": -374.2,
+    "z": 1197.7,
+    "k": "yellow",
+    "p": 2,
+    "zone": "闵园-凤凰松",
+    "note": "一组小庵；仍待核：Qunar point is an area label (low confidence)",
+    "src": "估计",
+    "link": [],
+    "category": "temple",
+    "quality": "legacy_estimate",
+    "sources": [],
+    "lon": 117.80760005211047,
+    "lat": 30.47120018034265,
+    "modelQuality": "schematic",
+    "searchable": true
+  },
+  "after": {
+    "n": "闵园尼庵群",
+    "x": -374.2,
+    "z": 1197.7,
+    "k": "yellow",
+    "p": 2,
+    "zone": "闵园-凤凰松",
+    "note": "闵园一带多座尼姑庵聚集形成的庵堂群落。“闵园尼庵群”是这一片区域的统称，并非某一座独立寺院。",
+    "src": "用户 2026-09-29 圈图确认",
+    "link": [],
+    "category": "temple",
+    "quality": "user_confirmed",
+    "sources": [],
+    "lon": 117.80760005211047,
+    "lat": 30.47120018034265,
+    "modelQuality": "schematic",
+    "searchable": true,
+    "qualityLabel": "用户确认区域名称与大致范围",
+    "positionNote": "用户 2026-09-29 圈图核验原编号 14：闵园尼庵群指凤凰松、普济庵、金刚寺周边多座尼姑庵聚集的这一片区域；保留现有标注作为区域代表点，不表示单座寺院或入口的精确位置。"
+  },
+  "checks": {
+    "changed_places": [
+      "闵园尼庵群"
+    ],
+    "existing_representative_coordinates_preserved": true,
+    "all_other_places_unchanged": true,
+    "terrain_buildings_and_routes_unchanged": true,
+    "corrections_idempotent": true,
+    "visible_pending": [
+      "观音峰"
+    ],
+    "total_pending": 333,
+    "user_confirmed": 8,
+    "offline_data_matches": true
+  },
+  "committed": false,
+  "published": false,
+  "browser_validation": {
+    "search_result_has_no_pending_notice": true,
+    "area_explanation_visible": true,
+    "quality_label": "用户确认区域名称与大致范围",
+    "map_label_class": "maplabel c-temple selected",
+    "console_warnings_and_errors": [],
+    "screenshot": "research/place-verifications/闵园尼庵群-已确认-本地.png"
+  }
+}

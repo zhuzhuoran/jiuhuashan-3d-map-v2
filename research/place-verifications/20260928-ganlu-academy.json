@@ -1,0 +1,166 @@
+{
+  "date": "2026-09-28",
+  "source": "用户地点核验",
+  "user_statement": "3 九华山佛学院就是甘露寺，你可以备注一下甘露寺（九华山佛学院）",
+  "before": {
+    "甘露寺": {
+      "n": "甘露寺",
+      "x": -1415.72,
+      "z": -1667.99,
+      "k": "yellow",
+      "p": 1,
+      "zone": "进山公路/入口区",
+      "note": "",
+      "src": "OSM",
+      "link": [
+        "进山路口",
+        "龙池庵"
+      ],
+      "category": "temple",
+      "quality": "mapped",
+      "sources": [
+        {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/1544546353"
+        },
+        {
+          "name": "360地图",
+          "url": "https://map.360.cn/?pid=608f5f3dfdec7dec"
+        },
+        {
+          "name": "去哪儿攻略",
+          "url": "https://touch.travel.qunar.com/poi/718470"
+        }
+      ],
+      "lon": 117.7967452,
+      "lat": 30.4970405,
+      "modelQuality": "schematic",
+      "aliases": [
+        "甘露古寺"
+      ],
+      "sourceFamilies": [
+        "osm",
+        "qunar",
+        "360"
+      ],
+      "halls": [
+        {
+          "n": "文殊殿",
+          "x": -1426.0,
+          "z": -1687.6
+        }
+      ],
+      "searchable": true
+    },
+    "九华山佛学院": {
+      "n": "九华山佛学院",
+      "shortName": "佛学院",
+      "category": "service",
+      "k": "科教文化服务",
+      "p": 4,
+      "zone": "进山公路/入口区",
+      "x": -1418.7,
+      "z": -1701.9,
+      "lon": 117.7967142,
+      "lat": 30.4973463,
+      "quality": "unverified_listing",
+      "src": "360地图",
+      "sources": [
+        {
+          "name": "360地图",
+          "url": "https://map.360.cn/?pid=d8a4c0f65bfe544c"
+        }
+      ],
+      "sourceFamilies": [
+        "360"
+      ],
+      "rawCoordinate": {
+        "longitude": 117.802037,
+        "latitude": 30.494854,
+        "crs": "GCJ-02"
+      },
+      "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+      "note": "",
+      "address": "池州市青阳县九华镇219省道",
+      "searchable": true
+    }
+  },
+  "after": {
+    "n": "甘露寺",
+    "x": -1415.72,
+    "z": -1667.99,
+    "k": "yellow",
+    "p": 1,
+    "zone": "进山公路/入口区",
+    "note": "九华山佛学院所在地。",
+    "src": "OSM",
+    "link": [
+      "进山路口",
+      "龙池庵"
+    ],
+    "category": "temple",
+    "quality": "user_confirmed",
+    "sources": [
+      {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/1544546353"
+      },
+      {
+        "name": "360地图",
+        "url": "https://map.360.cn/?pid=608f5f3dfdec7dec"
+      },
+      {
+        "name": "去哪儿攻略",
+        "url": "https://touch.travel.qunar.com/poi/718470"
+      },
+      {
+        "name": "360地图（九华山佛学院）",
+        "url": "https://map.360.cn/?pid=d8a4c0f65bfe544c"
+      }
+    ],
+    "lon": 117.7967452,
+    "lat": 30.4970405,
+    "modelQuality": "schematic",
+    "aliases": [
+      "甘露古寺",
+      "九华山佛学院",
+      "佛学院"
+    ],
+    "sourceFamilies": [
+      "osm",
+      "qunar",
+      "360"
+    ],
+    "halls": [
+      {
+        "n": "文殊殿",
+        "x": -1426.0,
+        "z": -1687.6
+      }
+    ],
+    "searchable": true,
+    "displayName": "甘露寺（九华山佛学院）",
+    "qualityLabel": "用户确认名称与对应关系",
+    "positionNote": "用户 2026-09-28 确认：九华山佛学院就是甘露寺，标注为“甘露寺（九华山佛学院）”；位置沿用甘露寺原有地图坐标。"
+  },
+  "checks": {
+    "coordinates_and_halls_preserved": true,
+    "both_places_sources_preserved": true,
+    "removed_duplicate_academy": true,
+    "hospital_merge_and_all_other_places_preserved": true,
+    "other_map_geometry_unchanged": true,
+    "corrections_idempotent": true,
+    "pending_visible": 12,
+    "pending_total": 344
+  },
+  "validation": "scripts/validate.py passed",
+  "backup": "backup/ganlu-academy-merge-20260928-231006",
+  "browser_validation": {
+    "scope": "本地浏览器 390×844 移动端视口；非手机实测",
+    "passed": true,
+    "evidence": "build/place-review-validation/browser-local.json",
+    "screenshot": "research/place-verifications/甘露寺佛学院合并-本地.png",
+    "committed": false,
+    "published": false
+  }
+}
