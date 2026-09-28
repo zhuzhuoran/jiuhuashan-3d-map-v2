@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "b2f2cc84e4e13be31aaefc4394fa3b11e7d313e8",
+  "commit": "d28e5add13eff08ebc58f6ac98866faaba1ff494",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T19:04:08Z",
-  "verified_at": "2026-09-28T19:07:40.321105+00:00",
-  "public_assets_sha256_match_count": 34,
+  "published_at": "2026-09-28T19:55:19Z",
+  "verified_at": "2026-09-28T19:57:07.576786+00:00",
+  "public_assets_sha256_match_count": 35,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -16,10 +16,11 @@
     "horizontal_overflow": false
   },
   "mobile_interactions": [
-    "featured_accommodation",
-    "recommended_routes",
-    "route_detail_actions_visible",
-    "credit_line_data_dialog"
+    "visitor_guide_tab",
+    "guide_sections_open",
+    "route_fit_lines",
+    "place_list_highlights",
+    "place_card_story"
   ],
   "qr_roundtrip_verified": true,
   "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
@@ -307,7 +308,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 34 published files (everything except .nojekyll) fetched from the live site; SHA-256 matches Pages commit b2f2cc8.",
+  "public_assets_sha256_scope": "All 35 published files (everything except .nojekyll) fetched from the live site; SHA-256 matches Pages commit d28e5ad.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -543,7 +544,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "61014cedb46fd996846e8c7540b41edaff4434e8",
+  "source_commit": "2ecaaaf27c2404c910074f3b79555acdea883675",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -678,5 +679,155 @@
       ],
       "actual_phone_wechat_test": "awaiting user feedback"
     }
+  },
+  "visitor_guide_culture": {
+    "source_commit": "2ecaaaf27c2404c910074f3b79555acdea883675",
+    "public_commit": "d28e5add13eff08ebc58f6ac98866faaba1ff494",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "entry_version": "20260929-guide",
+    "requested_by": "owner, 2026-09-29: adopt feasible, valuable suggestions from an outside review (help visitors choose, get around and understand 九华山)",
+    "changes": {
+      "guide_tab": [
+        "门票、交通与索道",
+        "第一次进寺院",
+        "九华山为什么是地藏道场",
+        "节日与习俗",
+        "咨询与求助电话"
+      ],
+      "place_highlights_and_stories": {
+        "count": 21,
+        "places": [
+          "百岁宫",
+          "东崖禅寺",
+          "万佛塔",
+          "化城寺",
+          "祇园寺",
+          "肉身宝殿",
+          "旃檀禅林",
+          "甘露寺",
+          "凤凰松",
+          "天台禅寺",
+          "十王峰",
+          "闵园",
+          "上禅堂",
+          "古拜经台",
+          "太白书堂",
+          "华天禅寺",
+          "回香阁",
+          "慧居寺",
+          "接引庵",
+          "九华山历史文物馆",
+          "迎仙桥"
+        ],
+        "paragraph_kinds": [
+          "史料",
+          "信仰",
+          "传说",
+          "建筑",
+          "提示"
+        ]
+      },
+      "route_fit": {
+        "juzhilin-halfday": "第一次来、只有半天、想看寺院和老街；上百岁宫坐缆车。",
+        "tiantai-classic": "有一整天、体力较好、想看高山风景和天台；下山全程走台阶，膝盖不好可原路坐索道下山。"
+      },
+      "pipeline": "new scripts/r3/guide.py after corrections.py; text sources kept in storySources so places.csv is unchanged; reruns byte-identical"
+    },
+    "content_sources_verified": "2026-09-29",
+    "not_adopted": [
+      "大愿文化园 and 花台 viewing route (outside the model / paths unverified)",
+      "popular interpretation of 大愿 (needs temple or scholar review)",
+      "claims found only in encyclopedias (e.g. why 百岁宫 is so named)",
+      "short tags on map labels (clutter on phones)",
+      "walking time from 居之林 to each place (owner to check sample routes first)"
+    ],
+    "preflight": {
+      "validate": "passed",
+      "map_input_tests": {
+        "passed": 15,
+        "failed": 0
+      },
+      "offline_file_url_check": "guide tab and 肉身宝殿 story render"
+    },
+    "status": "published_and_verified",
+    "published_at": "2026-09-28T19:55:19Z",
+    "verified_at": "2026-09-28T19:57:07.576786+00:00",
+    "pages_build": {
+      "status": "built",
+      "commit": "d28e5add13eff08ebc58f6ac98866faaba1ff494",
+      "created_at": "2026-09-28T19:54:59Z",
+      "updated_at": "2026-09-28T19:55:19Z"
+    },
+    "public_assets_sha256_match_count": 35,
+    "browser": {
+      "phone_390x719": {
+        "tabs": [
+          "推荐路线",
+          "找地点",
+          "游览须知*"
+        ],
+        "guide_sections": [
+          "门票、交通与索道",
+          "第一次进寺院",
+          "九华山为什么是地藏道场",
+          "节日与习俗",
+          "咨询与求助电话"
+        ],
+        "route_fit_lines": 2,
+        "list_subtitle_huacheng": "寺院 · 九华山开山祖寺，大殿有“九龙戏珠”藻井",
+        "card_huacheng": {
+          "highlight": "看点九华山开山祖寺，大殿有“九龙戏珠”藻井",
+          "story_kinds": [
+            "史料",
+            "建筑",
+            "史料",
+            "提示"
+          ],
+          "sources": [
+            "九华山风景区官网 · 九华街（2025-06-18）",
+            "九华山地质公园规划 · 主要人文景点评价一览表",
+            "九华山风景区官网 · 九华山人文资源一览表（2023-10-17）"
+          ]
+        },
+        "horizontal_overflow": false
+      },
+      "desktop_1440x900": {
+        "tabs": [
+          "推荐路线",
+          "找地点",
+          "游览须知*"
+        ],
+        "guide_sections": [
+          "门票、交通与索道",
+          "第一次进寺院",
+          "九华山为什么是地藏道场",
+          "节日与习俗",
+          "咨询与求助电话"
+        ],
+        "route_fit_lines": 2,
+        "list_subtitle_huacheng": "寺院 · 九华山开山祖寺，大殿有“九龙戏珠”藻井",
+        "card_huacheng": {
+          "highlight": "看点九华山开山祖寺，大殿有“九龙戏珠”藻井",
+          "story_kinds": [
+            "史料",
+            "建筑",
+            "史料",
+            "提示"
+          ],
+          "sources": [
+            "九华山风景区官网 · 九华街（2025-06-18）",
+            "九华山地质公园规划 · 主要人文景点评价一览表",
+            "九华山风景区官网 · 九华山人文资源一览表（2023-10-17）"
+          ]
+        },
+        "horizontal_overflow": false
+      }
+    },
+    "console_warnings_and_errors": [],
+    "screenshots": [
+      "发布结果/游览须知-线上.png",
+      "发布结果/化城寺文化看点-线上.png"
+    ],
+    "actual_phone_wechat_test": "awaiting user feedback"
   }
 }
