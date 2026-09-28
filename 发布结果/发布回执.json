@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
+  "commit": "86a9236f64939fe0ba87b8a5fdb97f19841ee011",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T13:22:44Z",
-  "verified_at": "2026-09-28T13:24:53.393672+00:00",
-  "public_assets_sha256_match_count": 29,
+  "published_at": "2026-09-28T13:55:59Z",
+  "verified_at": "2026-09-28T13:59:14.734355+00:00",
+  "public_assets_sha256_match_count": 7,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -308,5 +308,92 @@
     "offline_html_rebuilt": true,
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
+  },
+  "public_assets_sha256_scope": "7 changed assets in the entrance release; unchanged resources were not re-fetched",
+  "entrance_checkpoint": {
+    "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
+    "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
+    "entry_version": "20260928-entrance",
+    "source": "User circled location and supplied front photo on 2026-09-28; user requested a simple approximate model",
+    "location": {
+      "x": -1160.0,
+      "z": -322.0,
+      "approximate": true
+    },
+    "features": [
+      "dark flat-roof gateway",
+      "raised central bay",
+      "gold name",
+      "red welcome sign",
+      "simple ticket lanes",
+      "right-side booth",
+      "five steps"
+    ],
+    "remaining_visible_pending_places": 14,
+    "model_triangles": 680,
+    "terrain_patch_triangles": 2016,
+    "stored_terrain_unchanged": true,
+    "main_road_terrain_unchanged_samples": 14616,
+    "other_place_positions_unchanged": true,
+    "geometry_checks": "passed",
+    "data_validation": "passed",
+    "corrections_idempotent": true,
+    "gesture_regression_tests": {
+      "passed": 15,
+      "failed": 0
+    },
+    "live_checks": {
+      "viewport": [
+        390,
+        844
+      ],
+      "search": "passed",
+      "front_near_view": "passed",
+      "fixed_app_scroll_top": 0,
+      "horizontal_overflow": false,
+      "console_errors": []
+    },
+    "verified_assets": {
+      "index.html": {
+        "status": 200,
+        "sha256": "5f9dc0feb7aa0c7b30ba8590405e927b99e93a381381dfcab43105d4730fe817",
+        "matches_local": true
+      },
+      "app.js": {
+        "status": 200,
+        "sha256": "bf965eeb315676d7e87febb6ad31b1fefd69f453ae18e1c016efb16170ceb555",
+        "matches_local": true
+      },
+      "entrance-checkpoint.js": {
+        "status": 200,
+        "sha256": "eec7da54f23998677aa5d4f89244b04280087d5a38a588a0d3e80cb7c9a6fbe2",
+        "matches_local": true
+      },
+      "style.css": {
+        "status": 200,
+        "sha256": "7dc44a14e219cea0d460c0edd4b7e996b84ad9427da77fcf751a31eb177a82b4",
+        "matches_local": true
+      },
+      "data/geodata.json": {
+        "status": 200,
+        "sha256": "16fb55962eee5af35a5ae0a0a669bb54723473574d0564942039cf7636c32403",
+        "matches_local": true
+      },
+      "data/places.csv": {
+        "status": 200,
+        "sha256": "77eef7f3453dbe1c5e5ce666046fd5928f383b1245b41d6da888302f3ea3065d",
+        "matches_local": true
+      },
+      "data/provenance.json": {
+        "status": 200,
+        "sha256": "691dbf1b7f3eebdf529fb32041116e92e0a32563e5beafb119d417f2f72d0651",
+        "matches_local": true
+      }
+    },
+    "actual_phone_tested": false,
+    "screenshot": "检票口简易模型-线上.png",
+    "offline_html_rebuilt": true,
+    "local_zip_updated_and_readback_verified": true,
+    "backup": "backup/entrance-gate-20260928-213358"
   }
 }
