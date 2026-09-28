@@ -25,7 +25,7 @@
     "food": 154,
     "mappedPlaces": 47,
     "convertedListings": 440,
-    "legacyPlaces": 6,
+    "legacyPlaces": 5,
     "shops": 47,
     "temples": 111,
     "sights": 146,
@@ -63,13 +63,12 @@
     "levelsRankedByGlobfp": 717,
     "basesRaisedOnSlopes": 13,
     "partyWallEdges": 369,
-    "userConfirmed": 3,
+    "userConfirmed": 4,
     "searchablePlaces": 339,
     "routes": 2
   },
   "julong_anchor_difference_m": 26.96,
   "legacy_unverified_places": [
-    "景区检票口",
     "九华山医院",
     "花台高空栈道",
     "天然睡佛",
