@@ -2,26 +2,24 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+  "commit": "b2f2cc84e4e13be31aaefc4394fa3b11e7d313e8",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T18:05:37Z",
-  "verified_at": "2026-09-28T18:13:50.920664+00:00",
-  "public_assets_sha256_match_count": 35,
+  "published_at": "2026-09-28T19:04:08Z",
+  "verified_at": "2026-09-28T19:07:40.321105+00:00",
+  "public_assets_sha256_match_count": 34,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
     "width": 390,
-    "height": 844,
+    "height": 719,
     "horizontal_overflow": false
   },
   "mobile_interactions": [
-    "search",
-    "place_details",
     "featured_accommodation",
     "recommended_routes",
-    "route_map_stops_merged",
-    "delta_stop_search"
+    "route_detail_actions_visible",
+    "credit_line_data_dialog"
   ],
   "qr_roundtrip_verified": true,
   "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
@@ -66,7 +64,7 @@
     "actual_phone_gestures": "not_device_tested",
     "screenshot": "手势动画-手机.png"
   },
-  "local_backup": "backup/place-review-release-20260929-020142",
+  "local_backup": null,
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "label_gesture_fix": {
@@ -309,7 +307,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 35 files in the current public repository; SHA-256 matches local site resources.",
+  "public_assets_sha256_scope": "All 34 published files (everything except .nojekyll) fetched from the live site; SHA-256 matches Pages commit b2f2cc8.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -396,7 +394,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
   },
-  "public_assets_verification_scope": "All published files plus canonical homepage and the versioned app/data URLs.",
+  "public_assets_verification_scope": "All published files plus the canonical homepage.",
   "search_label_fix": {
     "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
     "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -545,7 +543,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+  "source_commit": "61014cedb46fd996846e8c7540b41edaff4434e8",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -599,6 +597,86 @@
       "console_warnings_and_errors": [],
       "screenshot": "发布结果/地点核验汇总-线上验证.png",
       "actual_phone_wechat_test": "not performed in this release"
+    }
+  },
+  "header_button_route_card": {
+    "source_commit": "61014cedb46fd996846e8c7540b41edaff4434e8",
+    "public_commit": "b2f2cc84e4e13be31aaefc4394fa3b11e7d313e8",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "entry_version": "20260929-route-card",
+    "requested_by": "owner, 2026-09-29: guesthouse button too long; 路线预演 hidden below the fold on some phones; remove 资料来源与精度说明",
+    "changes": {
+      "top_bar": "phones, tablets and landscape: bar sized to its content (phone 280 px, was 340-410 px); button subtitle keeps only 凤形新村 19 号; desktop card unchanged",
+      "route_detail_order": [
+        "全部路线 + tag",
+        "route name",
+        "four figures",
+        "路线预演 / 看全程",
+        "summary",
+        "height profile",
+        "stops and legs",
+        "出发前看看",
+        "资料与依据"
+      ],
+      "removed": "panel footer 资料来源与精度说明 (#data-open); the data dialog still opens from the attribution line (phone 资料, desktop 查看精度)",
+      "short_screens": "sheets under 620 px tall get a slimmer header and tab bar"
+    },
+    "backup": null,
+    "preflight": {
+      "map_input_tests": {
+        "passed": 15,
+        "failed": 0
+      }
+    },
+    "status": "published_and_verified",
+    "published_at": "2026-09-28T19:04:08Z",
+    "verified_at": "2026-09-28T19:07:40.321105+00:00",
+    "pages_build": {
+      "status": "built",
+      "commit": "b2f2cc84e4e13be31aaefc4394fa3b11e7d313e8",
+      "created_at": "2026-09-28T19:03:47Z",
+      "updated_at": "2026-09-28T19:04:08Z"
+    },
+    "public_assets_sha256_match_count": 34,
+    "browser": {
+      "route_detail_actions_visible_without_scrolling": {
+        "360x560": true,
+        "360x703": true,
+        "375x603": true,
+        "390x719": true,
+        "430x800": true,
+        "844x390": true,
+        "1440x900": true
+      },
+      "space_below_actions_px": {
+        "360x560": 18,
+        "360x703": 61,
+        "375x603": 41,
+        "390x719": 69,
+        "430x800": 109,
+        "844x390": 75,
+        "1440x900": 524
+      },
+      "top_bar_width_px": {
+        "360x780": 280,
+        "390x844": 280,
+        "430x932": 280,
+        "768x1024": 280,
+        "844x390": 266,
+        "1440x900 (desktop card, unchanged)": 300
+      },
+      "credit_line_opens_data_dialog": {
+        "phone": true,
+        "desktop": true
+      },
+      "featured_button_opens_card": true,
+      "horizontal_overflow": false,
+      "console_warnings_and_errors": [],
+      "screenshots": [
+        "发布结果/顶部民宿按钮缩短-线上.png",
+        "发布结果/路线卡片重排-线上.png"
+      ],
+      "actual_phone_wechat_test": "awaiting user feedback"
     }
   }
 }
