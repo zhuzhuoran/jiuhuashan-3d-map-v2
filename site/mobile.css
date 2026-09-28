@@ -134,3 +134,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  .route-hud,body.with-panel .route-hud{top:8px;bottom:auto;left:auto;right:calc(10px + var(--sr));transform:none;max-width:min(360px,48vw)}
  .directory:not(.closed)~.route-hud,#app:has(.info-card.show) .route-hud{display:none}
 }
+/* html.lite (phones and touch-only tablets): no frosted-glass blur over the moving map, slightly more opaque panels instead */
+.lite .glass,.lite .info-card>.close,.lite .viewer .icon-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite .glass{background:rgba(251,250,246,.95)}
+.lite dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite .viewer{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(8,14,11,.97)}
+.lite .gesture-tour::before{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(250,249,239,.9)}
