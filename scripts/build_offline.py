@@ -19,8 +19,9 @@ html = html[:start] + html[end:]
 html = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'style.css').read_text() + '</style>', html)
 html = re.sub(r'<link rel="stylesheet" href="mobile\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'mobile.css').read_text() + '</style>', html)
 import base64
-media = {str(f.relative_to(SITE)): 'data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode()
-         for f in sorted((SITE / 'media').rglob('*.jpg'))}  # owner photos shown in the 居之林 card
+image_types = {'.jpg': 'image/jpeg', '.png': 'image/png'}
+media = {str(f.relative_to(SITE)): 'data:' + image_types[f.suffix] + ';base64,' + base64.b64encode(f.read_bytes()).decode()
+         for f in sorted((SITE / 'media').rglob('*')) if f.suffix in image_types}  # place-card photos, also available offline
 payload = '<script>window.__JIUHUA_DATA__=' + safe(data) + ';window.__JIUHUA_EXPORTS__=' + safe(exports) + ';window.__JIUHUA_MEDIA__=' + safe(media) + ';</script>'
 payload += '<script type="module">' + bundle.replace('</script', '<\\/script') + '</script>'
 html, script_count = re.subn(r'<script type="module" src="app\.js(?:\?[^\"]*)?"></script>', lambda _: payload, html)

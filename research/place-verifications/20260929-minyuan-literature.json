@@ -1,0 +1,105 @@
+{
+  "date": "2026-09-29",
+  "request": "用户要求简介依据网上资料，不使用用户口头描述撰写正文",
+  "backup": "backup/minyuan-literature-20260929-011611",
+  "primary_source": {
+    "title": "九华山《闵园深处》1月21日",
+    "publisher": "央视国际",
+    "published": "2005-01-24",
+    "url": "https://news.cctv.cn/program/zbzg/topic/geography/C13395/20050124/101689.shtml",
+    "retrieval": "直接读取完整页面，按 GB18030 解码",
+    "used_facts": [
+      "尼庵与闵园村居交错分布",
+      "胜鬘精舍亦称安乐堂，香山茅蓬及华严洞为代表性尼庵",
+      "香山茅蓬采用徽式民居院落，经过竹林到达；华严洞依山而建",
+      "诵经礼佛与种茶种菜劳动相结合的农禅传统"
+    ]
+  },
+  "cross_checks": [
+    {
+      "title": "闵园景点",
+      "publisher": "九华山风景区",
+      "url": "https://www.jiuhuashan.gov.cn/Content/show/291520.html",
+      "retrieval": "搜索收录文本；直连原页面返回 404，未作为可用链接放入卡片",
+      "supports": "尼庵建筑呈皖南民居特色；香山茅蓬、胜鬘精舍等代表性庵堂"
+    },
+    {
+      "title": "闵园",
+      "publisher": "九华山世界地质公园",
+      "published": "2025-06-20",
+      "url": "https://www.jiuhuashan.gov.cn/jhsdzgy/News/show/773050.html",
+      "retrieval": "搜索收录文本；浏览器原页面返回 404",
+      "supports": "闵园尼庵群的聚落属性和农禅传统"
+    }
+  ],
+  "editorial_decisions": [
+    "用户圈图只用于地图代表位置核验",
+    "简介不采用不同年份资料中有差异的固定尼庵数量",
+    "不采用未交叉核实的最早建庵年份、唯一性等绝对表述"
+  ],
+  "before": {
+    "n": "闵园尼庵群",
+    "x": -374.2,
+    "z": 1197.7,
+    "k": "yellow",
+    "p": 2,
+    "zone": "闵园-凤凰松",
+    "note": "闵园一带多座尼姑庵聚集形成的庵堂群落。“闵园尼庵群”是这一片区域的统称，并非某一座独立寺院。",
+    "src": "用户 2026-09-29 圈图确认",
+    "link": [],
+    "category": "temple",
+    "quality": "user_confirmed",
+    "sources": [],
+    "lon": 117.80760005211047,
+    "lat": 30.47120018034265,
+    "modelQuality": "schematic",
+    "searchable": true,
+    "qualityLabel": "用户确认区域名称与大致范围",
+    "positionNote": "用户 2026-09-29 圈图核验原编号 14：闵园尼庵群指凤凰松、普济庵、金刚寺周边多座尼姑庵聚集的这一片区域；保留现有标注作为区域代表点，不表示单座寺院或入口的精确位置。"
+  },
+  "after": {
+    "n": "闵园尼庵群",
+    "x": -374.2,
+    "z": 1197.7,
+    "k": "yellow",
+    "p": 2,
+    "zone": "闵园-凤凰松",
+    "note": "闵园尼庵群位于九华山闵园一带，庵堂与村落民居交错分布，构成具有地方特色的尼众修行聚落。代表性尼庵有胜鬘精舍（安乐堂）、香山茅蓬、华严洞等。",
+    "src": "央视《闵园深处》（2005年）；位置经用户圈图确认",
+    "link": [],
+    "category": "temple",
+    "quality": "user_confirmed",
+    "sources": [
+      {
+        "name": "央视《闵园深处》（2005年）",
+        "url": "https://news.cctv.cn/program/zbzg/topic/geography/C13395/20050124/101689.shtml"
+      }
+    ],
+    "lon": 117.80760005211047,
+    "lat": 30.47120018034265,
+    "modelQuality": "schematic",
+    "searchable": true,
+    "qualityLabel": "区域代表位置经用户圈图确认",
+    "positionNote": "用户 2026-09-29 圈图核验原编号 14：确认闵园尼庵群的地图代表位置；简介另据公开文献整理；保留现有标注作为区域代表点，不表示单座寺院或入口的精确位置。",
+    "architecture": "一些庵堂沿用徽式民居院落的形制，与村居相融；香山茅蓬掩映在竹林中，华严洞则依山势而建。尼众的传统生活结合诵经礼佛与种茶、种菜等劳动，体现农禅并重的特点。"
+  },
+  "checks": {
+    "only_nunnery_description_and_sources_changed": true,
+    "coordinates_quality_and_other_places_unchanged": true,
+    "terrain_buildings_and_routes_unchanged": true,
+    "corrections_idempotent": true,
+    "remaining_visible_pending": [
+      "观音峰"
+    ],
+    "offline_data_matches": true
+  },
+  "committed": false,
+  "published": false,
+  "browser_validation": {
+    "card_description_verified": true,
+    "source_link_present": true,
+    "source_url": "https://news.cctv.cn/program/zbzg/topic/geography/C13395/20050124/101689.shtml",
+    "console_warnings_and_errors": [],
+    "screenshot": "research/place-verifications/闵园尼庵群-文献简介-本地.png"
+  }
+}

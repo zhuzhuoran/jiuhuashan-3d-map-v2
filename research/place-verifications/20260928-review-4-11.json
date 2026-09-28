@@ -1,0 +1,412 @@
+{
+  "date": "2026-09-28",
+  "source": "用户按原编号核验",
+  "confirmed": {
+    "number": 4,
+    "before": {
+      "n": "九华镇闵园社区居民委员会",
+      "shortName": "九华镇闵园社区居民委员会",
+      "category": "service",
+      "k": "政府机构及社会团体",
+      "p": 4,
+      "zone": "九华街及周边",
+      "x": -531.3,
+      "z": 1158.0,
+      "lon": 117.8059627,
+      "lat": 30.4715582,
+      "quality": "unverified_listing",
+      "src": "360地图",
+      "sources": [
+        {
+          "name": "360地图",
+          "url": "https://map.360.cn/?pid=5a0fe2ee14d557cf"
+        }
+      ],
+      "sourceFamilies": [
+        "360"
+      ],
+      "rawCoordinate": {
+        "longitude": 117.811262,
+        "latitude": 30.469043,
+        "crs": "GCJ-02"
+      },
+      "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+      "note": "",
+      "address": "池州市青阳县九华镇范围内",
+      "searchable": true
+    },
+    "after": {
+      "n": "九华镇闵园社区居民委员会",
+      "shortName": "九华镇闵园社区居民委员会",
+      "category": "service",
+      "k": "政府机构及社会团体",
+      "p": 4,
+      "zone": "九华街及周边",
+      "x": -531.3,
+      "z": 1158.0,
+      "lon": 117.8059627,
+      "lat": 30.4715582,
+      "quality": "user_confirmed",
+      "src": "360地图点位；用户 2026-09-28 确认",
+      "sources": [
+        {
+          "name": "360地图",
+          "url": "https://map.360.cn/?pid=5a0fe2ee14d557cf"
+        }
+      ],
+      "sourceFamilies": [
+        "360"
+      ],
+      "rawCoordinate": {
+        "longitude": 117.811262,
+        "latitude": 30.469043,
+        "crs": "GCJ-02"
+      },
+      "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+      "note": "",
+      "address": "池州市青阳县九华镇范围内",
+      "searchable": true,
+      "qualityLabel": "用户确认名称与位置",
+      "positionNote": "用户 2026-09-28 核验原编号 4：九华镇闵园社区居民委员会的名称和现有位置正确；保留原有地图坐标。"
+    }
+  },
+  "removed": [
+    {
+      "number": 5,
+      "record": {
+        "n": "凤形新村",
+        "shortName": "凤形新村",
+        "category": "village",
+        "k": "neighbourhood",
+        "p": 2,
+        "zone": "九华街及周边",
+        "x": -2026.9,
+        "z": -265.4,
+        "lon": 117.7903755,
+        "lat": 30.4843931,
+        "quality": "derived_area",
+        "src": "门牌地址聚合",
+        "hull": [
+          [
+            -2140.6,
+            20.2
+          ],
+          [
+            -2332.9,
+            -286.5
+          ],
+          [
+            -2305.8,
+            -325.7
+          ],
+          [
+            -2199.9,
+            -467.3
+          ],
+          [
+            -2008.4,
+            -481.4
+          ],
+          [
+            -1783.3,
+            -421.2
+          ],
+          [
+            -1693.4,
+            -392.6
+          ],
+          [
+            -1679.5,
+            -383.7
+          ],
+          [
+            -1688.3,
+            -307.0
+          ],
+          [
+            -2035.1,
+            1.1
+          ],
+          [
+            -2050.3,
+            9.9
+          ],
+          [
+            -2140.6,
+            20.2
+          ]
+        ],
+        "addressCount": 75,
+        "sources": [],
+        "note": "标注位置为 75 个含该地名的公开商家地址点的范围中心，不是行政边界。",
+        "searchable": true
+      }
+    },
+    {
+      "number": 6,
+      "record": {
+        "n": "白马新村",
+        "shortName": "白马新村",
+        "category": "village",
+        "k": "neighbourhood",
+        "p": 2,
+        "zone": "九华街（镇区）",
+        "x": -1795.1,
+        "z": 70.3,
+        "lon": 117.7927913,
+        "lat": 30.4813661,
+        "quality": "derived_area",
+        "src": "门牌地址聚合",
+        "hull": [
+          [
+            -1741.3,
+            460.7
+          ],
+          [
+            -1923.1,
+            336.0
+          ],
+          [
+            -1977.7,
+            257.1
+          ],
+          [
+            -1993.9,
+            212.7
+          ],
+          [
+            -2040.7,
+            -1.3
+          ],
+          [
+            -1979.4,
+            -197.1
+          ],
+          [
+            -1746.0,
+            -335.8
+          ],
+          [
+            -1567.5,
+            54.8
+          ],
+          [
+            -1541.2,
+            177.4
+          ],
+          [
+            -1539.2,
+            221.6
+          ],
+          [
+            -1741.3,
+            460.7
+          ]
+        ],
+        "addressCount": 83,
+        "sources": [],
+        "note": "标注位置为 83 个含该地名的公开商家地址点的范围中心，不是行政边界。",
+        "searchable": true
+      }
+    },
+    {
+      "number": 7,
+      "record": {
+        "n": "古塔",
+        "shortName": "古塔",
+        "category": "temple",
+        "k": "pagoda/stupa",
+        "p": 4,
+        "zone": "九华街及周边",
+        "x": 511.7,
+        "z": 1290.7,
+        "lon": 117.816833,
+        "lat": 30.4703616,
+        "quality": "unverified_listing",
+        "src": "去哪儿攻略",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/51742152"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8221052,
+          "latitude": 30.4678256,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华山镇二一九省道九华山风景区天台景区内",
+        "searchable": true
+      }
+    },
+    {
+      "number": 8,
+      "record": {
+        "n": "塔婆",
+        "shortName": "塔婆",
+        "category": "temple",
+        "k": "pagoda/stupa",
+        "p": 4,
+        "zone": "九华街及周边",
+        "x": 298.8,
+        "z": -8.8,
+        "lon": 117.8146141,
+        "lat": 30.4820794,
+        "quality": "unverified_listing",
+        "src": "去哪儿攻略",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47517052"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8198934,
+          "latitude": 30.4795508,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华山镇二一九省道九华山风景区闵园景区文殊古院内",
+        "searchable": true
+      }
+    },
+    {
+      "number": 9,
+      "record": {
+        "n": "莲花池",
+        "shortName": "莲花池",
+        "category": "nature",
+        "k": "water/vegetation",
+        "p": 4,
+        "zone": "九华街（镇区）",
+        "x": -1191.9,
+        "z": -35.8,
+        "lon": 117.7990779,
+        "lat": 30.4823228,
+        "quality": "unverified_listing",
+        "src": "去哪儿攻略",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47172231"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.804395,
+          "latitude": 30.4798218,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华山镇二一九省道九华山风景区九华街景区内",
+        "searchable": true
+      }
+    },
+    {
+      "number": 10,
+      "record": {
+        "n": "银杏树",
+        "shortName": "银杏树",
+        "category": "nature",
+        "k": "water/vegetation",
+        "p": 4,
+        "zone": "九华街（镇区）",
+        "x": -1199.1,
+        "z": 28.6,
+        "lon": 117.7990029,
+        "lat": 30.4817421,
+        "quality": "unverified_listing",
+        "src": "去哪儿攻略",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47151835"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8043192,
+          "latitude": 30.4792413,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华山镇二一九省道九华山风景区内",
+        "searchable": true
+      }
+    },
+    {
+      "number": 11,
+      "record": {
+        "n": "佛陀",
+        "shortName": "佛陀",
+        "category": "sight",
+        "k": "scenic spot",
+        "p": 4,
+        "zone": "九华街及周边",
+        "x": 1116.8,
+        "z": 285.2,
+        "lon": 117.8231394,
+        "lat": 30.4794283,
+        "quality": "unverified_listing",
+        "src": "去哪儿攻略",
+        "sources": [
+          {
+            "name": "去哪儿攻略",
+            "url": "https://touch.travel.qunar.com/poi/47010201"
+          }
+        ],
+        "sourceFamilies": [
+          "qunar"
+        ],
+        "rawCoordinate": {
+          "longitude": 117.8283967,
+          "latitude": 30.4768833,
+          "crs": "GCJ-02"
+        },
+        "coordinateMethod": "coordtransform 2.1.2 → approximate WGS84",
+        "note": "",
+        "address": "池州市青阳县九华山风景区天台峰东花台景区内",
+        "searchable": true
+      }
+    }
+  ],
+  "reason": "用户确认 4 正确；5、6 为不需要的村落范围；7–11 按用户要求删除导览标注",
+  "checks": {
+    "only_requested_seven_points_removed": true,
+    "confirmed_point_coordinates_unchanged": true,
+    "buildings_roads_terrain_routes_unchanged": true,
+    "all_other_places_and_addresses_unchanged": true,
+    "hospital_and_ganlu_merges_preserved": true,
+    "corrections_idempotent": true,
+    "remaining_visible_pending": [
+      "花台高空栈道",
+      "天然睡佛",
+      "闵园尼庵群",
+      "观音峰"
+    ]
+  },
+  "backup": "backup/place-review-4-11-20260928-232000",
+  "browser_validation": {
+    "scope": "本地浏览器 390×844 移动端视口；非手机实测",
+    "passed": true,
+    "evidence": "build/place-review-validation/browser-local.json",
+    "screenshot": "research/place-verifications/甘露寺佛学院合并-本地.png",
+    "committed": false,
+    "published": false
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "date": "2026-09-28",
+  "source": "用户地点核验",
+  "user_statement": "九华山医院和九华镇卫生院是同一地点，真是地点就在地图上九华镇卫生院那",
+  "before": {
+    "九华山医院": {
+      "n": "九华山医院",
+      "x": -1554.4,
+      "z": 388.1,
+      "k": "service",
+      "p": 3,
+      "zone": "九华街（镇区）",
+      "note": "仍待核：九华镇卫生院 is a different facility 508 m away; hospital position unresolved",
+      "src": "估计",
+      "link": [
+        "聚丰园宾馆",
+        "东侧广场"
+      ],
+      "category": "service",
+      "quality": "legacy_estimate",
+      "sources": [],
+      "lon": 117.79529989577905,
+      "lat": 30.478500450856625,
+      "modelQuality": "schematic",
+      "searchable": true
+    },
+    "九华镇卫生院": {
+      "n": "九华镇卫生院",
+      "shortName": "九华镇卫生院",
+      "category": "service",
+      "k": "clinic",
+      "p": 3,
+      "zone": "九华街及周边",
+      "x": -1800.5,
+      "z": -56.5,
+      "lon": 117.792735,
+      "lat": 30.4825095,
+      "address": "池州市青阳县九华镇九华山佛国缘宾馆附近",
+      "quality": "platform_listing",
+      "src": "360地图",
+      "sources": [
+        {
+          "name": "360地图",
+          "url": "https://map.360.cn/?pid=c3919472a71ec50f"
+        }
+      ],
+      "rawCoordinate": {
+        "longitude": 117.798066,
+        "latitude": 30.480019,
+        "crs": "GCJ-02"
+      },
+      "note": "360地图公开点位；与旧版“九华山医院”估计点并非同一记录。",
+      "searchable": true
+    }
+  },
+  "after": {
+    "n": "九华镇卫生院",
+    "shortName": "九华镇卫生院",
+    "category": "service",
+    "k": "clinic",
+    "p": 3,
+    "zone": "九华街及周边",
+    "x": -1800.5,
+    "z": -56.5,
+    "lon": 117.792735,
+    "lat": 30.4825095,
+    "address": "池州市青阳县九华镇九华山佛国缘宾馆附近",
+    "quality": "user_confirmed",
+    "src": "360地图点位；用户 2026-09-28 确认",
+    "sources": [
+      {
+        "name": "360地图",
+        "url": "https://map.360.cn/?pid=c3919472a71ec50f"
+      }
+    ],
+    "rawCoordinate": {
+      "longitude": 117.798066,
+      "latitude": 30.480019,
+      "crs": "GCJ-02"
+    },
+    "note": "又称九华山医院。",
+    "searchable": true,
+    "aliases": [
+      "九华山医院"
+    ],
+    "qualityLabel": "用户确认位置与同名关系",
+    "positionNote": "用户 2026-09-28 确认：九华山医院与九华镇卫生院为同一地点，正确位置为地图原“九华镇卫生院”标注处；保留该点坐标。"
+  },
+  "checks": {
+    "both_names_resolve_to_one_search_result": true,
+    "retained_clinic_coordinates_and_original_source": true,
+    "removed_wrong_hospital_point": true,
+    "other_places_unchanged": true,
+    "buildings_roads_terrain_routes_unchanged": true,
+    "corrections_idempotent": true,
+    "pending_visible": 13,
+    "pending_total": 345
+  },
+  "validation": "scripts/validate.py passed",
+  "backup": "backup/hospital-merge-20260928-225358",
+  "browser_validation": {
+    "viewport": [
+      390,
+      844
+    ],
+    "both_names_return_one_result": true,
+    "confirmed_label_visible_with_estimates_disabled": true,
+    "confirmation_and_alias_visible_in_details": true,
+    "console_errors": [],
+    "horizontal_overflow": false,
+    "screenshot": "九华山医院合并-本地.png",
+    "actual_phone_tested": false
+  }
+}

@@ -83,6 +83,85 @@ def place_xz(p, x, z):
 
 
 places = G['places']
+# The owner resolved this pair on 2026-09-28: both names refer to the clinic's existing point.
+# Apply after merge.py's historical research split, keeping the confirmed coordinates on rebuilds.
+HOSPITAL_SOURCE = '用户 2026-09-28 确认：九华山医院与九华镇卫生院为同一地点，正确位置为地图原“九华镇卫生院”标注处'
+clinic = next(q for q in places if q['n'] == '九华镇卫生院')
+hospital = next((q for q in places if q['n'] == '九华山医院'), None)
+aliases = [*clinic.get('aliases', []), '九华山医院', *(hospital.get('aliases', []) if hospital else [])]
+clinic.update(aliases=list(dict.fromkeys(a for a in aliases if a != clinic['n'])),
+              x=-1800.5, z=-56.5, lon=117.792735, lat=30.4825095,
+              quality='user_confirmed', qualityLabel='用户确认位置与同名关系',
+              src='360地图点位；用户 2026-09-28 确认', note='又称九华山医院。',
+              positionNote=HOSPITAL_SOURCE + '；保留该点坐标。')
+places[:] = [q for q in places if q['n'] != '九华山医院']
+# Keep 甘露寺 as the stable map key; the owner requested the combined name on screen.
+GANLU_SOURCE = '用户 2026-09-28 确认：九华山佛学院就是甘露寺，标注为“甘露寺（九华山佛学院）”'
+ganlu = next(q for q in places if q['n'] == '甘露寺')
+academy = next((q for q in places if q['n'] == '九华山佛学院'), None)
+ganlu.update(displayName='甘露寺（九华山佛学院）',
+             aliases=list(dict.fromkeys([*ganlu.get('aliases', []), '九华山佛学院', '佛学院'])),
+             quality='user_confirmed', qualityLabel='用户确认名称与对应关系',
+             note='九华山佛学院所在地。', positionNote=GANLU_SOURCE + '；位置沿用甘露寺原有地图坐标。')
+if academy:
+    for source in academy.get('sources', []):
+        if not any(s['url'] == source['url'] for s in ganlu['sources']):
+            ganlu['sources'].append(dict(source, name=source['name'] + '（九华山佛学院）'))
+places[:] = [q for q in places if q['n'] != '九华山佛学院']
+MINYUAN_COMMITTEE_SOURCE = '用户 2026-09-28 核验原编号 4：九华镇闵园社区居民委员会的名称和现有位置正确'
+committee = next(q for q in places if q['n'] == '九华镇闵园社区居民委员会')
+committee.update(x=-531.3, z=1158.0, lon=117.8059627, lat=30.4715582,
+                 quality='user_confirmed', qualityLabel='用户确认名称与位置',
+                 src='360地图点位；用户 2026-09-28 确认', positionNote=MINYUAN_COMMITTEE_SOURCE + '；保留原有地图坐标。')
+# The screenshot confirms a cluster of nunneries, not the entrance of one temple.
+MINYUAN_NUNNERIES_SOURCE = '用户 2026-09-29 圈图核验原编号 14：确认闵园尼庵群的地图代表位置；简介另据公开文献整理'
+nunneries = next(q for q in places if q['n'] == '闵园尼庵群')
+nunneries.update(quality='user_confirmed', qualityLabel='区域代表位置经用户圈图确认',
+                  src='央视《闵园深处》（2005年）；位置经用户圈图确认',
+                  note='闵园尼庵群位于九华山闵园一带，庵堂与村落民居交错分布，构成具有地方特色的尼众修行聚落。代表性尼庵有胜鬘精舍（安乐堂）、香山茅蓬、华严洞等。',
+                  architecture='一些庵堂沿用徽式民居院落的形制，与村居相融；香山茅蓬掩映在竹林中，华严洞则依山势而建。尼众的传统生活结合诵经礼佛与种茶、种菜等劳动，体现农禅并重的特点。',
+                  positionNote=MINYUAN_NUNNERIES_SOURCE + '；保留现有标注作为区域代表点，不表示单座寺院或入口的精确位置。')
+NUNNERIES_LITERATURE = {'name': '央视《闵园深处》（2005年）', 'url': 'https://news.cctv.cn/program/zbzg/topic/geography/C13395/20050124/101689.shtml'}
+nunneries['sources'] = [s for s in nunneries.get('sources', []) if s['url'] != NUNNERIES_LITERATURE['url']] + [NUNNERIES_LITERATURE]
+GUANYIN_PEAK_SOURCE = '用户 2026-09-29 核验原编号 15：观音峰的现有地图位置正确'
+guanyin_peak = next(q for q in places if q['n'] == '观音峰')
+guanyin_peak.update(quality='user_confirmed', qualityLabel='用户确认现有位置',
+                    src='用户 2026-09-29 确认', note='',
+                    positionNote=GUANYIN_PEAK_SOURCE + '；保留现有地图坐标。')
+# Keep the distant landform's viewing information at 百岁宫 without assigning it a guessed point.
+SLEEPING_BUDDHA_SOURCE = '用户 2026-09-28 核验：天然睡佛由花台花岗岩群峰自然构成，从百岁宫向花台远眺可见；群峰的具体位置尚未确定，不标注山体坐标。'
+baisui = next(q for q in places if q['n'] == '百岁宫')
+if baisui.get('note') and not baisui.get('viewing'):
+    baisui.setdefault('positionNote', baisui['note'])
+baisui.update(note='天然睡佛观景：百岁宫是远眺天然睡佛的最佳位置。向花台方向望去，花岗岩群峰的轮廓宛如一尊仰卧佛像的脸部。',
+              viewing={'name': '天然睡佛', 'direction': '花台方向', 'source': SLEEPING_BUDDHA_SOURCE,
+                       'photos': [{'src': f'media/sleeping-buddha/view-{i}.jpg', 'width': 671, 'height': 402,
+                                   'alt': alt} for i, alt in enumerate([
+                                       '天然睡佛群峰的脸部轮廓', '从百岁宫远眺天然睡佛全景', '天然睡佛山峰轮廓近景'], 1)]})
+baisui['viewing']['photos'].append({'src': 'media/sleeping-buddha/outline.png', 'width': 1086, 'height': 1448,
+                                  'alt': '天然睡佛轮廓示意：眼睛、鼻子、嘴巴、下巴和喉结'})
+for q in places:
+    if q['n'] in ('天然睡佛（九华街及周边）', '睡佛观景台'):
+        q.update(viewing=baisui['viewing'], note=baisui['note'])
+        if q['n'] == '天然睡佛（九华街及周边）':
+            q.update(displayName='天然睡佛观景点', positionNote='公开平台点位位于百岁宫附近，用于表示远眺观景位置；不是花台天然睡佛的山体坐标。')
+# This is a visitor guide: remove only these requested POIs / area labels, not buildings or address text.
+REMOVED_PLACE_LABELS = {
+    '凤形新村': '用户 2026-09-28 要求删除原编号 5：无需将村落地址范围作为独立地点标注',
+    '白马新村': '用户 2026-09-28 要求删除原编号 6：无需将村落地址范围作为独立地点标注',
+    '古塔': '用户 2026-09-28 要求删除原编号 7 的导览标注',
+    '塔婆': '用户 2026-09-28 要求删除原编号 8 的导览标注',
+    '莲花池': '用户 2026-09-28 要求删除原编号 9 的导览标注',
+    '银杏树': '用户 2026-09-28 要求删除原编号 10 的导览标注',
+    '佛陀': '用户 2026-09-28 要求删除原编号 11 的导览标注',
+    '花台高空栈道': '用户 2026-09-28 要求删除原编号 12，无需显示',
+    '天然睡佛': '原编号 13：用户确认花台群峰与百岁宫的观景关系，但具体山体位置未确定；移除旧估计点，将观景说明放在百岁宫',
+}
+places[:] = [q for q in places if q['n'] not in REMOVED_PLACE_LABELS]
+G['areaLabels'] = [q for q in G['areaLabels'] if q['n'] not in REMOVED_PLACE_LABELS]
+for q in places:
+    if 'link' in q:
+        q['link'] = [name for name in q['link'] if name not in ('花台高空栈道', '天然睡佛')]
 PLAZA_NOTE = '香炉石东侧的铺装大广场，比西侧三角洲车站所在的莲花大道低约 12 米，从车站旁的台阶下来；南端过溪上三座石桥即肉身宝殿北门。'
 DELTA_NOTE = ('景区景交车站。从居之林民宿去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。'
               '从天台回来的车开往虎形山车站，途经这里，可以在这里下车。车站旁有台阶下到神光岭广场（低约 12 米），穿过广场就到肉身宝殿北门。')
@@ -230,6 +309,14 @@ jzl.pop('buildingId', None)
 jzl.update(featured=True, shortName='居之林民宿', p=1,
            positionNote='三维模型按业主提供的实拍照片建造；位置按门牌顺序（檀香缘 22 号与乡遇 18 号之间）和携程点位估计，现有卫星影像早于新建，轮廓待业主确认。')
 place_xz(jzl, *corner(25, 9))
+S['places'] = len(places)
+S['services'] = sum(1 for q in places if q['category'] == 'service')
+S['temples'] = sum(1 for q in places if q['category'] == 'temple')
+S['sights'] = sum(1 for q in places if q['category'] in ('sight', 'nature'))
+S['villages'] = sum(1 for q in places if q['category'] == 'village')
+S['mappedPlaces'] = sum(1 for q in places if q['quality'] == 'mapped')
+S['platformListings'] = sum(1 for q in places if q['quality'] == 'platform_listing')
+S['unverifiedListings'] = sum(1 for q in places if q['quality'] == 'unverified_listing')
 S['userConfirmed'] = sum(1 for q in places if q['quality'] == 'user_confirmed')
 S['legacyPlaces'] = sum(1 for q in places if q['quality'].startswith('legacy'))
 # Search scope (user, 2026-09-27): only temples, sights/nature/place names and public facilities are searchable; other
@@ -245,9 +332,13 @@ for q in places:
     else:
         q['searchable'] = q['category'] in ('temple', 'sight', 'nature', 'village') or bool(q.get('featured'))
 S['searchablePlaces'] = sum(1 for q in places if q['searchable'])
-G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
+G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMOVED_PLACE_LABELS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
                     'places': {'神光岭广场': '用户确认名称，新增', '肉身宝殿北门': '原去哪儿“行愿无尽”点位，按用户确认移到门楼并改名',
-                               '景区检票口': CHECKPOINT_SOURCE,
+                               '景区检票口': CHECKPOINT_SOURCE, '九华镇卫生院': HOSPITAL_SOURCE, '甘露寺': GANLU_SOURCE,
+                               '九华镇闵园社区居民委员会': MINYUAN_COMMITTEE_SOURCE,
+                               '闵园尼庵群': MINYUAN_NUNNERIES_SOURCE,
+                               '观音峰': GUANYIN_PEAK_SOURCE,
+                               '百岁宫': SLEEPING_BUDDHA_SOURCE,
                                '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
                                '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
                                '虎形山车站': '用户确认为景交车始发站、天台返程终点站'},
@@ -275,12 +366,38 @@ with (DATA / 'places.csv').open('w', encoding='utf-8-sig', newline='') as f:  # 
     w.writerow(['名称', '分类', '地址', '经度_WGS84', '纬度_WGS84', '定位质量', '来源平台', '原始坐标系', '原始经度', '原始纬度', '来源链接', '营业状态'])
     for q in sorted(places, key=lambda q: (q['category'], q['n'])):
         c = q.get('rawCoordinate') or {}
-        w.writerow([q['n'], q['category'], q.get('address', ''), q['lon'], q['lat'], q['quality'], '、'.join(q.get('sourceFamilies', [])) or q.get('src', ''),
+        w.writerow([q.get('displayName') or q['n'], q['category'], q.get('address', ''), q['lon'], q['lat'], q['quality'], '、'.join(q.get('sourceFamilies', [])) or q.get('src', ''),
                     c.get('crs', 'WGS84'), c.get('longitude', ''), c.get('latitude', ''), ' | '.join(s['url'] for s in q.get('sources', [])), q.get('businessStatus', '')])
 prov = json.loads((DATA / 'provenance.json').read_text())
-for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'sights', 'platformListings', 'userConfirmed', 'legacyPlaces'):
+for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'temples', 'sights', 'villages', 'services', 'mappedPlaces', 'platformListings', 'unverifiedListings', 'userConfirmed', 'legacyPlaces', 'searchablePlaces'):
     prov['stats'][k] = S[k]
 prov['corrections'] = G['corrections']
+# Preserve the superseded research decision without listing this resolved pair as pending.
+audit = prov['round3']['audit']
+for item in audit.get('keptLegacy', []):
+    if item['name'] == '九华山医院':
+        resolved = dict(item)
+        resolved['previousReason'] = resolved.pop('reason')
+        resolved.update(reason=HOSPITAL_SOURCE, mergedInto=clinic['n'], resolvedAt='2026-09-28')
+        audit['resolvedLegacy'] = [q for q in audit.get('resolvedLegacy', []) if q['name'] != item['name']] + [resolved]
+audit['keptLegacy'] = [q for q in audit.get('keptLegacy', []) if q['name'] != '九华山医院']
+for item in audit.get('keptLegacy', []):
+    if item['name'] == '闵园尼庵群':
+        resolved = dict(item)
+        resolved['previousReason'] = resolved.pop('reason')
+        resolved.update(reason=MINYUAN_NUNNERIES_SOURCE, resolvedAt='2026-09-29', locationKind='area_representative')
+        audit['resolvedLegacy'] = [q for q in audit.get('resolvedLegacy', []) if q['name'] != item['name']] + [resolved]
+audit['keptLegacy'] = [q for q in audit.get('keptLegacy', []) if q['name'] != '闵园尼庵群']
+for item in audit.get('resolvedLegacy', []):
+    if item['name'] == '闵园尼庵群':
+        item['reason'] = MINYUAN_NUNNERIES_SOURCE
+for item in audit.get('keptLegacy', []):
+    if item['name'] == '观音峰':
+        resolved = dict(item)
+        resolved['previousReason'] = resolved.pop('reason')
+        resolved.update(reason=GUANYIN_PEAK_SOURCE, resolvedAt='2026-09-29')
+        audit['resolvedLegacy'] = [q for q in audit.get('resolvedLegacy', []) if q['name'] != item['name']] + [resolved]
+audit['keptLegacy'] = [q for q in audit.get('keptLegacy', []) if q['name'] != '观音峰']
 (DATA / 'provenance.json').write_text(json.dumps(prov, ensure_ascii=False, indent=1))
 print(json.dumps({'removedNow': [b['id'] for b in removed], 'buildings': S['buildings'], 'plazaArea': round(plaza.area),
                   'lawnArea': round(lawn.area)}, ensure_ascii=False))
