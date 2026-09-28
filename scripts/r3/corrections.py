@@ -96,6 +96,28 @@ if not any(q['n'] == '神光岭广场' for q in places):
     places.append(plaza_place)
     S['places'] += 1
     S['sights'] += 1
+# 2026-09-28 (user): 三角洲车站 is a 景交车 stop on 莲花大道 beside the car park west of 神光岭广场, marked on a screenshot.
+# Guests of 居之林 board the 天台 bus here; it runs via 肉身宝殿西门 and 小天台 to 凤凰松 (terminus) and also reaches the
+# 天台索道 car park. The screenshot looks south, so the stop is put where the road passes the middle of the car park
+# (OSM way 609946480), 5 m off its edge, about ±15 m (user confirmed the spot). 虎形山车站 is the terminus the 景交车
+# start from and the return buses from 天台 end at; they stop at 三角洲 on the way.
+if not any(q['n'] == '三角洲车站' for q in places):
+    lines = {r['name']: r for r in G['transit']['routes']}
+    tiantai_bus, loop_bus = lines['天台景区专线'], lines['九华街区环线公交']
+    delta_stop = {'n': '三角洲车站', 'shortName': '三角洲车站', 'category': 'transport', 'k': 'bus', 'p': 2, 'zone': '九华街（镇区）',
+                  'quality': 'user_confirmed', 'src': '用户在截图上标出位置并说明线路', 'sourceFamilies': [], 'aliases': ['三角洲站', '三角洲'],
+                  'note': '景区景交车站。从居之林民宿去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。从天台回来的车开往虎形山车站，途经这里，可以在这里下车。',
+                  'positionNote': '用户 2026-09-28 在截图上标出：神光岭广场西侧停车场旁的莲花大道路边。按截图与停车场、道路的位置换算，误差约 10–20 米。',
+                  'address': '',
+                  'transit': [{'route': '天台景区专线', 'stop': '三角洲', 'hours': tiantai_bus['hours'],
+                               'order': '去程：三角洲 → 肉身宝殿西门 → 小天台 → 凤凰松（终点），也可到天台索道停车场；返程：凤凰松 → 三角洲 → 虎形山（终点），在三角洲可下车（用户 2026-09-28 提供）'},
+                              {'route': '九华街区环线公交', 'stop': '三角洲', 'hours': loop_bus['hours'], 'order': ' → '.join(loop_bus['stops'])}]}
+    place_xz(delta_stop, -1962.0, -148.0)
+    places.append(delta_stop)
+    S['places'] += 1
+    S['transport'] += 1
+G['transit']['unlocatedStops'] = [s for s in G['transit']['unlocatedStops'] if s != '三角洲']
+next(q for q in places if q['n'] == '虎形山车站')['note'] = '景区景交车始发站，也是天台返程车的终点站；有大巴，6 公里盘山公路起点。'
 # 居之林民宿 (the client's guesthouse, 凤形新村19号). The lodge is modelled by hand in app.js from the owner's photos;
 # its site is a rectangle along the service road: street numbers put it between 檀香缘 (#22, OSM 401) and 乡遇 (#18,
 # OSM 404), around the Ctrip point. Imagery at hand predates the rebuild, so the outline is an estimate (frame below).
@@ -155,7 +177,9 @@ for q in places:
 S['searchablePlaces'] = sum(1 for q in places if q['searchable'])
 G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
                     'places': {'神光岭广场': '用户确认名称，新增', '肉身宝殿北门': '原去哪儿“行愿无尽”点位，按用户确认移到门楼并改名',
-                               '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部'},
+                               '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
+                               '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增',
+                               '虎形山车站': '用户确认为景交车始发站、天台返程终点站'},
                     'movedBuildings': {k: v['note'] for k, v in MOVED.items()}}
 (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 
