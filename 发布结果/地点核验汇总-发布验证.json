@@ -1,0 +1,293 @@
+{
+  "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
+  "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+  "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+  "entry_version": "20260929-place-review",
+  "backup": "backup/place-review-release-20260929-020142",
+  "preflight": {
+    "map_input_tests": {
+      "passed": 15,
+      "failed": 0
+    },
+    "geometry_validation": "passed",
+    "offline_data_and_photos": "verified",
+    "sculpted_sleeping_buddha_model": "absent",
+    "visible_pending_places": 0
+  },
+  "status": "published_and_verified",
+  "published_at": "2026-09-28T18:05:37Z",
+  "verified_at": "2026-09-28T18:13:50.920664+00:00",
+  "pages_build": {
+    "status": "built",
+    "commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+    "created_at": "2026-09-28T18:05:10Z",
+    "updated_at": "2026-09-28T18:05:37Z",
+    "error": {
+      "message": null
+    }
+  },
+  "public_assets_sha256_match_count": 35,
+  "browser": {
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontal_overflow": false,
+    "hospital_alias_result": "九华镇卫生院",
+    "academy_alias_result": "甘露寺（九华山佛学院）",
+    "sleeping_buddha_search_includes": "百岁宫",
+    "photo_viewer": {
+      "count": 4,
+      "all_images_loaded": true,
+      "title": "天然睡佛照片"
+    },
+    "layer_options": [
+      "建筑细节",
+      "山林植被",
+      "地点标注",
+      "步道与台阶"
+    ],
+    "console_warnings_and_errors": [],
+    "screenshot": "发布结果/地点核验汇总-线上验证.png",
+    "actual_phone_wechat_test": "not performed in this release"
+  },
+  "asset_checks": {
+    "verified_at": "2026-09-28T18:06:38.451963+00:00",
+    "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
+    "results": [
+      {
+        "path": "media/sleeping-buddha/outline.png",
+        "status": 200,
+        "sha256": "3ed51d4d9f2764165690bf6405c4b1c57fb9822af01c6e4cf2806f6ae37ae3ff",
+        "match": true
+      },
+      {
+        "path": "media/sleeping-buddha/view-1.jpg",
+        "status": 200,
+        "sha256": "b1f983039ab0230188ef440b152b24a19917f25bceb6584052e11bd1dda8173a",
+        "match": true
+      },
+      {
+        "path": "media/sleeping-buddha/view-2.jpg",
+        "status": 200,
+        "sha256": "3a01dba3988fc40c6bf6912024e00c962eb49570821e11c2e5eea7969a31012f",
+        "match": true
+      },
+      {
+        "path": "media/sleeping-buddha/view-3.jpg",
+        "status": 200,
+        "sha256": "650f990dafb64c8d3ad50329bc7f88da1fedfae2ae217c71deaad1da96f4910f",
+        "match": true
+      },
+      {
+        "path": "app.js",
+        "status": 200,
+        "sha256": "3945fa14217bdfefa2980638e4dc13b32c09f41c7934dae43cb9be1f2083b5e5",
+        "match": true
+      },
+      {
+        "path": "data/buildings.geojson",
+        "status": 200,
+        "sha256": "3f30cc6ce8a30183fada61ae501c063fb422dec9af2c489be7544856a116cb47",
+        "match": true
+      },
+      {
+        "path": "data/geodata.json",
+        "status": 200,
+        "sha256": "14ad21c99c0010297b3c8261ad784041bb85fd7084b2fa329477867d1127786e",
+        "match": true
+      },
+      {
+        "path": "data/places.csv",
+        "status": 200,
+        "sha256": "cc03b17a514112d6153c459ea59e0fc2d75915286cd37deb4fb24128890b840c",
+        "match": true
+      },
+      {
+        "path": "data/provenance.json",
+        "status": 200,
+        "sha256": "7c30cb8cb7b0738334311a67770dbb0630ef95ac8542cf2e4e673009cdd5099c",
+        "match": true
+      },
+      {
+        "path": "data/terrain.json",
+        "status": 200,
+        "sha256": "f8771b55ab40a79af29872268cc721ee72dda8283e36bd1e8ac782a1f293e2e0",
+        "match": true
+      },
+      {
+        "path": "entrance-checkpoint.js",
+        "status": 200,
+        "sha256": "eec7da54f23998677aa5d4f89244b04280087d5a38a588a0d3e80cb7c9a6fbe2",
+        "match": true
+      },
+      {
+        "path": "index.html",
+        "status": 200,
+        "sha256": "fe4a9ebcdb521179d8d9831e68426204d0f691b785055b5c0bbfaeaad824eaa9",
+        "match": true
+      },
+      {
+        "path": "interaction-guide.js",
+        "status": 200,
+        "sha256": "0382baddd16c460506ed5dea004d653a6de405ea883f0c29990d81398574d4b0",
+        "match": true
+      },
+      {
+        "path": "map-input.js",
+        "status": 200,
+        "sha256": "b41981a696f1b2666e356572b59358f3936c1795fbfebe191c5f071869c1d0e7",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-1.jpg",
+        "status": 200,
+        "sha256": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-2.jpg",
+        "status": 200,
+        "sha256": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-3.jpg",
+        "status": 200,
+        "sha256": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-4.jpg",
+        "status": 200,
+        "sha256": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-5.jpg",
+        "status": 200,
+        "sha256": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c",
+        "match": true
+      },
+      {
+        "path": "media/juzhilin/jzl-6.jpg",
+        "status": 200,
+        "sha256": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504",
+        "match": true
+      },
+      {
+        "path": "mobile.css",
+        "status": 200,
+        "sha256": "5280c91b7f3eaf815870ef538c11b5b8747138226d0ab3b23d35e3d52e3a2494",
+        "match": true
+      },
+      {
+        "path": "robots.txt",
+        "status": 200,
+        "sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+        "match": true
+      },
+      {
+        "path": "routes.js",
+        "status": 200,
+        "sha256": "6ab0c01e54578c3e6cc95fdd616d19d3812c9a29d860ffff9067ef42ddc8433f",
+        "match": true
+      },
+      {
+        "path": "style.css",
+        "status": 200,
+        "sha256": "7dc44a14e219cea0d460c0edd4b7e996b84ad9427da77fcf751a31eb177a82b4",
+        "match": true
+      },
+      {
+        "path": "vendor/LICENSE-three.txt",
+        "status": 200,
+        "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+        "match": true
+      },
+      {
+        "path": "vendor/build/three.module.js",
+        "status": 200,
+        "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/controls/OrbitControls.js",
+        "status": 200,
+        "sha256": "a7f96587dadf97cd762ba0ff3f2fe8ca8d270b0abfd16bf3ecbfff7ecbdceab0",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/lines/Line2.js",
+        "status": 200,
+        "sha256": "f926f3c903983abbf10e7a30dc5908df71dc6a20117eb67f0f758344d4a76f93",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/lines/LineGeometry.js",
+        "status": 200,
+        "sha256": "b7e1952c8891dc7840a9119ce03eeb547825663c831851bd73baf305d4c61c46",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/lines/LineMaterial.js",
+        "status": 200,
+        "sha256": "eed69bd471547ca0d15e0e87722530317d5d514f533585948086515c5f308234",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/lines/LineSegments2.js",
+        "status": 200,
+        "sha256": "5009e85ffbd09e86003509f7d1001642cfe7594d42192facdde516fcd4418d24",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/lines/LineSegmentsGeometry.js",
+        "status": 200,
+        "sha256": "59419cee5eccbaacfab5939871308ee262a63761815f72ff49cbd217fd84fdb7",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/renderers/CSS2DRenderer.js",
+        "status": 200,
+        "sha256": "5c01f157ec4063fc25a4b734b32a5e401ae7b1917f3b63eb50ce3a444c33be4d",
+        "match": true
+      },
+      {
+        "path": "vendor/examples/jsm/utils/BufferGeometryUtils.js",
+        "status": 200,
+        "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+        "match": true
+      },
+      {
+        "path": ".nojekyll",
+        "status": 200,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "match": true
+      }
+    ],
+    "canonical_requests": [
+      {
+        "path": "index.html",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+        "status": 200,
+        "match": true
+      },
+      {
+        "path": "app.js",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/app.js?v=20260929-place-review",
+        "status": 200,
+        "match": true
+      },
+      {
+        "path": "data/geodata.json",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/data/geodata.json?v=20260929-place-review",
+        "status": 200,
+        "match": true
+      }
+    ],
+    "match_count": 35,
+    "failed": []
+  }
+}
