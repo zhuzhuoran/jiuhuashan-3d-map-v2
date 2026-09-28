@@ -56,6 +56,7 @@ ROUTES = [
         'featured': True,
         'duration': '约半天',
         'tags': ['半日', '礼佛', '缆车上下百岁宫', '下山出景区'],
+        'fit': '第一次来、只有半天、想看寺院和老街；上百岁宫坐缆车。',
         'summary': '从民宿步行到肉身宝殿，北门上、南门下，沿神光岭走过上禅堂、旃檀禅林到化城寺，再坐缆车往返百岁宫，最后从迎仙桥坐大巴下山。',
         'stops': [
             ('居之林民宿', '九华山居之林民宿(肉身宝殿店)', '出发。'),
@@ -100,6 +101,7 @@ ROUTES = [
         'by': '热门线路 · 居之林出发',
         'duration': '约 5–6 小时',
         'tags': ['必游', '登顶', '索道上、步行下', '爬山'],
+        'fit': '有一整天、体力较好、想看高山风景和天台；下山全程走台阶，膝盖不好可原路坐索道下山。',
         'summary': '从居之林走到三角洲车站，坐景交车到凤凰松，索道上天台，走十王峰和天台正顶，经古拜经台、慧居寺步行下山，回凤凰松坐车到三角洲，步行回民宿。',
         'stops': [
             ('居之林民宿', '九华山居之林民宿(肉身宝殿店)', '出发，步行到三角洲车站。'),
@@ -309,7 +311,7 @@ for R in ROUTES:
         leg['up'] = sum(p.get('up', 0) for p in parts if p['mode'] == 'walk')
         leg['down'] = sum(p.get('down', 0) for p in parts if p['mode'] == 'walk')
         legs.append(leg)
-    route = {k: R[k] for k in ('id', 'name', 'short', 'by', 'duration', 'tags', 'summary', 'tips', 'sources')}
+    route = {k: R[k] for k in ('id', 'name', 'short', 'by', 'duration', 'tags', 'fit', 'summary', 'tips', 'sources')}
     route['featured'] = R.get('featured', False)
     route['stops'] = stops
     route['legs'] = legs

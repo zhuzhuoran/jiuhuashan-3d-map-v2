@@ -46,8 +46,8 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍）、`vendor/`（Three.js） |
-| `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线）、校验（`validate.py`）、离线打包、手机预览服务器 |
+| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍）、`vendor/`（Three.js） |
+| `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |
 
