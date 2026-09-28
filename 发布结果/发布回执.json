@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "f7251e61711600487b5c1cd96c7f8a9b5c8cb853",
+  "commit": "4d417a65562d3053734afe0023ba333b0569bf62",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T08:03:18Z",
-  "verified_at": "2026-09-28T08:05:57.240726+00:00",
+  "published_at": "2026-09-28T12:57:58Z",
+  "verified_at": "2026-09-28T13:00:43.348236+00:00",
   "public_assets_sha256_match_count": 29,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
@@ -165,6 +165,111 @@
     },
     "user_feedback_before_this_release": "Huawei Mate 40E: much better than before the 564e892 optimisation, but still not smooth",
     "verified_on": "headless Chrome emulation against the live site; slow phone simulated with CPU load",
+    "actual_phone_validation": "awaiting_user_retest_on_mate_40e"
+  },
+  "routes_steps_forest": {
+    "source_commit": "a194986",
+    "entry_version": "20260928-steps",
+    "route_fixes": {
+      "juzhilin_to_north_gate": "down the steps beside 三角洲车站, across 神光岭广场, over the middle bridge to 北门; about 800 m (was about 1 km round the west side)",
+      "north_gate_to_hall": "straight through the gate to the footway behind it, no loop back by the stream; about 350 m (was about 440 m)",
+      "route_total_walk_km": 3.4
+    },
+    "terrain_correction": {
+      "area": "神光岭广场",
+      "level_m": 616.58,
+      "rule": "grid points on or within 12 m of the square lowered to 12 m below 莲花大道 at 三角洲车站, never raised",
+      "points_lowered": 14,
+      "max_drop_m": 10.75,
+      "source": "user 2026-09-28: about 12 m from the main road down to the square"
+    },
+    "steps_model": {
+      "road_id": "r5-sanjiaozhou-steps",
+      "rise_cm": 15,
+      "width_m_incl_walls": 5.4,
+      "dimensions": "estimated, not surveyed"
+    },
+    "forest": {
+      "phone_trees": 6600,
+      "phone_trees_before": 22000,
+      "desktop_trees": 56000,
+      "off_in": [
+        "流畅",
+        "lowest level"
+      ],
+      "switch_reflects_state": true,
+      "visitor_choice_wins": true
+    },
+    "measured_phone_390x844": {
+      "triangles": {
+        "流畅": [
+          706325,
+          479925
+        ],
+        "标准": [
+          1044737,
+          649505
+        ],
+        "高清": [
+          2503651,
+          1200327
+        ]
+      },
+      "software_renderer_ms_town_view": {
+        "流畅": [
+          106.9,
+          30.8
+        ],
+        "标准": [
+          230.0,
+          97.5
+        ],
+        "高清": [
+          322.0,
+          143.5
+        ]
+      },
+      "software_renderer_ms_whole_mountain_view": {
+        "流畅": [
+          180.7,
+          35.3
+        ],
+        "标准": [
+          424.1,
+          151.2
+        ],
+        "高清": [
+          407.8,
+          157.7
+        ]
+      },
+      "note": "before → after; the software renderer stands in for a weak GPU and times the 3D render only"
+    },
+    "live_checks": {
+      "fast_phone": {
+        "quality": "高清",
+        "trees": 6600,
+        "forest_switch": true,
+        "triangles": 1200327,
+        "route_legs": [
+          "步行约 9 分钟 · 800 米",
+          "步行约 11 分钟 · 350 米"
+        ],
+        "stop_card_mentions_steps": true
+      },
+      "slow_phone_60ms_cpu_per_frame": {
+        "quality": "流畅, then the lowest level",
+        "forest_switch": false,
+        "triangles": 479889
+      },
+      "desktop_1440x900": {
+        "quality": "极致",
+        "trees": 56000,
+        "triangles": 8959935
+      },
+      "console_errors": [],
+      "screenshot": "steps model seen on the live site from the square"
+    },
     "actual_phone_validation": "awaiting_user_retest_on_mate_40e"
   }
 }
