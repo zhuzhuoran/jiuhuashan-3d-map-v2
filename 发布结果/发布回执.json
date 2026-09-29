@@ -2,25 +2,25 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "d28e5add13eff08ebc58f6ac98866faaba1ff494",
+  "commit": "202a4f18f85642c4b33281ae68229bc6c9e7db65",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-28T19:55:19Z",
-  "verified_at": "2026-09-28T19:57:07.576786+00:00",
+  "published_at": "2026-09-29T12:49:20Z",
+  "verified_at": "2026-09-29T12:59:20.692857+00:00",
   "public_assets_sha256_match_count": 35,
-  "direct_homepage_status": 200,
+  "direct_homepage_status": null,
   "browser_console_errors": [],
   "mobile_viewport": {
-    "width": 390,
-    "height": 719,
+    "width": 360,
+    "height": 780,
     "horizontal_overflow": false
   },
   "mobile_interactions": [
-    "visitor_guide_tab",
-    "guide_sections_open",
-    "route_fit_lines",
-    "place_list_highlights",
-    "place_card_story"
+    "route_overview_halfday",
+    "route_overview_tiantai",
+    "route_preview_playing",
+    "route_preview_stopped",
+    "route_stop_tap"
   ],
   "qr_roundtrip_verified": true,
   "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
@@ -308,7 +308,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 35 published files (everything except .nojekyll) fetched from the live site; SHA-256 matches Pages commit d28e5ad.",
+  "public_assets_sha256_scope": "All 35 published files (everything except .nojekyll) on branch codex/web-preview at 202a4f1 compared by git blob hash with the private repo site/ at 40c76b0: all identical. Not fetched from the live site this time: the cloud session that published it could not reach github.io (network policy); Pages build for 202a4f1 reported success.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -544,7 +544,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "2ecaaaf27c2404c910074f3b79555acdea883675",
+  "source_commit": "40c76b0a2790a423da526a50a0abb4351a84abc6",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -829,5 +829,56 @@
       "发布结果/化城寺文化看点-线上.png"
     ],
     "actual_phone_wechat_test": "awaiting user feedback"
+  },
+  "route_stop_labels": {
+    "source_commit": "40c76b0a2790a423da526a50a0abb4351a84abc6",
+    "public_commit": "202a4f18f85642c4b33281ae68229bc6c9e7db65",
+    "previous_public_commit": "d28e5add13eff08ebc58f6ac98866faaba1ff494",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "entry_version": "20260929-route-labels",
+    "data_version_unchanged": "20260929-guide",
+    "requested_by": "user, 2026-09-29: after opening a recommended route, stop name labels were too big and covered the whole route overview",
+    "changed_files": [
+      "index.html",
+      "routes.js",
+      "style.css"
+    ],
+    "changes": [
+      "route stops shown as small numbered dots on a short stem",
+      "stop names placed beside the dot (right, else left) only where they cover no other dot or name and stay inside the uncovered screen area",
+      "priority: focused stop (always shown), start and end, then itinerary order; tap a dot or hover on desktop to show a hidden name",
+      "a dot that would cover another rises just clear of it, at most about two dot heights",
+      "other place labels hidden while a route is shown (previously 45% opacity)",
+      "route overview framing no longer reserves room for full-width names, so the route is drawn larger"
+    ],
+    "pages_build": {
+      "run_id": 36570601991,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T12:49:20Z"
+    },
+    "checks": {
+      "gesture_regression_tests": {
+        "passed": 15,
+        "failed": 0
+      },
+      "local_headless_browser": {
+        "phone_360x780": [
+          "半日线全程",
+          "天台线全程",
+          "预演中",
+          "停止预演后",
+          "点天台禅寺圆点"
+        ],
+        "desktop_1400x900": [
+          "天台线全程：13 站站名全部显示且不重叠"
+        ],
+        "console_errors": []
+      },
+      "published_files_vs_local": "35/35 identical (git blob hash)",
+      "live_site_fetch": "not done: github.io not reachable from the cloud session"
+    },
+    "offline_html_rebuilt": false,
+    "local_zip_updated": false,
+    "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   }
 }
