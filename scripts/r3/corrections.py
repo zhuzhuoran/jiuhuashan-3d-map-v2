@@ -309,6 +309,25 @@ jzl.pop('buildingId', None)
 jzl.update(featured=True, shortName='居之林民宿', p=1,
            positionNote='三维模型按业主提供的实拍照片建造；位置按门牌顺序（檀香缘 22 号与乡遇 18 号之间）和携程点位估计，现有卫星影像早于新建，轮廓待业主确认。')
 place_xz(jzl, *corner(25, 9))
+# 2026-09-30 (user): on a top-down screenshot the owner circled where 小天台 really is (two buildings east of 圆觉精舍;
+# the OSM point sat about 450 m to the south-west) and 准提庵, which the map did not have (three buildings north of its
+# car park). The screenshot was matched to the map through 大慈藏寺, 圆觉精舍 and 准提庵停车场 (fit within 3 m); each
+# place goes to the middle of the circled buildings.
+XIAOTIANTAI_SOURCE = '用户 2026-09-30 在俯视截图上圈出小天台的实际位置（圆觉精舍东侧两栋房屋）；原 OSM 点位约偏西南 450 米'
+xiaotiantai = next(q for q in places if q['n'] == '小天台')
+xiaotiantai.setdefault('previousPosition', {k: xiaotiantai[k] for k in ('x', 'z', 'lon', 'lat')})
+place_xz(xiaotiantai, -1932.5, 965.5)
+xiaotiantai.update(quality='user_confirmed', qualityLabel='用户圈图定位 · 位置近似',
+                   positionNote=XIAOTIANTAI_SOURCE + '。截图按大慈藏寺、圆觉精舍、准提庵停车场三点与地图对齐（误差约 3 米），标注放在圈出房屋的中间，为近似位置，未经测量。')
+ZHUNTI_SOURCE = '用户 2026-09-30 在俯视截图上圈出准提庵（准提庵停车场北侧三栋房屋），地图原来没有这个地点'
+if not any(q['n'] == '准提庵' for q in places):
+    zhunti = {'n': '准提庵', 'shortName': '准提庵', 'category': 'temple', 'k': 'temple', 'p': 2, 'zone': '闵园-凤凰松',
+              'quality': 'user_confirmed', 'qualityLabel': '用户圈图定位 · 位置近似', 'src': '用户在截图上圈出位置',
+              'sources': [], 'sourceFamilies': [], 'note': '', 'address': ''}
+    places.append(zhunti)
+zhunti = next(q for q in places if q['n'] == '准提庵')
+place_xz(zhunti, -1996.0, 821.7)
+zhunti['positionNote'] = ZHUNTI_SOURCE + '。截图按大慈藏寺、圆觉精舍、准提庵停车场三点与地图对齐（误差约 3 米），标注放在圈出房屋的中间，为近似位置，未经测量。'
 S['places'] = len(places)
 S['services'] = sum(1 for q in places if q['category'] == 'service')
 S['temples'] = sum(1 for q in places if q['category'] == 'temple')
@@ -338,6 +357,7 @@ G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMO
                                '九华镇闵园社区居民委员会': MINYUAN_COMMITTEE_SOURCE,
                                '闵园尼庵群': MINYUAN_NUNNERIES_SOURCE,
                                '观音峰': GUANYIN_PEAK_SOURCE,
+                               '小天台': XIAOTIANTAI_SOURCE, '准提庵': ZHUNTI_SOURCE,
                                '百岁宫': SLEEPING_BUDDHA_SOURCE,
                                '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
                                '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
