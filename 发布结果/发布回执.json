@@ -2,33 +2,38 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "202a4f18f85642c4b33281ae68229bc6c9e7db65",
+  "commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T12:49:20Z",
-  "verified_at": "2026-09-29T12:59:20.692857+00:00",
-  "public_assets_sha256_match_count": 35,
-  "direct_homepage_status": null,
+  "published_at": "2026-09-29T16:04:37Z",
+  "verified_at": "2026-09-29T16:10:40.753228+00:00",
+  "public_assets_sha256_match_count": 37,
+  "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
-    "width": 360,
-    "height": 780,
+    "width": 390,
+    "height": 844,
     "horizontal_overflow": false
   },
   "mobile_interactions": [
-    "route_overview_halfday",
-    "route_overview_tiantai",
-    "route_preview_playing",
-    "route_preview_stopped",
-    "route_stop_tap"
+    "search_open_hides_four_entry_groups",
+    "search_close_restores_four_entry_groups",
+    "route_preview_hides_four_entry_groups",
+    "pause_restores_entry_groups",
+    "visit_guesthouse_after_pause",
+    "resume_from_guesthouse_card_closes_card",
+    "route_marker_positions_advance",
+    "preview_completes_and_entries_restore",
+    "close_route",
+    "layer_panel_keeps_own_toggle_available"
   ],
   "qr_roundtrip_verified": true,
   "qr_sha256": "f052dc3d8a1164e4a23b9bced44c3e273a788da7f94c6d3bf3e90598b6aaf794",
-  "actual_wechat_phone_validation": "awaiting_user_feedback",
+  "actual_wechat_phone_validation": "awaiting_user_retest",
   "original_project_repository_visibility": "PRIVATE",
   "wechat_cloud_resources_created": false,
   "first_published_at": "2026-09-28T02:30:21+08:00",
-  "direct_homepage_checked_at": "2026-09-27T18:35:21.486242+00:00",
+  "direct_homepage_checked_at": "2026-09-29T16:05:51.617725+00:00",
   "gesture_guide": {
     "mobile_gestures_only": true,
     "sequence": [
@@ -65,7 +70,7 @@
     "actual_phone_gestures": "not_device_tested",
     "screenshot": "手势动画-手机.png"
   },
-  "local_backup": null,
+  "local_backup": "backup/pre-mobile-release-20260930-000333",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "label_gesture_fix": {
@@ -308,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 35 published files (everything except .nojekyll) on branch codex/web-preview at 202a4f1 compared by git blob hash with the private repo site/ at 40c76b0: all identical. Not fetched from the live site this time: the cloud session that published it could not reach github.io (network policy); Pages build for 202a4f1 reported success.",
+  "public_assets_sha256_scope": "All 37 public site files downloaded via HTTPS and SHA-256 matched to site/ at source commit 0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -395,7 +400,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
   },
-  "public_assets_verification_scope": "All published files plus the canonical homepage.",
+  "public_assets_verification_scope": "All 37 published site assets, canonical homepage, and 8 versioned entry/dependency requests.",
   "search_label_fix": {
     "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
     "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -544,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "40c76b0a2790a423da526a50a0abb4351a84abc6",
+  "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -880,5 +885,50 @@
     "offline_html_rebuilt": false,
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
+  },
+  "previous_publication_commit": "202a4f18f85642c4b33281ae68229bc6c9e7db65",
+  "mobile_performance_and_camera_handoff": {
+    "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
+    "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
+    "entry_version": "20260929-camera-handoff",
+    "performance_module_version": "20260929-mobile-perf",
+    "regression_tests": {
+      "camera_handoff": 10,
+      "map_input": 17,
+      "render_performance": 10,
+      "total_passed": 37,
+      "failed": 0,
+      "scope": "Previously passed checks on the same source files; SHA-256 rechecked before release"
+    },
+    "browser": {
+      "verified_at": "2026-09-29T16:10:40.753228+00:00",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "horizontal_overflow": false
+      },
+      "interactions": [
+        "search_open_hides_four_entry_groups",
+        "search_close_restores_four_entry_groups",
+        "route_preview_hides_four_entry_groups",
+        "pause_restores_entry_groups",
+        "visit_guesthouse_after_pause",
+        "resume_from_guesthouse_card_closes_card",
+        "route_marker_positions_advance",
+        "preview_completes_and_entries_restore",
+        "close_route",
+        "layer_panel_keeps_own_toggle_available"
+      ],
+      "console_errors": [],
+      "input": "Native browser accessibility keyboard activation in a simulated mobile viewport",
+      "actual_phone_tested": false
+    },
+    "verification_file": "手机性能与交互-发布验证.json",
+    "offline": {
+      "path": "九华山三维地图-双击打开.html",
+      "bytes": 8003777,
+      "sha256": "1f4a0a7714427b5f5400cf2bee3242d53000f9327c7858be218970b08dc35c61",
+      "scope": "Previously built file rechecked before release"
+    }
   }
 }
