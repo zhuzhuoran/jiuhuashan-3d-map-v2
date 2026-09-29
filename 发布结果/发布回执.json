@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "54a89265ab800d7a924acb2c9d88de4ee2e837f2",
+  "commit": "0642a9a1152bda1887c86a3931268cb782c89c5f",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T19:07:43Z",
-  "verified_at": "2026-09-29T19:07:40.173211+00:00",
+  "published_at": "2026-09-29T19:16:58Z",
+  "verified_at": "2026-09-29T19:16:52.710331+00:00",
   "public_assets_sha256_match_count": 38,
   "direct_homepage_status": null,
   "browser_console_errors": [],
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at 54a8926 compared by git blob hash with private repo site/ at a570e58: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
+  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at 0642a9a compared by git blob hash with private repo site/ at a67cb5c: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "a570e58e4f759f4eefe0e4cc8985097c128432a6",
+  "source_commit": "a67cb5ccead4503e6de18e71f8fd17d2fff2e0dc",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
+  "previous_publication_commit": "54a89265ab800d7a924acb2c9d88de4ee2e837f2",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1105,6 +1105,50 @@
       "run_id": 36616965499,
       "conclusion": "success",
       "completed_at": "2026-09-29T19:07:43Z"
+    }
+  },
+  "tiantai_via_tiantai_temple": {
+    "source_commit": "a67cb5ccead4503e6de18e71f8fd17d2fff2e0dc",
+    "public_commit": "0642a9a1152bda1887c86a3931268cb782c89c5f",
+    "previous_public_commit": "54a89265ab800d7a924acb2c9d88de4ee2e837f2",
+    "data_version": "20260930-tiantai-temple",
+    "corrects": "tiantai_direct_to_gubaijingtai (54a8926), which misread the request and also dropped 天台禅寺",
+    "requested_by": "user, 2026-09-30: 索道上站 → 古拜经台 → 天台禅寺 → 古拜经台 → then as before",
+    "route": [
+      "天台索道上站",
+      "古拜经台",
+      "天台禅寺",
+      "古拜经台",
+      "慧居寺",
+      "凤凰松"
+    ],
+    "shiwang_peak": "not included",
+    "stats": {
+      "stops": 13,
+      "walk_km": 5.3,
+      "walk_minutes": 151,
+      "climb_m": 359,
+      "duration": "约 5–6 小时"
+    },
+    "checks": {
+      "only_tiantai_route_changed": true,
+      "routes_py_rerun_stable": true,
+      "validate_py": "passed",
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 13,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "published_files_vs_local": "38/38 identical (git blob hash)",
+      "live_site_fetch": "not done"
+    },
+    "actual_phone_wechat_test": "awaiting user feedback",
+    "screenshot": "发布结果/天台线经天台禅寺-本地.png",
+    "pages_build": {
+      "run_id": 36618072597,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T19:16:58Z"
     }
   }
 }
