@@ -2,13 +2,13 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
+  "commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T16:04:37Z",
-  "verified_at": "2026-09-29T16:10:40.753228+00:00",
+  "published_at": "2026-09-29T17:04:33Z",
+  "verified_at": "2026-09-29T17:05:00.891001+00:00",
   "public_assets_sha256_match_count": 37,
-  "direct_homepage_status": 200,
+  "direct_homepage_status": null,
   "browser_console_errors": [],
   "mobile_viewport": {
     "width": 390,
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 37 public site files downloaded via HTTPS and SHA-256 matched to site/ at source commit 0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
+  "public_assets_sha256_scope": "All 37 published files (everything except .nojekyll) on codex/web-preview at 0ba11f8 compared by git blob hash with private repo site/ at 658cb97: all identical. Not fetched from the live site: the cloud session that published it cannot reach github.io (network policy); Pages build for 0ba11f8 reported success.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
+  "source_commit": "658cb975100f30b29ce26aaf7773fa3e33b665a8",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "202a4f18f85642c4b33281ae68229bc6c9e7db65",
+  "previous_publication_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -930,5 +930,57 @@
       "sha256": "1f4a0a7714427b5f5400cf2bee3242d53000f9327c7858be218970b08dc35c61",
       "scope": "Previously built file rechecked before release"
     }
+  },
+  "route_bar_itinerary": {
+    "source_commit": "658cb975100f30b29ce26aaf7773fa3e33b665a8",
+    "public_commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
+    "previous_public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
+    "entry_version": "20260929-route-bar",
+    "requested_by": "user, 2026-09-30: map gesture during a route preview paused it but brought back the top cards and layers button; bottom route bar too inconspicuous — move it up and show a scrolling itinerary with the next stop",
+    "changed_files": [
+      "app.js",
+      "index.html",
+      "mobile.css",
+      "routes.js",
+      "style.css"
+    ],
+    "changes": [
+      "map chrome (brand, view bar, guide button, layers) stays hidden whenever a route is shown, until it is closed",
+      "route bar moved to the top: name and status line, progress line, horizontal itinerary strip of stops and legs",
+      "during a preview: passed stops dimmed, current filled, next tagged 下一站, travelled leg highlighted; strip scrolls to keep current and next in view",
+      "route overview framing leaves room below the route bar"
+    ],
+    "pages_build": {
+      "run_id": 36602300594,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T17:04:33Z"
+    },
+    "checks": {
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 10,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "test_fixture_updated": "scripts/test_camera_handoff.mjs route-hud markup",
+      "local_headless_browser": {
+        "phone_360x780": [
+          "preview playing: chrome hidden",
+          "simulated drag pauses preview: chrome stays hidden",
+          "route closed: chrome back",
+          "strip follows preview, next stop visible"
+        ],
+        "desktop_1400x900": [
+          "route bar above map, clear of panel"
+        ],
+        "console_errors": []
+      },
+      "published_files_vs_local": "37/37 identical (git blob hash)",
+      "live_site_fetch": "not done: github.io not reachable from the cloud session"
+    },
+    "offline_html_rebuilt": false,
+    "local_zip_updated": false,
+    "actual_phone_wechat_test": "awaiting user feedback",
+    "screenshot": "发布结果/路线顶部状态栏-本地.png"
   }
 }
