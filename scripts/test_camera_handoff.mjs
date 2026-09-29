@@ -47,7 +47,7 @@ test('reduced motion arrives immediately and a delayed frame still finishes once
   }
 });
 
-function routeFixture(t) {
+function routeFixture(t, over = {}) {
   const dom = new JSDOM('<div id="route-list"></div><div id="route-detail"></div><div id="route-hud"><b></b><small></small><button class="rh-play"></button><button class="rh-list"></button><button class="rh-close"></button><div class="rh-bar"><i></i></div><ol class="rh-stops"></ol></div>');
   const globals = {document: dom.window.document, Element: dom.window.Element, innerWidth: 390, innerHeight: 844, devicePixelRatio: 3, addEventListener: dom.window.addEventListener.bind(dom.window)};
   const saved = Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]);
@@ -56,7 +56,7 @@ function routeFixture(t) {
   controls.target = new THREE.Vector3(); camera.position.set(0,200,300);
   const route = {id:'test',name:'测试路线',short:'测试',by:'测试',duration:'半天',walkM:1000,walkMinutes:20,climb:0,summary:'测试',tips:[],sources:[],
     stops:[{place:'a',n:'起点',x:0,z:0},{place:'b',n:'终点',x:1000,z:0}],
-    legs:[{minutes:20,parts:[{mode:'walk',pts:[[0,0],[1000,0]],m:1000,minutes:20,up:0,down:0}]}]};
+    legs:[{minutes:20,parts:[{mode:'walk',pts:[[0,0],[1000,0]],m:1000,minutes:20,up:0,down:0}]}],...over};
   const frames = [], calls = []; let cardOpen = false, controller;
   const pose = (x,z,dist=300) => ({target:new THREE.Vector3(x,0,z),pos:new THREE.Vector3(x,dist,z+dist)});
   controller = setupRoutes({routes:[route,{...route,id:'second'}],camera,world,controls,hAt:()=>0,pose,
@@ -66,7 +66,8 @@ function routeFixture(t) {
   controller.open('test');
   t.after(()=>{controller.close();dom.window.close();for(const [k,prior] of saved)prior?Object.defineProperty(globalThis,k,prior):delete globalThis[k];});
   let now = 0;
-  return {controller,camera,controls,calls, get cardOpen(){return cardOpen;},set cardOpen(v){cardOpen=v;},
+  return {controller,camera,controls,calls,world, get cardOpen(){return cardOpen;},set cardOpen(v){cardOpen=v;},
+    status:()=>dom.window.document.querySelector('#route-hud small').textContent,
     tick(n=1){for(let i=0;i<n;i++){now+=16;for(const f of frames)f(now,16);}},document:dom.window.document};
 }
 
@@ -100,4 +101,30 @@ for(const action of ['visit-place','replay','close'])test(`route completion cann
   const count=f.calls.filter(x=>x==='fly').length;
   if(action==='visit-place')f.controller.stopPreview();else if(action==='replay')f.controller.startPreview();else f.controller.close();
   t.mock.timers.tick(500); assert.equal(f.calls.filter(x=>x==='fly').length,count);
+});
+
+// one leg: 1 km on foot, then 1 km by bus
+const busRoute={stops:[{place:'a',n:'起点',x:0,z:0},{place:'b',n:'终点',x:2000,z:0}],
+  legs:[{minutes:25,parts:[{mode:'walk',pts:[[0,0],[1000,0]],m:1000,minutes:20,up:0,down:0},{mode:'bus',line:'景交车',pts:[[1000,0],[2000,0]],m:1000,minutes:5}]}]};
+
+test('rides are fast-forwarded: the bus covers the same distance in a fifth of the walking time', t => {
+  const f=routeFixture(t,busRoute); f.controller.startPreview(); let walk=0,bus=0;
+  for(let i=0;i<4000&&!f.status().includes('预演完毕');i++){f.tick();const s=f.status();if(s.startsWith('步行前往'))walk++;else if(s.startsWith('乘景交车前往'))bus++;}
+  assert.ok(bus>0&&Math.abs(walk/bus-5)<.3,`walking took ${walk} frames, the bus ${bus}`);
+});
+
+test('the traveller walks, boards the bus where the leg changes, and is gone once the preview ends or the route closes', t => {
+  const f=routeFixture(t,busRoute),root=f.world.children.find(o=>o.renderOrder===1e6);
+  const shown=()=>root.visible?['walk','bus','funicular','cable'][root.children.findIndex(c=>c.visible)]:null;
+  assert.equal(shown(),null);
+  f.controller.startPreview(); f.tick(); assert.equal(shown(),'walk');
+  let boarding=false;
+  for(let i=0;i<4000&&!f.status().startsWith('乘景交车前往');i++){f.tick();boarding||=f.status()==='乘景交车\u00a0· 前往 终点';}
+  assert.ok(boarding,'the change to the bus is announced while the traveller waits'); assert.equal(shown(),'bus');
+  f.controller.stopPreview(); f.tick(10); assert.equal(shown(),'bus','a paused preview keeps its traveller');
+  f.controller.startPreview();
+  for(let i=0;i<4000&&!f.status().includes('预演完毕');i++)f.tick();
+  f.tick(); assert.equal(shown(),null);
+  f.controller.startPreview(); f.tick(); assert.equal(shown(),'walk');
+  f.controller.close(); f.tick(); assert.equal(shown(),null);
 });
