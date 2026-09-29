@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
+  "commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T18:05:24Z",
-  "verified_at": "2026-09-29T18:05:25.180855+00:00",
+  "published_at": "2026-09-29T18:37:42Z",
+  "verified_at": "2026-09-29T18:37:36.646098+00:00",
   "public_assets_sha256_match_count": 38,
   "direct_homepage_status": null,
   "browser_console_errors": [],
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at fda878d compared by git blob hash with private repo site/ at 4a42940: all identical. Not fetched from the live site: the cloud session that published it cannot reach github.io (network policy).",
+  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at 6aa02c9 compared by git blob hash with private repo site/ at 9eea8d1: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "4a42940d76db0ebb6307eee4278e068076216928",
+  "source_commit": "9eea8d1c4b2f488121981b54446628560ef73ed8",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
+  "previous_publication_commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1033,6 +1033,41 @@
       "run_id": 36609502344,
       "conclusion": "success",
       "completed_at": "2026-09-29T18:05:24Z"
+    }
+  },
+  "preview_end_and_ride_camera": {
+    "source_commit": "9eea8d1c4b2f488121981b54446628560ef73ed8",
+    "public_commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
+    "previous_public_commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
+    "entry_version": "20260930-ride-camera",
+    "requested_by": "user, 2026-09-30: return to the route page when a preview ends; the Tiantai bus ride was too fast and jerky, draw the camera back and follow slowly, then return",
+    "changed_files": [
+      "app.js",
+      "index.html",
+      "routes.js"
+    ],
+    "changes": [
+      "preview end reopens the route detail page and flies to the whole-route view",
+      "camera draws back on rides (bus 2.4x, cable 1.6x, funicular 1.3x) with slower turning and following, and comes back in afterwards",
+      "bus preview speed 5x -> 2.5x walking; preview length cap 42s -> 50s"
+    ],
+    "checks": {
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 13,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "published_files_vs_local": "38/38 identical (git blob hash)",
+      "local_headless_browser": "phone 360x780: Tiantai bus ride drawn back, walking after it back in, half-day preview end on the route page",
+      "live_site_fetch": "not done"
+    },
+    "actual_phone_wechat_test": "awaiting user feedback",
+    "screenshot": "发布结果/乘车段镜头拉远-本地.png",
+    "pages_build": {
+      "run_id": 36613348532,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T18:37:42Z"
     }
   }
 }
