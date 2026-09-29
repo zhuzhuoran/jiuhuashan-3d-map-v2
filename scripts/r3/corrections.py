@@ -317,7 +317,7 @@ XIAOTIANTAI_SOURCE = '用户 2026-09-30 在俯视截图上圈出小天台的实�
 xiaotiantai = next(q for q in places if q['n'] == '小天台')
 xiaotiantai.setdefault('previousPosition', {k: xiaotiantai[k] for k in ('x', 'z', 'lon', 'lat')})
 place_xz(xiaotiantai, -1932.5, 965.5)
-xiaotiantai.update(quality='user_confirmed', qualityLabel='用户圈图定位 · 位置近似', note='就在圆觉精舍隔壁。',  # user 2026-09-30
+xiaotiantai.update(quality='user_confirmed', qualityLabel='用户圈图定位 · 位置近似', note='6公里盘山公路旁，就在圆觉精舍隔壁。',  # user 2026-09-30
                    positionNote=XIAOTIANTAI_SOURCE + '。截图按大慈藏寺、圆觉精舍、准提庵停车场三点与地图对齐（误差约 3 米），标注放在圈出房屋的中间，为近似位置，未经测量。')
 ZHUNTI_SOURCE = '用户 2026-09-30 在俯视截图上圈出准提庵（准提庵停车场北侧三栋房屋），地图原来没有这个地点'
 if not any(q['n'] == '准提庵' for q in places):
