@@ -38,6 +38,14 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 手势可以从名称标签或地图背景上开始；轻点标签查看详情，拖动或双指操作不会误打开详情。运行 `sh scripts/test_map_input.sh` 可执行手势回归测试（使用 jsdom 和项目内的 OrbitControls；不替代手机微信实测）。
 
+打开搜索、推荐路线、地点详情等卡片或进行路线预演时，居之林入口、视角切换、操作指南和图层入口一起向左收起；回到普通浏览状态后一起展开。图层展开时保留当前图层面板的操作入口。路线预演可以暂停后继续；暂停期间打开居之林简介，可直接点卡片内的“继续路线预演”，简介自动收起并接着走。运行 `sh scripts/test_camera_handoff.sh` 检查镜头交接、暂停进度和过期回调取消。
+
+## 手机性能适配
+
+优化以手机为主：近景按 400 米空间块剔除屏幕外的地形和建筑，远景保留原来的合批；顶点数据共享，模型形状保持不变。持续慢帧时先逐步降低三维画面的渲染分辨率，到达下限后才降低画质档位；界面文字不受影响。停止操作后恢复当前档位的清晰度，同时减少动画和标签计算，降低持续使用时的负载。
+
+运行 `sh scripts/test_render_performance.sh` 检查分块边界、建筑拾取和分辨率策略。浏览器控制台中的 `window.mapDiagnostics` 可查看当前画质、像素比、活动分辨率预算、三角面提交数及标签更新次数。浏览器模拟的手机尺寸用于回归检查，实际帧率与发热仍需真机验证。
+
 ## 微信云托管（备用部署方式）
 
 运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
@@ -46,7 +54,7 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍）、`vendor/`（Three.js） |
+| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍）、`vendor/`（Three.js） |
 | `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |

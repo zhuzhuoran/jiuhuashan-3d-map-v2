@@ -160,3 +160,18 @@ test('long presses and secondary mouse clicks do not open a label card', t => {
   f.emit('pointerup', f.a, {pointerType: 'mouse', button: 2});
   assert.deepEqual(f.taps(), {label: 0, map: 0});
 });
+
+test('only a deliberate drag or second finger takes camera ownership', t => {
+  const f=fixture(t);let gestures=0;f.controls.addEventListener('gesturestart',()=>gestures++);
+  f.emit('pointerdown',f.canvas);f.emit('pointermove',f.canvas,{x:103});f.emit('pointerup',f.canvas,{x:103});assert.equal(gestures,0);
+  f.emit('pointerdown',f.canvas);f.emit('pointermove',f.canvas,{x:120});f.emit('pointermove',f.canvas,{x:145});f.emit('pointerup',f.canvas,{x:145});assert.equal(gestures,1);
+  f.emit('pointerdown',f.canvas);f.emit('pointerdown',f.canvas,{id:2,x:180});assert.equal(gestures,2);
+});
+
+test('programmatic navigation clears touch inertia without changing the current pose', t => {
+  const f=fixture(t);f.controls.enableDamping=true;
+  f.emit('pointerdown',f.canvas);f.emit('pointermove',f.canvas,{x:180,y:240});f.emit('pointerup',f.canvas,{x:180,y:240});
+  const position=f.camera.position.clone(),target=f.controls.target.clone();f.controls.stopMotion();
+  for(let i=0;i<60;i++)f.controls.update();
+  assert.ok(f.camera.position.distanceTo(position)<1e-8);assert.ok(f.controls.target.distanceTo(target)<1e-8);
+});
