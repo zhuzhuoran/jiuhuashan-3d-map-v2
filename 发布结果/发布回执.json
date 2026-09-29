@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
+  "commit": "54a89265ab800d7a924acb2c9d88de4ee2e837f2",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T18:37:42Z",
-  "verified_at": "2026-09-29T18:37:36.646098+00:00",
+  "published_at": "2026-09-29T19:07:43Z",
+  "verified_at": "2026-09-29T19:07:40.173211+00:00",
   "public_assets_sha256_match_count": 38,
   "direct_homepage_status": null,
   "browser_console_errors": [],
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at 6aa02c9 compared by git blob hash with private repo site/ at 9eea8d1: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
+  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at 54a8926 compared by git blob hash with private repo site/ at a570e58: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "9eea8d1c4b2f488121981b54446628560ef73ed8",
+  "source_commit": "a570e58e4f759f4eefe0e4cc8985097c128432a6",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
+  "previous_publication_commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1068,6 +1068,43 @@
       "run_id": 36613348532,
       "conclusion": "success",
       "completed_at": "2026-09-29T18:37:42Z"
+    }
+  },
+  "tiantai_direct_to_gubaijingtai": {
+    "source_commit": "a570e58e4f759f4eefe0e4cc8985097c128432a6",
+    "public_commit": "54a89265ab800d7a924acb2c9d88de4ee2e837f2",
+    "previous_public_commit": "6aa02c9acbf80f54a157f75dafb54ff9cdecd0eb",
+    "data_version": "20260930-tiantai-direct",
+    "requested_by": "user, 2026-09-30: after the ropeway upper station go straight to 古拜经台, no detour",
+    "changed_files": [
+      "app.js",
+      "index.html",
+      "data/geodata.json"
+    ],
+    "changes": [
+      "十王峰 and 天台禅寺 removed from the Tiantai route; upper station → 古拜经台 438 m / ~14 min",
+      "stops 13 → 11; walking 5.4 → 4.3 km, ~156 → 110 min; climb 378 → 201 m",
+      "duration estimate 约 5–6 小时 → 约 4–5 小时; summary updated; 登顶 tag removed"
+    ],
+    "checks": {
+      "only_tiantai_route_changed": true,
+      "routes_py_rerun_stable": true,
+      "validate_py": "passed",
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 13,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "published_files_vs_local": "38/38 identical (git blob hash)",
+      "live_site_fetch": "not done"
+    },
+    "actual_phone_wechat_test": "awaiting user feedback",
+    "screenshot": "发布结果/天台线直达古拜经台-本地.png",
+    "pages_build": {
+      "run_id": 36616965499,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T19:07:43Z"
     }
   }
 }
