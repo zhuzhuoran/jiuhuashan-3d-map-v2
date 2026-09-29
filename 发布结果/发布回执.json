@@ -2,11 +2,11 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "fdba42f3b0b14ebbe2d57d55b6e261450147c94c",
+  "commit": "e564deda7415d0c423764a7ebf3a77756e6494e3",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T19:31:14Z",
-  "verified_at": "2026-09-29T19:31:09.299309+00:00",
+  "published_at": "2026-09-29T21:02:36Z",
+  "verified_at": "2026-09-29T21:02:33.933168+00:00",
   "public_assets_sha256_match_count": 38,
   "direct_homepage_status": null,
   "browser_console_errors": [],
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at fdba42f compared by git blob hash with private repo site/ at a38516d: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
+  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at e564ded compared by git blob hash with private repo site/ at 37e7b2d: all identical. Not fetched from the live site: the cloud session cannot reach github.io (network policy).",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "a38516dc270a7a3e36a147ee9f46494cab34bfcb",
+  "source_commit": "37e7b2d9c21a79c9f50b20c2c43f235b7988bf15",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "0642a9a1152bda1887c86a3931268cb782c89c5f",
+  "previous_publication_commit": "fdba42f3b0b14ebbe2d57d55b6e261450147c94c",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1178,6 +1178,60 @@
       "run_id": 36619769420,
       "conclusion": "success",
       "completed_at": "2026-09-29T19:31:14Z"
+    }
+  },
+  "xiaotiantai_zhunti": {
+    "source_commit": "37e7b2d9c21a79c9f50b20c2c43f235b7988bf15",
+    "public_commit": "e564deda7415d0c423764a7ebf3a77756e6494e3",
+    "previous_public_commit": "fdba42f3b0b14ebbe2d57d55b6e261450147c94c",
+    "data_version": "20260930-xiaotiantai",
+    "requested_by": "user, 2026-09-30: circled the real 小天台 and the missing 准提庵 on a top-down screenshot",
+    "method": "screenshot aligned to the map through 大慈藏寺, 圆觉精舍 and 准提庵停车场 (similarity fit, residual ~3 m); each place set at the middle of the circled buildings",
+    "places": {
+      "小天台": {
+        "from": [
+          -2319.31,
+          1199.16
+        ],
+        "to": [
+          -1932.5,
+          965.5
+        ],
+        "note": "6公里盘山公路旁，就在圆觉精舍隔壁。"
+      },
+      "准提庵": {
+        "added": [
+          -1996.0,
+          821.7
+        ]
+      }
+    },
+    "changed_files": [
+      "app.js",
+      "index.html",
+      "data/geodata.json",
+      "data/places.csv",
+      "data/provenance.json"
+    ],
+    "checks": {
+      "only_these_places_and_stats_changed": true,
+      "pipeline_rerun_stable": true,
+      "validate_py": "passed",
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 13,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "published_files_vs_local": "38/38 identical (git blob hash)",
+      "live_site_fetch": "not done"
+    },
+    "open_question": "圆觉精舍 point (去哪儿) sits on open ground 67 m west of 小天台; not moved, awaiting the owner",
+    "screenshot": "发布结果/小天台更正-本地.png",
+    "pages_build": {
+      "run_id": 36630531727,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T21:02:36Z"
     }
   }
 }
