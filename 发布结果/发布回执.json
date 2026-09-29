@@ -2,12 +2,12 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
+  "commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-29T17:04:33Z",
-  "verified_at": "2026-09-29T17:05:00.891001+00:00",
-  "public_assets_sha256_match_count": 37,
+  "published_at": "2026-09-29T18:05:24Z",
+  "verified_at": "2026-09-29T18:05:25.180855+00:00",
+  "public_assets_sha256_match_count": 38,
   "direct_homepage_status": null,
   "browser_console_errors": [],
   "mobile_viewport": {
@@ -313,7 +313,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 37 published files (everything except .nojekyll) on codex/web-preview at 0ba11f8 compared by git blob hash with private repo site/ at 658cb97: all identical. Not fetched from the live site: the cloud session that published it cannot reach github.io (network policy); Pages build for 0ba11f8 reported success.",
+  "public_assets_sha256_scope": "All 38 published files (everything except .nojekyll) on codex/web-preview at fda878d compared by git blob hash with private repo site/ at 4a42940: all identical. Not fetched from the live site: the cloud session that published it cannot reach github.io (network policy).",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -549,7 +549,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "658cb975100f30b29ce26aaf7773fa3e33b665a8",
+  "source_commit": "4a42940d76db0ebb6307eee4278e068076216928",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -886,7 +886,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
+  "previous_publication_commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -982,5 +982,57 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback",
     "screenshot": "发布结果/路线顶部状态栏-本地.png"
+  },
+  "route_preview_traveller": {
+    "source_commit": "4a42940d76db0ebb6307eee4278e068076216928",
+    "public_commit": "fda878d705b2c2259f37d39cfb68b267b1be8a3d",
+    "previous_public_commit": "0ba11f834b9b0961a5d16274827041be22cacb49",
+    "entry_version": "20260930-traveller",
+    "requested_by": "user, 2026-09-30: a person model during the route preview, and a model for each vehicle when the route changes transport, kept light for phones",
+    "changed_files": [
+      "app.js",
+      "index.html",
+      "routes.js",
+      "style.css",
+      "traveller.js (new)"
+    ],
+    "models": {
+      "walk": {
+        "draw_calls": 4,
+        "triangles": 304
+      },
+      "bus": {
+        "draw_calls": 2,
+        "triangles": 192
+      },
+      "funicular": {
+        "draw_calls": 2,
+        "triangles": 144
+      },
+      "cable": {
+        "draw_calls": 1,
+        "triangles": 60
+      }
+    },
+    "pace_fix": "rides now fast-forwarded as the code comment intended (bus 5x walking); Tiantai preview: walk ~28s, bus ~10s, cable ~4s (was walk ~4s, bus ~37s)",
+    "checks": {
+      "regression_tests": {
+        "map_input": 17,
+        "camera_handoff": 12,
+        "render_performance": 10,
+        "failed": 0
+      },
+      "published_files_vs_local": "38/38 identical (git blob hash)",
+      "local_headless_browser": "phone 360x780 and desktop 1400x900, every mode and change point on both routes; offline file via file://; no console errors",
+      "live_site_fetch": "not done: github.io not reachable from the cloud session"
+    },
+    "offline_html_rebuilt_in_repo": false,
+    "actual_phone_wechat_test": "awaiting user feedback",
+    "screenshot": "发布结果/路线预演交通模型-本地.png",
+    "pages_build": {
+      "run_id": 36609502344,
+      "conclusion": "success",
+      "completed_at": "2026-09-29T18:05:24Z"
+    }
   }
 }
