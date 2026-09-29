@@ -61,7 +61,7 @@ function routeFixture(t, over = {}) {
   const pose = (x,z,dist=300) => ({target:new THREE.Vector3(x,0,z),pos:new THREE.Vector3(x,dist,z+dist)});
   controller = setupRoutes({routes:[route,{...route,id:'second'}],camera,world,controls,hAt:()=>0,pose,
     fly:to=>{calls.push('fly');controller?.stopPreview();camera.position.copy(to.pos);controls.target.copy(to.target);},
-    cancelFlight:()=>calls.push('cancel'),closeSheetsForRoute:()=>{cardOpen=false;calls.push('close-card');},openPanel:()=>{},
+    cancelFlight:()=>calls.push('cancel'),closeSheetsForRoute:()=>{cardOpen=false;calls.push('close-card');},openPanel:()=>calls.push('panel'),
     onFrame:f=>frames.push(f),isMobile:()=>true,visibleRect:()=>({top:80,bottom:500,left:0,right:390,shiftX:0,shiftY:0})});
   controller.open('test');
   t.after(()=>{controller.close();dom.window.close();for(const [k,prior] of saved)prior?Object.defineProperty(globalThis,k,prior):delete globalThis[k];});
@@ -107,10 +107,10 @@ for(const action of ['visit-place','replay','close'])test(`route completion cann
 const busRoute={stops:[{place:'a',n:'起点',x:0,z:0},{place:'b',n:'终点',x:2000,z:0}],
   legs:[{minutes:25,parts:[{mode:'walk',pts:[[0,0],[1000,0]],m:1000,minutes:20,up:0,down:0},{mode:'bus',line:'景交车',pts:[[1000,0],[2000,0]],m:1000,minutes:5}]}]};
 
-test('rides are fast-forwarded: the bus covers the same distance in a fifth of the walking time', t => {
+test('rides are fast-forwarded: the bus covers the same distance in 1/2.5 of the walking time', t => {
   const f=routeFixture(t,busRoute); f.controller.startPreview(); let walk=0,bus=0;
   for(let i=0;i<4000&&!f.status().includes('预演完毕');i++){f.tick();const s=f.status();if(s.startsWith('步行前往'))walk++;else if(s.startsWith('乘景交车前往'))bus++;}
-  assert.ok(bus>0&&Math.abs(walk/bus-5)<.3,`walking took ${walk} frames, the bus ${bus}`);
+  assert.ok(bus>0&&Math.abs(walk/bus-2.5)<.2,`walking took ${walk} frames, the bus ${bus}`);
 });
 
 test('the traveller walks, boards the bus where the leg changes, and is gone once the preview ends or the route closes', t => {
@@ -127,4 +127,17 @@ test('the traveller walks, boards the bus where the leg changes, and is gone onc
   f.tick(); assert.equal(shown(),null);
   f.controller.startPreview(); f.tick(); assert.equal(shown(),'walk');
   f.controller.close(); f.tick(); assert.equal(shown(),null);
+});
+
+test('the camera draws back for a bus ride and comes back in after it; the route page reopens at the end', t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f=routeFixture(t,{stops:[{place:'a',n:'起点',x:0,z:0},{place:'b',n:'终点',x:2500,z:0}],
+    legs:[{minutes:30,parts:[...busRoute.legs[0].parts,{mode:'walk',pts:[[2000,0],[2500,0]],m:500,minutes:8,up:0,down:0}]}]});
+  const dist=()=>f.camera.position.distanceTo(f.controls.target);
+  f.controller.startPreview(); f.tick(200); const walking=dist(); let riding=0;
+  for(let i=0;i<4000&&!f.status().includes('预演完毕');i++){f.tick();if(f.status().startsWith('乘景交车前往'))riding=Math.max(riding,dist());}
+  assert.ok(riding>walking*1.8,`on the bus ${riding.toFixed(0)} m away, walking ${walking.toFixed(0)} m`);
+  assert.ok(dist()<walking*1.2,`back in to ${dist().toFixed(0)} m by the end`);
+  const panels=f.calls.filter(x=>x==='panel').length; t.mock.timers.tick(500);
+  assert.equal(f.calls.filter(x=>x==='panel').length,panels+1,'the route page opens again'); assert.equal(f.calls.at(-1),'fly');
 });
