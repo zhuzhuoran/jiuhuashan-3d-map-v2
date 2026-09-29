@@ -48,7 +48,7 @@ test('reduced motion arrives immediately and a delayed frame still finishes once
 });
 
 function routeFixture(t) {
-  const dom = new JSDOM('<div id="route-list"></div><div id="route-detail"></div><div id="route-hud"><b></b><small></small><button class="rh-play"></button><button class="rh-list"></button><button class="rh-close"></button></div>');
+  const dom = new JSDOM('<div id="route-list"></div><div id="route-detail"></div><div id="route-hud"><b></b><small></small><button class="rh-play"></button><button class="rh-list"></button><button class="rh-close"></button><div class="rh-bar"><i></i></div><ol class="rh-stops"></ol></div>');
   const globals = {document: dom.window.document, Element: dom.window.Element, innerWidth: 390, innerHeight: 844, devicePixelRatio: 3, addEventListener: dom.window.addEventListener.bind(dom.window)};
   const saved = Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]);
   for (const [k,v] of Object.entries(globals)) Object.defineProperty(globalThis,k,{value:v,writable:true,configurable:true});
