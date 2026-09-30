@@ -1,0 +1,62 @@
+{
+  "reviewedOn": "2026-09-30",
+  "note": "本表仅为本次检索所见的具体排除项，不代表其他未收录地点不存在照片。",
+  "photos": [
+    {
+      "commonsPageId": 79711081,
+      "title": "File:九华山大愿宝殿.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%A4%A7%E6%84%BF%E5%AE%9D%E6%AE%BF.jpg",
+      "status": "identity-unconfirmed",
+      "reason": "照片殿额可辨为大愿宝殿、华严殿、大悲殿，但独立来源对这些殿与地图旃檀禅林点位的归属尚未充分核实；不自行套用。"
+    },
+    {
+      "commonsPageId": 79711082,
+      "title": "File:九华山华严殿.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%8D%8E%E4%B8%A5%E6%AE%BF.jpg",
+      "status": "identity-unconfirmed",
+      "reason": "照片殿额可辨为大愿宝殿、华严殿、大悲殿，但独立来源对这些殿与地图旃檀禅林点位的归属尚未充分核实；不自行套用。"
+    },
+    {
+      "commonsPageId": 79711085,
+      "title": "File:九华山大悲殿.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%A4%A7%E6%82%B2%E6%AE%BF.jpg",
+      "status": "identity-unconfirmed",
+      "reason": "照片殿额可辨为大愿宝殿、华严殿、大悲殿，但独立来源对这些殿与地图旃檀禅林点位的归属尚未充分核实；不自行套用。"
+    },
+    {
+      "commonsPageId": 53159419,
+      "title": "File:九华山山门 - panoramio.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%B1%B1%E9%97%A8_-_panoramio.jpg",
+      "status": "different-place",
+      "reason": "九华山山门照片的拍摄坐标在山下，不能套用到当前九华街景区检票口。"
+    },
+    {
+      "commonsPageId": 53167489,
+      "title": "File:千年肉身殿 - panoramio.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%8D%83%E5%B9%B4%E8%82%89%E8%BA%AB%E6%AE%BF_-_panoramio.jpg",
+      "status": "different-place",
+      "reason": "照片为百岁宫区域的千年肉身殿，不能配到肉身宝殿卡片。"
+    },
+    {
+      "commonsPageId": 53167472,
+      "title": "File:飞来观音峰 - panoramio.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%A3%9E%E6%9D%A5%E8%A7%82%E9%9F%B3%E5%B3%B0_-_panoramio.jpg",
+      "status": "identity-unconfirmed",
+      "reason": "飞来观音峰候选尚未核实与地图观音峰点位的对应关系。"
+    },
+    {
+      "commonsPageId": 53167429,
+      "title": "File:中国建设银行 - panoramio.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E5%9B%BD%E5%BB%BA%E8%AE%BE%E9%93%B6%E8%A1%8C_-_panoramio.jpg",
+      "status": "outside-visible-scope",
+      "reason": "中国建设银行照片有可辨招牌及匹配坐标，但该点按既有用户规则不公开展示，故不纳入本次19个可见卡片。"
+    },
+    {
+      "commonsPageId": 166340174,
+      "title": "File:Jiuhuashan tiantaisi.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_tiantaisi.jpg",
+      "status": "alternative-selected",
+      "reason": "拍摄内容为从天台寺看出的山峰和摩崖题刻，不是寺院外观；已选用明确的寺院及文物标识照片。"
+    }
+  ]
+}

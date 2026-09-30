@@ -15,6 +15,7 @@ import struct
 from pathlib import Path
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
+from place_details import merge_confirmed_places, TONGHUI_CONFIRMATION
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'site/data'
@@ -328,6 +329,7 @@ if not any(q['n'] == '准提庵' for q in places):
 zhunti = next(q for q in places if q['n'] == '准提庵')
 place_xz(zhunti, -1996.0, 821.7)
 zhunti['positionNote'] = ZHUNTI_SOURCE + '。截图按大慈藏寺、圆觉精舍、准提庵停车场三点与地图对齐（误差约 3 米），标注放在圈出房屋的中间，为近似位置，未经测量。'
+merge_confirmed_places(G)
 S['places'] = len(places)
 S['services'] = sum(1 for q in places if q['category'] == 'service')
 S['temples'] = sum(1 for q in places if q['category'] == 'temple')
@@ -358,6 +360,7 @@ G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMO
                                '闵园尼庵群': MINYUAN_NUNNERIES_SOURCE,
                                '观音峰': GUANYIN_PEAK_SOURCE,
                                '小天台': XIAOTIANTAI_SOURCE, '准提庵': ZHUNTI_SOURCE,
+                               '通慧禅林': TONGHUI_CONFIRMATION,
                                '百岁宫': SLEEPING_BUDDHA_SOURCE,
                                '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
                                '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
@@ -389,7 +392,7 @@ with (DATA / 'places.csv').open('w', encoding='utf-8-sig', newline='') as f:  # 
         w.writerow([q.get('displayName') or q['n'], q['category'], q.get('address', ''), q['lon'], q['lat'], q['quality'], '、'.join(q.get('sourceFamilies', [])) or q.get('src', ''),
                     c.get('crs', 'WGS84'), c.get('longitude', ''), c.get('latitude', ''), ' | '.join(s['url'] for s in q.get('sources', [])), q.get('businessStatus', '')])
 prov = json.loads((DATA / 'provenance.json').read_text())
-for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'temples', 'sights', 'villages', 'services', 'mappedPlaces', 'platformListings', 'unverifiedListings', 'userConfirmed', 'legacyPlaces', 'searchablePlaces'):
+for k in ('buildings', 'roads', 'osmBuildings', 'supplementaryBuildings', 'places', 'temples', 'sights', 'villages', 'services', 'mappedPlaces', 'multiSource', 'platformListings', 'unverifiedListings', 'userConfirmed', 'legacyPlaces', 'searchablePlaces'):
     prov['stats'][k] = S[k]
 prov['corrections'] = G['corrections']
 # Preserve the superseded research decision without listing this resolved pair as pending.
