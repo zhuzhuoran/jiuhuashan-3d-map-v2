@@ -1,0 +1,375 @@
+{
+  "verifiedAt": "2026-09-30T12:35:18.598176+00:00",
+  "sourceCommit": "0c3fd8af63f1e82502cf32d6f4a57b3eeca73301",
+  "pagesCommit": "d7d295b8d3730385927e3bc5fe473726591d4395",
+  "cloud": {
+    "target": "cloud",
+    "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/",
+    "checkedAt": "2026-09-30T12:22:12.819242+00:00",
+    "status": "passed",
+    "checks": [
+      {
+        "path": "index.html",
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/",
+        "status": 200,
+        "sha256": "b31a76d732467b6c02b1912c9fec26584042364d59400e706ba5c417c9a2ce6c",
+        "matches": true
+      },
+      {
+        "path": "app.js",
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/app.js?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "bfd669d750f396c8eee331a29165640216b25e089bcf4aabb1189c1802a7e16e",
+        "matches": true
+      },
+      {
+        "path": "style.css",
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/style.css?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "ef4ffc62fe610f8f50b197b0c797267c8aa87cdf99e694700fb7e37b676545b2",
+        "matches": true
+      },
+      {
+        "path": "mobile.css",
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/mobile.css?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "90e5ca32c42e1f1435852736cc86e7216701eef7a7d5f17fb41af61544ce42ca",
+        "matches": true
+      }
+    ]
+  },
+  "pages": {
+    "target": "pages",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "checkedAt": "2026-09-30T12:22:28.204653+00:00",
+    "status": "passed",
+    "checks": [
+      {
+        "path": "index.html",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+        "status": 200,
+        "sha256": "b31a76d732467b6c02b1912c9fec26584042364d59400e706ba5c417c9a2ce6c",
+        "matches": true
+      },
+      {
+        "path": "app.js",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/app.js?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "bfd669d750f396c8eee331a29165640216b25e089bcf4aabb1189c1802a7e16e",
+        "matches": true
+      },
+      {
+        "path": "style.css",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/style.css?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "ef4ffc62fe610f8f50b197b0c797267c8aa87cdf99e694700fb7e37b676545b2",
+        "matches": true
+      },
+      {
+        "path": "mobile.css",
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/mobile.css?v=20260930-card-layout",
+        "status": 200,
+        "sha256": "90e5ca32c42e1f1435852736cc86e7216701eef7a7d5f17fb41af61544ce42ca",
+        "matches": true
+      }
+    ]
+  },
+  "cloudCoreResources": [
+    {
+      "path": "healthz",
+      "status": 200,
+      "bytes": 3,
+      "matches": true
+    },
+    {
+      "path": "vendor/build/three.module.js",
+      "status": 200,
+      "bytes": 1272972,
+      "matches": true
+    },
+    {
+      "path": "data/terrain.json",
+      "status": 200,
+      "bytes": 229789,
+      "matches": true
+    },
+    {
+      "path": "data/geodata.json",
+      "status": 200,
+      "bytes": 3146057,
+      "matches": true
+    }
+  ],
+  "cloudBrowser": {
+    "status": "passed",
+    "checkedAt": "2026-09-30T12:34:59.933Z",
+    "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/",
+    "viewport": {
+      "width": 393,
+      "height": 690
+    },
+    "interstitial": {
+      "title": "风险提醒",
+      "status": 404,
+      "action": "clicked the platform-provided 确定访问 button"
+    },
+    "checks": [
+      {
+        "query": "化城寺",
+        "name": "化城寺",
+        "images": 2,
+        "status": "passed"
+      },
+      {
+        "query": "迎仙桥游客服务分中心",
+        "name": "迎仙桥游客服务分中心",
+        "images": 1,
+        "status": "passed"
+      }
+    ],
+    "errors": [],
+    "responses": [
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/mobile.css?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/style.css?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/app.js?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/map-input.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/guide.js?v=20260930-place-details",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/renderers/CSS2DRenderer.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/render-performance.js?v=20260929-mobile-perf",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/camera-flight.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/utils/BufferGeometryUtils.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/entrance-checkpoint.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/controls/OrbitControls.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/interaction-guide.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/routes.js?v=20260930-ride-camera",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/build/three.module.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/lines/LineGeometry.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/traveller.js?v=20260930-traveller",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/lines/Line2.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/lines/LineMaterial.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/lines/LineSegments2.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/vendor/examples/jsm/lines/LineSegmentsGeometry.js",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/data/terrain.json",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/data/geodata.json?v=20260930-place-photos",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/media/places/commons-79711084.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/media/places/commons-70707940.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/media/places/commons-53167523.jpg",
+        "status": 200
+      }
+    ]
+  },
+  "pagesBrowser": {
+    "status": "passed",
+    "checkedAt": "2026-09-30T12:28:01.088Z",
+    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "viewport": {
+      "width": 393,
+      "height": 690
+    },
+    "checks": [
+      {
+        "query": "化城寺",
+        "name": "化城寺",
+        "images": 2,
+        "status": "passed"
+      },
+      {
+        "query": "迎仙桥游客服务分中心",
+        "name": "迎仙桥游客服务分中心",
+        "images": 1,
+        "status": "passed"
+      }
+    ],
+    "errors": [],
+    "responses": [
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/style.css?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/mobile.css?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/app.js?v=20260930-card-layout",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/guide.js?v=20260930-place-details",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/camera-flight.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/map-input.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/render-performance.js?v=20260929-mobile-perf",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/interaction-guide.js?v=20260929-camera-handoff",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/renderers/CSS2DRenderer.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/entrance-checkpoint.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/utils/BufferGeometryUtils.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/build/three.module.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/routes.js?v=20260930-ride-camera",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/controls/OrbitControls.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/lines/Line2.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/lines/LineMaterial.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/lines/LineGeometry.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/traveller.js?v=20260930-traveller",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/lines/LineSegments2.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/vendor/examples/jsm/lines/LineSegmentsGeometry.js",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/data/terrain.json",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/data/geodata.json?v=20260930-place-photos",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/places/commons-70707940.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/places/commons-79711084.jpg",
+        "status": 200
+      },
+      {
+        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/places/commons-53167523.jpg",
+        "status": 200
+      }
+    ]
+  },
+  "layoutValidation": "research/card-layout/validation.json",
+  "regressionTests": {
+    "mapInput": 17,
+    "cameraHandoff": 13,
+    "renderPerformance": 10,
+    "failed": 0
+  }
+}
