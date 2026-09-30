@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "target": "mobile",
+      "photoCards": 19,
+      "decodedPhotos": 23,
+      "errors": [],
+      "networkRequests": 76
+    },
+    {
+      "target": "landscape",
+      "photoCards": 2,
+      "decodedPhotos": 23,
+      "errors": [],
+      "networkRequests": 47
+    },
+    {
+      "target": "offline-isolated",
+      "photoCards": 3,
+      "decodedPhotos": 23,
+      "errors": [],
+      "networkRequests": 0
+    }
+  ],
+  "checkedOn": "2026-09-30",
+  "browser": "Chromium, Playwright; mobile 390x844, landscape 844x390; software WebGL",
+  "coverage": [
+    "All 23 new JPEGs decode with exact catalog dimensions in every target",
+    "All 19 photo cards open on mobile, with per-photo author, date, original source and license links",
+    "Fullscreen photo index changes via arrow keys; credit text follows the selected photo",
+    "Existing 4 Baisui viewing images remain after new temple image; 6 owner images remain",
+    "Standalone HTML loaded in isolated document makes zero network requests",
+    "Photo import changed only photos/photoCatalog for 19 places; prior text, coordinates, geometry and viewing data preserved"
+  ],
+  "assetValidation": {
+    "script": "scripts/r3/place_photos.py --check",
+    "photos": 23,
+    "placeCards": 19,
+    "sha256AndJpegDimensions": "passed"
+  },
+  "standalone": {
+    "file": "九华山三维地图-双击打开.html",
+    "bytes": 31756137,
+    "sha256": "9562b0307f4ce4e3ba1876bc8b3f1f2df823f77dcc4cb3734da9e99882a6e5c6"
+  },
+  "viewerFocusCheck": {
+    "status": "passed",
+    "results": [
+      {
+        "target": "viewer-focus",
+        "photoCards": 2,
+        "decodedPhotos": 23,
+        "errors": [],
+        "networkRequests": 46
+      }
+    ]
+  }
+}

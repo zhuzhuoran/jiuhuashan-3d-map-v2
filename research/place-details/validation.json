@@ -1,0 +1,85 @@
+{
+  "date": "2026-09-30",
+  "status": "partial_work_validated_network_research_blocked",
+  "existingRegressionTests": {
+    "gesture": 17,
+    "cameraAndRoute": 13,
+    "rendering": 10,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0
+  },
+  "geometryValidation": "passed",
+  "offlineBuild": "passed",
+  "dataIntegrity": {
+    "status": "passed",
+    "newCards": 22,
+    "confirmedMerge": "通慧庵 → 通慧禅林",
+    "coordinatesAndRawEvidencePreserved": true,
+    "otherPlacesAndGeometryUnchanged": true,
+    "idempotent": true,
+    "rebuildFromOriginalDataMatches": true,
+    "tianchiUnchanged": true,
+    "csvAndCurrentStatsConsistent": true
+  },
+  "correctionsRebuild": {
+    "keepsConfirmedMerge": true,
+    "keepsNewStories": true,
+    "twoRunsAgree": true
+  },
+  "browser": [
+    {
+      "target": "mobile-http",
+      "checkedCards": 22,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": null
+    },
+    {
+      "target": "mobile-offline-html",
+      "checkedCards": 3,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": 0
+    },
+    {
+      "target": "landscape-http",
+      "checkedCards": 3,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": null
+    }
+  ],
+  "newPhotos": 0,
+  "onlineSourceRetrieval": "blocked_by_proxy_403",
+  "published": false,
+  "visual": [
+    {
+      "target": "mobile-http",
+      "checkedCards": 3,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": null
+    },
+    {
+      "target": "mobile-offline-html",
+      "checkedCards": 3,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": 0
+    },
+    {
+      "target": "landscape-http",
+      "checkedCards": 3,
+      "aliases": "passed",
+      "unconfirmedContentAbsent": true,
+      "pageErrors": [],
+      "extraOfflineRequests": null
+    }
+  ]
+}

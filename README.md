@@ -4,6 +4,8 @@
 
 完整的数据来源、精度说明和每轮改动记录见 [使用说明.md](使用说明.md)。
 
+寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，23张新增高清照片及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+
 ## 本地运行
 
 ```sh
@@ -54,7 +56,7 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍）、`vendor/`（Three.js） |
+| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍）、`vendor/`（Three.js） |
 | `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |
@@ -68,4 +70,4 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 - 补充建筑轮廓：Qian Shi 等，CC BY 4.0。
 - Three.js：MIT。
 
-逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。
+逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY或CC BY-SA许可使用，逐张署名与原始文件页见实拍收录记录及卡片内的“实拍照片与出处”。
