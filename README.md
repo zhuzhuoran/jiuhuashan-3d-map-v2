@@ -50,9 +50,11 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 运行 `sh scripts/test_render_performance.sh` 检查分块边界、建筑拾取和分辨率策略。浏览器控制台中的 `window.mapDiagnostics` 可查看当前画质、像素比、活动分辨率预算、三角面提交数及标签更新次数。浏览器模拟的手机尺寸用于回归检查，实际帧率与发热仍需真机验证。
 
-## 微信云托管（备用部署方式）
+## 微信云托管
 
-运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
+当前使用地址：https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/ 。用户已配置 GitHub 自动部署，2026-09-30 的卡片排版更新已核对线上资源生效。
+
+需要手动上传时，运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
 
 ## 目录
 

@@ -2,17 +2,17 @@
   "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
   "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
   "branch": "codex/web-preview",
-  "commit": "c1b506a24e2ff5f82527c8670acf64415b0a3607",
+  "commit": "d7d295b8d3730385927e3bc5fe473726591d4395",
   "github_pages_status": "built",
   "https_enforced": true,
-  "published_at": "2026-09-30T11:45:41Z",
-  "verified_at": "2026-09-30T11:47:47.977313+00:00",
-  "public_assets_sha256_match_count": 61,
+  "published_at": "2026-09-30T12:21:20Z",
+  "verified_at": "2026-09-30T12:35:18.598176+00:00",
+  "public_assets_sha256_match_count": 4,
   "direct_homepage_status": 200,
   "browser_console_errors": [],
   "mobile_viewport": {
-    "width": 390,
-    "height": 844
+    "width": 393,
+    "height": 690
   },
   "mobile_interactions": [
     {
@@ -22,21 +22,9 @@
       "status": "passed"
     },
     {
-      "query": "百岁宫",
-      "name": "百岁宫",
-      "images": 5,
-      "status": "passed"
-    },
-    {
       "query": "迎仙桥游客服务分中心",
       "name": "迎仙桥游客服务分中心",
       "images": 1,
-      "status": "passed"
-    },
-    {
-      "query": "通慧庵",
-      "name": "通慧禅林",
-      "images": 0,
       "status": "passed"
     }
   ],
@@ -46,7 +34,7 @@
   "original_project_repository_visibility": "PRIVATE",
   "wechat_cloud_resources_created": false,
   "first_published_at": "2026-09-28T02:30:21+08:00",
-  "direct_homepage_checked_at": "2026-09-30T11:46:03.451518+00:00",
+  "direct_homepage_checked_at": "2026-09-30T12:22:28.204653+00:00",
   "gesture_guide": {
     "mobile_gestures_only": true,
     "sequence": [
@@ -326,7 +314,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/pending-places-20260928-211922"
   },
-  "public_assets_sha256_scope": "All 61 live website files downloaded and compared against source commit 0c119e4cf7d17c8026759a4ff73cae35a0a21376: SHA-256 identical.",
+  "public_assets_sha256_scope": "The 4 changed runtime files matched source bytes at both GitHub Pages and WeChat Cloud Run; unchanged files were not rechecked this release.",
   "entrance_checkpoint": {
     "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
     "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -413,7 +401,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/entrance-gate-20260928-213358"
   },
-  "public_assets_verification_scope": "61 public asset URLs, unversioned canonical homepage, and actual mobile browser navigation, image loading and credit links.",
+  "public_assets_verification_scope": "Canonical homepage, versioned app.js/style.css/mobile.css; two place cards in a live mobile browser on each site.",
   "search_label_fix": {
     "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
     "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -562,7 +550,7 @@
     "local_zip_updated_and_readback_verified": true,
     "backup": "backup/header-width-fix-20260928-223357"
   },
-  "source_commit": "0c119e4cf7d17c8026759a4ff73cae35a0a21376",
+  "source_commit": "0c3fd8af63f1e82502cf32d6f4a57b3eeca73301",
   "place_review_batch": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
     "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -899,7 +887,7 @@
     "local_zip_updated": false,
     "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
   },
-  "previous_publication_commit": "e564deda7415d0c423764a7ebf3a77756e6494e3",
+  "previous_publication_commit": "c1b506a24e2ff5f82527c8670acf64415b0a3607",
   "mobile_performance_and_camera_handoff": {
     "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
     "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1270,5 +1258,32 @@
     "live_browser": "passed; 4 cards; no console or load errors",
     "verification_report": "发布结果/地点文字与实拍-发布验证.json",
     "remaining_scope": "Not all places are complete; unverified text/images remain excluded and listed under research/place-details/coverage.json"
+  },
+  "cloud_url": "https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/",
+  "card_reading_layout": {
+    "source_commit": "0c3fd8af63f1e82502cf32d6f4a57b3eeca73301",
+    "public_commit": "d7d295b8d3730385927e3bc5fe473726591d4395",
+    "version": "20260930-card-layout",
+    "removed": "靠近查看",
+    "changes": [
+      "打开地点卡片时推荐路线和搜索入口上移；关闭后恢复",
+      "移动端卡片贴近底部并增加可用高度",
+      "名称与分类同排、地区海拔等概况合并、收紧正文段距",
+      "资料和照片出处集中折叠；全文、照片及民宿电话保留"
+    ],
+    "reading_area_at_393x690": {
+      "before_px": 117.109375,
+      "after_px": 340.09375,
+      "ratio": 2.9
+    },
+    "cloud_auto_deployment": "User confirmed GitHub auto deployment; live files and browser verified",
+    "browser_entry": "CloudBase test domain presented its normal 确定访问 page; continued through that button before app verification",
+    "checks": {
+      "mapInput": 17,
+      "cameraHandoff": 13,
+      "renderPerformance": 10,
+      "failed": 0
+    },
+    "verification_report": "发布结果/详情卡片排版-发布验证.json"
   }
 }
