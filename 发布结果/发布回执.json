@@ -71,9 +71,9 @@
   "actual_phone_gestures": "not_device_tested",
   "screenshot": "手势动画-手机.png"
  },
- "local_backup": "backup/pre-mobile-release-20260930-000333",
+ "local_backup": "backup/ui-redesign-release-20261001",
  "offline_html_rebuilt": true,
- "local_zip_updated_and_readback_verified": false,
+ "local_zip_updated_and_readback_verified": true,
  "label_gesture_fix": {
   "root_cause": "OrbitControls listened only on the canvas, while interactive labels were its siblings",
   "input_surface": "shared stage with pointer capture for every finger",
