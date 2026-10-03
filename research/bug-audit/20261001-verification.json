@@ -1,0 +1,293 @@
+{
+  "checkedAt": "2026-10-01T10:21:11.717930+00:00",
+  "baseCommit": "16983e5566fe5050352e3c093534e966ca62dced",
+  "scope": "Local Chromium with emulated mobile viewports and native touch events; desktop mouse and keyboard; no actual WeChat phone test.",
+  "status": "passed",
+  "regressions": {
+    "mapInput": {
+      "passed": 17,
+      "failed": 0
+    },
+    "cameraHandoff": {
+      "passed": 13,
+      "failed": 0
+    },
+    "renderPerformance": {
+      "passed": 10,
+      "failed": 0
+    },
+    "sheetDrag": {
+      "passed": 6,
+      "failed": 0
+    }
+  },
+  "regressionTotal": 46,
+  "browser": {
+    "checkedAt": "2026-10-01T10:18:51.770Z",
+    "results": [
+      {
+        "name": "phone-search-card-photo",
+        "status": "passed",
+        "detail": {
+          "cards": 4
+        }
+      },
+      {
+        "name": "phone-filter-empty-tabs",
+        "status": "passed"
+      },
+      {
+        "name": "panel-native-drag",
+        "status": "passed"
+      },
+      {
+        "name": "card-native-drag-and-horizontal-photo",
+        "status": "passed"
+      },
+      {
+        "name": "card-scrolled-grip-drag",
+        "status": "passed",
+        "detail": {
+          "tag": "DIV",
+          "cls": "sheet-grip",
+          "touch": "none"
+        }
+      },
+      {
+        "name": "card-reading-position-reopen",
+        "status": "passed",
+        "detail": {
+          "scrollTop": 0
+        }
+      },
+      {
+        "name": "route-preview-pause-resume",
+        "status": "passed"
+      },
+      {
+        "name": "layers-and-data-dialog",
+        "status": "passed"
+      },
+      {
+        "name": "responsive-card-and-close",
+        "status": "passed",
+        "detail": [
+          {
+            "w": 320,
+            "h": 568,
+            "card": {
+              "x": 0,
+              "y": 193.125,
+              "w": 320,
+              "h": 374.875,
+              "bottom": 568
+            },
+            "close": {
+              "x": 272,
+              "y": 205.125,
+              "right": 308,
+              "bottom": 241.125
+            },
+            "overflow": false
+          },
+          {
+            "w": 390,
+            "h": 844,
+            "card": {
+              "x": 0,
+              "y": 320.734375,
+              "w": 390,
+              "h": 523.265625,
+              "bottom": 844
+            },
+            "close": {
+              "x": 342,
+              "y": 332.734375,
+              "right": 378,
+              "bottom": 368.734375
+            },
+            "overflow": false
+          },
+          {
+            "w": 430,
+            "h": 932,
+            "card": {
+              "x": 0,
+              "y": 372,
+              "w": 430,
+              "h": 560,
+              "bottom": 932
+            },
+            "close": {
+              "x": 382,
+              "y": 384,
+              "right": 418,
+              "bottom": 420
+            },
+            "overflow": false
+          },
+          {
+            "w": 667,
+            "h": 375,
+            "card": {
+              "x": 325.5,
+              "y": 8,
+              "w": 333.5,
+              "h": 359,
+              "bottom": 367
+            },
+            "close": {
+              "x": 611,
+              "y": 20,
+              "right": 647,
+              "bottom": 56
+            },
+            "overflow": false
+          },
+          {
+            "w": 844,
+            "h": 390,
+            "card": {
+              "x": 456,
+              "y": 8,
+              "w": 380,
+              "h": 374,
+              "bottom": 382
+            },
+            "close": {
+              "x": 788,
+              "y": 20,
+              "right": 824,
+              "bottom": 56
+            },
+            "overflow": false
+          },
+          {
+            "w": 1024,
+            "h": 768,
+            "card": {
+              "x": 20,
+              "y": 180,
+              "w": 360,
+              "h": 568,
+              "bottom": 748
+            },
+            "close": {
+              "x": 332,
+              "y": 192,
+              "right": 368,
+              "bottom": 228
+            },
+            "overflow": false
+          },
+          {
+            "w": 1440,
+            "h": 900,
+            "card": {
+              "x": 20,
+              "y": 180,
+              "w": 360,
+              "h": 700,
+              "bottom": 880
+            },
+            "close": {
+              "x": 332,
+              "y": 192,
+              "right": 368,
+              "bottom": 228
+            },
+            "overflow": false
+          }
+        ]
+      },
+      {
+        "name": "desktop-focus-viewer-export",
+        "status": "passed"
+      }
+    ],
+    "errors": []
+  },
+  "dataChecks": {
+    "status": "passed",
+    "checks": [
+      "unique IDs and place names",
+      "finite coordinates inside map bounds",
+      "valid footprints",
+      "roof triangulation area consistency",
+      "coordinate roundtrip under 0.1m",
+      "BD09 source retention and conversion",
+      "independent Julong OSM anchor",
+      "conflicting Baisui point rejected",
+      "r3: every platform-sourced place keeps a raw coordinate and a public https source",
+      "r3: every building records its style rule and colours",
+      "r3: categories and bounds"
+    ]
+  },
+  "fixedIssues": [
+    {
+      "id": "sheet-next-activation",
+      "trigger": "Tap or drag a sheet grip, then immediately activate another sheet control.",
+      "before": "An intentional fresh click could be swallowed for up to 350 ms. Minimal regression recorded 0 activations instead of 1.",
+      "fix": "A fresh primary pointerdown releases suppression; keyboard and programmatic clicks are excluded. The click generated by the old drag remains suppressed."
+    },
+    {
+      "id": "card-sticky-grip",
+      "trigger": "Scroll a place card until the photos and header are above the viewport, then drag the visible grip.",
+      "before": "Touch hits the story text instead of a real grip; native scrolling cancels the pointer gesture.",
+      "reproduction": {
+        "name": "card-scrolled-grip-drag",
+        "status": "failed",
+        "error": "AssertionError [ERR_ASSERTION]: sticky grip stops resizing the card once the content is scrolled: {\"tag\":\"H4\",\"cls\":\"\",\"touch\":\"auto\"}\n    at /workspace/jiuhuashan-3d-map/build/bug-audit/browser.cjs:99:4\n    at async check (/workspace/jiuhuashan-3d-map/build/bug-audit/browser.cjs:31:64)\n    at async /workspace/jiuhuashan-3d-map/build/bug-audit/browser.cjs:95:3",
+        "state": {
+          "body": "card-open map-chrome-hidden",
+          "panel": "directory sheet closed",
+          "card": "info-card sheet show",
+          "touch": [
+            {
+              "type": "pointerdown",
+              "target": "",
+              "y": 330.734375,
+              "id": 2,
+              "primary": true,
+              "button": 0
+            },
+            {
+              "type": "pointermove",
+              "target": "info-card sheet show",
+              "y": 321.5677185058594,
+              "id": 2,
+              "primary": true,
+              "button": -1
+            },
+            {
+              "type": "pointermove",
+              "target": "info-card sheet show",
+              "y": 312.4010314941406,
+              "id": 2,
+              "primary": true,
+              "button": -1
+            },
+            {
+              "type": "pointercancel",
+              "target": "info-card sheet show",
+              "y": 0,
+              "id": 2,
+              "primary": true,
+              "button": 0
+            }
+          ],
+          "routeDetailHidden": true
+        }
+      },
+      "fix": "A real sticky 24 px grip keeps touch-action:none above the scrolled content, with the close button above it."
+    }
+  ],
+  "sourceSha256": {
+    "site/app.js": "136ff50676e8a55e9e56bf8359eec3752e96925f54c23616dc1a8f1e78e55c42",
+    "site/sheet-drag.js": "6b456a129dca3885c409a655a7b20f299731c320316a0df72c992377151671f2",
+    "site/mobile.css": "421e498b083af4a75c846137790746cbcf202d5e3ad4558c633a6807e295fef2",
+    "site/index.html": "95c1d10b09670c5e27c2184efd7203b65a4df5dfa337539ca28a60d57258e7a4"
+  },
+  "offlineBuild": "passed; all assets embedded",
+  "deliveryStateAtAudit": "Working-tree changes only; no commit, push, Pages publication or cloud configuration change performed in this audit."
+}
