@@ -2,12 +2,12 @@
  "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
  "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
  "branch": "codex/web-preview",
- "commit": "8ea28abf88f72c45e01a8d35207ee93319006466",
+ "commit": "c7b06544b88f586b4d38c3b870f23fda983aff86",
  "github_pages_status": "built",
  "https_enforced": true,
- "published_at": "2026-10-03T14:28:08Z",
- "verified_at": "2026-10-03T14:34:31.039827+00:00",
- "public_assets_sha256_match_count": 4,
+ "published_at": "2026-10-03T16:16:56Z",
+ "verified_at": "2026-10-03T16:22:09.524960+00:00",
+ "public_assets_sha256_match_count": 62,
  "direct_homepage_status": 200,
  "browser_console_errors": [],
  "mobile_viewport": {
@@ -16,11 +16,18 @@
  },
  "mobile_interactions": [
   {
+   "name": "v2-cartoon-scene-and-default-relief",
+   "status": "passed",
+   "background": "linear-gradient(rgb(79, 159, 224) 0%, rgb(168, 212, 240) 52%, rgb(251, 227, 196) 82%, rgb(247, 210, 168) 100%)",
+   "roads": 152,
+   "quality": "流畅"
+  },
+  {
    "name": "fresh-control-activation-after-resize",
    "status": "passed",
    "expanded": true,
    "selected": "true",
-   "elapsedMs": 175.19999998807907
+   "elapsedMs": 150.30000001192093
   },
   {
    "name": "scrolled-card-native-touch-grip",
@@ -33,6 +40,16 @@
   {
    "name": "photo-zoom-credits-and-card-close",
    "status": "passed"
+  },
+  {
+   "name": "desktop-v2-scene-and-left-panel",
+   "status": "passed",
+   "panel": {
+    "x": 20,
+    "y": 180,
+    "width": 360,
+    "height": 700
+   }
   }
  ],
  "qr_roundtrip_verified": true,
@@ -41,7 +58,7 @@
  "original_project_repository_visibility": "PRIVATE",
  "wechat_cloud_resources_created": false,
  "first_published_at": "2026-09-28T02:30:21+08:00",
- "direct_homepage_checked_at": "2026-10-03T14:29:33.048427+00:00",
+ "direct_homepage_checked_at": "2026-10-03T16:18:03.179908+00:00",
  "gesture_guide": {
   "mobile_gestures_only": true,
   "sequence": [
@@ -321,7 +338,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/pending-places-20260928-211922"
  },
- "public_assets_sha256_scope": "The 4 changed runtime files were downloaded from the canonical homepage/versioned URLs and compared exactly against source commit 76d20e2c280087cd728b25caca264d981001f8f8. Unchanged assets were not re-downloaded this release.",
+ "public_assets_sha256_scope": "All 62 website assets were downloaded from the canonical homepage and browser asset URLs and matched source commit a5dc08922979d7b2098cf05c5b4d5cb7aa797b3a.",
  "entrance_checkpoint": {
   "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
   "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -408,7 +425,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/entrance-gate-20260928-213358"
  },
- "public_assets_verification_scope": "GitHub Pages: canonical homepage, app.js, mobile.css, sheet-drag.js, and three live mobile-browser interaction checks.",
+ "public_assets_verification_scope": "GitHub Pages: all 62 public assets, v2 cartoon scene and default relief, mobile touch fixes and photo viewer, desktop scene and left panel.",
  "search_label_fix": {
   "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
   "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -557,7 +574,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/header-width-fix-20260928-223357"
  },
- "source_commit": "76d20e2c280087cd728b25caca264d981001f8f8",
+ "source_commit": "a5dc08922979d7b2098cf05c5b4d5cb7aa797b3a",
  "place_review_batch": {
   "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
   "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -894,7 +911,7 @@
   "local_zip_updated": false,
   "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
  },
- "previous_publication_commit": "05a93e7481023231f14f18717eb3cd15c7e11545",
+ "previous_publication_commit": "8ea28abf88f72c45e01a8d35207ee93319006466",
  "mobile_performance_and_camera_handoff": {
   "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
   "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1377,5 +1394,58 @@
   ],
   "cloud_sync": "User-configured GitHub automatic sync; not manually deployed or independently checked in this release.",
   "verification_report": "发布结果/抽屉触摸修复-发布验证.json"
+ },
+ "source_repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-3d-map-v2",
+ "v2_cartoon_merge": {
+  "source_repository": "zhuzhuoran-cmd/jiuhuashan-3d-map-v2",
+  "v2_source_commit": "9690923ef4b114c634f0b36c482773513c6b7ac5",
+  "merged_original_commit": "aa2d378a72e0bcebfc2b733c428a86afeb51b255",
+  "source_commit": "a5dc08922979d7b2098cf05c5b4d5cb7aa797b3a",
+  "publication_commit": "c7b06544b88f586b4d38c3b870f23fda983aff86",
+  "merge_history_preserved": true,
+  "regression_tests_passed": 46,
+  "data_checks_passed": 11,
+  "local_browser_groups_passed": 10,
+  "live_assets_matched": 62,
+  "live_browser_checks": [
+   {
+    "name": "v2-cartoon-scene-and-default-relief",
+    "status": "passed",
+    "background": "linear-gradient(rgb(79, 159, 224) 0%, rgb(168, 212, 240) 52%, rgb(251, 227, 196) 82%, rgb(247, 210, 168) 100%)",
+    "roads": 152,
+    "quality": "流畅"
+   },
+   {
+    "name": "fresh-control-activation-after-resize",
+    "status": "passed",
+    "expanded": true,
+    "selected": "true",
+    "elapsedMs": 150.30000001192093
+   },
+   {
+    "name": "scrolled-card-native-touch-grip",
+    "status": "passed",
+    "hit": {
+     "className": "sheet-grip",
+     "touchAction": "none"
+    }
+   },
+   {
+    "name": "photo-zoom-credits-and-card-close",
+    "status": "passed"
+   },
+   {
+    "name": "desktop-v2-scene-and-left-panel",
+    "status": "passed",
+    "panel": {
+     "x": 20,
+     "y": 180,
+     "width": 360,
+     "height": 700
+    }
+   }
+  ],
+  "wechat_source_binding": "If WeChat is still connected to the original source repository, it needs to follow v2/main for future sync.",
+  "verification": "v2合并新版-发布验证.json"
  }
 }

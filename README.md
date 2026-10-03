@@ -58,6 +58,8 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 当前使用地址：https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/ 。用户已配置 GitHub 自动部署，2026-10-01 的界面改版已核对线上 62 个资源全部生效。
 
+本轮改以 v2 为主并发布现有 GitHub Pages，未修改微信云连接配置。若微信云仍连接原源码仓库，后续自动同步需要将 GitHub 来源改为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2` 的 `main`；2026-10-01 的核验为历史记录。
+
 需要手动上传时，运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
 
 ## 目录
