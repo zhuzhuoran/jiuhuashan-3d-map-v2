@@ -2,12 +2,12 @@
  "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
  "repository": "https://github.com/zhuzhuoran-cmd/jiuhuashan-map-preview",
  "branch": "codex/web-preview",
- "commit": "05a93e7481023231f14f18717eb3cd15c7e11545",
+ "commit": "8ea28abf88f72c45e01a8d35207ee93319006466",
  "github_pages_status": "built",
  "https_enforced": true,
- "published_at": "2026-10-01T05:54:19Z",
- "verified_at": "2026-10-01T06:09:45Z",
- "public_assets_sha256_match_count": 62,
+ "published_at": "2026-10-03T14:28:08Z",
+ "verified_at": "2026-10-03T14:34:31.039827+00:00",
+ "public_assets_sha256_match_count": 4,
  "direct_homepage_status": 200,
  "browser_console_errors": [],
  "mobile_viewport": {
@@ -16,15 +16,22 @@
  },
  "mobile_interactions": [
   {
-   "query": "化城寺",
-   "name": "化城寺",
-   "images": 2,
-   "status": "passed"
+   "name": "fresh-control-activation-after-resize",
+   "status": "passed",
+   "expanded": true,
+   "selected": "true",
+   "elapsedMs": 175.19999998807907
   },
   {
-   "query": "迎仙桥游客服务分中心",
-   "name": "迎仙桥游客服务分中心",
-   "images": 1,
+   "name": "scrolled-card-native-touch-grip",
+   "status": "passed",
+   "hit": {
+    "className": "sheet-grip",
+    "touchAction": "none"
+   }
+  },
+  {
+   "name": "photo-zoom-credits-and-card-close",
    "status": "passed"
   }
  ],
@@ -34,7 +41,7 @@
  "original_project_repository_visibility": "PRIVATE",
  "wechat_cloud_resources_created": false,
  "first_published_at": "2026-09-28T02:30:21+08:00",
- "direct_homepage_checked_at": "2026-10-01T06:09:45Z",
+ "direct_homepage_checked_at": "2026-10-03T14:29:33.048427+00:00",
  "gesture_guide": {
   "mobile_gestures_only": true,
   "sequence": [
@@ -73,7 +80,7 @@
  },
  "local_backup": "backup/ui-redesign-release-20261001",
  "offline_html_rebuilt": true,
- "local_zip_updated_and_readback_verified": true,
+ "local_zip_updated_and_readback_verified": false,
  "label_gesture_fix": {
   "root_cause": "OrbitControls listened only on the canvas, while interactive labels were its siblings",
   "input_surface": "shared stage with pointer capture for every finger",
@@ -314,7 +321,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/pending-places-20260928-211922"
  },
- "public_assets_sha256_scope": "every file on the Pages branch except .nojekyll, downloaded from the public URL with a cache-busting query and compared by SHA-256 with the commit",
+ "public_assets_sha256_scope": "The 4 changed runtime files were downloaded from the canonical homepage/versioned URLs and compared exactly against source commit 76d20e2c280087cd728b25caca264d981001f8f8. Unchanged assets were not re-downloaded this release.",
  "entrance_checkpoint": {
   "source_commit": "ddf2204ab86fbaf01b031012661a76a74b810dbd",
   "previous_publication_commit": "c2b19b15521980c2e67cd1149f47c07e56553d1b",
@@ -401,7 +408,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/entrance-gate-20260928-213358"
  },
- "public_assets_verification_scope": "Canonical homepage, versioned app.js/style.css/mobile.css; two place cards in a live mobile browser on each site.",
+ "public_assets_verification_scope": "GitHub Pages: canonical homepage, app.js, mobile.css, sheet-drag.js, and three live mobile-browser interaction checks.",
  "search_label_fix": {
   "source_commit": "772816a750519a73b88febd5ae9fd93a59ba6b33",
   "public_commit": "14757c4b42084ef493e489945bce7079eedcaa6b",
@@ -550,7 +557,7 @@
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/header-width-fix-20260928-223357"
  },
- "source_commit": "7e3c408e1ea1857966c76c87545686dead31912d",
+ "source_commit": "76d20e2c280087cd728b25caca264d981001f8f8",
  "place_review_batch": {
   "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",
   "public_commit": "556f028124d71faa1f66471f35ec89d954ae9a67",
@@ -887,7 +894,7 @@
   "local_zip_updated": false,
   "actual_phone_wechat_test": "awaiting user feedback (Huawei Mate 40E)"
  },
- "previous_publication_commit": "d7d295b8d3730385927e3bc5fe473726591d4395",
+ "previous_publication_commit": "05a93e7481023231f14f18717eb3cd15c7e11545",
  "mobile_performance_and_camera_handoff": {
   "source_commit": "0a37a5aa23d33b27d7c0ee06e7a02358482ba5ed",
   "public_commit": "9a2cddec6584dda3d474eca65a62f40f0a48a94b",
@@ -1337,5 +1344,38 @@
    "界面改版-线上手机.png",
    "界面改版-线上电脑.png"
   ]
+ },
+ "sheet_touch_fixes": {
+  "source_commit": "76d20e2c280087cd728b25caca264d981001f8f8",
+  "public_commit": "8ea28abf88f72c45e01a8d35207ee93319006466",
+  "previous_public_commit": "05a93e7481023231f14f18717eb3cd15c7e11545",
+  "changes": [
+   "新的点击与键盘激活不被旧拖动误拦截",
+   "详情卡片滚到正文下方后，置顶把手仍能拖动"
+  ],
+  "regressions_passed": 46,
+  "live_browser": [
+   {
+    "name": "fresh-control-activation-after-resize",
+    "status": "passed",
+    "expanded": true,
+    "selected": "true",
+    "elapsedMs": 175.19999998807907
+   },
+   {
+    "name": "scrolled-card-native-touch-grip",
+    "status": "passed",
+    "hit": {
+     "className": "sheet-grip",
+     "touchAction": "none"
+    }
+   },
+   {
+    "name": "photo-zoom-credits-and-card-close",
+    "status": "passed"
+   }
+  ],
+  "cloud_sync": "User-configured GitHub automatic sync; not manually deployed or independently checked in this release.",
+  "verification_report": "发布结果/抽屉触摸修复-发布验证.json"
  }
 }
