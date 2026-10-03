@@ -1,0 +1,143 @@
+{
+  "checkedAt": "2026-10-03T16:08:38.760047+00:00",
+  "status": "passed",
+  "v2Source": "9690923ef4b114c634f0b36c482773513c6b7ac5",
+  "originalSource": "aa2d378a72e0bcebfc2b733c428a86afeb51b255",
+  "merge": {
+    "status": "passed",
+    "v2Source": "9690923",
+    "originalSource": "aa2d378",
+    "base": "16983e5",
+    "siteAssets": 62,
+    "changedPublishedAssets": [
+      "app.js",
+      "index.html",
+      "routes.js",
+      "style.css"
+    ],
+    "preserved": [
+      "v2 main style and routes byte-for-byte",
+      "original mobile styles and sheet-drag fixes byte-for-byte",
+      "all existing data and photos byte-for-byte",
+      "v2 cartoon materials, 1.6 relief, forest models and buildings in merged app"
+    ]
+  },
+  "regressions": {
+    "mapInput": 17,
+    "cameraHandoff": 13,
+    "renderPerformance": 10,
+    "sheetDrag": 6,
+    "total": 46,
+    "failed": 0
+  },
+  "dataValidation": {
+    "passed": 11,
+    "legacyUnverifiedPlaces": []
+  },
+  "browser": {
+    "groups": [
+      {
+        "name": "phone-search-card-photo",
+        "status": "passed"
+      },
+      {
+        "name": "phone-filter-empty-tabs",
+        "status": "passed"
+      },
+      {
+        "name": "panel-native-drag",
+        "status": "passed"
+      },
+      {
+        "name": "card-native-drag-and-horizontal-photo",
+        "status": "passed"
+      },
+      {
+        "name": "card-scrolled-grip-drag",
+        "status": "passed"
+      },
+      {
+        "name": "card-reading-position-reopen",
+        "status": "passed"
+      },
+      {
+        "name": "route-preview-pause-resume",
+        "status": "passed"
+      },
+      {
+        "name": "layers-and-data-dialog",
+        "status": "passed"
+      },
+      {
+        "name": "responsive-card-and-close",
+        "status": "passed"
+      },
+      {
+        "name": "desktop-focus-viewer-export",
+        "status": "passed"
+      }
+    ],
+    "viewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        667,
+        375
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "errors": []
+  },
+  "offlineBuild": {
+    "status": "passed",
+    "bytes": 31830658
+  },
+  "sourceFiles": [
+    {
+      "path": "site/app.js",
+      "sha256": "4410222403479267975a04917f0fda873922c6f12117f4288681aee57ea4811d"
+    },
+    {
+      "path": "site/index.html",
+      "sha256": "874bd3e19b1ff7d042085a55df6bd5c3902d378f3e19fb56a69939a6b9246de0"
+    },
+    {
+      "path": "site/style.css",
+      "sha256": "ad77028c6260a3ad858d890a978549515d65afcf5d39c095641a3448eeb96928"
+    },
+    {
+      "path": "site/mobile.css",
+      "sha256": "421e498b083af4a75c846137790746cbcf202d5e3ad4558c633a6807e295fef2"
+    },
+    {
+      "path": "site/routes.js",
+      "sha256": "987a7feca0f473d64ae151548cdb2680b1850a023cdfc2b133995b029f42e970"
+    },
+    {
+      "path": "site/sheet-drag.js",
+      "sha256": "6b456a129dca3885c409a655a7b20f299731c320316a0df72c992377151671f2"
+    }
+  ],
+  "limits": "Chromium browser and simulated mobile touch; not a real WeChat phone test."
+}
