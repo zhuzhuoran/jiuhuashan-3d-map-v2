@@ -30,3 +30,11 @@ test('both toilet meshes and station ticket office resolve stable place identiti
  assert.equal(pickedPlace({userData:{placeId:'missing'}},byId,byName),undefined);
  const app=readFileSync(new URL('../site/app.js',import.meta.url),'utf8');assert(!app.includes("landmark='公厕'"));assert(app.includes('pickedPlace(hit.object,byId,byName)'));
 });
+test('owner-circled toilets sit on their modelled footprint; houses open no card',()=>{
+ const data=JSON.parse(readFileSync(new URL('../site/data/geodata.json',import.meta.url)));augmentPlaces(data);
+ for(const [n,osm] of Object.entries(TOILET_MODELS)){const p=data.places.find(p=>p.n===n),b=data.buildings.find(b=>b.osmId===osm);assert(p&&b,n);if(!p.model)continue;
+  assert.equal(p.model.building,osm,n);assert.deepEqual([p.x,p.z],b.center,n);}
+ assert.equal(TOILET_MODELS['公共厕所(AH-CIZ-0666)'],609909660);
+ const app=readFileSync(new URL('../site/app.js',import.meta.url),'utf8');
+ assert(app.includes("if(b?.style==='temple')selectBuilding(b)"));assert(!app.includes("'民居建筑'"));
+});
