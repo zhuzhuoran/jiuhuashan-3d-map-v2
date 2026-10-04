@@ -16,7 +16,7 @@ const examples=[
  ['三角洲厕所','公厕（三角洲车站停车场旁）'],['三角洲 WC','公厕（三角洲车站停车场旁）'],
  ['虎形山售票处','虎形山车站'],['虎形山 卫生间','公厕（虎形山车站旁）'],['虎形山厕所','公厕（虎形山车站旁）'],
  ['天台 缆车 上站','天台索道上站'],['迎仙桥 游客中心','迎仙桥游客服务分中心'],['百岁宫 索道','百岁宫缆车站'],
- ['公 厕','公厕（东崖宾馆附近）'],['公共厕所（ＡＨ－ＣＩＺ－０６６６）','公共厕所(AH-CIZ-0666)'],
+ ['公 厕','公厕（东崖宾馆附近）'],['集体市场 厕所','公共厕所(AH-CIZ-0666)'],['公共厕所（集体市场后）','公共厕所(AH-CIZ-0666)'],['公共厕所（ＡＨ－ＣＩＺ－０６６６）','公共厕所(AH-CIZ-0666)'],
 ];
 for(const [q,want] of examples)test(`known name/alias/words: ${q}`,()=>assert(names(q).includes(want),`${q}: ${names(q).join(',')}`));
 test('official names and exact aliases rank before fragments, and featured does not steal exact rank',()=>{
