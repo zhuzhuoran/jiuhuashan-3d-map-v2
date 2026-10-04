@@ -6,13 +6,14 @@ const {createPlaceSearch,normalizeSearch,bindPlaceSearch}=await moduleFrom('plac
 const {augmentPlaces}=await moduleFrom('map-data.js');
 const data=JSON.parse(readFileSync(new URL('../site/data/geodata.json',import.meta.url)));augmentPlaces(data);
 const index=createPlaceSearch(data.places),names=q=>index.search(q).map(p=>p.n),ids=q=>index.search(q).map(p=>p.placeId).sort();
-const toilets=['公共厕所(AH-CIZ-0666)','公厕（东崖宾馆附近）','公厕（219省道）','公厕（虎形山车站旁）'].sort();
+const toilets=['公厕（三角洲车站停车场旁）','公共厕所(AH-CIZ-0666)','公厕（东崖宾馆附近）','公厕（219省道）','公厕（虎形山车站旁）'].sort();
 for(const query of ['公厕','厕所','公共厕所','卫生间','洗手间','WC','　ｗｃ　'])test(`toilet synonym: ${query}`,()=>assert.deepEqual(names(query).sort(),toilets));
 for(const [a,b] of [['索道','缆车'],['游客中心','游客服务中心'],['公交站','车站'],['寺庙','寺院'],['餐厅','吃饭'],['购物','商店']])test(`equivalent type: ${a} / ${b}`,()=>assert.deepEqual(ids(a),ids(b)));
 const examples=[
  ['祗园寺','祇园寺'],['只园寺','祇园寺'],['Zhiyuan si','祇园寺'],['ＺＨＩＹＵＡＮ　ＳＩ','祇园寺'],
  ['旃檀林','旃檀禅林'],['肉身殿','肉身宝殿'],['月身宝殿','肉身宝殿'],['三角洲','三角洲车站'],
  ['天台寺','天台禅寺'],['居之林民宿','九华山居之林民宿(肉身宝殿店)'],['九华山医院','九华镇卫生院'],
+ ['三角洲厕所','公厕（三角洲车站停车场旁）'],['三角洲 WC','公厕（三角洲车站停车场旁）'],
  ['虎形山售票处','虎形山车站'],['虎形山 卫生间','公厕（虎形山车站旁）'],['虎形山厕所','公厕（虎形山车站旁）'],
  ['天台 缆车 上站','天台索道上站'],['迎仙桥 游客中心','迎仙桥游客服务分中心'],['百岁宫 索道','百岁宫缆车站'],
  ['公 厕','公厕（东崖宾馆附近）'],['公共厕所（ＡＨ－ＣＩＺ－０６６６）','公共厕所(AH-CIZ-0666)'],
