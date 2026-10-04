@@ -2,8 +2,8 @@
 
 Each route is a curated sequence of stops that name places already in the data. Legs are laid on the mapped network:
 walking parts take the quickest path over OSM/Overture footways, paths, steps and streets (Tobler's hiking function on the
-Copernicus terrain, steps 30 % slower); cable-car parts follow the mapped cable lines; bus parts follow drivable roads.
-A stop off the network is joined to the nearest node by a straight connector, flagged so the page can draw it lighter.
+Copernicus terrain, steps take 30 % more time); cable-car parts follow the mapped cable lines; bus parts follow drivable roads.
+Straight connections are retained as separate flagged segments, including forced internal hops, for dashed rendering.
 Minutes are estimates unless the route's author gave them (`minutes` on the leg); every route lists where it comes from.
 """
 import base64
@@ -206,41 +206,45 @@ def shortest(net, s, t, walking):
             d = math.dist(xy[u], xy[v])
             w = walk_minutes(d, height(*xy[v]) - height(*xy[u]), kind) if walking else d
             if c + w < best.get(v, 1e18):
-                best[v] = c + w; prev[v] = u; heapq.heappush(pq, (c + w, v))
+                best[v] = c + w; prev[v] = (u, kind); heapq.heappush(pq, (c + w, v))
     if t not in best:
         raise SystemExit(f'no path between {xy[s]} and {xy[t]}')
     path = [t]
     while path[-1] != s:
-        path.append(prev[path[-1]])
-    return [xy[k] for k in reversed(path)]
+        path.append(prev[path[-1]][0])
+    path.reverse()
+    return [xy[k] for k in path], [prev[k][1] for k in path[1:]]
 
 
-def measure(pts, walking=True, steps_nodes=None):
+def measure(pts, walking=True, kinds=None):
     m = up = down = minutes = 0.0
-    for a, b in zip(pts, pts[1:]):
+    if kinds is None:
+        kinds = ['path'] * (len(pts) - 1)
+    assert len(kinds) == len(pts) - 1
+    for a, b, kind in zip(pts, pts[1:], kinds):
         d = math.dist(a, b); dh = height(*b) - height(*a)
-        m += d; up += max(dh, 0); down += max(-dh, 0); minutes += walk_minutes(d, dh, 'path') if walking else 0
+        m += d; up += max(dh, 0); down += max(-dh, 0); minutes += walk_minutes(d, dh, kind) if walking else 0
     return m, up, down, minutes
 
 
 def walk_part(a, b, via, direct=False):
     """Quickest walk from a to b through the via points; S(x, z) via points, and b with `direct`, are reached straight."""
-    pts, joins = [tuple(a)], [None]
+    pts, kinds = [tuple(a)], []
     hops = list(via) + [S(*b) if direct else tuple(b)]
     for k, q in enumerate(hops):
         p = pts[-1]
-        if isinstance(q, S):  # sampled every ~8 m like the network, so climb and descent are measured along the ground
+        if isinstance(q, S):
             n = max(1, int(math.dist(p, q) // 8))
-            pts += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(1, n + 1)]; joins += [True] * n
-            joins[0] = True if joins[0] is None else joins[0]
+            pts += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(1, n + 1)]
+            kinds += ['direct'] * n  # curated straight schematic, not a mapped edge
             continue
         (s, ds), (t, dt) = snap(WALK, *p), snap(WALK, *q)
-        joins[0] = ds > 2 if joins[0] is None else joins[0]
-        seg = shortest(WALK, s, t, True)
-        pts += seg; joins += [False] * len(seg)
-        if k == len(hops) - 1 or isinstance(hops[k + 1], S):  # the stop, or where the next straight run starts
-            pts.append(tuple(q)); joins.append(dt > 2)
-    return pts, joins
+        seg, edge_kinds = shortest(WALK, s, t, True)
+        pts += seg
+        kinds += ['connector'] + edge_kinds
+        if k == len(hops) - 1 or isinstance(hops[k + 1], S):
+            pts.append(tuple(q)); kinds.append('connector')
+    return pts, kinds
 
 
 # station stops at each end of a line, in the line's stored order; rides run station to station
@@ -262,72 +266,98 @@ def simplify(pts, tol=1.2):
     return [list(p) for p in LineString(pts).simplify(tol, preserve_topology=False).coords]
 
 
-out = []
-for R in ROUTES:
-    stops = []
-    for label, name, note in R['stops']:
-        p = places[name]
-        stops.append({'n': label, 'place': name, 'x': round(p['x'], 1), 'z': round(p['z'], 1), 'h': round(height(p['x'], p['z'])), 'note': note})
-    legs = []
-    for i, L in enumerate(R['legs']):
-        a, b = stops[i], stops[i + 1]
-        parts, cursor = [], (a['x'], a['z'])
-        for j, part in enumerate(L['parts']):
-            mode = part[0]
-            last = j == len(L['parts']) - 1
-            if mode in ('funicular', 'cable'):
-                pts = line_part(part[1], part[2])
-                m = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
-                dh = height(*pts[-1]) - height(*pts[0])
-                # ride time is not published; estimate 2.5 m/s plus 2 minutes to board, and say so on the page
-                parts.append({'mode': mode, 'line': part[1], 'pts': simplify(pts, .5), 'm': round(m), 'up': round(max(dh, 0)),
-                              'down': round(max(-dh, 0)), 'minutes': round(m / 2.5 / 60 + 2)})
-                cursor = pts[-1]
-            elif mode == 'bus':
-                (s, ds), (t, dt) = snap(DRIVE, *cursor), snap(DRIVE, b['x'], b['z'])
-                pts = [cursor] + shortest(DRIVE, s, t, False) + [(b['x'], b['z'])]
-                m = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
-                parts.append({'mode': 'bus', 'line': part[1], 'pts': simplify(pts, 2), 'm': round(m), 'minutes': round(m / 1000 / 20 * 60)})
-                cursor = (b['x'], b['z'])
-            else:
-                if last:
-                    target = (b['x'], b['z'])
-                else:  # walk to where the next part (a cable line) starts
-                    nxt = L['parts'][j + 1]
-                    target = line_part(nxt[1], nxt[2])[0]
-                pts, joins = walk_part(cursor, target, part[1], len(part) > 2 and part[2] == 'direct')
-                m, up, down, minutes = measure(pts)
-                # connectors (stop to network) are kept as their own flagged runs so the page can draw them lighter
-                parts.append({'mode': 'walk', 'pts': simplify(pts), 'm': round(m), 'up': round(up), 'down': round(down),
-                              'minutes': max(1, round(minutes)), 'joinStart': joins[0], 'joinEnd': joins[-1]})
-                cursor = target
-        leg = {'from': i, 'to': i + 1, 'parts': parts}
-        if 'note' in L:
-            leg['note'] = L['note']
-        est = sum(p['minutes'] for p in parts)
-        leg['minutes'] = L.get('minutes', est)
-        leg['minutesBy'] = L.get('minutesBy', '估算')
-        leg['m'] = sum(p['m'] for p in parts)
-        leg['walkM'] = sum(p['m'] for p in parts if p['mode'] == 'walk')
-        leg['up'] = sum(p.get('up', 0) for p in parts if p['mode'] == 'walk')
-        leg['down'] = sum(p.get('down', 0) for p in parts if p['mode'] == 'walk')
-        legs.append(leg)
-    route = {k: R[k] for k in ('id', 'name', 'short', 'by', 'duration', 'tags', 'fit', 'summary', 'tips', 'sources')}
-    route['featured'] = R.get('featured', False)
-    route['stops'] = stops
-    route['legs'] = legs
-    route['walkM'] = sum(l['walkM'] for l in legs)
-    route['walkMinutes'] = sum(sum(p['minutes'] for p in l['parts'] if p['mode'] == 'walk') if l['minutesBy'] == '估算' else l['minutes'] for l in legs)
-    route['climb'] = sum(l['up'] for l in legs)
-    route['descent'] = sum(l['down'] for l in legs)
-    out.append(route)
 
-G['routes'] = out
-G.setdefault('stats', {})['routes'] = len(out)
-(DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
-for r in out:
-    print(f"{r['short']}: 步行 {r['walkM'] / 1000:.1f} km / 约 {r['walkMinutes']} 分钟，爬升 {r['climb']} m，下降 {r['descent']} m")
-    for l in r['legs']:
-        a, b = r['stops'][l['from']]['n'], r['stops'][l['to']]['n']
-        desc = ' + '.join(f"{p['mode']} {p['m']}m/{p['minutes']}min" for p in l['parts'])
-        print(f"   {a} → {b}: {l['minutes']} 分钟（{l['minutesBy']}） {desc}  上{l['up']} 下{l['down']}")
+def route_segments(pts, kinds, walking=True, tol=1.2):
+    """Keep every provenance/type boundary when simplifying, including internal forced connections."""
+    assert len(kinds) == len(pts) - 1
+    runs = []
+    start = 0
+    for end in range(1, len(kinds) + 1):
+        if end < len(kinds) and kinds[end] == kinds[start]:
+            continue
+        points = pts[start:end + 1]
+        m, up, down, minutes = measure(points, walking, kinds[start:end])
+        if m > 1e-6:
+            runs.append({'kind': kinds[start], 'estimated': kinds[start] in ('connector', 'direct'),
+                         'pts': simplify(points, tol), 'm': m, 'minutes': minutes})
+        start = end
+    return runs
+
+
+def generate():
+    out = []
+    for R in ROUTES:
+        stops = []
+        for label, name, note in R['stops']:
+            p = places[name]
+            stops.append({'n': label, 'place': name, 'x': round(p['x'], 1), 'z': round(p['z'], 1), 'h': round(height(p['x'], p['z'])), 'note': note})
+        legs = []
+        for i, L in enumerate(R['legs']):
+            a, b = stops[i], stops[i + 1]
+            parts, cursor = [], (a['x'], a['z'])
+            for j, part in enumerate(L['parts']):
+                mode = part[0]
+                last = j == len(L['parts']) - 1
+                if mode in ('funicular', 'cable'):
+                    pts = line_part(part[1], part[2])
+                    m = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+                    dh = height(*pts[-1]) - height(*pts[0])
+                    # ride time is not published; estimate 2.5 m/s plus 2 minutes to board, and say so on the page
+                    parts.append({'mode': mode, 'line': part[1], 'pts': simplify(pts, .5), 'm': round(m), 'up': round(max(dh, 0)),
+                                  'down': round(max(-dh, 0)), 'minutes': round(m / 2.5 / 60 + 2)})
+                    cursor = pts[-1]
+                elif mode == 'bus':
+                    (s, ds), (t, dt) = snap(DRIVE, *cursor), snap(DRIVE, b['x'], b['z'])
+                    network_pts, kinds = shortest(DRIVE, s, t, False)
+                    pts = [cursor] + network_pts + [(b['x'], b['z'])]
+                    kinds = ['connector'] + kinds + ['connector']
+                    m = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+                    parts.append({'mode': 'bus', 'line': part[1], 'pts': simplify(pts, 2), 'segments': route_segments(pts, kinds, False, 2), 'm': round(m), 'minutes': round(m / 1000 / 20 * 60)})
+                    cursor = (b['x'], b['z'])
+                else:
+                    if last:
+                        target = (b['x'], b['z'])
+                    else:  # walk to where the next part (a cable line) starts
+                        nxt = L['parts'][j + 1]
+                        target = line_part(nxt[1], nxt[2])[0]
+                    pts, kinds = walk_part(cursor, target, part[1], len(part) > 2 and part[2] == 'direct')
+                    m, up, down, minutes = measure(pts, kinds=kinds)
+                    # connectors (stop to network) are kept as their own flagged runs so the page can draw them lighter
+                    parts.append({'mode': 'walk', 'pts': simplify(pts), 'm': round(m), 'up': round(up), 'down': round(down),
+                                  'minutes': max(1, round(minutes)), 'segments': route_segments(pts, kinds),
+                                  'joinStart': kinds[0] in ('connector', 'direct'), 'joinEnd': kinds[-1] in ('connector', 'direct')})
+                    cursor = target
+            leg = {'from': i, 'to': i + 1, 'parts': parts}
+            if 'note' in L:
+                leg['note'] = L['note']
+            est = sum(p['minutes'] for p in parts)
+            leg['minutes'] = L.get('minutes', est)
+            leg['minutesBy'] = L.get('minutesBy', '估算')
+            leg['m'] = sum(p['m'] for p in parts)
+            leg['walkM'] = sum(p['m'] for p in parts if p['mode'] == 'walk')
+            leg['up'] = sum(p.get('up', 0) for p in parts if p['mode'] == 'walk')
+            leg['down'] = sum(p.get('down', 0) for p in parts if p['mode'] == 'walk')
+            legs.append(leg)
+        route = {k: R[k] for k in ('id', 'name', 'short', 'by', 'duration', 'tags', 'fit', 'summary', 'tips', 'sources')}
+        route['featured'] = R.get('featured', False)
+        route['stops'] = stops
+        route['legs'] = legs
+        route['walkM'] = sum(l['walkM'] for l in legs)
+        route['walkMinutes'] = sum(sum(p['minutes'] for p in l['parts'] if p['mode'] == 'walk') if l['minutesBy'] == '估算' else l['minutes'] for l in legs)
+        route['climb'] = sum(l['up'] for l in legs)
+        route['descent'] = sum(l['down'] for l in legs)
+        out.append(route)
+
+    G['routes'] = out
+    G.setdefault('stats', {})['routes'] = len(out)
+    (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
+    for r in out:
+        print(f"{r['short']}: 步行 {r['walkM'] / 1000:.1f} km / 约 {r['walkMinutes']} 分钟，爬升 {r['climb']} m，下降 {r['descent']} m")
+        for l in r['legs']:
+            a, b = r['stops'][l['from']]['n'], r['stops'][l['to']]['n']
+            desc = ' + '.join(f"{p['mode']} {p['m']}m/{p['minutes']}min" for p in l['parts'])
+            print(f"   {a} → {b}: {l['minutes']} 分钟（{l['minutesBy']}） {desc}  上{l['up']} 下{l['down']}")
+
+
+if __name__ == "__main__":
+    generate()
