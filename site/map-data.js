@@ -30,6 +30,9 @@ export function augmentPlaces(data) {
       modelQuality: 'schematic', note: '设施由业主指认；位置及当前开放状态未独立核实。', searchable: true,
     });
   }
+  // The existing ticket-office model selects the station; these aliases refer to that same place.
+  const station = data.places.find(p => p.n === '虎形山车站');
+  if (station) station.aliases = [...new Set([...(station.aliases || []),'虎形山车站售票处','虎形山售票处'])];
   for (const p of data.places) p.placeId = placeId(p.n);
   return data.places;
 }

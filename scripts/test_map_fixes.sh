@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-node --test scripts/test_map_data.mjs
+node --test scripts/test_map_data.mjs scripts/test_place_search.mjs
 "${PYTHON:-python3}" scripts/test_routes.py

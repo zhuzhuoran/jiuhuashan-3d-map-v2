@@ -48,6 +48,12 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 运行 `sh scripts/test_sheet_drag.sh` 检查抽屉调整后的连续点击、拖动关闭和取消。运行 `sh scripts/test_ui_browser.sh` 在 Chromium 中检查搜索、照片、原生触摸拖动、正文滚动后的把手、路线暂停恢复和七种屏幕布局；结果写入 `build/ui-browser-test/`。浏览器测试可通过 `CHROMIUM_PATH` 指定已有的 Chromium。
 
+## 地点搜索
+
+输入查询后会搜索全部现有地点（包括商家），空白列表仍使用原来的精选点位。同义词按真实类型匹配：公厕／厕所／卫生间／洗手间／WC、索道／缆车、游客中心、车站、寺庙等；正式名称和精确别名排在部分匹配前。支持已有简称、全半角、大小写、空白和多个词，例如“虎形山厕所”“天台 缆车 上站”。短中文按字面匹配，已知异体写法使用资料中的别名；没有自动猜测错别字。
+
+运行 `node --test scripts/test_place_search.mjs` 检查同义词、简称、排序、所有正式名、去重、清空与输入法处理。浏览器依赖沿用原 UI 检查：`NODE_PATH="$PWD/build/browser-test-tools/node_modules" node scripts/test_place_search_browser.cjs`，默认检查 `http://127.0.0.1:8770/`；可用 `PREVIEW_URL` 指定现有预览、`CHROMIUM_PATH` 指定 Chromium，或设置 `TEST_ENGINE=webkit`（需安装同版本 WebKit）。报告与截图位于 `build/place-search-<引擎>/`，不替代真实手机微信验收。
+
 ## v2 修复回归
 
 运行 `PYTHON=.venv/bin/python sh scripts/test_map_fixes.sh` 检查 257×257 高程兼容遍历、运行时公厕坐标与独立来源、模型点位 ID、台阶／步道／混合路段计时及内部直线接驳。改路线后先运行 `.venv/bin/python scripts/r3/routes.py`，再执行检查；重复生成应逐字节一致。
