@@ -48,6 +48,12 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 运行 `sh scripts/test_sheet_drag.sh` 检查抽屉调整后的连续点击、拖动关闭和取消。运行 `sh scripts/test_ui_browser.sh` 在 Chromium 中检查搜索、照片、原生触摸拖动、正文滚动后的把手、路线暂停恢复和七种屏幕布局；结果写入 `build/ui-browser-test/`。浏览器测试可通过 `CHROMIUM_PATH` 指定已有的 Chromium。
 
+## v2 修复回归
+
+运行 `PYTHON=.venv/bin/python sh scripts/test_map_fixes.sh` 检查 257×257 高程兼容遍历、运行时公厕坐标与独立来源、模型点位 ID、台阶／步道／混合路段计时及内部直线接驳。改路线后先运行 `.venv/bin/python scripts/r3/routes.py`，再执行检查；重复生成应逐字节一致。
+
+浏览器依赖沿用 `scripts/test_ui_browser.sh` 安装的 Playwright。运行 `NODE_PATH="$PWD/build/browser-test-tools/node_modules" node scripts/test_map_fixes_browser.cjs`，在 Chromium 中检查默认动画、桌面／手机视口、公厕与售票处实体重复点击、标签、关闭返回及虚线接驳。可用 `CHROMIUM_PATH` 指定浏览器。先用同一 Playwright 的 CLI 安装 WebKit，再加 `TEST_ENGINE=webkit` 运行同一检查。测试仅在本地服务器响应中加入检查入口，交付网页不包含这些入口；报告与截图写入 `build/map-fixes-<引擎>/`。WebKit 检查不替代原生 Safari 或真实手机微信验收。
+
 ## 手机性能适配
 
 优化以手机为主：近景按 400 米空间块剔除屏幕外的地形和建筑，远景保留原来的合批；顶点数据共享，模型形状保持不变。持续慢帧时先逐步降低三维画面的渲染分辨率，到达下限后才降低画质档位；界面文字不受影响。停止操作后恢复当前档位的清晰度，同时减少动画和标签计算，降低持续使用时的负载。
