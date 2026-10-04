@@ -37,7 +37,8 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
   }
   async function open(name){
    await openPanel();await page.locator('[data-category="all"]').click();await page.locator('#search').fill(name);
-   const expected=data.places.filter(p=>p.searchable&&(p.n+' '+(p.displayName||'')+' '+(p.address||'')+' '+(p.aliases||[]).join(' ')+' '+(p.viewing?.name||'')).includes(name)).length;
+   const searchCode=fs.readFileSync(`${root}/site/place-search.js`,'utf8'),{createPlaceSearch}=await import('data:text/javascript;base64,'+Buffer.from(searchCode).toString('base64'));
+   const expected=createPlaceSearch(data.places).search(name).length;
    await page.waitForFunction(({n,expected})=>[...document.querySelectorAll('#place-list button')].some(b=>b.dataset.name===n)&&document.querySelector('#list-summary').textContent.startsWith(expected+' 个结果'),{n:name,expected});
    await page.locator(`#place-list button[data-name="${name}"]`).click();
    const p=data.places.find(p=>p.n===name),title=p.displayName||(p.featured?p.shortName:p.n);
@@ -125,9 +126,9 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
   await check('responsive-card-and-close',async()=>{
    await open('迎仙桥游客服务分中心');const geometry=[];
    for(const [width,height] of [[320,568],[390,844],[430,932],[667,375],[844,390],[1024,768],[1440,900]]){
-    await page.setViewportSize({width,height});await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await paint();
+    await page.setViewportSize({width,height});await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await page.waitForFunction(()=>document.querySelector('#card').getAnimations({subtree:true}).every(a=>a.playState!=='running'));await paint();
     const g=await page.evaluate(()=>{const c=document.querySelector('#card'),b=c.getBoundingClientRect(),x=c.querySelector(':scope > .close').getBoundingClientRect();return {w:innerWidth,h:innerHeight,card:{x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom},close:{x:x.x,y:x.y,right:x.right,bottom:x.bottom},overflow:document.documentElement.scrollWidth>innerWidth};});
-    assert(!g.overflow);assert(g.card.y>=-1&&g.card.bottom<=height+1,'card leaves viewport');assert(g.close.x>=0&&g.close.right<=width&&g.close.y>=0&&g.close.bottom<=height,'close button leaves viewport');geometry.push(g);
+    assert(!g.overflow);assert(g.card.y>=-1&&g.card.bottom<=height+1,'card leaves viewport: '+JSON.stringify(g));assert(g.close.x>=0&&g.close.right<=width&&g.close.y>=0&&g.close.bottom<=height,'close button leaves viewport: '+JSON.stringify(g));geometry.push(g);
     await page.screenshot({path:`${out}/card-${width}x${height}.png`});
    }
    await closeCard();return geometry;
