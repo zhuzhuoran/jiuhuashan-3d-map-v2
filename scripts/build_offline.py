@@ -21,7 +21,8 @@ html = re.sub(r'<link rel="stylesheet" href="mobile\.css(?:\?[^"]*)?">', lambda 
 import base64
 image_types = {'.jpg': 'image/jpeg', '.png': 'image/png'}
 media = {str(f.relative_to(SITE)): 'data:' + image_types[f.suffix] + ';base64,' + base64.b64encode(f.read_bytes()).decode()
-         for f in sorted((SITE / 'media').rglob('*')) if f.suffix in image_types}  # place-card photos, also available offline
+         for f in sorted((SITE / 'media').rglob('*')) if f.suffix in image_types
+         and 'thumbs' not in f.relative_to(SITE / 'media').parts}  # place-card photos, also available offline; cards use the originals
 payload = '<script>window.__JIUHUA_DATA__=' + safe(data) + ';window.__JIUHUA_EXPORTS__=' + safe(exports) + ';window.__JIUHUA_MEDIA__=' + safe(media) + ';</script>'
 payload += '<script type="module">' + bundle.replace('</script', '<\\/script') + '</script>'
 html, script_count = re.subn(r'<script type="module" src="app\.bundle\.js(?:\?[^\"]*)?"></script>', lambda _: payload, html)
