@@ -77,7 +77,8 @@ def enrich(data, catalog):
         used = []
         for paragraph in entry['story']:
             assert paragraph['text'].strip() and paragraph['sources'], name
-            assert paragraph['kind'] in ('史料', '建筑', '地貌', '提示'), name
+            # 传说 and 信仰 are labelled as such on the card (guide.js KIND), never presented as recorded history.
+            assert paragraph['kind'] in ('史料', '建筑', '地貌', '提示', '传说', '信仰'), name
             for key in paragraph['sources']:
                 source = sources[key]
                 url = urlparse(source['url'])
