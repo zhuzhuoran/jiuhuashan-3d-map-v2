@@ -32,10 +32,10 @@ def thumb_path(src):
     return THUMBS + '/' + str(Path(src[len('media/'):]).with_suffix('.jpg'))
 
 
-def render(source):
+def render(source, crop):
     with Image.open(source) as im:
         im = im.convert('RGB')
-        if im.height > im.width:  # the card only ever shows the centre band of a portrait photo
+        if crop and im.height > im.width:  # the card only ever shows the centre band of a portrait photo
             top = (im.height - im.width) // 2
             im = im.crop((0, top, im.width, top + im.width))
         if im.width > MAX_WIDTH:
@@ -53,10 +53,11 @@ def apply(data, check):
             photo.pop('thumb', None)
             continue
         photo['thumb'] = thumb_path(photo['src'])
-        wanted.setdefault(photo['thumb'], source)
+        # NoDerivatives licences: only scale down, never crop.
+        wanted.setdefault(photo['thumb'], (source, '-ND' not in photo.get('license', '').upper()))
     stale = []
-    for rel, source in sorted(wanted.items()):
-        content, target = render(source), SITE / rel
+    for rel, (source, crop) in sorted(wanted.items()):
+        content, target = render(source, crop), SITE / rel
         assert len(content) < source.stat().st_size, f'Thumbnail is not smaller: {rel}'
         if target.exists() and target.read_bytes() == content:
             continue
@@ -85,7 +86,7 @@ def main():
             f'Run scripts/r3/photo_thumbs.py (stale: {stale}, orphans: {orphans})'
     elif before != after:
         DATA.write_text(after)
-    original = sum(s.stat().st_size for s in wanted.values())
+    original = sum(s.stat().st_size for s, _ in wanted.values())
     small = sum((SITE / rel).stat().st_size for rel in wanted)
     print(json.dumps({'thumbnails': len(wanted), 'original_bytes': original, 'thumbnail_bytes': small,
                       'status': 'passed', 'mode': 'check' if args.check else 'apply'}))

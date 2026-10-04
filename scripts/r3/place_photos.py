@@ -14,12 +14,16 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'site/data/geodata.json'
 CATALOG = ROOT / 'research/place-photos/catalog.json'
+SOURCES = {
+    'Wikimedia Commons': {'host': 'commons.wikimedia.org', 'prefix': 'commons', 'id': 'commonsPageId'},
+    'Flickr': {'host': 'www.flickr.com', 'prefix': 'flickr', 'id': 'flickrPhotoId'},
+}
 PHOTO_FIELDS = ('src', 'alt', 'width', 'height', 'author', 'takenAt',
                 'sourceName', 'sourceUrl', 'license', 'licenseUrl')
 
 
 def jpeg_size(content):
-    """Read actual JPEG dimensions; Commons thumbnail hints can differ."""
+    """Read actual JPEG dimensions; host size hints can differ."""
     assert content[:2] == b'\xff\xd8', 'Not a JPEG'
     offset = 2
     while offset < len(content):
@@ -51,14 +55,17 @@ def enrich(data, catalog):
         name = entry['place']
         assert name in places and places[name].get('searchable'), name
         assert entry['status'] == 'verified' and entry['verification'].strip(), name
-        assert re.fullmatch(r'media/places/commons-\d+\.jpg', entry['src']), name
+        source = SOURCES[entry['sourceName']]
+        assert re.fullmatch(rf"media/places/{source['prefix']}-{entry[source['id']]}\.jpg", entry['src']), name
         assert entry['src'] not in paths, f"Duplicate asset: {entry['src']}"
         paths.add(entry['src'])
         for field in PHOTO_FIELDS:
             assert entry[field], (name, field)
         assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', entry['takenAt']), name
-        assert urlparse(entry['sourceUrl']).hostname == 'commons.wikimedia.org', name
+        assert urlparse(entry['sourceUrl']).hostname == source['host'], name
         assert urlparse(entry['licenseUrl']).hostname == 'creativecommons.org', name
+        # Non-commercial licences are only acceptable while the recorded non-commercial use holds.
+        assert '-nc' not in entry['licenseUrl'] or catalog.get('nonCommercialUse'), name
         for field in ('sourceUrl', 'licenseUrl', 'downloadUrl', 'originalUrl'):
             assert urlparse(entry[field]).scheme == 'https', (name, field)
         content = (ROOT / 'site' / entry['src']).read_bytes()

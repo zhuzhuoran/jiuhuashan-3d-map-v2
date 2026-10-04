@@ -6,7 +6,7 @@
 
 后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`。画面采用 v2 的三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型；原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。GitHub Pages 继续使用下面的原网址。
 
-寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，28张高清实拍（两批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，32张高清实拍（三批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
 
 卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致），点开放大才加载原图；24 张卡片照片合计从 19.5 MB 降到 3.5 MB。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`。
 
@@ -96,4 +96,4 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 - 补充建筑轮廓：Qian Shi 等，CC BY 4.0。
 - Three.js：MIT。
 
-逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY或CC BY-SA许可使用，逐张署名与原始文件页见实拍收录记录及卡片内的“资料与照片出处”。
+逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY、CC BY-SA或CC BY-NC-ND许可使用；后者仅限非商业用途，依据是用户说明本项目替他人制作、只在不超过30人的小范围使用，若改作商业推广须撤下或另取授权，逐张署名与原始文件页见实拍收录记录及卡片内的“资料与照片出处”。
