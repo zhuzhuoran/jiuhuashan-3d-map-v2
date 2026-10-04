@@ -25,10 +25,11 @@
 .venv/bin/python scripts/r3/place_details.py
 .venv/bin/python scripts/r3/place_photos.py
 .venv/bin/python scripts/r3/place_photos.py --check
+.venv/bin/python scripts/r3/photo_thumbs.py
 sh scripts/build_offline.sh
 ```
 
-照片脚本检查文件校验值、真实JPEG尺寸、地点唯一匹配、元数据和出处，只更新`photos`、`photoCatalog`字段。重复执行结果相同；原来的天然睡佛和居之林业主照片保留。重建顺序为`guide.py`、`place_details.py`、`place_photos.py`。
+照片脚本检查文件校验值、真实JPEG尺寸、地点唯一匹配、元数据和出处，只更新`photos`、`photoCatalog`字段。重复执行结果相同；原来的天然睡佛和居之林业主照片保留。重建顺序为`guide.py`、`place_details.py`、`place_photos.py`、`photo_thumbs.py`；后者为卡片生成缩略图（`site/media/thumbs/`），原图只在放大查看时加载。
 
 浏览器验证通过：手机竖屏逐一打开19个卡片，横屏抽检2个卡片；三个测试页面均成功解码全部23张照片。隔离文档加载完整单文件预览并打开3个卡片时，外部网络请求为0。放大查看、逐张署名、原文件和许可链接正常，既有百岁宫4张观景图与居之林6张照片保留。软件WebGL验证不替代用户手机或微信实测。
 

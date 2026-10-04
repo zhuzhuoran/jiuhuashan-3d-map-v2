@@ -6,7 +6,9 @@
 
 后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`。画面采用 v2 的三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型；原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。GitHub Pages 继续使用下面的原网址。
 
-寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，23张新增高清照片及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，23张新增高清照片及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+
+卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致），点开放大才加载原图；24 张卡片照片合计从 19.5 MB 降到 3.5 MB。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`。
 
 ## 本地运行
 
@@ -15,6 +17,8 @@ python3 -m http.server 8769 --bind 127.0.0.1 --directory site
 ```
 
 然后打开 http://127.0.0.1:8769/ 。浏览器需要支持 WebGL。
+
+网页加载的是打包压缩后的 `site/app.bundle.js`（含 Three.js，gzip 后约 227 KB，原来分 14 个文件约 396 KB），不是 `app.js` 源码。**改了 `site/` 下任何 `.js` 之后都要运行 `sh scripts/build_web.sh`**，再刷新页面；它重新打包，并把 `index.html` 里的版本参数换成新包的哈希，手机不会继续用旧缓存，源码模块的 `?v=` 不必再手改。`sh scripts/build_web.sh --check` 检查打包是否最新（已加入 `test_map_fixes.sh`）；连续打包结果逐字节一致。`test_map_fixes_browser.cjs` 需要往源码里注入检查入口，它的测试服务器改为直接加载 `app.js` 源码。
 
 在手机上看：手机和电脑连同一个 Wi-Fi，运行下面的命令，再在手机上打开它打印出来的地址。
 
@@ -28,7 +32,7 @@ python3 scripts/serve_lan.py
 sh scripts/build_offline.sh
 ```
 
-这条命令用 esbuild 打包 `site/app.js`，生成 `九华山三维地图-双击打开.html`。这个文件内嵌了全部程序、数据和照片，双击就能打开。生成的文件不放进仓库。
+这条命令先运行 `build_web.sh` 打包 `site/app.js`，再生成 `九华山三维地图-双击打开.html`。这个文件内嵌了全部程序、数据和照片，双击就能打开。生成的文件不放进仓库。
 
 ## 微信扫码测试
 
@@ -78,7 +82,7 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.js`（Three.js 场景）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍）、`vendor/`（Three.js） |
+| `site/` | 网页：`index.html`、`app.bundle.js`（`build_web.sh` 生成的打包文件，网页实际加载它）、`app.js`（Three.js 场景）、`dom.js`（通用 DOM 小工具）、`photo-viewer.js`（照片放大查看与署名）、`map-export.js`（导出 PNG）、`data-notes.js`（“资料与许可”弹窗内容）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍；`media/thumbs/` 是卡片缩略图）、`vendor/`（Three.js） |
 | `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |
