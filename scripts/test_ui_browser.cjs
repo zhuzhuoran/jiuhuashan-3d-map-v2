@@ -124,7 +124,8 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await page.locator('#height').focus();await page.keyboard.press('End');assert((await page.locator('#height-value').innerText()).includes('1.8'));
    await page.keyboard.press('Escape');assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'false');
    await page.locator('#credit-mobile').click();assert(await page.locator('#data-dialog').evaluate(e=>e.open));await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#data-dialog').open);
-   assert(await page.locator('#panel-open').isVisible());
+   // The map chrome fades back in just after the dialog closes.
+   await page.locator('#panel-open').waitFor({state:'visible'});assert(await page.locator('#panel-open').isVisible());
   });
   await check('responsive-card-and-close',async()=>{
    await open('迎仙桥游客服务分中心');const geometry=[];
