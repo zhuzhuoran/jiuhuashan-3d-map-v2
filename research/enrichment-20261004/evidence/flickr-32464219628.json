@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:01.285101+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/32464219628/",
+  "id": "32464219628",
+  "title": "181024_131159",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 13:11:59",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    1366,
+    2048
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4855/32464219628_efdb52088c_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.483108,
+      "longitude": 117.799452,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "32464219628"
+    }
+  ],
+  "verification": "与同作者地藏殿照片拍摄位置一致，前庭与既有肉身宝殿寺院群照片吻合；未配到百岁宫肉身殿或小天台。"
+}

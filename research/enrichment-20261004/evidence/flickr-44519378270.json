@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:00.843870+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/44519378270/",
+  "id": "44519378270",
+  "title": "181024_105414",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 10:54:14",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2048,
+    1365
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4851/44519378270_6aaa2202a4_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.479108,
+      "longitude": 117.793013,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "44519378270"
+    }
+  ],
+  "verification": "拍摄坐标和相邻祇园寺正面照片连续，山门“东南第一山”及四天王题额可辨；没有把牌匾误配东崖。"
+}

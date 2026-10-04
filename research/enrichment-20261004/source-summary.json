@@ -1,0 +1,12 @@
+{
+  "retrievedAt": "2026-10-04T16:22:48.475488+00:00",
+  "requestedPlaces": 1178,
+  "sourceCount": 1627,
+  "statuses": {
+    "map-or-coordinate-source": 929,
+    "retrieved-needs-review": 686,
+    "document-requires-separate-review": 1,
+    "request-failed": 11
+  },
+  "note": "Search results require source and identity review; they are not published to the map."
+}

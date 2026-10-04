@@ -1,0 +1,34 @@
+{
+  "places": 1178,
+  "retrievedPages": 686,
+  "checkedSourceUrls": 1627,
+  "photoScope": "用户要求：不补充商家照片，排除住宿、餐饮和店铺图片",
+  "newPhotos": 11,
+  "newPhotoPlaces": [
+    "九华山历史文物馆",
+    "九华街",
+    "九华镇",
+    "凤凰松",
+    "化城寺",
+    "百岁宫",
+    "祇园寺",
+    "肉身宝殿"
+  ],
+  "enrichedCards": 319,
+  "reviewItems": 324,
+  "reviewTextItems": 12,
+  "reviewPhotoGroups": 312,
+  "reviewImages": 472,
+  "excludedImages": 320,
+  "publicServiceChecks": 42,
+  "publicServicePhotoCandidates": 0,
+  "commonsSearch": {
+    "requestedPlaces": 302,
+    "statuses": {
+      "no-results": 22,
+      "results-found": 15,
+      "request-failed": 265
+    },
+    "uniqueImages": 90
+  }
+}

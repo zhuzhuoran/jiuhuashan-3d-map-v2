@@ -108,6 +108,8 @@ def main():
     before = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     merge_confirmed_places(data)
     count = enrich(data, json.loads(CATALOG.read_text()))
+    from source_enrichment import enrich as enrich_sources, CATALOG as SOURCE_CATALOG
+    enriched_count = enrich_sources(data, json.loads(SOURCE_CATALOG.read_text()))
     after = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     if args.check:
         assert before == after, 'Run scripts/r3/place_details.py to apply the reviewed catalog'
@@ -115,7 +117,7 @@ def main():
         DATA.write_text(after)
     if not args.check:
         sync_exports(data)
-    print(json.dumps({'reviewed_place_cards': count, 'status': 'passed', 'mode': 'check' if args.check else 'apply'}, ensure_ascii=False))
+    print(json.dumps({'reviewed_place_cards': count, 'additional_enriched_cards': enriched_count, 'status': 'passed', 'mode': 'check' if args.check else 'apply'}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

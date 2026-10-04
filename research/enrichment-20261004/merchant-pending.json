@@ -1,0 +1,20 @@
+[
+  {
+    "place": "九华山醉云间民宿(九华山上店)",
+    "status": "needs-review",
+    "verification": "地址存在写法差异，需核实是否同一商家。",
+    "story": [
+      {
+        "kind": "提示",
+        "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为7间。"
+      }
+    ],
+    "sources": [
+      {
+        "name": "携程酒店商家资料（2026-10-04采集）",
+        "url": "https://hotels.ctrip.com/hotels/124380348.html",
+        "snapshot": "research/enrichment-20261004/evidence/ctrip-b8015ef499c0d822.json"
+      }
+    ]
+  }
+]

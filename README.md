@@ -6,11 +6,29 @@
 
 后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`。画面采用 v2 的三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型；原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。GitHub Pages 继续使用下面的原网址。
 
-寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，32张高清实拍（三批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，43张高清实拍（四批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
 
-卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致），点开放大才加载原图；24 张卡片照片合计从 19.5 MB 降到 3.5 MB。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`。
+卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽；允许裁剪的竖幅居中裁成正方形，ND 许可照片只等比缩小），点开放大才加载原图；44 张卡片及观景照片合计从约 38.7 MB 降到约 6.7 MB。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`。
 
 ## 本地运行
+
+首次开发或运行测试时，先准备 Python 3.12+、Node.js 22+ 和 npm，然后初始化依赖：
+
+```sh
+sh scripts/setup_env.sh
+. .venv/bin/activate
+```
+
+初始化脚本安装 `requirements.txt` 中的 Python 依赖、固定版本的 esbuild、jsdom 和 Playwright；优先使用已有 Chromium／Chrome，没有时下载 Playwright Chromium。Linux 若缺少浏览器系统库，可运行 `node build/browser-test-tools/node_modules/playwright/cli.js install-deps chromium`（需要系统包安装权限）。依赖位于已忽略的 `.venv/`、`build/` 和 npm 缓存中。静态网页预览本身只需要 Python，不需要 API 密钥。
+
+完成后可执行数据与打包检查，以及浏览器回归：
+
+```sh
+PYTHON=.venv/bin/python sh scripts/test_map_fixes.sh
+sh scripts/test_ui_browser.sh
+```
+
+使用其他浏览器路径时，按初始化脚本的输出设置 `CHROMIUM_PATH`，例如 Linux 上的 `CHROMIUM_PATH=/usr/bin/chromium sh scripts/test_ui_browser.sh`。直接运行 README 中的其他浏览器测试也可使用同一变量。
 
 ```sh
 python3 -m http.server 8769 --bind 127.0.0.1 --directory site
@@ -96,4 +114,6 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 - 补充建筑轮廓：Qian Shi 等，CC BY 4.0。
 - Three.js：MIT。
 
-逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY、CC BY-SA或CC BY-NC-ND许可使用；后者仅限非商业用途，依据是用户说明本项目替他人制作、只在不超过30人的小范围使用，若改作商业推广须撤下或另取授权，逐张署名与原始文件页见实拍收录记录及卡片内的“资料与照片出处”。
+逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY、CC BY-SA、CC BY-NC-SA或CC BY-NC-ND许可使用；后者仅限非商业用途，依据是用户说明本项目替他人制作、只在不超过30人的小范围使用，若改作商业推广须撤下或另取授权，逐张署名与原始文件页见实拍收录记录及卡片内的“资料与照片出处”。
+
+2026-10-04 的补充检索新增 11 张已核对实拍、丰富 319 个地点详情。按用户要求，本轮不补商家照片；公共设施也纳入检索。472 张身份或许可待核的候选图片及 12 条文字问题另见 [本轮资料与审查说明](research/enrichment-20261004/README.md)，候选内容不进入地图。

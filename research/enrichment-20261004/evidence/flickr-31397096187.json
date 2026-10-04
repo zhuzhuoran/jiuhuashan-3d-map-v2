@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:00.002733+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/31397096187/",
+  "id": "31397096187",
+  "title": "181024_084818",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 08:48:18",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2048,
+    1497
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4887/31397096187_4b04ff8ac8_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.483452,
+      "longitude": 117.803813,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "31397096187"
+    }
+  ],
+  "verification": "正中匾额“护国万年禅寺”及两侧百岁宫文保碑可辨认，门洞和山门格局与已收录的百岁宫照片一致。"
+}

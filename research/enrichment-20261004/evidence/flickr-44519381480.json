@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:00.249583+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/44519381480/",
+  "id": "44519381480",
+  "title": "181024_092852",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 09:28:52",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2048,
+    1317
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4870/44519381480_05c0d66daf_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.480427,
+      "longitude": 117.79785,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "44519381480"
+    }
+  ],
+  "verification": "门额“化城寺”和前庭格局可清晰辨认，与既有化城寺照片一致。"
+}

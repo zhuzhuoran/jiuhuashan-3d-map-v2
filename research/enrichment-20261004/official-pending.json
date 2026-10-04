@@ -1,0 +1,90 @@
+[
+  {
+    "id": "text-shizifeng",
+    "type": "文字",
+    "place": "狮子峰",
+    "reason": "2023年官方资源名录记海拔1014米、位于五老峰西北；2025年介绍记1091米、柯村新区东侧。需要确认地图点对应哪一峰，暂不加高度、索道或登顶路线。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《九华山自然资源一览表》（2023-10-17）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+        "snapshot": "research/place-details/official/gov-300304.txt"
+      },
+      {
+        "name": "九华山风景区管委会《狮子峰》",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773051.html",
+        "snapshot": "research/place-details/official/gov-773051.txt"
+      }
+    ]
+  },
+  {
+    "id": "text-huatai-ranking",
+    "type": "文字",
+    "place": "花台正顶",
+    "reason": "花台介绍把1299米的大花台称作第二高峰，但同站天台介绍记天台1306米、十王峰1344米并另提七贤峰。已使用景观资料，未使用“第二高峰”排序。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《花台》（2025年景区介绍）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773076.html",
+        "snapshot": "research/place-details/official/gov-773076.txt"
+      },
+      {
+        "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+        "snapshot": "research/place-details/official/gov-773021.txt"
+      }
+    ]
+  },
+  {
+    "id": "text-huatai-tickets",
+    "type": "文字",
+    "place": "花台",
+    "reason": "2025年介绍有关是否必须购买九华山大门票、索道开放时间的表述需与当前票务公告核对，未写入固定详情。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《花台》（2025年景区介绍）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773076.html",
+        "snapshot": "research/place-details/official/gov-773076.txt"
+      }
+    ]
+  },
+  {
+    "id": "text-haihui",
+    "type": "文字",
+    "place": "海慧寺 / 华严海慧寺",
+    "reason": "官方闵园资料将海慧寺、毗卢茅蓬与华严洞组成一处寺院群；地图存在两个海慧名称点，尚不能确定沿革应配哪个点。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《闵园景区》",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/777142.html",
+        "snapshot": "research/place-details/official/gov-777142.txt"
+      }
+    ]
+  },
+  {
+    "id": "text-tianchi",
+    "type": "文字",
+    "place": "天池 / 天池古庵",
+    "reason": "九华街天池古庵与闵园文献中的天池庵，以及地图地址“龙溪河上游”的天池，身份有混淆，未把天池庵沿革套入天池古庵。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+        "snapshot": "research/place-details/official/gov-773050.txt"
+      }
+    ]
+  },
+  {
+    "id": "text-guanyinfeng",
+    "type": "文字",
+    "place": "观音峰 / 飞来观音峰",
+    "reason": "峰、观音峰上院与百岁宫附近飞来观音殿不是同一对象，照片和寺庙沿革不能只按相近名称套用。",
+    "sources": [
+      {
+        "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+        "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+        "snapshot": "research/place-details/official/gov-773021.txt"
+      }
+    ]
+  }
+]

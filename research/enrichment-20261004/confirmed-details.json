@@ -1,0 +1,6142 @@
+{
+  "reviewedOn": "2026-10-04",
+  "policy": "保留原文；追加有明确出处的事实。商家信息均注明平台及采集日期。",
+  "places": [
+    {
+      "place": "黄石溪熊家小院",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/73015425.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-005b9fbebd337d74.json"
+        }
+      ]
+    },
+    {
+      "place": "九禧客栈(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/122476729.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-00733b9cbe1f3b9b.json"
+        }
+      ]
+    },
+    {
+      "place": "闵园生态农庄(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/16011329.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-014edb880509a529.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山竹田人家",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1637584.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-02d8d0d85767d8d6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山圣苑山庄(检票口祗园寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2011年开业，2022年装修，客房数为16间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1010748.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-043e6d349312dd84.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山傍山别院民宿(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、会议室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116874022.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-05da142676b936e5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云漫民宿(天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133623016.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-06ac13027494bea6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山友家客栈",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2016年开业，2018年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840257.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-06c6c8f10843a4f8.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·禧悦巷子里民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133578712.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-07bcc0c9308c600e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山圣竹别院民宿(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/17311750.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-07c5e993a65470bf.json"
+        }
+      ]
+    },
+    {
+      "place": "贵正竹居·休闲庭院·Mountain观山礼佛民宿(九华山上九华街店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116623598.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0980bd2647e92e01.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山福灵阁山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2019年装修，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/29925098.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-09c7daeb376f8cbe.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山凡心居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为4间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/100360798.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-09d1b0c9792505a7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山梵景澜境民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134033460.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0a5d3e8fcf0d195e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山朋达长悦民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/124305375.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0b4a41a53732ae83.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山梵希·秘境民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/128480127.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0bd6e420456be4bb.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山静缘·360°全视野环山·禅院清居美宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2019年装修，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1643965.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0c2f8eb4a724c8e9.json"
+        }
+      ]
+    },
+    {
+      "place": "伴山小筑民宿(九华山天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125766787.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0d10c054567fa5e9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山桃红酒家住宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2016年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/76187381.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0de89b56da94d48f.json"
+        }
+      ]
+    },
+    {
+      "place": "润泽·云梦Life轻奢设计美宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134034549.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0ea0668f7ed26298.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山等风来民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/99887123.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0f0d9adaa1b1ce50.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山尚泉林舍民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/112724910.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0f4f84b60cdb35a8.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山北门夏舍(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2017年装修，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/11245688.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0f6ef84533f3c4b7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山乡遇民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为5间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括影音或投影设备。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/107204787.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-0f741bce8a1f7637.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九舍自在庭院民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/68551056.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-101f71aab3052c32.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山清隐·简一民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/67727880.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1099f8bf239dc79f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山安之·云隐里民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2012年装修，客房数为5间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1003508.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1121ca0b68013adb.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山弘九山居(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/47619409.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-11efcf119f7a7445.json"
+        }
+      ]
+    },
+    {
+      "place": "沉香山色民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/127255094.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1234b5a8ecff20e5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山天天有民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为3间。"
+        },
+        {
+          "kind": "提示",
+          "text": "携程酒店简介特别注明该住宿无电梯，上下楼需要走楼梯。携带大件行李或有登阶困难的旅客，可在预订前核对房间所在楼层。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134773175.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1269fd49bb2b6775.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山风景区山涧小聚民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为3间。"
+        },
+        {
+          "kind": "提示",
+          "text": "携程酒店简介特别注明该住宿无电梯，上下楼需要走楼梯。携带大件行李或有登阶困难的旅客，可在预订前核对房间所在楼层。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133531686.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1327bb93e93bc20e.json"
+        }
+      ]
+    },
+    {
+      "place": "沐宸小居(肉身宝殿九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/114882793.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-157db3087e48cece.json"
+        }
+      ]
+    },
+    {
+      "place": "九华·闲庭民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/114116243.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-169963cd18cab6de.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山上·梵尘民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为13间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/99418576.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-185f4f6b79f93cd0.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山和平山庄(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/10897230.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-19fce6eda7c2a7a1.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山同发民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/58783359.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1a7ca1ac67f72a73.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山花台云宿民宿(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/78194677.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1d1cd364cca683a0.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山子疏民宿(九华街店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2026年装修，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/13695491.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-1d3f2e2ba3e8d1b5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山无它悠舍民宿(肉身宝殿风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2011年开业，2022年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1623363.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-206daca8bf2ba682.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山香榭 ·里花园民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为18间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104437530.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-224c7700fc93a542.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云海楼民宿(肉身宝殿西门店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/67427186.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-22940bac114daca2.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山玖山民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、影音或投影设备。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/103955690.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-25ad07ad1d0ae6e8.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山一览民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为10间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/109478490.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-26e2cf771c25a95d.json"
+        }
+      ]
+    },
+    {
+      "place": "东篱下悠然山居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2018年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/10786063.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-26f51ffe1640e3ed.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山竹民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/85454881.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2731c9c102faf824.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山景上民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/8870732.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2a47074bee99828e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山心灵驿栈精品民宿(九华街店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为20间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/831729.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2a8de80cae0835d6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山润泽民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为17间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/19453734.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2b9326707fb1d781.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山远山简舍民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/799774.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2ce8c86eaa0d8579.json"
+        }
+      ]
+    },
+    {
+      "place": "合一山居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/105495895.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2cedbb1b85fcf1e6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山凤栖里民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125781959.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2d899664715f3700.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山闵源居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/107636703.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2ea23b3124334f4c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山归心小筑(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2013年开业，2019年装修，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1210174.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-2faeebfd07ceccee.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山花雨地民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/111550651.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-30623813654faaea.json"
+        }
+      ]
+    },
+    {
+      "place": "山水院落·云院·悦闲民宿(九华山天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125793307.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-314e5328c18e749f.json"
+        }
+      ]
+    },
+    {
+      "place": "半隐·观山Pray徽派古典美感庭院祈福度假艺宿(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/94453530.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3374e0268f0e7d5a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山东华饭店",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2017年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4816027.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-337d9bea82979e64.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云也民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133725595.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-33db76db621ac53a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山無住唐居民宿(九华山上)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为17间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/68225929.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-34961e263e618ee0.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山松园山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2003年开业，2014年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2994168.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-35b7f44c857c04ca.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山·徽景|Pool一览山色360°全景山墅(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134160858.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-35f2ea80bd9c23ce.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山桂苑茗阁民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2009年开业，2019年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2140078.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-367d75d159fb1bf2.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山景缘民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2015年开业，2017年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6833627.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-369bae3927150a5a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山聚祥楼民宿(肉身宝殿化成寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/88626916.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-36accdfd57f77494.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山南有乔木民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/120878433.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-371a83ac94573058.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山依云山居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2015年开业，2018年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6042206.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-374f0b5ddd389bd9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山来筑·一山七舍民宿(月身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/106754024.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-37863b93ef75c78e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山与舍民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/128467529.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-37b91b8b7f5667d9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山檀香居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2020年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840259.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-37b9439cad54bd71.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山禧润宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为28间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1643631.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-38497cbc7f75ebe0.json"
+        }
+      ]
+    },
+    {
+      "place": "灵山常悦居(九华山店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/15898551.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-38800f9bbce09843.json"
+        }
+      ]
+    },
+    {
+      "place": "左临右舍民宿(肉身宝殿北广场店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104584730.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-38ea108e0a3b20e8.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山西苑山庄(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2003年开业，2016年装修，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1643958.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-395d968e40e78eed.json"
+        }
+      ]
+    },
+    {
+      "place": "喜樂居·XILE·轻侘寂原木设计轻奢度假美宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133686992.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3ae880308b4c3522.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山清泉大酒店",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1991年开业，2020年装修，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/844172.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3afbd214b27a5e9f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山宿山房民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125617905.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3b838991dcc0d6de.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九华人家(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2020年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840264.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3e0091604f3d9abc.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山空空之外·山野民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，2026年装修，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116908487.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3edd1bb28597b93c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山禅舍(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2008年开业，2026年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/8651272.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3ee60f1d9a3f825f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山如山民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为20间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、会议室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104354966.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-3fce72d8dfb56293.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山休闲农庄主题民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2018年装修，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/9596628.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-415b3c444dbb80ab.json"
+        }
+      ]
+    },
+    {
+      "place": "安楠雅筑民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1992年开业，2024年装修，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1261485.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-43753e4551cd32d4.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山龙御民宿(九华山上祇园禅寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116914824.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-43879accd2d852cf.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山大自在宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2007年开业，2015年装修，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1686572.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-453e91a5e239c07a.json"
+        }
+      ]
+    },
+    {
+      "place": "浅山民宿(九华山天台湾店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为10间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗、影音或投影设备。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134722001.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-45d7f81daca72733.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山馨成晓居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2018年装修，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/24198589.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4623094468415b57.json"
+        }
+      ]
+    },
+    {
+      "place": "朴然悠居·Leisurely·轻奢休闲度假私墅(九华山天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/132002198.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-49778bfd84d32d54.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山珺华民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125772707.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4a209b66010a6b26.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山盛华山庄(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，2021年装修，客房数为17间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/916429.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4a23c2efae5427ac.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山湉溪别院民宿(九华山风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/29786202.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4a9059651b130f65.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山顺达云居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1990年开业，2019年装修，客房数为23间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、电梯。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2647847.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4b08334a666f9823.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·常品山居民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/68072292.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4c28a060fe08c35d.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山归野慢山礼佛美宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括健身房、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/132002762.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4d3457cf22781915.json"
+        }
+      ]
+    },
+    {
+      "place": "悦漫·隐清居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/96486266.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4d5520ba1e0b661e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华云兰舍民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，2018年装修，客房数为17间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/844105.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4dd71d47b0f23353.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山小罗客栈",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/12827298.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4e37eeb4624d80f6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山人生驿站民宿(化成寺肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116988734.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4eaae34db7ef709d.json"
+        }
+      ]
+    },
+    {
+      "place": "寻居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/113015477.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4f5e1f915f88b3f7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山梵涧小筑民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2022年装修，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/917368.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-4ff1b47dcb1fbbbc.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山栖迟山居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/94189553.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-500356c642b49bfb.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云岸山居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/100887912.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-505cb8c4a1db581a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山惜遇舒卷山舍民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为22间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/80979848.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-50ca6f982ffbc4d7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山六如·云见花园民宿(九华街肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为16间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/126901438.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-51b8b44ed5c58512.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山流云筑民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为16间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/23859082.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-51e8e512bd184292.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山鑫意农庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/76156553.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5230fb7eaa865cb3.json"
+        }
+      ]
+    },
+    {
+      "place": "信用山庄精品民宿(九华山上化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为16间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/97215603.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-52c543bb7fcdc162.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山彬华民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2004年开业，2021年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2029978.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-54cb298e4f0ac4b9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山初见海棠民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/94960611.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-58a1e43844ca639c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山百马亭客栈",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1247037.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-58d18559f312dcd0.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山凤院民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/112074602.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5a0f95042deb0e7e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山风景区静庭轻雅民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为5间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117384142.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5afa6e433df9b8f7.json"
+        }
+      ]
+    },
+    {
+      "place": "沐泽缘・Quiet Years 静心度假民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，2025年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/130009529.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5afbb45806a70c42.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山念山民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，2025年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840260.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5b973b61907ae720.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山如愿山庄(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2016年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6720108.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5c9adc254815f69e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山竹林人家民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2005年开业，2025年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4690104.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5f05cbf54b58f41e.json"
+        }
+      ]
+    },
+    {
+      "place": "财源山荘(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/83107493.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5f0791ab670d423e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山靠天农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/108641424.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5f251c1996b58bc5.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·空空之外民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为16间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、会议室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116989499.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-5fd6642c488783c0.json"
+        }
+      ]
+    },
+    {
+      "place": "青阳继红庄园",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/11669909.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-61618419ee146796.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山青桃FREE民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/127887793.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-629cf04f7f83f3d9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山森屿民宿(百岁宫店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133531809.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-62b7e8fc7e04d470.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山路口饭店",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为3间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/33544378.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6417e6ebf3519605.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山盛茵云栖民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗、茶室、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134680109.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6495aa2a750e9671.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云乐居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2021年装修，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/31129562.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-65a3cd3221ec9f10.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山静和人家农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/22765295.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6659b838a5c7e94d.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山述里民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117030928.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-69713b31a27849f9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山满红农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2000年开业，2019年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/14481339.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-69a31baa375b3096.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山东崖宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1982年开业，2018年装修，客房数为206间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/436601.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6bcca2e4779f1f7c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山西坡山乡民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/53024264.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6bee6ec979db8513.json"
+        }
+      ]
+    },
+    {
+      "place": "青峰隐·Hidden Peak|云岭寻幽雅宿(九华山祈园寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为10间。"
+        },
+        {
+          "kind": "提示",
+          "text": "携程酒店简介特别注明该住宿无电梯，上下楼需要走楼梯。携带大件行李或有登阶困难的旅客，可在预订前核对房间所在楼层。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134392936.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6bf74a4b3227a93e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山风景区九龙岗农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/26394060.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6ca98075d76d2b2b.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山茂居酒店(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为56间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/44331537.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6f028b2b926db63e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九茗幽圃民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为17间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、影音或投影设备、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/82604289.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6f2f3042f0c28926.json"
+        }
+      ]
+    },
+    {
+      "place": "清念山·悠野民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，2024年装修，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840207.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-6f3c4e4c14c24e5f.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山缘来山居(化城寺旃檀林店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为20间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/98047507.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-701a9b0b6d6a8fec.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山观山云居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为37间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室、会议室、电梯。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/107206791.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-70ea9ecaa9000a1c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九华精品民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2018年装修，客房数为18间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6788424.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-710bbce0529e9d95.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山兴霞山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2003年开业，2017年装修，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4816030.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-71aa906f63d82976.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山禅居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为16间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/66686926.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7277f5e4d5aba95e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山檀香阁民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2022年装修，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/9557930.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-72a4a2ee4c5a9c33.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山闵阁老民宿(天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为10间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/132282087.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-72e8a2fb274aba43.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山悦漫云沐民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/97715663.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7364d5ae339d4987.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九洲南苑民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/29637478.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-740fe02bb5dbf9cd.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山宜铭悠居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/126907708.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-745d39fc086d4314.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山小杨驿站民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/123742054.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-74b196c4ee3f7615.json"
+        }
+      ]
+    },
+    {
+      "place": "亦空间民宿(凤凰松店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125207975.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-74efd45b4e1b1a36.json"
+        }
+      ]
+    },
+    {
+      "place": "又一村民宿(九华山检票口店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/11402774.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7753b554ff6681a9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山林小舍民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2021年装修，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/25462378.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-779379525d486630.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山楠悦民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116697280.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-785273c68a1ec906.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山祥瑞山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1873950.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7852b1cbd3dcb580.json"
+        }
+      ]
+    },
+    {
+      "place": "沐云居民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为11间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/70801909.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-787ed36af0b11330.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山舒磊山庄(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2000年开业，2018年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1632115.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-791ed9f08194bade.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九九宾馆(山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/40331899.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-794db2f09332ebd9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山鹿鸣南山民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/98048772.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7973b1c67f499d0d.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华亭民宿 (肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2017年装修，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4818200.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-79f47e9b77512db6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山归璞山居民宿(旃檀林店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，2026年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/65192717.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7a1a5eacdaaf9a49.json"
+        }
+      ]
+    },
+    {
+      "place": "一山小口胡同里民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/124234350.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7ad822e89ae55db3.json"
+        }
+      ]
+    },
+    {
+      "place": "云幕·星辰民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/114967344.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7c260ce8f0210200.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云缦里民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为13间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/130079369.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7c527a0d1d76f552.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九雅苑宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2018年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/16019944.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7c792f65aad2b0ac.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山坐忘山里民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为17间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/121946962.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7c7a9c9b64041680.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山集梦山居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104471916.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7ce377aa11446454.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山且听风吟民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/115797035.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7ddff165abf33670.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·漫月云山民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/131869269.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7f742084401256e3.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华凌山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2015年开业，2020年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6803434.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-7fa81f63363a4654.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山屿溪民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为21间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/114327311.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8270a2f7c3082bb1.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山曾广和山居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2000年开业，2020年装修，客房数为24间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/24472069.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8399ea63b21401de.json"
+        }
+      ]
+    },
+    {
+      "place": "听泉山房民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/128816909.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8452943144a946ea.json"
+        }
+      ]
+    },
+    {
+      "place": "祈福民宿(月身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，2018年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1199904.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8536c419631f5746.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山家美山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2011年开业，2016年装修，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6342108.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8556658d8931f763.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山依闵居民宿(化成寺闵公殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116857140.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-85940ff08b5d65c7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山轩辕大酒店(百岁宫化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2022年装修，客房数为13间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1210130.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8b201d59222eb6ab.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山闵园土菜馆农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2008年开业，2012年装修，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/17899938.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8cbd7e921f53d90c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山肆简寒舍民宿(百岁宫店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133287834.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8d59e4c00e8e4731.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山居之林民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2011年开业，2024年装修，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1391967.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8d80b6ee2fc45725.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山山忠泽院民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/121053378.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8dca95ff293ce2fd.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山上·超航HOMESTAY民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134034668.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8e27a3ec93e9d9e9.json"
+        }
+      ]
+    },
+    {
+      "place": "刘掌柜民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/130413248.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-8e69a8e882c307e1.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山天云度假民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117303567.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9038b74fd1dec173.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山惜遇云谷度假民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为19间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/88926715.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-90fd0b924926ce0f.json"
+        }
+      ]
+    },
+    {
+      "place": "一池山水·九华街本愿精品民宿(九华山上九华街店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，2021年装修，客房数为20间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/48539836.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-91bf71ff768ceffe.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山喜舍(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/19588028.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-91f39c7a553daad4.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山凡院民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/108717908.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9288c67658e17a67.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山一二·概念民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104610256.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9329e312ed6db0b7.json"
+        }
+      ]
+    },
+    {
+      "place": "临桥民居民宿(九华山店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/109209964.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9618be253ba1d34a.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·桃李客栈(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/68023899.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-96bdb7bf599d8f0e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山笑妍民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2015年开业，2024年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/5646584.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-970e17b12afc2de3.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山天外山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/15999045.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-97597ab479b2ebe1.json"
+        }
+      ]
+    },
+    {
+      "place": "岸香·璞隐居酒店(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为37间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134399829.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-97bb70c93125f622.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山大屋小栈民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1987年开业，2017年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/8424277.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-97c0420679c1e29f.json"
+        }
+      ]
+    },
+    {
+      "place": "九天幽篁民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/107157198.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-98cda4dfd3aa23ea.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山鹿华苑民宿(肉身宝殿风景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/83922654.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9964799beeaa8b06.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山自渡山房民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/127253818.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9a080e109520e09b.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山卫华饭店",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为3间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/71941728.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9a0b5941a14fe6ad.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山陆和居小院",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/97487977.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9b23025d44357217.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山居然阁民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2023年装修，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/21509135.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9b56512392e15a50.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山乐榕居民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/66986141.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9c291c8cf7b4c517.json"
+        }
+      ]
+    },
+    {
+      "place": "程锦雅宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/35910278.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9cf7362d428948cd.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山玖毅民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/58194832.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-9d2a59bd632957dd.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山合适居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/72942096.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a19a5281bf3282b5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山虫二民宿(月身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6772798.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a32e3eeb7212500c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山朴院·私享阳台｜亲子漫途｜观山美宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，2019年装修，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/480732.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a389b70a77a92233.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山九满山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2020年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/29579674.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a3eddfb2f7a0fabb.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山翰香居民宿(九华街店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，2026年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/76192091.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a4a4753da6f98706.json"
+        }
+      ]
+    },
+    {
+      "place": "东红农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1980年开业，2016年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/49555686.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a56f9283de8c9b57.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山了凡小院民宿(肉身宝殿景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125868211.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a63763795e6670d0.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山白月元民宿(百岁宫缆车店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2013年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2640967.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a7631a58bf848bea.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山千与千寻民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/80910925.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-a8ece99976e06bfd.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山鑫财山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2000年开业，2016年装修，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1631693.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-aa106fb232056e1a.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·朴屿·Valley|礼佛美宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133527629.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ab197ae9c083903c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山巢湖客栈(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2015年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4602351.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-adbd18b0a7cdf14b.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山沁雅居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为13间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗、茶室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/129924973.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ade0cb5c014113de.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山徽韵诗澜里民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为10间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/126693606.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ae1e81e39a0847e6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山南园伴舍民宿(化成寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116957941.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ae4f71bce2e74040.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山OneDream無尽夏民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为16间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/85461582.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-af91955fdb46c925.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山灯塔山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2022年装修，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/88622416.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b00a16964a26961e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山喜林山居(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为4间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/25690294.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b029f96e911734a0.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云想居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117565808.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b38dbed7f39e43a1.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山一家小居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/8837342.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b699fe67b0221ab6.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山肉身宝殿·云上民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2021年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/18042452.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b7ba1b2698f09cdf.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山迎春民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/104594955.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b7ce4d8695de8caf.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山朝阳民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1981年开业，2019年装修，客房数为11间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/24459926.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b881a3c410d49cc2.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山简禾祇苑(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/108713573.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b99514c79bb4574e.json"
+        }
+      ]
+    },
+    {
+      "place": "心竺十二程Pilgrim Twelve眠与山海·朝圣美宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125845070.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-b9a8868361c73fff.json"
+        }
+      ]
+    },
+    {
+      "place": "屋桐宿民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/113286687.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-bbacbba46d3bc9da.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山云栖澜山民宿(九华山上化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为17间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/54458989.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-bdb5d2fbdd5f40d3.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山上·小钦家民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/97666595.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-be5615916340076d.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山巷里民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/106278876.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-bebcc5c34a1c65db.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山小张家文艺民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为19间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、电梯。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/99939705.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c03dc285a1843dbf.json"
+        }
+      ]
+    },
+    {
+      "place": "玖钥云舫・禅居民宿(九华山上肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133527454.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c0f54b3249ffb46f.json"
+        }
+      ]
+    },
+    {
+      "place": "静幽南·九华山云涧民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/85467080.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c15748d24d341d7a.json"
+        }
+      ]
+    },
+    {
+      "place": "幸福山庄(祇园寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/124519880.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c25f61ae284c820e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山吉祥农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2013年装修，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1618693.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c2e43ed3b91089e5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山锦庭.静心朴宿民宿(九华山上祇园禅寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，2019年装修，客房数为16间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/844137.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c55cd8a509150327.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山久里·云栖民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/67684713.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c6aa6388e5be204e.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山吉兴山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2018年装修，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2869849.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c7cf14bb08f73934.json"
+        }
+      ]
+    },
+    {
+      "place": "玖栖雲庭·Courtyard全智能山景度假美宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/105495909.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c7eb709cc5b2d50b.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山洁意山庄(旃檀林殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，2016年装修，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2644234.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-c8711c10b5fe53b8.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山缘聚民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，2025年装修，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/840273.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-caba3fbde68d3309.json"
+        }
+      ]
+    },
+    {
+      "place": "一池山水·朝九华院子里·亲子花园度假民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，2023年装修，客房数为15间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/71950496.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-cb1c2d7499e9ad3c.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·雨石缘松梵设计师民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/134876945.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-cd3447beba81ef62.json"
+        }
+      ]
+    },
+    {
+      "place": "太白楼山莊(九华山山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1988年开业，2020年装修，客房数为25间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6806583.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-cdac4a7af3a3c293.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山境初民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133588374.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ceb419382acd7b08.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山一餐一宿度假民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为12间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、会议室、书吧。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/110902517.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-cfc406ad8b899c11.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山伴山居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/67578129.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d0808880734a3a60.json"
+        }
+      ]
+    },
+    {
+      "place": "云深山居·庭院美宿(九华山上化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2009年开业，2026年装修，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/18419648.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d08bcd64eed19c6d.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山聚豐缘居民宿(九华山上祗园寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2012年开业，2019年装修，客房数为21间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室、电梯。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4817080.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d17688e5ebf61b51.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华乐山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2003年开业，2017年装修，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4816032.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d19cbd4339e25d88.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山聚龙大酒店",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：1991年开业，2016年装修，客房数为213间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/437569.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d1c2b8eb06900a65.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山栖然山居精品民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为14间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/78240669.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d1f26b64ed36d2db.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山择木小居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/80265819.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d1fa81fc8783eaea.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山还可以民宿(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/123456689.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d20d5b06435d993b.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山闵凤园山庄民宿(山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2009年开业，2024年装修，客房数为14间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/6904343.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d2cf49368b7cd837.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山瑾欣美宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2001年开业，2019年装修，客房数为18间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/48570744.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d3d1a856ffe76419.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山一粟民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/84998054.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d4d301d5541998c9.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山上·壹山壹隐·山景影音·Prime Scenery 美墅(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括独立阳台、影音或投影设备。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133271577.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d5ead12b2e211fd7.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山松悦楼民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133325675.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d729b377d3a664df.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山净悦民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，2022年装修，客房数为30间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/28634825.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d74960d7f3ff2512.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山晓晓宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/11537563.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d789f245f5dbf5fe.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山山舍民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/26449122.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d8148d8c08007b85.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山阳明山居民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2008年开业，2024年装修，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括落地窗、洗衣房、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/4508923.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d999d0b4d65297d5.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山问水山居客栈",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/54430706.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-d9f8500a19b7dbc3.json"
+        }
+      ]
+    },
+    {
+      "place": "帆铭小居民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2006年开业，2013年装修，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1095751.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-dc3de6fc56758654.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山檀香缘民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/131644257.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-dcd00dd66375105f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华宸山居",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为12间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/28325958.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-defdeb345ef46f7a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山幸芸山庄(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2011年开业，2017年装修，客房数为9间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/7924824.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-df7a1035b105bfcf.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山喬家山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2010年开业，2017年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/17373588.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e209ab431a09b275.json"
+        }
+      ]
+    },
+    {
+      "place": "金鸡饭店(九华山天台景区店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/106798811.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e23ee8e2a0cb64ab.json"
+        }
+      ]
+    },
+    {
+      "place": "拾间·常乐民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2023年开业，客房数为10间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、落地窗、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/108669472.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e30a86c5e561d35d.json"
+        }
+      ]
+    },
+    {
+      "place": "金缘梦民宿(九华山上店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为9间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125453215.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e4e13e03b3326976.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山梵璞山居民宿(甘露寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为8间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖、独立阳台。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133534507.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e592d211195b437c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山华路运来客栈",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/63054773.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e93fb2286d938d13.json"
+        }
+      ]
+    },
+    {
+      "place": "莲华·慢节奏民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133722266.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-e9b359549fd7bebd.json"
+        }
+      ]
+    },
+    {
+      "place": "房东让和居士度假别墅(芙蓉路分店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：客房数为1间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117388041.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ea085a110c5627a2.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山化城山庄(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2016年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/8529858.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ea271b736dec4841.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山闵庭楠舍",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2022年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/116950670.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-eab9227c60dad820.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山朴宿揽山民宿(肉身宝殿正门店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室、会议室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/48892016.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-eb99d71a634ece5f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山妙有小巢民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1682821.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-eca58bef6c09d24c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山我在客栈(月身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2018年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/15161380.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ee56386cdc203261.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山岚溪民宿(天台索道店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2025年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括独立阳台、茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/132489037.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f0a3f391c3f283d4.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山书生雅居客栈(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/85240957.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f0e2d8d16ee40ae2.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山金霞山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为15间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/13707491.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f15e2a5855685372.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山金山宾馆",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1256828.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f19669703d32b618.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山隐山云居民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2018年装修，客房数为22间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/2306999.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f41b15c7c3a2a835.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·梵悦民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为6间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133482459.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f4b4f9fbd267854d.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山心安·星庐民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2007年开业，2023年装修，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1623422.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f4b8cf66c267c3f4.json"
+        }
+      ]
+    },
+    {
+      "place": "花筑·九华山尊曼印象民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为10间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/117030279.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f4eae901270a261f.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山花台农家乐",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2014年开业，2016年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1999201.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f5bb6351264a421a.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山缘上圆民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为15间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/125171728.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f5d891c71b4e3ad7.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山悦庭楠墅",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为17间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/80898502.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-f7a601b2c0166812.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山福施缘民宿",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2020年开业，客房数为17间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/1772112.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fb10574f8924c329.json"
+        }
+      ]
+    },
+    {
+      "place": "竹林山庄(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，2023年装修，客房数为8间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/12121026.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fb603a01f9720e5c.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山缘客临山庄(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为7间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/33594046.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fba96ec93c9a3b84.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山凡舍壹号院(化城寺店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2019年开业，客房数为6间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括地暖。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/56139071.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fd7a3ba8499dcc22.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山未之白屿民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2021年开业，客房数为11间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/78221744.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fe36f143324639ff.json"
+        }
+      ]
+    },
+    {
+      "place": "九华山松泉山庄",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2017年开业，客房数为5间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/17361098.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-fea6bd11353ec9af.json"
+        }
+      ]
+    },
+    {
+      "place": "溪客山房·禅意轻奢·亲子休闲度假庭院民宿(肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2024年开业，客房数为7间。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该商家在携程“酒店简介”中介绍的空间或设施包括茶室。其中客房内设施可能因房型而异，实际配置以预订时对应房型的说明为准。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/120781847.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ff1d3f53f046e439.json"
+        }
+      ]
+    },
+    {
+      "place": "望山云野民宿(九华山肉身宝殿店)",
+      "status": "verified",
+      "verification": "页面酒店名称与地图正式名一致，页面地址与地图地址经标点和空格标准化后一致或完整包含；仅采用酒店简介中的登记事实，并明确标注平台及采集日期。",
+      "story": [
+        {
+          "kind": "提示",
+          "text": "携程酒店页面资料（2026年10月4日采集）记载：2026年开业，客房数为13间。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "携程酒店商家资料（2026-10-04采集）",
+          "url": "https://hotels.ctrip.com/hotels/133620823.html",
+          "snapshot": "research/enrichment-20261004/evidence/ctrip-ff9baaa2d5980902.json"
+        }
+      ]
+    },
+    {
+      "place": "九华街",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "九华街坐落在海拔约640米的化城盆地中，四周山峰环抱。景区介绍所称的九华街景区面积约4平方公里，街巷中的古寺、民居、客栈和商铺共同形成山间街镇景观。"
+        },
+        {
+          "kind": "史料",
+          "text": "这里的街镇格局围绕化城寺逐渐发展，明清时期寺院、客栈和商业相互依存。1979年九华山对外开放后，九华街经历规划与修复，逐步成为游客集散和旅游接待的中心。"
+        },
+        {
+          "kind": "建筑",
+          "text": "化城寺前的月牙形放生池和化城广场，是九华街公共空间的重要组成；祇园寺、旃檀林、肉身宝殿等寺院则分布于街区及周边山坡。山街与古寺相伴，是这一片区区别于高山游览区的主要特色。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《九华街》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773018.html",
+          "snapshot": "research/place-details/official/gov-773018.txt"
+        }
+      ],
+      "highlight": "化城盆地中的古寺与山间街镇"
+    },
+    {
+      "place": "凤凰松",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "国家林业和草原局2024年转载安徽省林业局的介绍称，凤凰松位于天台景区脚下的闵园，已有1400多年树龄。当地为古松制作标牌、建立健康档案，并请专家诊察，持续开展古树保护。"
+        },
+        {
+          "kind": "地貌",
+          "text": "林业部门以平顶、旌形树冠和扁平翘首的主干描述其树姿：主干宛如凤冠，伸展的分枝状若凤尾，整棵树像一只展翅凤凰。这些树形特征也是辨认凤凰松实景的重要线索。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "国家林业和草原局《“天下第一松”九华山凤凰松》（2024-12-06，来源：安徽省林业局）",
+          "url": "https://www.forestry.gov.cn/lyj/1/dzwzbh/20241206/598898.html",
+          "snapshot": "research/place-details/official/forestry-598898.txt"
+        }
+      ]
+    },
+    {
+      "place": "闵园",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "闵园位于天台峰西麓，东接吊桥峰、西至华严岭，南与天台景区相连、北邻九华街。凤凰松、竹林和分布于山道两侧的尼庵，是这一片区自然与人文景观的主要线索。"
+        },
+        {
+          "kind": "建筑",
+          "text": "闵园尼庵群沿凤凰松至华严岭一带分布，景区介绍将其概括为体量较小、布局紧凑的庵堂群。白墙黛瓦的民居式建筑与竹林、山间聚落相伴，佛堂与日常起居空间联系紧密。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ]
+    },
+    {
+      "place": "闵园尼庵群",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "景区2025年的闵园介绍列举了莲宗精舍、慈修庵、心愿庵、光明茅蓬、静修茅蓬、金刚寺、大慈庵等庵堂，将庵群的分布范围概括为凤凰松至华严岭约2公里山道的两侧。"
+        },
+        {
+          "kind": "建筑",
+          "text": "该介绍把“茅蓬”作为庵群的主要建筑形态，特点是体量小巧、布局紧凑，朴素的民居式庵堂融入山村与竹林。年代和建筑风格的描述针对庵群整体，各座庵堂仍各有自身沿革。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ]
+    },
+    {
+      "place": "莲宗精舍",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将莲宗精舍列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "慈修庵",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将慈修庵列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "心愿庵",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将心愿庵列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "光明茅蓬",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将光明茅蓬列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "静修茅蓬",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将静修茅蓬列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "金刚寺",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将金刚寺列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "大慈庵",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "九华山风景区管委会的闵园介绍明确将大慈庵列为闵园尼庵群的成员。庵群分布在凤凰松至华严岭一带，是闵园佛教文化与山间村落相结合的人文景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《闵园》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773050.html",
+          "snapshot": "research/place-details/official/gov-773050.txt"
+        }
+      ],
+      "highlight": "闵园尼庵群中的庵堂"
+    },
+    {
+      "place": "复兴庵",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "景区天台介绍记载，复兴庵于1911年兴建，并将其列入天台游览区的历史建筑。它与天台寺、古拜经台、吊桥庵等寺院共同构成这一片高山佛教文化景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+          "snapshot": "research/place-details/official/gov-773021.txt"
+        }
+      ]
+    },
+    {
+      "place": "朝阳庵",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "史料",
+          "text": "景区天台介绍将朝阳庵列为民国初年始建的历史建筑。相较位于正顶的天台寺，这类山间庵堂体现了天台游览区中沿山势分布的寺庵格局。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+          "snapshot": "research/place-details/official/gov-773021.txt"
+        }
+      ]
+    },
+    {
+      "place": "翠云庵(古吊桥寺)",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "建筑",
+          "text": "景区天台介绍以“吊桥庵”记述这处庵桥结合的建筑，并称其又名翠云庵。介绍记载1985年把原木桥改建为单孔石拱桥，形成“庵建桥上、桥在庵内”的特色。"
+        },
+        {
+          "kind": "史料",
+          "text": "庵旁岩壁的“江南第一山”题刻，在景区介绍中记为许世英所书。桥、庵和摩崖题刻相互结合，是这一段古道上可以一并理解的历史景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+          "snapshot": "research/place-details/official/gov-773021.txt"
+        }
+      ]
+    },
+    {
+      "place": "天台禅寺",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "建筑",
+          "text": "景区2025年的天台介绍将现存大雄宝殿记为1998年重建，采用宫殿式三层结构，上层为万佛殿，中层为地藏殿。寺前“非人间”“中天世界”等题刻，与依山而建的殿宇共同构成天台正顶的人文景观。"
+        },
+        {
+          "kind": "史料",
+          "text": "1983年天台寺被列入汉族地区佛教全国重点寺院；2019年，天台摩崖石刻群被列入安徽省第八批省级文物保护单位。寺院建筑与周边石刻，分别承载佛教活动和历代登临题咏的历史。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+          "snapshot": "research/place-details/official/gov-773021.txt"
+        }
+      ]
+    },
+    {
+      "place": "天台",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "景区天台介绍把高山游览区范围概括为南至道僧洞、西接闵园、北连花台，面积约8平方公里。天台正顶、十王峰及沿途奇石、摩崖石刻和寺庵，共同构成这片高山景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《天台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773021.html",
+          "snapshot": "research/place-details/official/gov-773021.txt"
+        }
+      ]
+    },
+    {
+      "place": "花台",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "花台位于九华山中部，是以花岗岩峰群、象形奇石、云海、雾凇和高山杜鹃为特色的自然游览区。景区介绍所述范围约10平方公里，包括大花台、小花台等峰群。"
+        },
+        {
+          "kind": "地貌",
+          "text": "这里的山花景观与峰石地貌相互映衬，“花台春色”被列为九华新十景之一。观景时可留意山石间的植被、花岗岩裂隙和不同角度呈现的象形石轮廓。"
+        },
+        {
+          "kind": "建筑",
+          "text": "景区介绍记载花台索道于2010年开通，线路长2908米、上下站高差824米；2017年建成的高空栈道长1699米，将母子情深、地藏晒靴等景点串联成游览环线。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《花台》（2025年景区介绍）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/773076.html",
+          "snapshot": "research/place-details/official/gov-773076.txt"
+        }
+      ],
+      "highlight": "高山杜鹃、花岗岩奇峰与云海景观"
+    },
+    {
+      "place": "纱帽峰",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "九华山地质遗迹特色介绍把纱帽峰列为箱状花岗岩石峰的代表。与天柱峰的锥状、蜡烛峰的柱状、十王峰的脊状形态相比，纱帽峰体现了花岗岩峰体的另一种外形。"
+        },
+        {
+          "kind": "地貌",
+          "text": "官方地质资料解释，岩体在断裂和节理切割后，又受到流水、冻融与风化剥离等作用，逐渐形成多样的石峰。观察纱帽峰的轮廓，可以把山形与这些长期的地质过程联系起来。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《九华山地质遗迹特色》",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/784737.html",
+          "snapshot": "research/place-details/official/gov-784737.txt"
+        }
+      ]
+    },
+    {
+      "place": "古佛洞",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "九华山地质公园简介将古佛洞列为“崩塌洞室”的例子：这类洞室形成于花岗岩岩体中的崩塌过程，天然岩石组合出幽深的洞室空间。"
+        },
+        {
+          "kind": "地貌",
+          "text": "自然资源名录在古佛岩条目中记述，古佛岩西侧有古佛洞，南侧有清泉，东侧分布怪石。洞、岩体与泉水共同构成一组山间地质景观。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《九华山地质公园简介》",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/293226.html",
+          "snapshot": "research/place-details/official/gov-293226.txt"
+        },
+        {
+          "name": "九华山风景区管委会《九华山自然资源一览表》（2023-10-17）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+          "snapshot": "research/place-details/official/gov-300304.txt"
+        }
+      ]
+    },
+    {
+      "place": "迎客松",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "自然资源名录记述，九华山迎客松位于华严岭头、回香阁西北。其树冠平展，树干较低处横生一条长枝，姿态如向经过的游人招手，因此得名。"
+        },
+        {
+          "kind": "史料",
+          "text": "2023年发布的资源名录记录其高约13米、胸径约0.7米。这是名录中的记录尺度，古树仍以具体树姿、所在山岭及保护标识共同辨认。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《九华山自然资源一览表》（2023-10-17）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+          "snapshot": "research/place-details/official/gov-300304.txt"
+        }
+      ]
+    },
+    {
+      "place": "神光岭",
+      "status": "verified",
+      "verification": "原文明确提到该地点名称；核对文中地理关系和地图地点类别。仅采用原文明确支持的叙述，未推断当前营业、开放或票务状态。",
+      "story": [
+        {
+          "kind": "地貌",
+          "text": "神光岭位于九华街西侧，山岭大致呈南北走向。自然资源名录以净土庵、肉身宝殿一线说明其地理关系，岭上的楼台寺院与林木相间，可遥望天台、十王峰的山势。"
+        },
+        {
+          "kind": "传说",
+          "text": "关于岭名，名录记载一则建肉身殿时岭上出现神光异彩的传说。“神光岭”的名称与这一佛教地方传说相联系，属于信仰叙事。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "九华山风景区管委会《九华山自然资源一览表》（2023-10-17）",
+          "url": "https://www.jiuhuashan.gov.cn/Content/show/300304.html",
+          "snapshot": "research/place-details/official/gov-300304.txt"
+        }
+      ]
+    }
+  ]
+}

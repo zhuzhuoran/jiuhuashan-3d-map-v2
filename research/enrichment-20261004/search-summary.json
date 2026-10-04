@@ -1,0 +1,10 @@
+{
+  "retrievedAt": "2026-10-04T16:15:22.426711+00:00",
+  "requestedPlaces": 25,
+  "statuses": {
+    "results-found": 7,
+    "no-results": 2,
+    "challenge": 16
+  },
+  "note": "Search results require source and identity review; they are not published to the map."
+}

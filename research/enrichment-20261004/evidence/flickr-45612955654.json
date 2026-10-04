@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:01.091509+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/45612955654/",
+  "id": "45612955654",
+  "title": "181024_130357",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 13:03:57",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2048,
+    1366
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4807/45612955654_163624a70b_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.483108,
+      "longitude": 117.799452,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "45612955654"
+    }
+  ],
+  "verification": "地藏殿题额可辨认；同作者拍摄坐标在神光岭肉身宝殿区域，建筑与既有收录场景一致。该图说明的是寺院群中的殿宇，未宣称为主殿内的肉身塔。"
+}

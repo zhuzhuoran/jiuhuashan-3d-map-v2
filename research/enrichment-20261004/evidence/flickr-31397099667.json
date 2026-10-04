@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:27:58.878762+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/31397099667/",
+  "id": "31397099667",
+  "title": "181024_074619",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 07:46:19",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    1385,
+    2048
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4858/31397099667_228571c621_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.481583,
+      "longitude": 117.799533,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "31397099667"
+    }
+  ],
+  "verification": "正面匾额“祇园禅寺”和文保标识可辨认；同作者在九华街区域的拍摄位置与寺院场景一致。"
+}

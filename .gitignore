@@ -18,3 +18,11 @@ research/juzhilin-ctrip.html
 research/*.tgz
 # Superseded render screenshots (render-audit.json keeps the findings; current renders are in 效果图/)
 research/r3/render-audit/
+
+# Raw public-web research caches; compact evidence and review manifests are versioned
+research/enrichment-20261004/sources/
+research/enrichment-20261004/search/
+research/enrichment-20261004/commons-search/
+research/enrichment-20261004/review-previews/
+research/enrichment-20261004/flickr/search-*.json
+research/enrichment-20261004/flickr/photo-*.json

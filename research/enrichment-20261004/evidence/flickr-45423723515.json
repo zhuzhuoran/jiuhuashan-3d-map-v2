@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:28:00.306033+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/45423723515/",
+  "id": "45423723515",
+  "title": "181024_104532",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 10:45:32",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2048,
+    1366
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4860/45423723515_44ba593d52_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.479227,
+      "longitude": 117.792597,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "45423723515"
+    }
+  ],
+  "verification": "门额“祇园禅寺”可辨认；是与正面山门不同的侧向视角。"
+}

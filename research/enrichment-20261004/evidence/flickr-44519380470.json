@@ -1,0 +1,31 @@
+{
+  "retrievedAt": "2026-10-04T16:40:08.505112+00:00",
+  "url": "https://www.flickr.com/photos/kum-fong/44519380470/",
+  "id": "44519380470",
+  "title": "181024_095111",
+  "owner": "kumfong",
+  "takenAt": "2018-10-24 09:51:11",
+  "license": {
+    "_flickrModelRegistry": "license-models",
+    "name": "CC BY-NC-ND 2.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+    "id": "3"
+  },
+  "dimensions": [
+    2047,
+    1356
+  ],
+  "downloadUrl": "https://live.staticflickr.com/4890/44519380470_a259021d93_k.jpg",
+  "geo": [
+    {
+      "_flickrModelRegistry": "photo-geo-models",
+      "hasGeo": true,
+      "latitude": 30.480983,
+      "longitude": 117.796661,
+      "accuracy": 16,
+      "isPublic": true,
+      "id": "44519380470"
+    }
+  ],
+  "verification": "匾额“藏经楼”可辨认；与同作者化城寺同一时段拍摄组相连。九华山文物馆位于化城寺，其藏经楼是既有资料与已收录照片明确对应的建筑；未把山下大愿文化园展馆配到这里。"
+}
