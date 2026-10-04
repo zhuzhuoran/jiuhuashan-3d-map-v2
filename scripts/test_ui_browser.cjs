@@ -60,7 +60,10 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
     assert.equal(await page.getByRole('button',{name:'靠近查看',exact:true}).count(),0);
     for(const story of p.story||[])assert((await page.locator('#card').innerText()).includes(story.text));
     if(p.photos?.length){
+     // The card strip shows the small thumbnail; the viewer opens the original photo.
+     assert((await page.locator('#card .card-hero img').first().getAttribute('src')).endsWith(p.photos[0].thumb||p.photos[0].src));
      await page.locator('#card .card-hero a').first().click();await page.waitForFunction(()=>document.querySelector('#viewer').classList.contains('show'));
+     assert((await page.locator('#viewer .slide img').first().getAttribute('src')).endsWith(p.photos[0].src));
      assert((await page.locator('.viewer-caption').innerText()).includes(p.photos[0].author));
      await page.keyboard.press('Escape');await page.locator('#viewer').waitFor({state:'hidden'});
      assert(await page.locator('#card').evaluate(e=>e.classList.contains('show')));

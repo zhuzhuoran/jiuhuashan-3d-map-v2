@@ -70,6 +70,11 @@ def enrich(data, catalog):
     for name, photos in reviewed.items():
         place = places[name]
         assert not place.get('photos') or place.get('photoCatalog') == 'place-photos' or place['photos'] == photos, name
+        # Card thumbnails belong to photo_thumbs.py, which runs next; keep them for unchanged photos.
+        thumbs = {p['src']: p['thumb'] for p in place.get('photos') or [] if p.get('thumb')}
+        for photo in photos:
+            if photo['src'] in thumbs:
+                photo['thumb'] = thumbs[photo['src']]
         place.update(photos=photos, photoCatalog='place-photos')
     for place in data['places']:
         if place.get('photoCatalog') == 'place-photos' and place['n'] not in reviewed:
