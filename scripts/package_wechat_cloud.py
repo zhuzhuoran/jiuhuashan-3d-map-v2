@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
-    "index.html", "app.js", "style.css", "mobile.css",
+    "index.html", "app.bundle.js", "app.js", "style.css", "mobile.css",
     "vendor/build/three.module.js",
     "vendor/examples/jsm/controls/OrbitControls.js",
     "vendor/examples/jsm/renderers/CSS2DRenderer.js",

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-bundle = (ROOT / 'build/app.bundle.js').read_text()
+bundle = (SITE / 'app.bundle.js').read_text()
 html = (SITE / 'index.html').read_text()
 data = [json.loads((SITE / 'data' / name).read_text()) for name in ['terrain.json', 'geodata.json']]
 exports = {}  # the page no longer offers the GIS/CSV downloads (they list every business; the map names only 居之林)
@@ -24,12 +24,12 @@ media = {str(f.relative_to(SITE)): 'data:' + image_types[f.suffix] + ';base64,' 
          for f in sorted((SITE / 'media').rglob('*')) if f.suffix in image_types}  # place-card photos, also available offline
 payload = '<script>window.__JIUHUA_DATA__=' + safe(data) + ';window.__JIUHUA_EXPORTS__=' + safe(exports) + ';window.__JIUHUA_MEDIA__=' + safe(media) + ';</script>'
 payload += '<script type="module">' + bundle.replace('</script', '<\\/script') + '</script>'
-html, script_count = re.subn(r'<script type="module" src="app\.js(?:\?[^\"]*)?"></script>', lambda _: payload, html)
+html, script_count = re.subn(r'<script type="module" src="app\.bundle\.js(?:\?[^\"]*)?"></script>', lambda _: payload, html)
 assert script_count == 1, 'Expected one app entry script to embed'
 html = html.replace('<title>九华山 · 三维实地导览</title>', '<title>九华山 · 三维实地导览 · 离线版</title>')
 notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'scripts/lib/package/LICENSE').read_text()
 html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')
 destination = ROOT / '九华山三维地图-双击打开.html'
 destination.write_text(html)
-assert 'src="app.js"' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html
+assert 'src="app.bundle.js' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html
 print(f'{destination}\n{destination.stat().st_size:,} bytes; all rendering assets embedded')

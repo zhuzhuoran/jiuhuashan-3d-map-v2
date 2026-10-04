@@ -31,7 +31,9 @@ function save(){fs.writeFileSync(`${out}/results.json`,JSON.stringify({engine,ch
  const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),f=path.join(root,'site',pathname==='/'?'index.html':pathname);
  if(!f.startsWith(`${root}/site/`)||!fs.existsSync(f)){res.writeHead(404);res.end();return;}
  const ext=path.extname(f);res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'})[ext]||'application/octet-stream');
- if(pathname==='/app.js')res.end(fs.readFileSync(f,'utf8').replace('const ray=new THREE.Raycaster(),ndc=',hook+'\nconst ray=new THREE.Raycaster(),ndc='));else fs.createReadStream(f).pipe(res);
+ // The hook is injected into the app.js source, so this server serves the page unbundled.
+ if(pathname==='/'||pathname==='/index.html')res.end(fs.readFileSync(f,'utf8').replace(/src="app\.bundle\.js\?v=[^"]*"/,'src="app.js"'));
+ else if(pathname==='/app.js')res.end(fs.readFileSync(f,'utf8').replace('const ray=new THREE.Raycaster(),ndc=',hook+'\nconst ray=new THREE.Raycaster(),ndc='));else fs.createReadStream(f).pipe(res);
  });await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}`;
  const browser=await (engine==='webkit'?webkit:chromium).launch(engine==='webkit'?{headless:true}:{executablePath:process.env.CHROMIUM_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
