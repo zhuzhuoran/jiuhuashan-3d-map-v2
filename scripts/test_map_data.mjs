@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 const code=readFileSync(new URL('../site/map-data.js',import.meta.url),'utf8');
-const {heightExtrema,augmentPlaces,TOILET_MODELS,placeId,pickedPlace,ownerQualityText}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const {heightExtrema,augmentPlaces,TOILET_MODELS,placeId,pickedPlace,buildingPlace,pickedBuilding,ownerQualityText}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 test('257 × 257 terrain extrema require no variadic call',()=>{
  const values=new Float32Array(257*257);values.fill(900);values[0]=123;values[values.length-1]=1456;
  const savedMin=Math.min,savedMax=Math.max;
@@ -37,4 +37,20 @@ test('owner-circled toilets sit on their modelled footprint; houses open no card
  assert.equal(TOILET_MODELS['公共厕所(AH-CIZ-0666)'],609909660);
  const app=readFileSync(new URL('../site/app.js',import.meta.url),'utf8');
  assert(app.includes("if(b?.style==='temple')selectBuilding(b)"));assert(!app.includes("'民居建筑'"));
+});
+test('temple model selection reuses the complete place, including its photos',()=>{
+ const data=JSON.parse(readFileSync(new URL('../site/data/geodata.json',import.meta.url)));
+ const byName=new Map(data.places.map(p=>[p.n,p])),byId=new Map(data.buildings.map(b=>[b.id,b]));
+ for(const [id,name] of [['osm-way-609761313','天池古庵'],['osm-way-541482171','五百罗汉堂'],['osm-way-609898138','通慧禅林'],['osm-way-609775846','慧居寺']]){
+  const b=byId.get(id),index=data.buildings.indexOf(b);
+  const batch={userData:{triangleIds:[index]}};
+  const detailed={userData:{},parent:{userData:{buildingId:id}}};
+  for(const object of [batch,detailed]){
+   const place=buildingPlace(pickedBuilding(object,0,data.buildings,byId),byName);
+   assert.equal(place,byName.get(name));assert(place.photos.length>0,name);
+  }
+ }
+ assert.equal(buildingPlace({style:'house',name:'化城寺'},byName),undefined);
+ assert.equal(buildingPlace({style:'temple',name:'未知寺院'},byName),undefined);
+ assert.equal(pickedBuilding({userData:{}},0,data.buildings,byId),undefined);
 });

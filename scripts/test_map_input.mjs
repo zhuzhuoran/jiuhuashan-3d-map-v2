@@ -119,6 +119,13 @@ test('a background tap still selects the map', t => {
   f.emit('pointerup', f.canvas);
   assert.deepEqual(f.taps(), {label: 0, map: 1});
 });
+test('a short tap keeps its place when label culling detaches the pressed pill', t => {
+  const f = fixture(t);
+  f.emit('pointerdown', f.a.firstElementChild);
+  f.a.parentElement.remove();
+  f.emit('pointerup', f.stage);
+  assert.deepEqual(f.taps(), {label: 1, map: 0});
+});
 
 test('dragging away and returning to the starting point is not a tap', t => {
   const f = fixture(t);
