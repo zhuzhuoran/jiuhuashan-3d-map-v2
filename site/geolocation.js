@@ -15,6 +15,7 @@ export function createLocationTracker({geo,terrain,onChange,geolocation=navigato
  retainAge=120000,retryAfter=60000,maxRetryAfter=240000}){
  let enabled=false,destroyed=false,watch=null,epoch=0,timer=null,state='',lastFix=0,lastPoint=null;
  let lastEvent=0,retryDelay=retryAfter,badFixes=0,published=null;
+ let hasReliableFix=false,failureRetryAt=null,failureDelay=5000;
  const retained=()=>lastPoint&&now()-lastFix<=retainAge?lastPoint:null;
  const freshPoint=()=>lastPoint&&now()-lastFix<=maxAge;
  // Keep receiving fixes to update freshness, but avoid DOM work for sub-metre jitter.
@@ -25,19 +26,24 @@ export function createLocationTracker({geo,terrain,onChange,geolocation=navigato
   published={state,point,enabled,changed,fresh};onChange(published);
  }
  function clearWatch(){epoch++;if(watch!==null){geolocation.clearWatch(watch);watch=null;}}
- function clear(){clearWatch();if(timer!==null){unschedule(timer);timer=null;}}
- function forget(){lastPoint=null;lastFix=0;badFixes=0;}
+ function clear(){failureRetryAt=null;clearWatch();if(timer!==null){unschedule(timer);timer=null;}}
+ function forget(){lastPoint=null;lastFix=0;badFixes=0;hasReliableFix=false;failureDelay=5000;}
+ function retryInitialFailure(){
+  // An explicit startup error is different from a healthy, stationary watch.
+  // Repeated errors cannot postpone an already scheduled retry.
+  if(!hasReliableFix&&failureRetryAt===null)failureRetryAt=now()+failureDelay;
+ }
  function stop(){if(!enabled)return;enabled=false;clear();forget();emit('off');}
  function watchPosition(){
-  clearWatch();lastEvent=now();const token=epoch;
+  failureRetryAt=null;clearWatch();lastEvent=now();const token=epoch;
   emit('waiting',retained());
   try{
    const id=geolocation.watchPosition(position=>{
     if(token!==epoch||!enabled||doc.hidden)return;
     lastEvent=now();
-    if(!Number.isFinite(position.timestamp)||now()-position.timestamp>maxAge||position.timestamp>now()+5000){emit('stale',retained());return;}
+    if(!Number.isFinite(position.timestamp)||now()-position.timestamp>maxAge||position.timestamp>now()+5000){retryInitialFailure();emit('stale',retained());return;}
     const point=mapPosition(position.coords,geo,terrain);
-    if(!point){emit('unavailable',retained());return;}
+    if(!point){retryInitialFailure();emit('unavailable',retained());return;}
     if(point.accuracy>maxAccuracy){
      // Never display an inaccurate new fix as current. Brief threshold wobble may
      // retain the last good fix, explicitly styled as a previous location.
@@ -45,14 +51,14 @@ export function createLocationTracker({geo,terrain,onChange,geolocation=navigato
      if(point.accuracy>maxAccuracy*2||badFixes>=3){lastPoint=null;lastFix=0;}
      emit(point.accuracy>=1000?'approximate':'inaccurate',retained());return;
     }
-    badFixes=0;retryDelay=retryAfter;
+    badFixes=0;retryDelay=retryAfter;hasReliableFix=true;failureRetryAt=null;failureDelay=5000;
     // A confirmed outside fix invalidates any older inside fix immediately.
     lastPoint=point.inside?point:null;lastFix=position.timestamp;
     emit(point.inside?'inside':'outside',lastPoint,!!lastPoint);
    },error=>{
     if(token!==epoch||!enabled||doc.hidden)return;
     if(error.code===1){enabled=false;clear();forget();emit('denied');}
-    else emit(error.code===3?'timeout':'unavailable',retained());
+    else{retryInitialFailure();emit(error.code===3?'timeout':'unavailable',retained());}
    },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
    // Also handle implementations/mocks that synchronously deny permission.
    if(token===epoch&&enabled)watch=id;else geolocation.clearWatch(id);
@@ -60,6 +66,10 @@ export function createLocationTracker({geo,terrain,onChange,geolocation=navigato
  }
  function tick(){
   if(!enabled||doc.hidden)return;
+  if(failureRetryAt!==null){
+   if(now()>=failureRetryAt){failureDelay=Math.min(60000,failureDelay*2);watchPosition();}
+   return;
+  }
   const point=retained();
   if(state==='inside'&&!freshPoint())emit('stale',point);
   else if(published?.point&&!point)emit(state);

@@ -32,7 +32,7 @@ const results=[],errors=[];let browser,server;
  }
  const fix=(p,x=temple.x,z=temple.z,accuracy=10)=>p.evaluate(({x,z,accuracy})=>window.__geo.fix(x,z,accuracy),{x,z,accuracy});
  const frames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
- async function check(name,fn){await fn();results.push({name,status:'passed'});console.log('PASS '+name);}
+ async function check(name,fn){if(process.env.GPS_TEST_FILTER&&!name.includes(process.env.GPS_TEST_FILTER))return;await fn();results.push({name,status:'passed'});console.log('PASS '+name);}
  await check('production bundle: permission, inside, outside and stop',async()=>{
   const {page,context}=await ready({mock:false});assert.equal(await page.locator('.my-location:visible').count(),0);
   await page.locator('#locate').click();await page.waitForFunction(()=>document.querySelector('#locate').dataset.state==='inside');assert.equal(await page.locator('.my-location:visible').count(),1);
@@ -44,6 +44,15 @@ const results=[],errors=[];let browser,server;
  });
  const {page,context}=await ready();
  async function reset(){await page.reload();await page.waitForFunction(()=>window.__gpsTest&&document.querySelector('#loading').hidden);}
+ await check('startup failure retries automatically then displays the first position',async()=>{
+  for(const code of [2,3]){
+   await reset();await page.locator('#locate').click();assert.equal(await page.evaluate(()=>window.__geo.calls),1);
+   await page.evaluate(code=>window.__geo.error(code),code);
+   await page.waitForFunction(()=>window.__geo.calls===2,null,{timeout:15000});assert.equal(await page.evaluate(()=>window.__geo.count),1);
+   await fix(page);await frames(page);assert.equal(await page.locator('#locate').getAttribute('data-state'),'inside');assert.equal(await page.locator('.my-location:visible').count(),1);
+  }
+  await reset();
+ });
  await check('no prompt, no unsolicited off message, toolbar divider restored',async()=>{
   assert.equal(await page.evaluate(()=>window.__geo.calls),0);await page.evaluate(()=>dispatchEvent(new Event('pagehide')));
   assert.match(await page.locator('#location-status').textContent(),/点击定位/);
