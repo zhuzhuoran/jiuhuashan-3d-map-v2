@@ -15,6 +15,7 @@ import {$,$$,store,clamp,rng,node,reveal,conceal,toast} from './dom.js';
 import {createPhotoViewer,photoCredit} from './photo-viewer.js';
 import {dataNotesHtml} from './data-notes.js';
 import {exportMapImage} from './map-export.js';
+import {createLocationTracker} from './geolocation.js';
 
 const interactionGuide=setupInteractionGuide();
 
@@ -1252,6 +1253,23 @@ const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
 function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,hAt(x,z)*world.scale.y,z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
 let routes=null,started=false;const frameHooks=[]; // routes: set up after the panel; frameHooks run each frame before the controls
 const cameraFlight=createCameraFlight(camera,controls,{reducedMotion:reduce});
+// One persistent CSS2D anchor, outside the place/search/route label filters.
+const locationElement=node('div','my-location');locationElement.append(node('span','','我的位置'),node('i'));
+const locationLabel=new CSS2DObject(locationElement);locationLabel.center.set(.5,1);locationLabel.visible=false;scene.add(locationLabel);
+const locationButton=$('#locate'),locationStatus=$('#location-status');let locationPoint=null,locationFocused=false;
+const locationMessages={off:'定位已关闭',waiting:'正在定位…再次点击可关闭',inside:'定位已开启',outside:'您已超出地图覆盖范围，返回范围后会自动显示',inaccurate:'定位精度不足，请移至开阔处，正在重试',stale:'位置已过期，正在等待新的定位',timeout:'定位超时，正在重试；可检查系统定位服务',unavailable:'暂时无法定位，请检查系统定位服务；微信中可尝试在系统浏览器打开',denied:'未获得定位权限，请在系统和浏览器设置中允许定位后重试',insecure:'定位需要 HTTPS，请打开线上安全网址',unsupported:'当前浏览器不支持定位，请尝试系统浏览器',paused:'定位已暂停，返回页面后继续'};
+const locationTracker=createLocationTracker({geo:G.geo,terrain:M,onChange:({state,point,enabled,changed})=>{
+ locationPoint=point;locationLabel.visible=!!point;labelsDirty=true;
+ locationButton.setAttribute('aria-pressed',String(enabled));locationButton.setAttribute('aria-label',enabled?'关闭我的位置':'显示我的位置');
+ locationButton.title=locationMessages[state];
+ const message=point?`我的位置 · 精度约 ${Math.ceil(point.accuracy)} 米（仅供参考）`:locationMessages[state];
+ if(locationStatus.textContent!==message)locationStatus.textContent=message;
+ if(!enabled)locationFocused=false;
+ if(changed&&state!=='inside'&&state!=='paused')toast(locationMessages[state]);
+ if(point&&!locationFocused){locationFocused=true;fly(pose(point.x,point.z,650),1000);}
+}});
+locationButton.onclick=()=>locationTracker.enabled?locationTracker.stop():locationTracker.start();
+function syncLocation(){if(locationPoint){const {x,z}=locationPoint;locationLabel.position.set(x,hAt(x,z)*world.scale.y+8,z);locationLabel.updateMatrixWorld(true);}}
 function fly(to,ms=1200,onDone=null,arrivalDelay=0){routes?.stopPreview();cameraFlight.move(to,ms,onDone,arrivalDelay);if(started)syncViewShift();}
 // Longer hops take a little longer so the move never feels rushed.
 const flightMs=to=>clamp(900+camera.position.distanceTo(to.pos)*.35,1100,2400);
@@ -1611,7 +1629,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
 
 
 // CSS2D stacks labels by distance alone; a route stop showing its name is lifted over the dots and stems around it.
-function renderLabelLayer(){labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[]);labels.render(labelRoot,camera);for(const o of routes?.labelObjects||[])if(o.element.classList.contains('named'))o.element.style.zIndex=1000+(+o.element.style.zIndex||0);labelPasses++;}
+function renderLabelLayer(){syncLocation();labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[],locationLabel);labels.render(labelRoot,camera);for(const o of routes?.labelObjects||[])if(o.element.classList.contains('named'))o.element.style.zIndex=1000+(+o.element.style.zIndex||0);labelPasses++;}
 // Idle phones retain low-rate decorative animation. Skip that animation's CPU work
 // as well as the GPU draw on unused frames; gestures, damping and route previews
 // still run at full rate. Idle resolution restores clarity without lowering models.
