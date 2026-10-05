@@ -1,4 +1,4 @@
-// Native browser coordinates are WGS84; do not feed GCJ-02 / BD-09 here.
+// This API consumes WGS84. Do not infer a different CRS from the browser name.
 export function mapPosition(coords,geo,{W,D}){
  const {longitude:lon,latitude:lat,accuracy}=coords;
  if(![lon,lat,accuracy].every(Number.isFinite)||Math.abs(lon)>180||Math.abs(lat)>90||accuracy<0)return null;
@@ -11,36 +11,78 @@ export function mapPosition(coords,geo,{W,D}){
 
 export function createLocationTracker({geo,terrain,onChange,geolocation=navigator.geolocation,
  secure=window.isSecureContext,doc=document,win=window,now=Date.now,
- schedule=setInterval,unschedule=clearInterval,maxAccuracy=100,maxAge=30000}){
- let enabled=false,watch=null,epoch=0,timer=null,state='',lastFix=0;
- const emit=(next,point=null)=>{const changed=next!==state;state=next;onChange({state,point,enabled,changed});};
- function clear(){epoch++;if(watch!==null){geolocation.clearWatch(watch);watch=null;}if(timer!==null){unschedule(timer);timer=null;}lastFix=0;}
- function stop(){enabled=false;clear();emit('off');}
- function watchPosition(){
-  clear();emit('waiting');const token=epoch,started=now();
-  timer=schedule(()=>{if(token!==epoch)return;if(now()-(lastFix||started)>maxAge&&state!=='stale'){emit('stale');}},5000);
-  try{watch=geolocation.watchPosition(position=>{
-   if(token!==epoch||!enabled)return;
-   if(!Number.isFinite(position.timestamp)||now()-position.timestamp>maxAge||position.timestamp>now()+5000){emit('stale');return;}
-   const point=mapPosition(position.coords,geo,terrain);
-   if(!point){emit('unavailable');return;}
-   lastFix=position.timestamp;
-   if(point.accuracy>maxAccuracy){emit('inaccurate');return;}
-   emit(point.inside?'inside':'outside',point.inside?point:null);
-  },error=>{
-   if(token!==epoch||!enabled)return;
-   if(error.code===1){enabled=false;clear();emit('denied');}
-   else emit(error.code===3?'timeout':'unavailable');
-  },{enableHighAccuracy:true,maximumAge:0,timeout:15000});}
-  catch{enabled=false;clear();emit('unavailable');}
+ schedule=setInterval,unschedule=clearInterval,maxAccuracy=100,maxAge=30000,
+ retainAge=120000,retryAfter=60000,maxRetryAfter=240000}){
+ let enabled=false,destroyed=false,watch=null,epoch=0,timer=null,state='',lastFix=0,lastPoint=null;
+ let lastEvent=0,retryDelay=retryAfter,badFixes=0,published=null;
+ const retained=()=>lastPoint&&now()-lastFix<=retainAge?lastPoint:null;
+ const freshPoint=()=>lastPoint&&now()-lastFix<=maxAge;
+ // Keep receiving fixes to update freshness, but avoid DOM work for sub-metre jitter.
+ function emit(next,point=null,fresh=false){
+  const changed=next!==state;state=next;
+  const samePoint=point&&published?.point&&Math.hypot(point.x-published.point.x,point.z-published.point.z)<1&&Math.ceil(point.accuracy/10)===Math.ceil(published.point.accuracy/10);
+  if(!changed&&published?.enabled===enabled&&published.fresh===fresh&&((!point&&!published.point)||samePoint))return;
+  published={state,point,enabled,changed,fresh};onChange(published);
  }
+ function clearWatch(){epoch++;if(watch!==null){geolocation.clearWatch(watch);watch=null;}}
+ function clear(){clearWatch();if(timer!==null){unschedule(timer);timer=null;}}
+ function forget(){lastPoint=null;lastFix=0;badFixes=0;}
+ function stop(){if(!enabled)return;enabled=false;clear();forget();emit('off');}
+ function watchPosition(){
+  clearWatch();lastEvent=now();const token=epoch;
+  emit('waiting',retained());
+  try{
+   const id=geolocation.watchPosition(position=>{
+    if(token!==epoch||!enabled||doc.hidden)return;
+    lastEvent=now();
+    if(!Number.isFinite(position.timestamp)||now()-position.timestamp>maxAge||position.timestamp>now()+5000){emit('stale',retained());return;}
+    const point=mapPosition(position.coords,geo,terrain);
+    if(!point){emit('unavailable',retained());return;}
+    if(point.accuracy>maxAccuracy){
+     // Never display an inaccurate new fix as current. Brief threshold wobble may
+     // retain the last good fix, explicitly styled as a previous location.
+     badFixes++;
+     if(point.accuracy>maxAccuracy*2||badFixes>=3){lastPoint=null;lastFix=0;}
+     emit(point.accuracy>=1000?'approximate':'inaccurate',retained());return;
+    }
+    badFixes=0;retryDelay=retryAfter;
+    // A confirmed outside fix invalidates any older inside fix immediately.
+    lastPoint=point.inside?point:null;lastFix=position.timestamp;
+    emit(point.inside?'inside':'outside',lastPoint,!!lastPoint);
+   },error=>{
+    if(token!==epoch||!enabled||doc.hidden)return;
+    if(error.code===1){enabled=false;clear();forget();emit('denied');}
+    else emit(error.code===3?'timeout':'unavailable',retained());
+   },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+   // Also handle implementations/mocks that synchronously deny permission.
+   if(token===epoch&&enabled)watch=id;else geolocation.clearWatch(id);
+  }catch{enabled=false;clear();forget();emit('unavailable');}
+ }
+ function tick(){
+  if(!enabled||doc.hidden)return;
+  const point=retained();
+  if(state==='inside'&&!freshPoint())emit('stale',point);
+  else if(published?.point&&!point)emit(state);
+  // watchPosition is change-driven, not a heartbeat. A quiet watch need not be
+  // broken: keep a dated, grey last position and make a bounded fresh request.
+  if(now()-lastEvent>=retryDelay){
+   retryDelay=Math.min(maxRetryAfter,retryDelay*2);watchPosition();
+  }
+ }
+ function resume(){timer=schedule(tick,5000);watchPosition();}
  function start(){
-  if(enabled)return;
+  if(enabled||destroyed)return;
   if(!secure){emit('insecure');return;}
   if(!geolocation){emit('unsupported');return;}
-  enabled=true;if(doc.hidden)emit('paused');else watchPosition();
+  forget();retryDelay=retryAfter;enabled=true;
+  if(doc.hidden)emit('paused');else resume();
  }
- function visibility(){if(!enabled)return;if(doc.hidden){clear();emit('paused');}else watchPosition();}
- doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',stop);
- return {start,stop,get enabled(){return enabled;},destroy(){stop();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',stop);}};
+ function visibility(){
+  if(!enabled)return;
+  clear();
+  if(doc.hidden)emit('paused',retained());else resume();
+ }
+ function pagehide(){if(enabled)stop();}
+ doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pagehide);
+ return {start,stop,get enabled(){return enabled;},destroy(){stop();destroyed=true;doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pagehide);}};
 }

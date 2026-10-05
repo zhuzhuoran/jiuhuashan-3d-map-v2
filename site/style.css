@@ -235,6 +235,8 @@ input[type=range]:focus-visible{outline-offset:4px}
 .my-location{display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;white-space:nowrap;color:#fff;font-size:12px}
 .my-location span{padding:3px 8px;border-radius:12px;background:#1672c4;box-shadow:0 2px 8px #0003}
 .my-location i{display:block;width:12px;height:12px;border:3px solid #fff;border-radius:50%;background:#1672c4;box-shadow:0 0 0 4px #1672c433}
+.my-location.is-stale span,.my-location.is-stale i{background:#677b88}
+.my-location.is-stale i{box-shadow:0 0 0 4px #677b8833}
 #locate[aria-pressed="true"]{color:#1672c4;background:#1672c414}
 .location-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .maplabel{pointer-events:none;display:flex;flex-direction:column;align-items:center}
