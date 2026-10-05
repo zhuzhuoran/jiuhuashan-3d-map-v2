@@ -12,12 +12,15 @@ function openViewer(srcs,start,title='居之林民宿实拍',photos=[],opener=do
  if(!v.classList.contains('show'))v._opener=opener;
  v.setAttribute('aria-label',title+'照片');
  let caption=v.querySelector('.viewer-caption');if(!caption){caption=node('div','viewer-caption');caption.onclick=e=>e.stopPropagation();v.append(caption);}
- strip.replaceChildren(...srcs.map((src,i)=>{const f=node('div','slide'),img=node('img');img.src=src;img.alt=photos[i]?.alt||title+' · '+(i+1);f.append(img);return f;}));
+ // Empty slides preserve the swipe layout without requesting every original in the album.
+ const images=srcs.map((src,i)=>{const img=node('img');img.alt=photos[i]?.alt||title+' · '+(i+1);img.decoding='async';return img;});
+ const load=i=>{const img=images[i];if(img&&!img.hasAttribute('src'))img.src=srcs[i];};
+ strip.replaceChildren(...images.map(img=>{const f=node('div','slide');f.append(img);return f;}));
  // ‹ and › are disabled at either end (both hidden for a single photo); one about to be disabled under focus hands it on.
- const at=()=>clamp(Math.round(strip.scrollLeft/Math.max(1,strip.clientWidth)),0,srcs.length-1),upd=()=>{const i=at();count.textContent=`${i+1} / ${srcs.length}`;caption.replaceChildren();const photo=photos[i];caption.hidden=!photo;if(photo){caption.append(node('span','',photo.alt));if(photo.sourceUrl)caption.append(photoCredit(photo));}
+ const at=()=>clamp(Math.round(strip.scrollLeft/Math.max(1,strip.clientWidth)),0,srcs.length-1),upd=()=>{const i=at();load(i);count.textContent=`${i+1} / ${srcs.length}`;caption.replaceChildren();const photo=photos[i];caption.hidden=!photo;if(photo){caption.append(node('span','',photo.alt));if(photo.sourceUrl)caption.append(photoCredit(photo));}
   const f=document.activeElement;prev.hidden=next.hidden=srcs.length<2;prev.disabled=i===0;next.disabled=i===srcs.length-1;
   if(f===prev&&prev.disabled||f===next&&next.disabled)(next.disabled&&prev.disabled?v.querySelector('.viewer-close'):f===prev?next:prev).focus({preventScroll:true});};strip.onscroll=upd;
- const go=d=>strip.scrollTo({left:clamp(at()+d,0,srcs.length-1)*strip.clientWidth,behavior:reducedMotion?'auto':'smooth'});v._go=go;
+ const go=d=>{const i=clamp(at()+d,0,srcs.length-1);load(i);strip.scrollTo({left:i*strip.clientWidth,behavior:reducedMotion?'auto':'smooth'});};v._go=go;
  prev.onclick=e=>{e.stopPropagation();go(-1);};next.onclick=e=>{e.stopPropagation();go(1);};v.onclick=closeViewer;
  reveal(v);strip.scrollLeft=start*strip.clientWidth;upd();onToggle();v.querySelector('.viewer-close').focus({preventScroll:true});}
 function closeViewer(){const v=$('#viewer'),o=v._opener,had=v.contains(document.activeElement);v._opener=null;conceal(v,260);onToggle();if(had||focusLost())restoreFocus(o,fallbackFocus());}

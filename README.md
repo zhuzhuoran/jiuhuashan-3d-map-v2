@@ -8,7 +8,7 @@
 
 寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，32张高清实拍（三批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
 
-卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致），点开放大才加载原图；24 张卡片照片合计从 19.5 MB 降到 3.5 MB。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`。
+地图首屏不请求地点照片；打开地点卡片后才加载这个地点的照片缩略图，点开放大后只加载当前原图，切换照片时再加载下一张。卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致）；尺寸和文件本身已较小的照片直接使用原图，居之林使用既有 960 宽照片。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`，同时检查大图按需加载及切换行为。
 
 ## 本地运行
 
