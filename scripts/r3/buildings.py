@@ -221,15 +221,13 @@ for b in G['buildings']:
     if b['area'] < 35: levels = 1
     elif b['area'] < 60: levels = min(levels, 2)
     elif b['area'] > 650 and area in ('mainRoad', 'xincun'): levels = max(levels, 3)
-    biz = b.get('businesses') or []
-    has_shop = any(x['category'] in ('food', 'shop') for x in biz)
     front_ok = b['frontDist'] is not None and b['frontDist'] < (7 if area == 'oldStreet' else 10)
-    shop = (area == 'oldStreet' and front_ok) or (has_shop and front_ok) or (area == 'mainRoad' and front_ok and r() < R['shop'])
+    shop = (area == 'oldStreet' and front_ok) or (area == 'mainRoad' and front_ok and r() < R['shop'])
     b.update(levels=levels, wallHeight=round(levels * 3.1 + .35, 2),
              roofColor=COL[pick(r, R['roof'])], wallColor=COL[pick(r, R['wall'])],
              horseHead=b['width'] > 6 and r() < R['horse'], eave=R['eave'], pentEave=r() < R['pent'] and levels > 1,
              shopfront=bool(shop), balcony=levels > 1 and r() < R['balcony'], hip=r() < R['hip'], lattice=R['lattice'],
-             lanterns=bool(shop or any(x['category'] == 'hotel' for x in biz)) and r() < .7,
+             lanterns=bool(shop) and r() < .7,
              rooftopRoom=area == 'xincun' and levels >= 3 and r() < .2, style=area, styleRule=R['rule'], styleCertainty=R['cert'])
     b['roofRise'] = round(min(4.2, max(1.3, b['depth'] * (.2 if b['hip'] else .24))), 2)
     b['heightQuality'] = 'area_rule_ranked_by_3d_globfp' if b['id'] in gq else 'area_rule'

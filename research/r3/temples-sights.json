@@ -14558,5 +14558,6 @@
   "Ctrip was not used (captcha). Qunar + 360 are both GCJ-02 aggregators; they may share upstream data, so agreement between them is weaker evidence than agreement with OSM.",
   "360 飞来峰 (117.82908,30.47811) and OSM 飞来峰 peak (117.82492,30.47528) are ~500 m apart and kept as two entries; OSM is the better-reviewed position.",
   "Two 小天台 points: OSM natural=peak node (117.78733,30.47119, = current model 小天台) and Qunar/OSM-way 小天台 near 117.7912,30.4734 (~440 m apart)."
- ]
+ ],
+ "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
 }

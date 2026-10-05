@@ -1,6 +1,7 @@
 """Build a reproducible, attributed local map. Never fabricate business coordinates."""
 import json, math, base64, struct, hashlib, csv
 from pathlib import Path
+from r3.place_scope import keep_place, apply_scope
 from collections import Counter
 from shapely.geometry import Polygon, Point, LineString, box, mapping
 from shapely.ops import split
@@ -127,7 +128,7 @@ for old in M['places']:
     p={**old};p['n']=alias.get(p['n'],p['n']);p['category']='temple' if p['k'] in ['temple','yellow','pagoda'] else 'transport' if p['k'] in ['station','bus','gate'] else 'hotel' if p['n'].endswith(('酒店','宾馆')) else 'service' if p['k']=='service' else 'nature'
     p['quality']='legacy_estimate' if p['src']!='OSM' else 'legacy_osm';p['sources']=[];p['lon'],p['lat']=ll(p['x'],p['z']);p['modelQuality']='schematic'
     p['note']=p['note'].replace('全图最高处的建筑','天台景区山顶寺院').replace('（约 x31-44, y4-9）','')
-    places.append(p)
+    if keep_place(p):places.append(p)
 byname={p['n']:p for p in places}
 for e in E:
     t=e.get('tags',{});name=alias.get(t.get('name'),t.get('name'))
@@ -140,6 +141,7 @@ for e in E:
         x,z=p.representative_point().coords[0]
     if not clip.covers(Point(x,z)):continue
     kind='temple' if t.get('amenity')=='place_of_worship' or t.get('landuse')=='religious' else 'hotel' if t.get('tourism') in ['hotel','guest_house'] else 'food' if t.get('amenity') in ['restaurant','cafe'] else 'transport' if t.get('amenity')=='bus_station' or t.get('aerialway')=='station' else 'nature'
+    if not keep_place({'n':name,'category':kind}):continue
     # Existing alias holds semantic class when tags are sparse.
     if name in byname:q=byname[name]
     else:
@@ -152,6 +154,7 @@ geo={'origin':{'lat':LAT0,'lon':LON0},'kx':KX,'ky':KY,'crs':'WGS84 / local east-
 result={'version':'2026-09-26-r2','fetchedAt':'2026-09-26','geo':geo,'buildings':buildings,'roads':roads,'water':water,'areas':areas,'cables':cables,'funicular':funi,'places':places,'stats':{'buildings':len(buildings),'roads':len(roads),'water':len(water),'places':len(places),'businesses':sum(p['category'] in ['hotel','food','shop'] for p in places)}}
 result['stats']['osmBuildings']=sum(b['positionQuality']=='mapped_footprint' for b in buildings)
 result['stats']['supplementaryBuildings']=sum(b['positionQuality']=='ml_roofprint' for b in buildings)
+apply_scope(result)
 (OUT/'geodata.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))
 (OUT/'buildings.geojson').write_text(json.dumps({'type':'FeatureCollection','name':'Jiuhuashan mapped footprints - OpenStreetMap ODbL','features':features},ensure_ascii=False,separators=(',',':')))
 (ROOT/'research/build-audit.json').write_text(json.dumps({'stats':result['stats'],'building_height_source':'No surveyed height/levels in OSM extract. Heights and facades estimated.','conflicts':[{'id':'osm-way-610262587','field':'name','value':'百岁宫','action':'Not used as named landmark; correct precinct way1544544288 retained.'}],'dataHash':hashlib.sha256((ROOT/'research/osm-current.json').read_bytes()).hexdigest()},ensure_ascii=False,indent=2))

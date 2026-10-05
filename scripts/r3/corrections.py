@@ -15,6 +15,7 @@ import struct
 from pathlib import Path
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
+from place_scope import apply_scope
 from place_details import merge_confirmed_places, TONGHUI_CONFIRMATION
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -341,7 +342,7 @@ S['unverifiedListings'] = sum(1 for q in places if q['quality'] == 'unverified_l
 S['userConfirmed'] = sum(1 for q in places if q['quality'] == 'user_confirmed')
 S['legacyPlaces'] = sum(1 for q in places if q['quality'].startswith('legacy'))
 # Search scope (user, 2026-09-27): only temples, sights/nature/place names and public facilities are searchable; other
-# businesses stay on the map but out of search. Service/transport records are public only if they name a public
+# Non-owner businesses are removed from the map and research inputs. Service/transport records are public only if they name a public
 # facility and are not a company, shop, bank or a hotel's own gate or car park.
 import re
 PUBLIC = re.compile(r'公厕|公共厕所|洗手亭|停车场|游客服务|售票处|检票口|车站|客运站|索道站|缆车站|索道上站|缆车上站|索道凤凰松站|人民政府|派出所|公安局|交通警察|居民委员会|卫生院|医院|小学|幼儿园|佛教协会|佛学院|邮政|^九华街$')
@@ -369,6 +370,8 @@ G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMO
                     'addedRoads': {STEPS_ID: steps_way['source']},
                     'terrain': TERRAIN['corrections']}
 G['corrections']['addedAreas'][entrance_area['id']] = CHECKPOINT_SOURCE
+apply_scope(G)
+places = G['places']
 (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 
 gj = json.loads((DATA / 'buildings.geojson').read_text())

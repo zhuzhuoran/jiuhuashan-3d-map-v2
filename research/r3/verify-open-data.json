@@ -389,5 +389,6 @@
  ],
  "notes": [
   "Scratch evidence in research/r3/tmp-verify-open-data/: OSM API responses, the Overture sample download, Wikidata/Wikipedia API JSON, crscheck.json, and the recompute/crs scripts. The one fetched HTML page (GeoNames) was deleted. The agent's files were not modified."
- ]
+ ],
+ "mapScope": "Historical verification report; merchant rows removed 2026-10-05. Current counts are in site/data/geodata.json."
 }

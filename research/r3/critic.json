@@ -1620,5 +1620,6 @@
  "notes": [
   "Counts come from an automated dedupe with name normalisation and distance thresholds. Expect a few percent of both over-merges (prefix rule at <= 30 m) and missed merges (renamed businesses). The 318 360-only lodging POIs are the least certain part of the total.",
   "Nothing in the project was modified except this file. The browser pane was not used."
- ]
+ ],
+ "mapScope": "Historical verification report; merchant rows removed 2026-10-05. Current counts are in site/data/geodata.json."
 }

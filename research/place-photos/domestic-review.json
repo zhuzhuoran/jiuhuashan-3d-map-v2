@@ -1,0 +1,327 @@
+{
+  "reviewedOn": "2026-10-05",
+  "status": "applied",
+  "addedPhotos": 44,
+  "photosBefore": 32,
+  "cardsBefore": 26,
+  "cardsAfter": 69,
+  "currentPlaces": 328,
+  "merchantPlacesRemoved": 850,
+  "sources": [
+    {
+      "file": "fjdh-candidates.json",
+      "pagesAttempted": 47,
+      "pagesWithCandidates": 45
+    },
+    {
+      "file": "qunar-candidates.json",
+      "pagesAttempted": 188,
+      "pagesWithCandidates": 28
+    },
+    {
+      "file": "meet99-candidates.json",
+      "pagesAttempted": 117,
+      "pagesWithCandidates": 5
+    }
+  ],
+  "platformChecks": {
+    "百度图片": "安全验证页；未绕过验证。",
+    "小红书": "公开搜索未返回可逐张核验的原始笔记照片。",
+    "微博": "搜索可见部分帖子，但正文读取受robots规则限制。",
+    "知乎": "原始文章返回403，未绕过。",
+    "微信图片": "转载文章的57张候选均返回140×140的“未经允许不可引用”占位图；全部排除。",
+    "相约久久": "117个景点页尝试，5页有可读照片元数据；重试26页后仅3页可读；图片源502，未收录。"
+  },
+  "rejectedExamples": [
+    {
+      "source": "佛教导航甘露寺页",
+      "reason": "画面为池边庙宇，与甘露寺不符。"
+    },
+    {
+      "source": "去哪儿古佛洞页",
+      "reason": "照片为缆车和雪景人像，不能证明古佛洞。"
+    },
+    {
+      "source": "去哪儿朝阳庵页",
+      "reason": "照片为溪瀑，与寺庵不符。"
+    },
+    {
+      "source": "去哪儿大慈庵页",
+      "reason": "照片为仁德纪念墙，与该庵不符。"
+    },
+    {
+      "source": "去哪儿真如庵页",
+      "reason": "远景建筑缺少可核验标识，暂不采用。"
+    }
+  ],
+  "rights": "国内来源未标明开放许可，逐图记为not-stated；保留来源、画面、水印，未伪造CC许可。",
+  "performance": "新增照片放入本地media/places；卡片按需加载，较大图另用缩略图；首屏不预加载照片。",
+  "selected": [
+    {
+      "place": "莲宗精舍",
+      "src": "media/places/domestic-b0d43896ff650a5fb1cc.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/081248175637.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "香山茅蓬",
+      "src": "media/places/domestic-8a207deb1014ded47620.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/081402175638.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "龙庵",
+      "src": "media/places/domestic-4d5792d58c77d653c136.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/082200175644.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "慈佛精舍",
+      "src": "media/places/domestic-cfd070a2c4564ba6b653.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/080818175635.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "潮音精舍",
+      "src": "media/places/domestic-4d602ce26e88a9f3dae6.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/081752175641.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "长生庵",
+      "src": "media/places/domestic-ed2dbb23537e02c2b018.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/082311175645.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "广济茅蓬",
+      "src": "media/places/domestic-1de7a470a0f13a4edd23.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/065540175576.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "九华莲社",
+      "src": "media/places/domestic-865a6139e3f5d46762c8.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/080646175634.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "华严洞",
+      "src": "media/places/domestic-edf4772df60ba86bc6ca.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/080501175633.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "立庵",
+      "src": "media/places/domestic-2406069e2cc5a30378a3.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/082629175647.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "复兴庵",
+      "src": "media/places/domestic-ffab86ea16bc2b284a06.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/080127175631.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "法华寺",
+      "src": "media/places/domestic-8917814b53ebda9bfc5a.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/201834175593.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "东崖禅寺",
+      "src": "media/places/domestic-a5982551f23082861b69.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/8605171",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "西天寺",
+      "src": "media/places/domestic-164236e1282ff9927fbc.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/9599666",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "甘露寺",
+      "src": "media/places/domestic-748ef92ae474e26c15f7.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/718470",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "龙池庵",
+      "src": "media/places/domestic-15a8e5f4f3c1b1749330.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/9599670",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "通慧禅林",
+      "src": "media/places/domestic-28f588430b682708c87a.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/19977343",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "华天禅寺",
+      "src": "media/places/domestic-5b8004453122ad4eb149.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/9599661",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "天桥禅寺",
+      "src": "media/places/domestic-11fd488d66a1ecf6257a.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/19972127",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "聚龙禅寺",
+      "src": "media/places/domestic-12ee090bca4f2c9ae793.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/9599665",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "回香阁",
+      "src": "media/places/domestic-088a6ae596c5fac5fb20.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/8667246",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "慧居寺",
+      "src": "media/places/domestic-3489d7c2e7939c25a341.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/9599652",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "东崖云舫",
+      "src": "media/places/domestic-e67a04371a60480962b3.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/721684",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "大花台",
+      "src": "media/places/domestic-a19e8f9a87ba0ff1b118.jpg",
+      "sourceUrl": "https://www.sohu.com/a/414064652_669639",
+      "verification": "景区花台索道账号文章中该照片的逐图标题与象形石轮廓相符；保留图源水印。"
+    },
+    {
+      "place": "大花台峰",
+      "src": "media/places/domestic-f3e798dfa2b9d43ce75e.jpg",
+      "sourceUrl": "https://www.sohu.com/a/414064652_669639",
+      "verification": "景区花台索道账号文章中该照片的逐图标题与象形石轮廓相符；保留图源水印。"
+    },
+    {
+      "place": "大象出林",
+      "src": "media/places/domestic-e1285767b92bb2d49426.jpg",
+      "sourceUrl": "https://www.sohu.com/a/897750429_121124435",
+      "verification": "景区花台索道账号文章中该照片的逐图标题与象形石轮廓相符；保留图源水印。"
+    },
+    {
+      "place": "仙人晒靴",
+      "src": "media/places/domestic-f2268e6b48674e397a51.jpg",
+      "sourceUrl": "https://www.sohu.com/a/897750429_121124435",
+      "verification": "景区花台索道账号文章中该照片的逐图标题与象形石轮廓相符；保留图源水印。"
+    },
+    {
+      "place": "定海神针",
+      "src": "media/places/domestic-25b575062d24395ad2d8.jpg",
+      "sourceUrl": "https://www.sohu.com/a/897750429_121124435",
+      "verification": "景区花台索道账号文章中该照片的逐图标题与象形石轮廓相符；保留图源水印。"
+    },
+    {
+      "place": "凤凰松",
+      "src": "media/places/domestic-5c453542685339bc2fa4.jpg",
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/dfdt/596219.jhtml",
+      "verification": "安徽林业供稿的国家林草局凤凰松专文配图；树冠与弯曲主干特征一致。"
+    },
+    {
+      "place": "凤凰松",
+      "src": "media/places/domestic-af4cb43777b831fbaef6.jpg",
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/dfdt/596219.jhtml",
+      "verification": "安徽林业供稿的国家林草局凤凰松专文配图；树冠与弯曲主干特征一致。"
+    },
+    {
+      "place": "十王峰",
+      "src": "media/places/domestic-f1423ee366214d23d172.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "莲台峰",
+      "src": "media/places/domestic-e70ddfd80cc40aab1d73.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "小花台",
+      "src": "media/places/domestic-67f8222993890c329aad.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "元宝石",
+      "src": "media/places/domestic-9b54438f6c76de0b0a78.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "古地藏洞",
+      "src": "media/places/domestic-79eb44afbc73b9111e85.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "观音洞",
+      "src": "media/places/domestic-afa0b6f3d846902fcac6.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "老虎洞",
+      "src": "media/places/domestic-3d92972fb590337194c0.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "小天台",
+      "src": "media/places/domestic-d0657e88f87f08594a9c.jpg",
+      "sourceUrl": "https://you.ctrip.com/travels/MountJiuhua182/3964836.html",
+      "verification": "游记中紧随该照片的说明明确指认地点；已核对门额、题字或景物特征。"
+    },
+    {
+      "place": "海慧寺",
+      "src": "media/places/domestic-9ba101721bed51904763.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/081118175636.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "胜鬘精舍",
+      "src": "media/places/domestic-5dfd254680f1b3fba20d.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/081525175639.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "闵公禅寺",
+      "src": "media/places/domestic-28330a31efcf312b0646.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/070118175579.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "翠云庵(古吊桥寺)",
+      "src": "media/places/domestic-d5fcd8da4db2eacf9ffb.jpg",
+      "sourceUrl": "https://www.fjdh.cn/ffzt/fjhy/ahsy2011/09/075953175630.html",
+      "verification": "寺院专页图片说明明确指认该寺；已查看门口、殿宇或石砌建筑特征，作为2011年页面的历史实拍收录。"
+    },
+    {
+      "place": "肉身宝殿-地藏禅寺",
+      "src": "media/places/domestic-a317d38f1683904f9e4d.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/10069951",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    },
+    {
+      "place": "定海神柱",
+      "src": "media/places/domestic-129553f06f5a89a13935.jpg",
+      "sourceUrl": "https://touch.travel.qunar.com/poi/10025320",
+      "verification": "已目视核对实拍画面，并与来源页面的地点标题、图片位置和描述相互印证。"
+    }
+  ],
+  "allCardsWithPhotosIncludingViewingAndOwner": 71,
+  "placesWithoutAnyPhoto": 257
+}

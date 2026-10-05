@@ -335,20 +335,6 @@
   },
   {
    "type": "geodata-unmarked",
-   "id": "360map:7da72bece4857b4f",
-   "name": "九华山心灵驿栈精品酒店",
-   "geodata": "九华山心灵驿栈精品民宿(九华街店)",
-   "d_m": 0.0
-  },
-  {
-   "type": "geodata-unmarked",
-   "id": "360map:b2169b354dd2d322",
-   "name": "花筑·九华山云栖澜山民宿",
-   "geodata": "九华山云栖澜山民宿(九华山上化城寺店)",
-   "d_m": 0.1
-  },
-  {
-   "type": "geodata-unmarked",
    "id": "360map:b2d51bb9bd444a4e",
    "name": "九华山简禾只苑(肉身宝殿店)",
    "geodata": "九华山简禾祇苑(肉身宝殿店)",
@@ -530,30 +516,6 @@
     "d_geodata_m": 17
    },
    {
-    "entry": "360map:d4fce452fd59dc51",
-    "name": "九华山聚龙大酒店",
-    "osm": "node/5777196028",
-    "osmName": "聚龙大酒店",
-    "d_converted_m": 13,
-    "bearing_from_osm": 221,
-    "d_rawAsWGS84_m": 577,
-    "d_ifBD09_m": 911,
-    "geodata": "九华山聚龙大酒店",
-    "d_geodata_m": 38
-   },
-   {
-    "entry": "fliggy:10093432",
-    "name": "九华山聚龙大酒店",
-    "osm": "node/5777196028",
-    "osmName": "聚龙大酒店",
-    "d_converted_m": 5,
-    "bearing_from_osm": 3,
-    "d_rawAsWGS84_m": 578,
-    "d_ifBD09_m": 894,
-    "geodata": "九华山聚龙大酒店",
-    "d_geodata_m": 26
-   },
-   {
     "entry": "360map:5592c898d6154eab",
     "name": "凤凰松",
     "osm": "node/8629905227",
@@ -613,5 +575,6 @@
   "The prior interrupted attempt's tmp files were reused and every check was re-run in this session. The 12 samples (every 83rd entry from index 41) were re-fetched a second time with identical results. The source host was restapi.map.360.cn, with about 1.6 s between requests and 24 requests in total across both runs, and returned no captcha.",
   "The sample contains no Fliggy entry because the stride skips the last 10 positions. Fliggy was checked separately and was blocked by a login wall.",
   "Not checked: near-duplicates against research/business-pois.json, restaurant-pois.json and osm-current.json beyond the author's own matchesExisting (only geodata.json was required)."
- ]
+ ],
+ "mapScope": "Historical verification report; merchant rows removed 2026-10-05. Current counts are in site/data/geodata.json."
 }

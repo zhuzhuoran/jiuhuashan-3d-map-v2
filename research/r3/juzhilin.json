@@ -1,0 +1,48 @@
+{
+  "scope": "仅保留居之林，其他商家点位已于 2026-10-05 移除。",
+  "entries": [
+    {
+      "id": "ctrip:1391967",
+      "name": "九华山居之林民宿(肉身宝殿店)",
+      "category": "lodging",
+      "subcategory": "民宿",
+      "address": "青阳九华山风景区凤形新村19号",
+      "rawCoordinate": {
+        "longitude": 117.796912,
+        "latitude": 30.483175,
+        "crs": "GCJ-02"
+      },
+      "wgs84": {
+        "longitude": 117.7915786,
+        "latitude": 30.4856629
+      },
+      "local": {
+        "x": -1911.5,
+        "z": -406.2
+      },
+      "insideBbox": true,
+      "sources": [
+        {
+          "name": "Ctrip list page (SSR)",
+          "url": "https://m.ctrip.com/webapp/hotels/hotelsearch/list?city=20932&geovalue=30.483175|117.796912|P&sort=4|2&atime=20261111&days=1"
+        },
+        {
+          "name": "Ctrip list page (SSR)",
+          "url": "https://m.ctrip.com/webapp/hotels/hotelsearch/list?city=20932&geovalue=30.482652|117.796591|P&sort=4|2&atime=20261111&days=1"
+        },
+        {
+          "name": "Ctrip list page (SSR)",
+          "url": "https://m.ctrip.com/webapp/hotels/hotelsearch/list?city=20932&geovalue=30.483553|117.797216|P&sort=4|2&atime=20261111&days=1"
+        },
+        {
+          "name": "Ctrip hotel detail page",
+          "url": "https://hotels.ctrip.com/hotels/1391967.html"
+        }
+      ],
+      "evidence": "m.ctrip.com list SSR (__NEXT_DATA__ ssrVM.listStatus card baseInfo.hotelCoordinate: coordinateType 2=GCJ-02, 3=BD-09)",
+      "confidence": "high",
+      "matchesExisting": "ctrip:1391967",
+      "notes": "BD-09 also published: 117.803473,30.488953; Ctrip flags this as homestay type; re-checked vs research/business-pois.json BD-09 point: difference 0.0 m; geodata.json place: 九华山居之林民宿(肉身宝殿店)"
+    }
+  ]
+}

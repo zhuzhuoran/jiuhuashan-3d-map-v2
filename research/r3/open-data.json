@@ -85,38 +85,6 @@
  },
  "entries": [
   {
-   "id": "osm:node/5211941738",
-   "name": "钟楼宾馆",
-   "category": "food",
-   "subcategory": "restaurant",
-   "address": null,
-   "rawCoordinate": {
-    "longitude": 117.7990377,
-    "latitude": 30.479577,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.7990377,
-    "latitude": 30.479577
-   },
-   "local": {
-    "x": -1195.76,
-    "z": 268.71
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "OpenStreetMap",
-     "url": "https://www.openstreetmap.org/node/5211941738"
-    }
-   ],
-   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
-   "confidence": "high",
-   "matchesExisting": "钟楼宾馆",
-   "notes": "OSM tags: {\"amenity\": \"restaurant\", \"name\": \"钟楼宾馆\"}; version 4, last edited 2018-07-22T08:43:21Z",
-   "sameFeatureKey": "钟楼宾馆"
-  },
-  {
    "id": "osm:node/5212167017",
    "name": "凤凰松公交站",
    "category": "transport",
@@ -218,38 +186,6 @@
     "name:en": "Tiantai"
    },
    "sameFeatureKey": "天台"
-  },
-  {
-   "id": "osm:node/5777196028",
-   "name": "聚龙大酒店",
-   "category": "lodging",
-   "subcategory": "hotel",
-   "address": null,
-   "rawCoordinate": {
-    "longitude": 117.7983305,
-    "latitude": 30.4829259,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.7983305,
-    "latitude": 30.4829259
-   },
-   "local": {
-    "x": -1263.61,
-    "z": -102.68
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "OpenStreetMap",
-     "url": "https://www.openstreetmap.org/node/5777196028"
-    }
-   ],
-   "evidence": "Fresh Overpass query (overpass-api.de, osm_base 2026-09-26T16:22:01Z); name and node position from OSM element",
-   "confidence": "high",
-   "matchesExisting": "九华山聚龙大酒店",
-   "notes": "OSM tags: {\"name\": \"聚龙大酒店\", \"tourism\": \"hotel\"}; version 2, last edited 2022-01-08T13:40:10Z Existing place is Ctrip listing ctrip:437569.",
-   "sameFeatureKey": "九华山聚龙大酒店"
   },
   {
    "id": "osm:node/7349783840",
@@ -3099,90 +3035,6 @@
    "sameFeatureKey": "九华山天台景区"
   },
   {
-   "id": "overture:f278fb4b-7301-4e9c-b1e2-d3b9302dbf03",
-   "name": "聚龙宾馆",
-   "category": "lodging",
-   "subcategory": "hotel",
-   "address": "locality: Chiuhua",
-   "rawCoordinate": {
-    "longitude": 117.79791676162203,
-    "latitude": 30.482797400374103,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.79791676162203,
-    "latitude": 30.482797400374103
-   },
-   "local": {
-    "x": -1303.31,
-    "z": -88.43
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 573258959774944)",
-     "url": "https://docs.overturemaps.org/guides/places/"
-    }
-   ],
-   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
-   "confidence": "low",
-   "matchesExisting": "九华山聚龙大酒店",
-   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:437569.",
-   "overtureConfidence": 0.6265,
-   "overtureCategories": {
-    "basic_category": "hotel",
-    "primary": "hotel",
-    "hierarchy": [
-     "lodging",
-     "hotel"
-    ],
-    "alternates": null
-   },
-   "sameFeatureKey": "九华山聚龙大酒店"
-  },
-  {
-   "id": "overture:0862af2c-bd9a-44d6-94fa-1253e2ed87d6",
-   "name": "九華山聚龍大酒店",
-   "category": "lodging",
-   "subcategory": "hotel",
-   "address": "九華山",
-   "rawCoordinate": {
-    "longitude": 117.79810425732573,
-    "latitude": 30.48282563212338,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.79810425732573,
-    "latitude": 30.48282563212338
-   },
-   "local": {
-    "x": -1285.32,
-    "z": -91.56
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 252777424732972)",
-     "url": "https://docs.overturemaps.org/guides/places/"
-    }
-   ],
-   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
-   "confidence": "medium",
-   "matchesExisting": "九华山聚龙大酒店",
-   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:437569.",
-   "overtureConfidence": 0.8265,
-   "overtureCategories": {
-    "basic_category": "hotel",
-    "primary": "hotel",
-    "hierarchy": [
-     "lodging",
-     "hotel"
-    ],
-    "alternates": null
-   },
-   "sameFeatureKey": "九华山聚龙大酒店"
-  },
-  {
    "id": "overture:12d6515d-18b9-410d-9c87-e1a1f5b3de3c",
    "name": "九華山-地藏王菩薩道場",
    "category": "temple",
@@ -3311,48 +3163,6 @@
    "sameFeatureKey": "百岁宫"
   },
   {
-   "id": "overture:82b03c1b-26ac-4f6c-8b78-835159eba87d",
-   "name": "东崖宾馆",
-   "category": "lodging",
-   "subcategory": "hotel",
-   "address": "locality: Qingyang",
-   "rawCoordinate": {
-    "longitude": 117.79809396123916,
-    "latitude": 30.481372048722164,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.79809396123916,
-    "latitude": 30.481372048722164
-   },
-   "local": {
-    "x": -1286.31,
-    "z": 69.64
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Overture Maps places release 2026-09-23.1 (upstream: meta record 288173638469230)",
-     "url": "https://docs.overturemaps.org/guides/places/"
-    }
-   ],
-   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
-   "confidence": "low",
-   "matchesExisting": "九华山东崖宾馆",
-   "notes": "Upstream dataset meta; place pins from Meta pages are user-set and may be imprecise. Existing place is Ctrip listing ctrip:436601.",
-   "overtureConfidence": 0.7397,
-   "overtureCategories": {
-    "basic_category": "hotel",
-    "primary": "hotel",
-    "hierarchy": [
-     "lodging",
-     "hotel"
-    ],
-    "alternates": null
-   },
-   "sameFeatureKey": "九华山东崖宾馆"
-  },
-  {
    "id": "overture:d7d6f9ce-0b9c-4d84-aab4-523f2ab0086c",
    "name": "九华山 祈园禅寺",
    "category": "temple",
@@ -3478,49 +3288,6 @@
     "alternates": null
    },
    "sameFeatureKey": "地藏禅寺"
-  },
-  {
-   "id": "overture:8b37b0a3-1b0d-4e01-8cfb-12260705b30e",
-   "name": "KFC 肯德基",
-   "category": "food",
-   "subcategory": "fast_food_restaurant",
-   "address": "九华镇",
-   "rawCoordinate": {
-    "longitude": 117.79514,
-    "latitude": 30.479937,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.79514,
-    "latitude": 30.479937
-   },
-   "local": {
-    "x": -1569.74,
-    "z": 228.79
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Overture Maps places release 2026-09-23.1 (upstream: Foursquare record 633971e2758b94540e83d2a2)",
-     "url": "https://docs.overturemaps.org/guides/places/"
-    }
-   ],
-   "evidence": "overturemaps download --no-stac --type=place bbox; name.primary and point geometry",
-   "confidence": "low",
-   "matchesExisting": "肯德基（九华山公开点位）",
-   "notes": "Upstream dataset Foursquare; place pins from Meta pages are user-set and may be imprecise.",
-   "overtureConfidence": 0.77,
-   "overtureCategories": {
-    "basic_category": "fast_food_restaurant",
-    "primary": "fast_food_restaurant",
-    "hierarchy": [
-     "food_and_drink",
-     "casual_eatery",
-     "fast_food_restaurant"
-    ],
-    "alternates": null
-   },
-   "sameFeatureKey": "肯德基"
   },
   {
    "id": "overture:e3939247-f275-4a37-9ce0-775a0d839331",
@@ -3854,52 +3621,6 @@
     "pl": "Zhiyuan si"
    },
    "sameFeatureKey": "祇园寺"
-  },
-  {
-   "id": "wikidata:Q111405499",
-   "name": "Julong Hotel",
-   "category": "lodging",
-   "subcategory": "hotel (Q27686)",
-   "address": null,
-   "rawCoordinate": {
-    "longitude": 117.810455,
-    "latitude": 30.486352,
-    "crs": "WGS84"
-   },
-   "wgs84": {
-    "longitude": 117.810455,
-    "latitude": 30.486352
-   },
-   "local": {
-    "x": -100.27,
-    "z": -482.64
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Wikidata Q111405499",
-     "url": "https://www.wikidata.org/wiki/Q111405499"
-    }
-   ],
-   "evidence": "Wikidata SPARQL wikibase:box on P625; labels zh=None en=Julong Hotel; P31=Q27686(飯店); P625 precision=1e-05; P625 references: stated in Q1319169; Skyscanner hotel ID 145708926",
-   "confidence": "low",
-   "matchesExisting": "九华山聚龙大酒店",
-   "notes": "Existing place is Ctrip listing ctrip:437569. Coordinate is published as WGS84 but looks like a Baidu BD-09 value: as published it is 1196 m from geodata 九华山聚龙大酒店, while BD-09->WGS84 conversion of it lands 0 m from that reference. wgs84 field keeps the published value; wgs84IfBd09 is the conversion, not a published coordinate. The P625 value (117.810455, 30.486352) is identical to Ctrip listing ctrip:437569 raw BD-09 coordinate in research/business-pois.json, confirming a BD-09 origin.",
-   "suspectedCrs": "BD-09",
-   "wgs84IfBd09": {
-    "longitude": 117.7986084,
-    "latitude": 30.4829617
-   },
-   "wikidataP31": [
-    {
-     "id": "Q27686",
-     "label": "飯店"
-    }
-   ],
-   "labels": {
-    "en": "Julong Hotel"
-   },
-   "sameFeatureKey": "九华山聚龙大酒店"
   },
   {
    "id": "wikidata:Q1154854",
@@ -5488,5 +5209,6 @@
   "Wikipedia article coordinates that equal Wikidata P625 (within 30 m) are merged as sources on the Wikidata entry; differing ones are separate entries (enwiki:/jawiki: ids).",
   "Commons geotagged photos (152) were inspected but not used: their coordinates are camera positions.",
   "CRS: all open datasets here publish WGS84 (Overture, OSM, Wikidata, GeoNames). rawCoordinate.crs records the declared CRS; suspected BD-09 values are flagged separately and not silently converted."
- ]
+ ],
+ "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
 }

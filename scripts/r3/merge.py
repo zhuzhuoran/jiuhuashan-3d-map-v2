@@ -2,15 +2,14 @@
 
 Base: research/r3/base-geodata-r2.json (snapshot of the round-2 map), so the script is idempotent.
 Rules follow research/r3/critic.json and the verifier reports:
-- Ctrip listings (lodging-ctrip, food-shop-ctrip) are the primary business layer.
-- 360-only lodging/food is a secondary, unverified tier; 360-only pins within 5 m of a Ctrip pin with a
-  different name are held back (probable renamed businesses / shared geocodes).
+- Public places and the owner’s 居之林 listing are retained; other businesses are excluded.
 - BD-09-mislabelled open-data pins, closed/moved 360 records and known wrong positions never supply positions.
 - Legacy estimates move only to published points of high/medium confidence; weak identities stay as they were.
 Every placed record keeps its raw coordinate, CRS, confidence tier and source links.
 """
 import csv, json, math, re, collections
 from pathlib import Path
+from place_scope import keep_place, apply_scope
 
 ROOT = Path(__file__).resolve().parents[2]
 R3 = ROOT / 'research/r3'
@@ -21,7 +20,7 @@ HALF_W, HALF_D = 2734.6, 2772.5
 base = json.loads((R3 / 'base-geodata-r2.json').read_text())
 dd = json.loads((R3 / 'clusters.json').read_text())
 REC, CLUSTERS = dd['records'], dd['clusters']
-DS = {'lod': 'lodging-ctrip', 'fsc': 'food-shop-ctrip', 'op': 'other-platforms', 'ts': 'temples-sights',
+DS = {'lod': 'juzhilin', 'op': 'other-platforms', 'ts': 'temples-sights',
       'sv': 'streets-villages', 'od': 'open-data'}
 DATA = {k: json.loads((R3 / f'{v}.json').read_text()) for k, v in DS.items()}
 ENTRY = {f'{k}|{e["id"]}': e for k, d in DATA.items() for e in d['entries']}
@@ -41,13 +40,9 @@ KEEP_LEGACY = {'九华山医院': '九华镇卫生院 is a different facility 50
                '花台高空栈道': '1.7 km boardwalk; single low-confidence point'}
 DROP_GEO = {'佛门戒石': 'no published position in any source (critic G4)'}
 RENAME = {'闵公殿': '闵公禅寺'}
-# Critic mergePlan: Ctrip rows to hide or re-link.
-HIDE_IDS = {'fsc|ctrip-restaurant:' + s for s in ()}  # filled by name below
-HIDE_FOOD_NAMES = {'钟楼美食城', '宁家饭店餐饮', '绿滋肴'}
-HOTEL_DINING = {'集梦私房菜', '如山mini餐厅', '茂居餐厅'}
 PREFIX = re.compile(r'^(九华山风景区天台-|九华山风景区-|九华街景区-|九华街-|花台景区-|天台景区-|百岁宫景区-|九华山景区-|九华山-)')
 
-APP_CAT = {'lodging': 'hotel', 'food': 'food', 'cafe': 'food', 'shop': 'shop', 'temple': 'temple', 'sight': 'sight',
+APP_CAT = {'lodging': 'hotel', 'temple': 'temple', 'sight': 'sight',
            'nature': 'nature', 'village': 'village', 'transport': 'transport', 'parking': 'service',
            'service': 'service', 'government': 'service', 'education': 'service', 'other': 'service'}
 SOURCE_NAME = [('hotels.ctrip.com', '携程酒店页面'), ('gs.ctrip.com', '携程购物页面'), ('you.ctrip.com', '携程美食/购物页面'), ('m.ctrip.com/webapp/hotels', '携程酒店页面'),
@@ -117,9 +112,9 @@ def zone_of(x, z, anchors):
 
 anchors = [p for p in base['places'] if p.get('quality') == 'mapped' and p.get('zone')]
 places, halls, labels, unlocated, held = [], [], [], [], []
-ctrip_pins = [(r['x'], r['z'], r['name']) for u, r in REC.items() if r['ds'] in ('lod', 'fsc') and r['role'] == 'poi']
 
 for c in CLUSTERS:
+    if not keep_place(c):continue
     role, members = c['role'], c['members']
     geo_members = [u for u in members if u in GEO]
     rec_best = REC[c['posFrom']]
@@ -201,17 +196,6 @@ for c in CLUSTERS:
         places.append(p)
         continue
     # New place from research only.
-    if cat in ('lodging', 'food', 'cafe') and not has_ctrip:
-        near = [n for (x, z, n) in ctrip_pins if math.hypot(x - rec_best['x'], z - rec_best['z']) <= 5]
-        if near:
-            held.append({'name': c['name'], 'reason': f'360-only pin within 5 m of Ctrip listing(s) {near[:2]}', 'members': members})
-            continue
-    if any(REC[u]['ds'] == 'fsc' and REC[u]['name'] in HIDE_FOOD_NAMES for u in members) and not (fams - {'ctrip'}):
-        held.append({'name': c['name'], 'reason': 'low-confidence Ctrip record (verifier)', 'members': members})
-        continue
-    if any(REC[u]['name'] in HOTEL_DINING for u in members):
-        held.append({'name': c['name'], 'reason': 'dining outlet of a listed lodging at the same premises', 'members': members})
-        continue
     if fams and fams <= {'overture', 'wikidata', 'enwiki', 'jawiki', 'geonames'}:
         held.append({'name': c['name'], 'reason': 'open-data copy only (Overture/Wikidata pins are unreliable here; verifier)', 'members': members})
         continue
@@ -344,42 +328,12 @@ for r in base['roads']:
     roads.append(r)
 G['roads'] = roads
 
-# Businesses → buildings (for shopfront signage). Point in footprint, else nearest wall within 8 m.
-def pip(px, pz, ring):
-    inside = False
-    for i in range(len(ring)):
-        a, b = ring[i], ring[i - 1]
-        if (a[1] > pz) != (b[1] > pz) and px < (b[0] - a[0]) * (pz - a[1]) / (b[1] - a[1]) + a[0]:
-            inside = not inside
-    return inside
-
-def seg(px, pz, a, b):
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    t = max(0, min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz or 1)))
-    return math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz)
-
-grid = collections.defaultdict(list)
+# Preserve the street geometry without merchant-to-building labels.
 buildings = [dict(b) for b in base['buildings']]
-for i, b in enumerate(buildings):
+for b in buildings:
     b.pop('businesses', None)
-    grid[(int(b['center'][0] // 50), int(b['center'][1] // 50))].append(i)
-linked = 0
-for p in places:
-    if p['category'] not in ('hotel', 'food', 'shop') or p['quality'] == 'unverified_listing':
-        continue
-    gx, gz = int(p['x'] // 50), int(p['z'] // 50)
-    cand = [i for dx in (-1, 0, 1) for dz in (-1, 0, 1) for i in grid[(gx + dx, gz + dz)]]
-    hit = next((i for i in cand if pip(p['x'], p['z'], buildings[i]['ring'])), None)
-    how = 'inside'
-    if hit is None:
-        best = min(((min(seg(p['x'], p['z'], r[k], r[k - 1]) for k in range(len(r))), i)
-                    for i in cand for r in [buildings[i]['ring']]), default=(99, None))
-        hit, how = (best[1], 'nearest') if best[0] <= 8 else (None, None)
-    if hit is not None:
-        buildings[hit].setdefault('businesses', []).append({'n': p['n'], 'short': p.get('shortName') or p['n'], 'category': p['category'], 'match': how})
-        p['buildingId'] = buildings[hit]['id']
-        linked += 1
 G['buildings'] = buildings
+linked = 0
 
 cats = collections.Counter(p['category'] for p in places)
 qual = collections.Counter(p['quality'] for p in places)
@@ -391,6 +345,8 @@ G['stats'] = dict(base['stats'], places=len(places), businesses=sum(cats[k] for 
                   multiSource=qual['multi_source'], platformListings=qual['platform_listing'],
                   unverifiedListings=qual['unverified_listing'], legacyPlaces=qual['legacy_estimate'] + qual['legacy_osm'],
                   businessesLinkedToBuildings=linked, namedRoadSegments=sum(1 for r in roads if r.get('nameSource')))
+apply_scope(G)
+places = G['places']
 (OUT / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 
 with (OUT / 'places.csv').open('w', encoding='utf-8-sig', newline='') as f:
