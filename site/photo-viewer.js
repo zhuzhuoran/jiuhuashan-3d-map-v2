@@ -1,7 +1,7 @@
 import {$,clamp,node,reveal,conceal} from './dom.js';
 
 export function photoCredit(photo){const credit=node('div','photo-credit');
- const text=[photo.author&&`摄影：${photo.author}`,photo.takenAt&&`拍摄于 ${photo.takenAt}`].filter(Boolean).join(' · ');if(text)credit.append(node('span','',text+' · '));
+ const text=[photo.author&&`摄影：${photo.author}`,photo.takenAt?`拍摄于 ${photo.takenAt}`:photo.publishedAt?`来源页面 ${photo.publishedAt} · 拍摄日期未注明`:photo.sourceUrl&&'拍摄日期未注明'].filter(Boolean).join(' · ');if(text)credit.append(node('span','',text+' · '));
  for(const [label,url]of [[photo.sourceName||'图片出处',photo.sourceUrl],[photo.license,photo.licenseUrl]]){if(!label||!url)continue;const a=node('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';if(credit.lastChild?.tagName==='A')credit.append(' · ');credit.append(a);}return credit;}
 // onToggle runs as the viewer opens and closes (app.js: syncViewShift, which makes the page behind it inert);
 // fallbackFocus is where focus goes when the photo that opened the viewer is gone.

@@ -1,3292 +1,2309 @@
 {
-  "reviewedOn": "2026-09-30",
-  "allPlaces": 1177,
-  "priorityPlaces": 327,
-  "newTextCards": 22,
-  "existingTextCards": 21,
-  "priorityCardsWithText": 43,
-  "newPhotos": 23,
-  "priorityCardsWithExistingPhotos": 3,
-  "networkStatus": "commons_api_and_hd_image_downloads_succeeded_2026-09-30",
-  "snapshotHashes": {
-    "research/official-geopark-plan-2025.pdf": "5cc40154940ffdabad8b473004c69ad7f1039f5ba7ba51ba22bc4113cedd18a3",
-    "research/official-cultural-resources.txt": "2d46be6b69342c94a2a515b963c24c1524087e68e4a570bffdd50085c3aaeee6"
-  },
+  "reviewedOn": "2026-10-05",
+  "allPlaces": 328,
+  "priorityPlaces": 328,
+  "priorityCardsWithPhotos": 71,
+  "priorityCardsMissingPhotos": 257,
+  "photoCatalog": "research/place-photos/catalog.json",
   "places": [
     {
       "name": "百岁宫",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": true,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 5,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "五百罗汉堂",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "东崖禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "万佛塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "西天寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "化城寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 2
+      "photos": 2,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "祇园寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "肉身宝殿",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 2
+      "photos": 2,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "旃檀禅林",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "迎仙桥车站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "虎形山车站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "甘露寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "龙池庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "花台索道站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "凤凰松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 2,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "凤凰松车站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "小天台",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "天台禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "十王峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "莲台峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "罗汉峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "钵盂峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "芙蓉峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "赭云峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大古峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "纱帽峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天台",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 2,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "九华镇",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "万福寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观音洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "老虎洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "闵园",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "下闵园",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "小花台",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "大花台峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "清凉台",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "打鼓岭",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "罗汉墩",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "插霄峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "蜡烛峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "弥勒峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "飞来峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "展旗峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "碧螺峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙池峡谷",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "花台索道上站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "上禅堂",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 2
+      "photos": 2,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "净洁精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "通慧禅林",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "闵公禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "天池古庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "百岁宫缆车站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "天台索道站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大觉禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "古拜经台",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "太白书堂",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "大厦庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "硚庵村",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "只民社区",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "一线天",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山白云禅林",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华山聚龙大酒店-停车场",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华莲社",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "九莲精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "仁德老和尚纪念堂",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "兜率院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "华严洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "华天禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
+    },
+    {
+      "name": "古佛洞",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "吉祥松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "地藏禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "地藏讲寺讲堂-香炉",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大悲院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大慈藏寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大象出林",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "大鹏听经石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天桥禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "天然睡佛（九华街及周边）",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": true,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 0
+      "photos": 4,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "慧居寺下院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "摩空亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "放生池",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "文殊洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "海慧寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "狮子峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "立庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "聚龙禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "西竺禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "许愿树",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "金沙泉",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "金龟朝北斗",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "闵园竹海",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "香山茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "龙池瀑布",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "百岁宫缆车上站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "九华山居之林民宿(肉身宝殿店)",
+      "category": "hotel",
+      "photos": 6,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "飞来观音峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "睡佛观景台",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": true,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 0
+      "photos": 6,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "回香阁",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "龙庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "太白井",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇卫生院",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "花台正顶",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "慧居寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
-      "name": "东崖宾馆南门",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "三天门",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "中国工商银行(九华山景区支行)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "上闵园",
+      "category": "village",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "中国建设银行(九华山支行)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "中闵园",
+      "category": "village",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "中国电信(九华山营业厅)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国石化加油站(安徽省池州市九华山站)",
-      "category": "transport",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国移动（卫生院附近）",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国移动（只民社区）",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国联通(九华营业厅)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国邮政储蓄银行(池州市九华山营业所)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华供电营业厅",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华圣境摄影",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "乔庵村",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山佛教协会",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华山大药房",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山索道凤凰松站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华山聚龙大酒店东门",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山花台客运站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "准提庵停车场",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "月身宝殿停车场",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山风景区公安局交通警察大队九华中队",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山风景区公安局旅游警务大队",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山风景区公安局闵园派出所",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "九华山风景区迦境摄影店旅拍店",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇人民政府",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇圆缘小学",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇派出所",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇祗民社区居民委员会",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "云快充汽车充电站(九华山航通新能源灯塔)",
-      "category": "transport",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "五亩冲",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "五老峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "佛山大药房",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "五里亭",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "公共厕所(AH-CIZ-0666)",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "公厕（东崖宾馆附近）",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "公厕（219省道）",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "凤凰松游客服务分中心",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "务云寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "南山汽车修理",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "国家电网池州九华山供电营业厅",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "地矿缘宝玉石有限公司",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "地藏古洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "地藏晒靴",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "塔院",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大花台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "索道售票处",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天台正顶",
       "category": "sight",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "天天玄采养生会所",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "安徽九华山旅游发展股份有限公司缆车分公司",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "安徽省九华山古典园林建设有限责任公司",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "安徽省九华山建设工程有限公司",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "安徽省九华山旅游实业有限公司(佛茶分公司)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "天台湾",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "定海神针",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "工会驿站中国邮政(九华山邮政分局)",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "庄屋",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "庙社",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "捧日亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "方家里",
+      "category": "village",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "普度寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "月亮湾市场",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "月身塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "柳树湾",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "棋盘石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "池州九华山华园园林绿化工程有限公司",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "河东",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "河西",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "洗手亭（大慈藏寺附近）",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "灯塔新村",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "熊家",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "燕子洞",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "特来电汽车充电站(华天寺西)",
-      "category": "transport",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "特来电汽车充电站(诚充九华山山上金环)",
-      "category": "transport",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "犀牛望月",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "狮子洞",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "猫碗里",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "生态茶园（进山公路/入口区）",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "白云观",
+      "category": "village",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "售票处",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "皮屋里",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "碧云亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "精丹藏药堂",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "绮霞峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "老常住",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "胡家",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "胡家墩",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "芙蓉社区",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "花台",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（花台客运站附近）",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观景台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "莲花峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "董氏养生馆",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "蔡家",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "西竺庵",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观瀑台",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "迎仙桥游客服务分中心",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "迎客松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "闵园社区",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "雪梅幼儿园",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "雷劈石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "青阳农村商业银行(九华支行)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "香炉石",
+      "category": "village",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
-      "name": "顺丰速运(池州青阳九华镇店)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "name": "黄泥冲",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "齐家",
+      "category": "village",
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天台索道上站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（闵园-凤凰松）",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（九华街（镇区））",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（九华街（镇区）） 2",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（九华街（镇区）） 3",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "停车场（九华街（镇区）） 4",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华街",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 2
+      "photos": 2,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "花台-观景台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "东崖云舫",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "百岁宫-放生池",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "慧居寺-兜率宫",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "生态茶园（花台景区）",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "华严海慧寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "崩塌堆积体(梦幻石谷)",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙泉井",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "百岁桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "真如界",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "华天禅寺-土地庙",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "无量寺香炉",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "回龙桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大愿石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "太白画廊",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "女娲池",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "药师海会",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "细叶青冈群",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "飞龙桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "如意石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "甘露亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "佛夜明珠",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "元宝石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "罗汉塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大愿茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大桥庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "长生庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "净土庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "醒世歌",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "净戒禅院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "莲花庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "送子观音亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "舍文化馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "招隐寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "怪石擎空",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大厦庵-绍华禅师舍利塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙溪巨石阵",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "人面石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "断层",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "广济茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "观音泉",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天梯",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "娘娘塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "禅宗的牧牛图",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "长生古洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "飞人瀑",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "密宗塔林",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "法华寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "海豚石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙溪河",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "洗手亭（镇二一九省道九华山风景区）",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华街景区亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山杜鹃景观",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "舍利塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观景平台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙泉桥",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "古地藏洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "仙人击鼓",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "球形风化造型石(钻山神鼠)",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "茶碑亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "文封禅院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "西方庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "老常住护国禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "龙溪叠水瀑布群",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "太极洞",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "东岩晏坐",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "花岗岩造型石(平衡石)",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "佛境",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "伏虎亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "在九华文创馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "仙人指路",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "伏虎寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "平安松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大悲蓬社",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山佛学文化馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "石长城",
       "category": "sight",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "慈修庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "南台古寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "东崖界石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "接引庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "祗园寺塔院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "肉身宝殿-龙珠桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "马头石",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "定心台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "风化壳",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "肉身宝殿北门",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "百岁宫-百岁泉",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "能悟法师塔",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "佛佑松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "吉祥寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "文殊古院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "节理与植物生长",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "象形石(步步高)",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "天台古摩崖石刻",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "寂光精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "认识台湾松",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "法地庄严",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "花台四季景观",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观凤台",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "台湾松群落景观",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "闵公桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "隆山道场",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "普济庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "静修茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "幽冥钟亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "药师茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "莲宗精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "胜鬘精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "复兴庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "心愿茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "慈佛精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "心愿庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华山谛听文化馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "翠云庵(古吊桥寺)",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "潮音精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "九华山历史文物馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "圆觉精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大悲莲社观音峰下院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "光明茅蓬",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "只园精舍",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "普渡禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "闵公井",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "地藏井",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "神光岭",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "迎仙桥",
       "category": "sight",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": true,
-      "photosAddedThisTask": 1
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "朝阳庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "大慈庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "朝阳庵下院",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "闵公亭",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "石斛博物馆",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "肉身宝殿-地藏禅寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "金刚寺",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "定海神柱",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": false,
+      "photoStatus": "available"
     },
     {
       "name": "天池",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "仙人晒靴",
       "category": "nature",
-      "searchable": true,
-      "hasStory": true,
-      "hasExistingPhotos": false,
-      "updatedThisTask": true,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 1,
+      "hasText": true,
+      "photoStatus": "available"
     },
     {
       "name": "九华山真如庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国农业银行(九华山支行)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
-    },
-    {
-      "name": "中国农业银行24小时自助银行(九华山支行)",
-      "category": "service",
-      "searchable": false,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "九华镇闵园社区居民委员会",
       "category": "service",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "景区检票口",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "闵园尼庵群",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "观音峰",
       "category": "nature",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "神光岭广场",
       "category": "sight",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "三角洲车站",
       "category": "transport",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     },
     {
       "name": "准提庵",
       "category": "temple",
-      "searchable": true,
-      "hasStory": false,
-      "hasExistingPhotos": false,
-      "updatedThisTask": false,
-      "hasPhotos": false,
-      "photosAddedThisTask": 0
+      "photos": 0,
+      "hasText": false,
+      "photoStatus": "未找到可确认地点的可用实拍"
+    },
+    {
+      "name": "公厕（三角洲车站停车场旁）",
+      "category": "service",
+      "photos": 0,
+      "hasText": true,
+      "photoStatus": "未找到可确认地点的可用实拍"
     }
   ],
-  "newPhotoCards": 19,
-  "photoCatalog": "../place-photos/catalog.json",
-  "priorityCardsWithPhotos": 21,
-  "priorityCardsMissingPhotos": 306,
-  "priorityCardsMissingText": 284
+  "catalogCardsWithPhotos": 69,
+  "ownerPhotoCards": 1,
+  "additionalViewingOnlyCards": 1
 }

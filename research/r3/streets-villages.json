@@ -3127,42 +3127,6 @@
    "notes": null
   },
   {
-   "id": "osm:way/609990019",
-   "name": "九华山聚龙大酒店-停车场",
-   "category": "parking",
-   "subcategory": "car park",
-   "address": null,
-   "rawCoordinate": {
-    "longitude": 117.799406,
-    "latitude": 30.48239,
-    "crs": "WGS84",
-    "note": "centroid of parking polygon"
-   },
-   "wgs84": {
-    "longitude": 117.799406,
-    "latitude": 30.48239
-   },
-   "local": {
-    "x": -1160.4,
-    "z": -43.3
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "OpenStreetMap (Overpass, osm_base 2026-09-26T16:37Z)",
-     "url": "https://www.openstreetmap.org/way/609990019"
-    },
-    {
-     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid 15dfd235819c17c0",
-     "url": "https://m.map.360.cn/"
-    }
-   ],
-   "evidence": "OSM amenity=parking way 609990019 (centroid). Name from 360 parking POI 85 m away.",
-   "confidence": "high",
-   "matchesExisting": "九华山聚龙大酒店",
-   "notes": null
-  },
-  {
    "id": "osm:way/609990020",
    "name": "停车场 (unnamed in OSM)",
    "category": "parking",
@@ -3472,123 +3436,6 @@
    "confidence": "medium",
    "matchesExisting": null,
    "notes": null
-  },
-  {
-   "id": "360:e0cf01e5f2f5b078",
-   "name": "月亮湾市场",
-   "category": "service",
-   "subcategory": "market 月亮湾市场",
-   "address": "池州市青阳县九华镇正南方向80米",
-   "rawCoordinate": {
-    "longitude": 117.803723,
-    "latitude": 30.477657,
-    "crs": "GCJ-02"
-   },
-   "wgs84": {
-    "longitude": 117.798405,
-    "latitude": 30.480157
-   },
-   "local": {
-    "x": -1256.5,
-    "z": 204.4
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "360 Map search API (restapi.map.360.cn/api/simple), pguid e0cf01e5f2f5b078",
-     "url": "https://m.map.360.cn/"
-    }
-   ],
-   "evidence": "360 Map POI (生活服务), GCJ-02 converted; 月亮湾 is also a 街区环线 stop name; restaurants give \"月亮湾市场2层(大悲楼中间)\".",
-   "confidence": "medium",
-   "matchesExisting": null,
-   "notes": null
-  },
-  {
-   "id": "derived:address-hull/电影院市场",
-   "name": "电影院市场",
-   "category": "service",
-   "subcategory": "market building (former cinema), 九华街",
-   "address": null,
-   "rawCoordinate": {
-    "longitude": 117.794828,
-    "latitude": 30.480394,
-    "crs": "WGS84",
-    "derived": true,
-    "note": "centroid of hull of businesses whose address is in 电影院市场"
-   },
-   "wgs84": {
-    "longitude": 117.794828,
-    "latitude": 30.480394
-   },
-   "local": {
-    "x": -1599.7,
-    "z": 178.1
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "Addresses of located businesses (360 Map POIs, Ctrip listings)",
-     "url": "research/r3/tmp-streets-villages/address_groups.json"
-    },
-    {
-     "name": "九华山风景区交通运输局: 关于新开通及优化公交线路的通告 (2025-01-01)",
-     "url": "https://www.jiuhuashan.gov.cn/Content/show/730866.html"
-    }
-   ],
-   "evidence": "11 located businesses give \"电影院市场\" as address (e.g. 蜜雪冰城 一楼, 梵禧咖啡 二楼220号, 胜品饭店 \"芙蓉路化城寺向西120米路西电影院市场\"); hull area ~415 m2. 电影院 is also a 街区环线 stop.",
-   "confidence": "medium",
-   "matchesExisting": null,
-   "notes": "Coordinate derived from business points (tight cluster), no platform publishes the market itself.",
-   "addressCount": 10,
-   "addressPointCount": 11,
-   "addressSources": [
-    "360",
-    "ctrip"
-   ],
-   "addressSampleIds": [
-    "360:bc719f69b8b67cb5",
-    "360:2e6b4d37aaf356bd",
-    "360:14e7ac09857138cf",
-    "360:6798985e401b5471",
-    "ctrip-restaurant:16645472",
-    "ctrip-restaurant:24397593"
-   ],
-   "hull": [
-    [
-     117.795006,
-     30.480185
-    ],
-    [
-     117.794974,
-     30.480188
-    ],
-    [
-     117.794879,
-     30.480234
-    ],
-    [
-     117.794817,
-     30.480329
-    ],
-    [
-     117.794668,
-     30.480566
-    ],
-    [
-     117.794667,
-     30.480632
-    ],
-    [
-     117.794831,
-     30.480482
-    ],
-    [
-     117.795006,
-     30.480185
-    ]
-   ],
-   "hullAreaM2": 415
   },
   {
    "id": "address-road:百岁路",
@@ -3937,5 +3784,6 @@
   "Existing geodata already has 迎仙桥车站, 虎形山车站, 凤凰松车站, 百岁宫缆车站, 天台索道站, 花台索道站, 花台索道上站, 景区检票口, 闵园, 下闵园, 九华镇: see matchesExisting.",
   "Not covered: exact shuttle stop positions for 13 named stops (no public coordinates); 百岁路 rests on 3 Qunar addresses only (low confidence); Amap/Baidu/Tencent POI search blocked (see blockedSources).",
   "Cleanup 2026-09-27: saved Amap/MCA verification pages (HTML/JS) deleted from tmp-streets-villages; raw 360 JSON responses (raw360/, p360_inbbox.json), overpass-main.json, roadmatch.json and gov-*.txt kept as evidence."
- ]
+ ],
+ "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
 }

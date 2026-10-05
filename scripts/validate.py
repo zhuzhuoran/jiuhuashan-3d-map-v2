@@ -1,6 +1,7 @@
 """Geometry, CRS and provenance checks that catch materially misleading map data."""
 import json,math,csv,hashlib
 from pathlib import Path
+from r3.place_scope import keep_place
 from shapely.geometry import Polygon
 R=Path(__file__).resolve().parents[1];G=json.loads((R/'site/data/geodata.json').read_text());P=G['places'];B=G['buildings']
 assert len({b['id']for b in B})==len(B)
@@ -33,11 +34,9 @@ for p in P:
         assert any(x['url'].startswith('https://') for x in p['sources']) and p.get('rawCoordinate'),p['n']
         assert not any('hotelsearch/list' in x['url'] or 'restapi' in x['url'] for x in p['sources']),p['n']
     if p['quality'].startswith('legacy'):issues.append(p['n'])
-j=next(p for p in P if p['n']=='九华山聚龙大酒店')
-osm_j=(117.7983305,30.4829259)
-delta=math.hypot((j['lon']-osm_j[0])*95950,(j['lat']-osm_j[1])*110900)
-assert delta<100,('coordinate transform independent anchor',delta)
+assert all(keep_place(p) for p in P), 'Non-owner business in map'
+assert not any(b.get('businesses') for b in B), 'Merchant building labels remain'
 bai=next(p for p in P if p['n']=='百岁宫');assert -800<bai['x']<-650 and -280<bai['z']<-80
-report={'status':'passed','checks':['unique IDs and place names','finite coordinates inside map bounds','valid footprints','roof triangulation area consistency','coordinate roundtrip under 0.1m','BD09 source retention and conversion','independent Julong OSM anchor','conflicting Baisui point rejected','r3: every platform-sourced place keeps a raw coordinate and a public https source','r3: every building records its style rule and colours','r3: categories and bounds'],'stats':G['stats'],'jul ong_anchor_difference_m'.replace(' ',''):round(delta,2),'legacy_unverified_places':issues,'notes':['Geometric checks do not validate surveyed facade appearance or current business operations.','DEM is Copernicus GLO-30 on the same 257x257 grid (research/r3/terrain-applied.json); cells departing >30 m from SRTM/ALOS/NASADEM use the 4-source median.']}
+report={'status':'passed','checks':['unique IDs and place names','finite coordinates inside map bounds','valid footprints','roof triangulation area consistency','coordinate roundtrip under 0.1m','BD09 source retention and conversion','public place scope and no merchant building labels','conflicting Baisui point rejected','r3: every platform-sourced place keeps a raw coordinate and a public https source','r3: every building records its style rule and colours','r3: categories and bounds'],'stats':G['stats'],'legacy_unverified_places':issues,'notes':['Geometric checks do not validate surveyed facade appearance or current business operations.','DEM is Copernicus GLO-30 on the same 257x257 grid (research/r3/terrain-applied.json); cells departing >30 m from SRTM/ALOS/NASADEM use the 4-source median.']}
 (R/'research/validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,ensure_ascii=False,indent=2))

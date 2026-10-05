@@ -8,6 +8,7 @@ provide a position.
 """
 import json, re, math, collections, itertools, sys
 from pathlib import Path
+from place_scope import keep_place
 
 ROOT = str(Path(__file__).resolve().parents[2]) + '/'
 R3 = ROOT + 'research/r3/'
@@ -20,7 +21,7 @@ G = json.load(open(R3 + 'base-geodata-r2.json'))
 
 recs = {}
 def add(r):
-    recs[r['uid']] = r
+    if keep_place(r):recs[r['uid']] = r
 
 GEO_VILLAGE = {'九华镇', '闵园', '下闵园'}
 for p in G['places']:
@@ -34,7 +35,7 @@ for p in G['places']:
 def load(fn):
     return json.load(open(R3 + fn))
 
-DS = {'lod': 'lodging-ctrip.json', 'fsc': 'food-shop-ctrip.json', 'od': 'open-data.json',
+DS = {'lod': 'juzhilin.json', 'od': 'open-data.json',
       'op': 'other-platforms.json', 'sv': 'streets-villages.json', 'ts': 'temples-sights.json'}
 data = {k: load(v) for k, v in DS.items()}
 
@@ -103,11 +104,6 @@ for k, d in data.items():
             n = e['name']
             if e['category'] == 'sight' and (n.endswith('景区') or n in ('九华山风景区', '九华山')):
                 role = 'arealabel'
-        if k == 'op' and e.get('subcategory') == '索道/缆车站' and '索道店' in e['name']:
-            flags.append('360 name override misfiled a (天台索道店) branch as a cableway station')
-            e = dict(e, category='cafe' if '蜜雪' in e['name'] else 'lodging')
-        if k == 'fsc' and e['name'] == '九华街':
-            role = 'arealabel'
         add(dict(uid=k + '|' + e['id'], ds=k, id=canon(e['id']), rawid=e['id'], name=e['name'], cat=e['category'],
                  sub=e.get('subcategory'), x=e['local']['x'], z=e['local']['z'], conf=e.get('confidence'),
                  me=e.get('matchesExisting'), role=role, flags=flags, addr=e.get('address'),
@@ -144,6 +140,10 @@ def union(a, b, why):
         links.append((a, b, why))
 
 by_id = collections.defaultdict(list)
+owner_ids = [u for u, r in recs.items() if '居之林' in r['name']]
+for u in owner_ids[1:]:
+    union(owner_ids[0], u, 'same owner listing: 居之林')
+
 for u, r in recs.items():
     by_id[r['id']].append(u)
 for i, us in by_id.items():
@@ -235,8 +235,6 @@ VAR = [('祗', '祇'), ('只园', '祇园'), ('祈园', '祇园'), ('月身宝�
        ('無', '无'), ('見', '见'), ('雲', '云'), ('門', '门'), ('飯', '饭'), ('館', '馆'), ('樓', '楼'), ('閣', '阁'), ('峯', '峰'),
        ('衹', '祇'), ('喬', '乔')]
 PREFIX = re.compile(r'^(安徽省?|池州市?|青阳县?|九华山风景区|九华山景区|九华山|九华街景区|九华街|风景区|景区|天台景区|天台|花台景区|闵园景区|九华镇|-|·|\s)+')
-BIZSUF = re.compile(r'(精品民宿|民宿酒店|主题酒店|度假酒店|精品酒店|大酒店|酒店|民宿|客栈|宾馆|山庄|农家乐|农庄|山居|公寓|旅社|旅馆|招待所|饭店|餐厅|餐馆|酒楼|酒家|土菜馆|菜馆|食府|小吃|面馆|私房菜|客房|住宿|素食馆|素食|农家菜|家常菜)$')
-BRANCH = re.compile(r'[一-鿿0-9]{1,8}(分店|店)$')
 GENERIC = set(('大雄宝殿 地藏殿 地藏宝殿 观音殿 观音宝殿 客堂 斋堂 钟楼 鼓楼 山门 山门殿 天王殿 藏经楼 念佛堂 禅堂 放生池 香炉 大钟 方丈 '
                '寮房 僧寮 功德堂 弥勒殿 灵官殿 伽蓝殿 药师殿 三圣殿 法堂 祖师殿 玉佛殿 财神殿 停车场 售票处 厕所 公共厕所 游客中心 乘车处 大殿 '
                '圆通殿 韦驮殿 韦驮宝殿 文殊殿 普贤殿 接引殿 华严殿 毗卢殿 万佛楼 云水寮 海会寮 银杏树 莲花池 古塔 塔婆 滴水观音 一线天 摩崖石刻 '
@@ -256,15 +254,6 @@ def norm(n):
 
 def core(n, grp):
     s = norm(n)
-    if grp in ('lodging', 'food', 'shop'):
-        s = re.sub(r'^(花筑|池州|九华)', '', s)
-        prev = None
-        while prev != s:
-            prev = s
-            t = BIZSUF.sub('', s)
-            if len(t) >= 2: s = t
-            t = BRANCH.sub('', s)
-            if len(t) >= 2 and t != s and not t.endswith('宝殿'): s = t
     return s
 
 def names_match(a, b, grp):

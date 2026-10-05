@@ -17,9 +17,16 @@ CATALOG = ROOT / 'research/place-photos/catalog.json'
 SOURCES = {
     'Wikimedia Commons': {'host': 'commons.wikimedia.org', 'prefix': 'commons', 'id': 'commonsPageId'},
     'Flickr': {'host': 'www.flickr.com', 'prefix': 'flickr', 'id': 'flickrPhotoId'},
+    '佛教导航': {'host': 'www.fjdh.cn', 'prefix': 'domestic', 'id': 'assetId'},
+    '去哪儿攻略': {'host': 'touch.travel.qunar.com', 'prefix': 'domestic', 'id': 'assetId'},
+    '相约久久': {'host': 'www.meet99.com', 'prefix': 'domestic', 'id': 'assetId'},
+    '九华旅游花台索道（搜狐号）': {'host': 'www.sohu.com', 'prefix': 'domestic', 'id': 'assetId'},
+    '国家林业和草原局': {'host': 'www.forestry.gov.cn', 'prefix': 'domestic', 'id': 'assetId'},
+    '携程游记': {'host': 'you.ctrip.com', 'prefix': 'domestic', 'id': 'assetId'},
+    '九华山本地通': {'host': 'www.jiuhua0566.com', 'prefix': 'domestic', 'id': 'assetId'},
 }
 PHOTO_FIELDS = ('src', 'alt', 'width', 'height', 'author', 'takenAt',
-                'sourceName', 'sourceUrl', 'license', 'licenseUrl')
+                'sourceName', 'sourceUrl', 'license', 'licenseUrl', 'publishedAt')
 
 
 def jpeg_size(content):
@@ -59,20 +66,29 @@ def enrich(data, catalog):
         assert re.fullmatch(rf"media/places/{source['prefix']}-{entry[source['id']]}\.jpg", entry['src']), name
         assert entry['src'] not in paths, f"Duplicate asset: {entry['src']}"
         paths.add(entry['src'])
-        for field in PHOTO_FIELDS:
+        for field in ('src', 'alt', 'width', 'height', 'sourceName', 'sourceUrl'):
             assert entry[field], (name, field)
-        assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', entry['takenAt']), name
+        if entry.get('takenAt'):
+            assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', entry['takenAt']), name
         assert urlparse(entry['sourceUrl']).hostname == source['host'], name
-        assert urlparse(entry['licenseUrl']).hostname == 'creativecommons.org', name
-        # Non-commercial licences are only acceptable while the recorded non-commercial use holds.
-        assert '-nc' not in entry['licenseUrl'] or catalog.get('nonCommercialUse'), name
-        for field in ('sourceUrl', 'licenseUrl', 'downloadUrl', 'originalUrl'):
+        if source['prefix'] == 'domestic':
+            # A publicly readable photo is not automatically openly licensed.
+            assert entry.get('rightsStatus') == 'not-stated' and entry.get('rightsNote'), name
+            assert not entry.get('license') and not entry.get('licenseUrl'), name
+            if entry.get('publishedAt'):
+                assert re.fullmatch(r'\d{4}(?:-\d{2}-\d{2})?', entry['publishedAt']), name
+        else:
+            assert entry.get('author') and entry.get('takenAt') and entry.get('license'), name
+            assert urlparse(entry['licenseUrl']).hostname == 'creativecommons.org', name
+            # Non-commercial licences retain the existing recorded usage conditions.
+            assert '-nc' not in entry['licenseUrl'] or catalog.get('nonCommercialUse'), name
+        for field in ('sourceUrl', 'downloadUrl', 'originalUrl'):
             assert urlparse(entry[field]).scheme == 'https', (name, field)
         content = (ROOT / 'site' / entry['src']).read_bytes()
         assert hashlib.sha256(content).hexdigest() == entry['sha256'], name
         assert jpeg_size(content) == (entry['width'], entry['height']), name
-        assert max(entry['width'], entry['height']) >= 1920, name
-        reviewed[name].append({field: entry[field] for field in PHOTO_FIELDS})
+        assert max(entry['width'], entry['height']) >= (300 if source['prefix'] == 'domestic' else 1920), name
+        reviewed[name].append({field: entry[field] for field in PHOTO_FIELDS if entry.get(field)})
     # Do not silently replace photographs added by another editor.
     for name, photos in reviewed.items():
         place = places[name]

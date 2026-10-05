@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-05",
+  "sourceBase": "823b10064bf03e6fcc8468731b7b3fd03f1c0ad3",
+  "scope": {
+    "placesBefore": 1178,
+    "placesAfter": 328,
+    "removedBusinessAndAncillaryPlaces": 850,
+    "retainedBusinesses": [
+      "居之林"
+    ],
+    "remainingCoordinatesUnchanged": true,
+    "roadsWaterAreasCablesFunicularTransitRoutesGuideUnchanged": true,
+    "terrainHeightsUnchanged": true,
+    "rebuild": "dedupe -> merge -> transit -> corrections: 328 places, 1 business; current enriched output restored after check"
+  },
+  "photos": {
+    "added": 44,
+    "newlyCoveredPlaces": 43,
+    "catalogPhotos": 76,
+    "catalogPlaces": 69,
+    "placesWithoutCatalogPhoto": 259,
+    "ownerPhotos": "Existing 6 owner photos preserved separately in app.js",
+    "catalogCheck": "passed",
+    "thumbnailCheck": "passed",
+    "addedJpegBytes": 5370382,
+    "firstLoad": "Photos requested only when opening a place card/viewer",
+    "placesWithoutAnyPhoto": 257,
+    "cardsWithPhotosIncludingViewingAndOwner": 71
+  },
+  "checks": {
+    "unitTestsPassed": 144,
+    "unitTestsFailed": 0,
+    "dataValidation": "passed",
+    "bundleSha256Prefix": "7bc15fb23613",
+    "bundleGzipBytes": 236140,
+    "localChromium": "blocked by runtime socket/process restrictions; not reported as passing",
+    "mobileWeChat": "Requires real-device testing"
+  }
+}

@@ -8,6 +8,7 @@ Building bases are recomputed from this file by merge.py.
 """
 import base64, json, struct
 from pathlib import Path
+from place_scope import keep_place
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +59,7 @@ q = np.clip(np.round(H * 4), 0, 65535).astype('<u2')
 out = dict(cur)
 out['h'] = base64.b64encode(q.tobytes()).decode()
 out['source'] = 'Copernicus GLO-30 DSM (ESA, via AWS open data), resampled to the r2 grid; cells departing >30 m from the other DEMs set to the 4-source median (Copernicus, SRTM, ALOS, NASADEM)'
+out['places'] = [p for p in out.get('places', []) if keep_place(p)]
 (ROOT / 'site/data/terrain.json').write_text(json.dumps(out, separators=(',', ':')))
 d = H - Hc
 report = {'patchedCells': int(bad.sum()), 'patchedBox': [float(LON[bad].min()), float(LAT[bad].min()), float(LON[bad].max()), float(LAT[bad].max())] if bad.any() else None,
