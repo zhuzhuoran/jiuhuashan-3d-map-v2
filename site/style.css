@@ -220,6 +220,11 @@ input[type=range]:focus-visible{outline-offset:4px}
 .credit-mobile{display:none;height:26px;padding:0 10px;border-radius:var(--r-pill);background:rgba(251,249,243,.86);font-size:11px;line-height:26px;color:var(--ink-2);white-space:nowrap}
 .lite .credit-mobile{background:var(--chrome-solid)}
 
+/* A quiet, readable filing link below the map controls. */
+.site-filing{position:fixed;z-index:5;left:0;right:0;bottom:calc(2px + var(--sb));text-align:center;font-size:11px;line-height:18px;pointer-events:none}
+.site-filing a{display:inline-block;padding:0 6px;border-radius:3px;background:rgba(251,249,243,.88);color:#5c6962;text-decoration:none;white-space:nowrap;pointer-events:auto;touch-action:manipulation}
+.site-filing a:hover,.site-filing a:focus-visible{text-decoration:underline}
+
 /* ---------- flight hint ---------- */
 .flight-hint{position:absolute;z-index:7;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);height:40px;margin:0 auto;padding:0 16px 0 12px;border-radius:var(--r-pill);pointer-events:none;
  opacity:0;transform:translateY(-8px);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
@@ -783,7 +788,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
   transition:opacity .24s var(--ease-out),transform .24s var(--ease-out),visibility 0s}
  .settings.collapsed .settings-wrap{opacity:0;transform:scale(.96);visibility:hidden;pointer-events:none;transition:opacity .22s var(--ease-in),transform .22s var(--ease-in),visibility 0s linear .22s}
  .route-hud{top:20px;left:var(--map-x);right:var(--rail-w);max-width:640px;margin:0 auto}
- .map-meta{left:var(--map-x);right:20px;bottom:16px}
+ .map-meta{left:var(--map-x);right:20px;bottom:28px}
  .flight-hint{top:76px;left:var(--map-x);right:var(--rail-w)}
  body.route-on .flight-hint{top:140px}
  .gesture-tour{padding:72px var(--rail-w) 64px var(--map-x)}
