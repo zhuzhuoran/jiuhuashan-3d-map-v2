@@ -1,0 +1,76 @@
+name: Deploy map to Aliyun
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aliyun-map-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out this revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Test deployment boundaries and map logic
+        run: |
+          python3 -m unittest discover -s deploy/aliyun -p 'test_*.py' -v
+          node --test scripts/test_geolocation.mjs scripts/test_place_search.mjs
+      - name: Build current JavaScript sources
+        run: sh scripts/build_web.sh
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix build/browser-test-tools --no-save --no-package-lock --ignore-scripts playwright@1.56.0
+          node build/browser-test-tools/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Render the candidate at desktop and mobile sizes
+        env:
+          NODE_PATH: ${{ github.workspace }}/build/browser-test-tools/node_modules
+        run: |
+          python3 -m http.server 8769 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/map-test-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8769/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          node deploy/aliyun/smoke.cjs
+      - name: Package a verified static release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 deploy/aliyun/release.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/map-release.tgz"
+      - name: Deploy through the restricted SSH receiver
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DEPLOY_KEY: ${{ secrets.ALIYUN_MAP_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.ALIYUN_MAP_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          key_dir="$RUNNER_TEMP/map-ssh"
+          mkdir -p "$key_dir"
+          trap 'rm -f "$key_dir/key" "$key_dir/known_hosts"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$key_dir/known_hosts"
+          test -s "$key_dir/key"
+          test -s "$key_dir/known_hosts"
+          digest=$(sha256sum "$RUNNER_TEMP/map-release.tgz" | cut -d ' ' -f 1)
+          ssh -T -i "$key_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$key_dir/known_hosts" -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 jiuhua-deploy@47.117.69.154 "deploy $GITHUB_SHA $digest" < "$RUNNER_TEMP/map-release.tgz"
+      - name: Verify public HTTPS revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          curl -fsS --retry 2 --max-time 30 https://jhsjuzhilin.cn/__deployment.json -o "$RUNNER_TEMP/deployed.json"
+          python3 -c 'import json, os; from pathlib import Path; data=json.loads((Path(os.environ["RUNNER_TEMP"])/"deployed.json").read_text()); assert data["revision"] == os.environ["GITHUB_SHA"], data; print("Public revision verified:", data["revision"])'
+          curl -fsS --max-time 30 https://jhsjuzhilin.cn/healthz
