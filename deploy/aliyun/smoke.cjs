@@ -10,7 +10,12 @@ const {chromium} = require('playwright');
       page.on('response',r=>{if(r.status()>=400)bad.push([r.status(),r.url()]);});
       const response=await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8769/',{waitUntil:'networkidle',timeout:60000});
       assert.equal(response.status(),200);
-      await page.waitForFunction(()=>window.mapDiagnostics && window.mapDiagnostics.frames>30 && document.querySelector('#loading').hidden,{}, {timeout:60000});
+      try {
+        await page.waitForFunction(()=>window.mapDiagnostics && window.mapDiagnostics.frames>30 && document.querySelector('#loading').hidden,{}, {timeout:60000});
+      } catch (error) {
+        console.error(JSON.stringify({mobile,errors,bad,state:await page.evaluate(()=>({loading:document.querySelector('#loading')?.innerText,diagnostics:window.mapDiagnostics,canvases:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height}))}))}));
+        throw error;
+      }
       await page.locator('[data-view="all"]').click();
       assert.equal(await page.locator('[data-view="all"]').getAttribute('class'),'active');
       assert.equal(await page.evaluate(()=>window.mapDiagnostics.drawCalls>0),true);
