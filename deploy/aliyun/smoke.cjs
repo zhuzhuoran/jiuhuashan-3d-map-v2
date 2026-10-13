@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+(async () => {
+  const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}), args:['--enable-unsafe-swiftshader']});
+  try {
+    for (const mobile of [false,true]) {
+      const context=await browser.newContext(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true} : {viewport:{width:1440,height:1000}});
+      const page=await context.newPage(); const errors=[],bad=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      page.on('response',r=>{if(r.status()>=400)bad.push([r.status(),r.url()]);});
+      const response=await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8769/',{waitUntil:'networkidle',timeout:60000});
+      assert.equal(response.status(),200);
+      await page.waitForFunction(()=>window.mapDiagnostics && window.mapDiagnostics.frames>30 && document.querySelector('#loading').hidden,{}, {timeout:60000});
+      await page.locator('[data-view="all"]').click();
+      assert.equal(await page.locator('[data-view="all"]').getAttribute('class'),'active');
+      assert.equal(await page.evaluate(()=>window.mapDiagnostics.drawCalls>0),true);
+      assert.equal(await page.locator('.site-filing a').getAttribute('href'),'https://beian.miit.gov.cn/');
+      assert.deepEqual(errors,[]); assert.deepEqual(bad,[]);
+      console.log(JSON.stringify({mobile,title:await page.title(),rendered:true,errors,bad}));
+      await context.close();
+    }
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});
