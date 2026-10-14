@@ -44,7 +44,7 @@
  /* layout */
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
- --col-x:20px;--col-w:360px;--brand-h:148px;--col-top:calc(20px + var(--brand-h) + 12px);
+ --col-x:20px;--col-w:360px;--col-top:74px;
  --map-x:calc(var(--col-x) + var(--col-w) + 20px);--rail-w:84px;
  --pad:20px; /* horizontal padding inside sheets */
  color-scheme:light;
@@ -69,11 +69,11 @@ svg{display:block}
 #stage{z-index:0;touch-action:none;background:linear-gradient(180deg,#4f9fe0 0%,#a8d4f0 52%,#fbe3c4 82%,#f7d2a8 100%)}
 canvas{display:block}
 /* Touch: pinches on the UI must not zoom the page; long presses on controls should not select text. Card text stays selectable. */
-.brand,.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
-.brand,.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.maplabel,.panel-head,.panel-tabs,.categories,.place-list,.route-card,.rh-stops,.sheet-grip,.tour-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
+.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.maplabel,.panel-head,.panel-tabs,.categories,.place-list,.route-card,.rh-stops,.sheet-grip,.tour-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* ---------- materials ---------- */
-.brand,.viewbar,.map-actions,#settings-toggle,#help-open,.dock,.route-hud,.flight-hint,.status{
+.viewbar,.map-actions,#settings-toggle,#help-open,.dock,.route-hud,.flight-hint,.status{
  background:var(--chrome);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--ring),var(--sh-2)}
 .sheet,.settings-wrap,dialog,.tour-card{background-color:var(--sheet);background-image:var(--grain)}
 
@@ -97,33 +97,15 @@ canvas{display:block}
 #settings.map-chrome,#settings.map-chrome.is-hidden{transform:none}
 #help-open.is-hidden{transform:none}
 
-/* ---------- brand + 居之林 CTA ---------- */
-.brand{position:absolute;z-index:5}
-.brand-row{display:flex;align-items:center;gap:12px;min-width:0}
-.seal,.load-seal{flex:none;display:grid;place-content:center;width:42px;height:42px;border-radius:10px;background:var(--zhu-fill);color:#fbf1e6;
+/* ---------- loading seal ---------- */
+.load-seal{flex:none;display:grid;place-content:center;width:42px;height:42px;border-radius:10px;background:var(--zhu-fill);color:#fbf1e6;
  font:600 15px/1.04 var(--serif);text-align:center;box-shadow:inset 0 0 0 2px #b23a2d,inset 0 0 0 3px rgba(251,241,230,.55),0 2px 6px -2px rgba(150,40,30,.45)}
-.brand-text{min-width:0}
-.brand h1{font:600 26px/1.15 var(--serif);letter-spacing:.14em;color:var(--ink);white-space:nowrap}
-.brand p{margin-top:4px;font-size:12.5px;line-height:1.4;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
-.featured-cta{display:flex;align-items:center;gap:10px;min-width:0;border-radius:14px;color:#fff;text-align:left;background:var(--zhu-fill);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -8px rgba(150,40,30,.62);
- transition:transform var(--t-2) var(--ease-out),box-shadow var(--t-2) var(--ease-out),filter var(--t-1),scale var(--t-1) var(--ease-out)}
-.featured-cta:active{scale:.97}
-.cta-pin{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.17)}
-.cta-pin svg{width:18px;height:18px;fill:#fff}
-.cta-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.cta-text b{font:600 15.5px/1.3 var(--serif);letter-spacing:.1em;white-space:nowrap}
-.cta-text small{font-size:12px;line-height:1.35;opacity:.96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cta-go{flex:none;width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;transition:transform var(--t-2) var(--ease-out)}
-@media(hover:hover){
- .featured-cta:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px -10px rgba(150,40,30,.7)}
- .featured-cta:hover .cta-go{transform:translateX(3px)}
-}
 
 /* ---------- view switcher ---------- */
 .viewbar{position:absolute;z-index:5;display:flex;padding:4px;border-radius:14px}
 .viewbar button{position:relative;z-index:1;display:grid;place-items:center;padding:0 16px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:color var(--t-2)}
 .viewbar button.active{color:#fbf9f3;font-weight:600}
+.viewbar #featured-cta{color:var(--zhu);background:var(--zhu-soft);font-weight:600}
 .seg-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:var(--ind-w,0);transform:translateX(var(--ind-x,0));opacity:var(--ind-o,0);
  border-radius:10px;background:var(--ink);box-shadow:0 2px 6px -2px rgba(20,32,27,.45);
  transition:transform .42s var(--spring),width .42s var(--spring),opacity .2s}
@@ -198,7 +180,7 @@ input[type=range]:focus-visible{outline-offset:4px}
 .dock-sep{flex:none;width:1px;height:28px;background:var(--line-2)}
 @media(hover:hover){.dock-search:hover{background:rgba(28,42,37,.085)}.dock-btn:hover{background:rgba(28,42,37,.06);color:var(--ink)}}
 
-/* ---------- map meta: status + scale, credits ---------- */
+/* ---------- map meta: status + scale ---------- */
 .map-meta{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;pointer-events:none;
  transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s}
 .map-meta>*{pointer-events:auto}
@@ -209,17 +191,6 @@ input[type=range]:focus-visible{outline-offset:4px}
 #scale-line:empty{display:none}
 #scale-line::before,#scale-line::after{content:"";position:absolute;bottom:-1.5px;width:1.5px;height:6px;background:var(--ink-2)}
 #scale-line::before{left:0}#scale-line::after{right:0}
-/* Credits sit on a quiet paper backing (bare small text is unreadable over the dark forest), on one line. On the full
-   line the sources ellipsize (the whole list is in the title and behind 查看精度); the button never does. The short
-   phone credit is a small pill matching the status pill, so the two share one row. */
-.credit{display:flex;align-items:baseline;gap:5px;min-width:0;padding:4px 10px;border-radius:var(--r-sm);background:rgba(251,249,243,.8);font-size:11px;line-height:1.5;color:var(--ink-2);white-space:nowrap}
-.credit-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.credit-sep{flex:none;color:var(--muted)}
-.credit button{flex:none}
-.credit a,.credit button,.credit-mobile button{color:inherit;font-size:inherit;text-decoration:underline;text-decoration-color:rgba(57,74,67,.4);text-underline-offset:2px}
-.credit-mobile{display:none;height:26px;padding:0 10px;border-radius:var(--r-pill);background:rgba(251,249,243,.86);font-size:11px;line-height:26px;color:var(--ink-2);white-space:nowrap}
-.lite .credit-mobile{background:var(--chrome-solid)}
-
 /* A quiet, readable filing link below the map controls. */
 .site-filing{position:fixed;z-index:5;left:0;right:0;bottom:calc(2px + var(--sb));text-align:center;font-size:11px;line-height:18px;pointer-events:none}
 .site-filing a{display:inline-block;padding:0 6px;border-radius:3px;background:rgba(251,249,243,.88);color:#5c6962;text-decoration:none;white-space:nowrap;pointer-events:auto;touch-action:manipulation}
@@ -497,6 +468,8 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
 .guide-note{font-size:12.5px;line-height:1.65;color:var(--muted)}
 .guide-src{font-size:12px;line-height:1.7;color:var(--muted)}
 .guide-src a{color:var(--dai)}
+.guide-data{padding:16px 0 4px}
+.guide-data button{min-height:44px;margin-top:8px;padding:0 12px;border-radius:var(--r-sm);background:var(--paper-2);color:var(--dai);font-size:13px}
 
 /* how a paragraph should be read (guide.js kindLabel) */
 .kind{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:.04em;vertical-align:1px;background:var(--paper-3);color:var(--ink-2)}
@@ -766,10 +739,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 
 /* ---------- desktop / tablet layout (everything that is not a phone; mirrors app.js compactViewport) ---------- */
 @media (min-width:961px),(min-width:821px) and (orientation:portrait),(min-width:821px) and (min-height:521px){
- /* left column: brand card, then the dock / directory / card in the same rect */
- .brand{top:20px;left:var(--col-x);width:var(--col-w);height:var(--brand-h);display:flex;flex-direction:column;justify-content:space-between;padding:16px;border-radius:20px}
- .brand-row{padding:0 2px}
- .featured-cta{height:52px;padding:0 14px 0 9px}
+ /* The dock / directory / card sit directly below the unified top menu. */
  .dock{top:var(--col-top);left:var(--col-x);width:var(--col-w);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:20px}
  .dock-search{grid-column:1/-1;height:48px;padding:0 14px;font-size:14.5px}
  .dock-sep{display:none}
@@ -782,7 +752,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
  .info-card.show{transform:none;opacity:1;pointer-events:auto;transition:transform .42s var(--ease-sheet),opacity .42s var(--ease-sheet)}
  .guide-rows{grid-template-columns:5em minmax(0,1fr)}
  /* map area to the right of the column */
- .viewbar{top:20px;left:var(--map-x);height:42px}
+ .viewbar{top:20px;left:var(--col-x);height:42px}
  .rail{top:20px;right:20px;gap:10px}
  .settings-wrap{position:absolute;top:0;right:calc(100% + 10px);width:280px;padding:0 16px 12px;border-radius:18px;box-shadow:var(--hi),var(--sh-4);transform-origin:top right;
   transition:opacity .24s var(--ease-out),transform .24s var(--ease-out),visibility 0s}
@@ -799,19 +769,12 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
  dialog[open]{animation:popIn .3s var(--ease-out)}
  dialog.closing{animation:popOut .19s var(--ease-in) forwards}
 }
-/* narrower desktop windows and tablets: the full credit line would be cut short, so the short one (with 资料) stands in */
-@media (min-width:961px) and (max-width:1100px),(min-width:821px) and (max-width:1100px) and (min-height:521px),(min-width:821px) and (max-width:1100px) and (orientation:portrait){
- .credit{display:none}
- .credit-mobile{display:block}
-}
-
 /* ---------- touch: every control gets a hit area of at least 44px, the visuals stay as drawn ---------- */
 @media (pointer:coarse){
  .viewbar button::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
  .info-card>.close::before{content:"";position:absolute;inset:-4px;border-radius:50%}
- #panel-close,#data-close,.featured-cta,.tour-skip,.guide-phones a{position:relative}
+ #panel-close,#data-close,.tour-skip,.guide-phones a{position:relative}
  #panel-close::before,#data-close::before{content:"";position:absolute;inset:-2px;border-radius:50%}
- .featured-cta::before{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
  .categories button::before{content:"";position:absolute;inset:-4px}
  .tour-skip::before,.guide-phones a::after{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}
  .rh-stop button::before{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-8px}
@@ -831,8 +794,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 #app:has(> #loading:not([hidden])) :is(.seg-ind,.tab-ind){transition:none}
 
 /* ---------- first settle-in, while the loader fades (light :has enhancement; without it nothing animates) ---------- */
-#app:has(> #loading.done:not([hidden])) > :is(.dock,.brand,.viewbar){animation:settle .5s var(--ease-out) backwards}
-#app:has(> #loading.done:not([hidden])) > .brand{animation-delay:.06s}
+#app:has(> #loading.done:not([hidden])) > :is(.dock,.viewbar){animation:settle .5s var(--ease-out) backwards}
 #app:has(> #loading.done:not([hidden])) > .viewbar{animation-delay:.12s}
 #app:has(> #loading.done:not([hidden])) > .rail :is(.map-actions,#settings-toggle,#help-open){animation:settle .5s .18s var(--ease-out) backwards}
 
@@ -863,7 +825,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 @keyframes guide-spread-right{0%,100%{transform:translateX(-9px)}50%{transform:translateX(14px)}}
 
 /* ---------- html.lite (流畅 / 标准 tiers, the phone default): no blur over the moving map, no grain, no label pulse ---------- */
-.lite .brand,.lite .viewbar,.lite .map-actions,.lite #settings-toggle,.lite #help-open,.lite .dock,.lite .route-hud,.lite .flight-hint,.lite .status{
+.lite .viewbar,.lite .map-actions,.lite #settings-toggle,.lite #help-open,.lite .dock,.lite .route-hud,.lite .flight-hint,.lite .status{
  background:var(--chrome-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite #settings-toggle[aria-expanded="true"]{background:var(--ink)}
 .lite .info-card>.close{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,249,243,.96)}
