@@ -9,6 +9,7 @@ import {setupInteractionGuide} from './interaction-guide.js?v=20260929-camera-ha
 import {setupRoutes} from './routes.js?v=20261004-connectors';
 import {setupGuide,kindLabel} from './guide.js?v=20260930-place-details';
 import {createCheckpointSite,checkpointTerrain,buildEntranceCheckpoint} from './entrance-checkpoint.js';
+import {buildBasketballHalfCourt} from './basketball-court.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createSpatialBatch,AdaptiveResolution} from './render-performance.js?v=20260929-mobile-perf';
 import {setupSheetDrag} from './sheet-drag.js?v=20261001-sheet-input-fix';
@@ -44,7 +45,7 @@ addEventListener('gesturestart',e=>e.preventDefault());
 function unstall(){const r=$('#reload');if(r.hidden||$('#loading').classList.contains('failed'))return;r.hidden=true;$('#load-text').textContent='读取地形与真实建筑轮廓';}
 try{await init();}catch(e){console.error(e);fatal(/webgl/i.test(e.message)?'这个浏览器无法显示三维地图（WebGL 不可用）。请换用系统浏览器或更新浏览器后重试；在微信里可点右上角“···”，选“在浏览器打开”。':'地图加载失败，请重新加载。'+e.message);}
 async function init(){
-const [M,G]=window.__JIUHUA_DATA__||await Promise.all(['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261005-domestic-photos-public-places'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}));
+const [M,G]=window.__JIUHUA_DATA__||await Promise.all(['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261014-resident-half-court'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}));
 unstall();
 // Lane from 芙蓉路 past the public toilet to 娘娘塔 and the 化城寺 forecourt, a shortcut the user drew on a screenshot
 // (2026-10-01; on no published map). Traced between the mapped footprints, about 1.2 m wide.
@@ -1169,6 +1170,7 @@ for(const f of G.funicular){const pts=[];for(let i=1;i<f.pts.length;i++){const a
 for(const[parent,b]of lineBatches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true})));}
 // Simple entrance landmark, placed from the user's circled screenshot and photo.
 if(checkpointSite){const g=buildEntranceCheckpoint(checkpointSite,mat);built.add(g);detailedGroups.push(g);landmarkTop.set(checkpoint.n,checkpointSite.floor+7.5);}
+for(const model of G.siteModels||[]){if(model.kind==='basketball-half-court'){const g=buildBasketballHalfCourt(model,hMesh,mat);built.add(g);detailedGroups.push(g);}}
 
 // Hand-built landmarks (北门, 地藏禅寺, 居之林 …) are hundreds of small meshes, and on older phones it is the draw calls
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into

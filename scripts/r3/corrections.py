@@ -17,6 +17,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from place_scope import apply_scope
 from place_details import merge_confirmed_places, TONGHUI_CONFIRMATION
+from resident_half_court import apply_resident_half_court
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'site/data'
@@ -371,6 +372,7 @@ G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMO
                     'terrain': TERRAIN['corrections']}
 G['corrections']['addedAreas'][entrance_area['id']] = CHECKPOINT_SOURCE
 apply_scope(G)
+apply_resident_half_court(G)
 places = G['places']
 (DATA / 'geodata.json').write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))
 

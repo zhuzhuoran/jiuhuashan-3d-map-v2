@@ -8,10 +8,14 @@ from collections import Counter
 
 BUSINESS_CATEGORIES = {'hotel', 'lodging', 'food', 'cafe', 'restaurant', 'shop', 'shopping'}
 BUSINESS_NAME = re.compile(r'公司|酒店|宾馆|民宿|客栈|银行|营业厅|中国移动|中国电信|中国联通|药房|藏药堂|摄影|旅拍|会所|养生|修理|速运|加油站|充电站|市场')
+# The owner identified this platform listing as nonexistent on 2026-10-14.
+REMOVED_PLACES = {'石斛博物馆'}
 
 
 def keep_place(place):
     name = place.get('n') or place.get('name') or ''
+    if name in REMOVED_PLACES:
+        return False
     if '居之林' in name:
         return True
     category = place.get('category') or place.get('cat') or ''
