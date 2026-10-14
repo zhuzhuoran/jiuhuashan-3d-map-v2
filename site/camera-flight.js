@@ -1,5 +1,10 @@
 import {Spherical, Vector3} from 'three';
 
+// Flight easing: smootherstep. Speed and acceleration both start and end at zero, so the camera leaves rest and lands
+// without a jolt, and its top speed is 1.9× the average instead of the old cubic in-out's 3× burst mid-way.
+const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (6 * t - 15) + 10); };
+const _off = new Vector3();
+
 // One flight owns both camera movement and its delayed arrival callback. A new
 // navigation or a real map gesture cancels both, so an old card cannot reopen.
 export function createCameraFlight(camera, controls, {now = () => performance.now(), reducedMotion = false} = {}) {
@@ -21,14 +26,28 @@ export function createCameraFlight(camera, controls, {now = () => performance.no
   function update(time) {
     if (!flight) return false;
     const f = flight, t = f.duration ? Math.max(0, Math.min(1, (time - f.start) / f.duration)) : 1;
-    const eased = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    const eased = ease(t);
     controls.target.lerpVectors(f.targetFrom, f.target, eased);
     if (f.orbit) {
       const a = f.fromOrbit, b = f.toOrbit, mix = (x,y) => x + (y-x)*eased;
       camera.position.copy(new Vector3().setFromSpherical(new Spherical(mix(a.radius,b.radius),mix(a.phi,b.phi),mix(a.theta,b.theta)))).add(controls.target);
     } else {
-      camera.position.lerpVectors(f.from, f.pos, eased);
-      camera.position.y += Math.sin(t * Math.PI) * Math.min(180, f.from.distanceTo(f.pos) * .12);
+      // The camera keeps its aim: its offset from the look-at point blends on its own, so the view turns once, smoothly,
+      // instead of swinging while two straight lines cross. A long hop pulls back a little mid-way (like a map app's
+      // fly-to), scaled by how far the look-at point travels and gone again on arrival.
+      // The offset blends as distance, tilt and heading (shortest way round), never through the look-at point.
+      if (f.hop === undefined) {
+        f.offFrom = new Spherical().setFromVector3(f.from.clone().sub(f.targetFrom));
+        f.offTo = new Spherical().setFromVector3(f.pos.clone().sub(f.target));
+        const turn = f.offTo.theta - f.offFrom.theta;
+        f.offTo.theta = f.offFrom.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+        const reach = f.offFrom.radius + f.offTo.radius || 1;
+        f.hop = Math.min(.45, f.targetFrom.distanceTo(f.target) / reach * .5);
+      }
+      const a = f.offFrom, b = f.offTo, mix = (x, y) => x + (y - x) * eased;
+      _off.setFromSpherical(new Spherical(mix(a.radius, b.radius) * (1 + f.hop * Math.sin(eased * Math.PI)), mix(a.phi, b.phi), mix(a.theta, b.theta)));
+      if (t === 1) _off.copy(f.pos).sub(f.target); // land exactly
+      camera.position.copy(controls.target).add(_off);
     }
     if (t === 1 && time >= f.start + f.duration + f.arrivalDelay) {
       flight = null; f.onDone?.();
