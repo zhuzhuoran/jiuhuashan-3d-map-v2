@@ -1469,7 +1469,7 @@ function visibleRect(){const w=innerWidth,h=innerHeight,p=$('#panel'),card=$('#c
  return{left,top,right,bottom,shiftX:shiftTarget.x,shiftY:shiftTarget.y};}
 // What lies over the map as drawn (transforms included, so the rail and credits row where route mode moves them), for the
 // route's stop names to step aside from: every piece of chrome still showing, not only the edges of visibleRect().
-const ROUTE_COVERS='.brand,.viewbar,.rail>*,.dock,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
+const ROUTE_COVERS='.viewbar,.rail>*,.dock,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
 function routeCovers(){const out=[];for(const el of $$(ROUTE_COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||getComputedStyle(el).visibility==='hidden')continue;const r=el.getBoundingClientRect();out.push([r.left,r.top,r.right,r.bottom]);}return out;}
 // Leaving or starting over a route stops the camera where it is, but a card's flight is left to land: the card has its own
 // bookkeeping, and a preview that starts closes it anyway (closeSheetsForRoute).
@@ -1486,10 +1486,9 @@ $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(docume
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
 $('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;
 $('#height').oninput=e=>{controls.dispatchEvent({type:'gesturestart'});const old=world.scale.y;EX=+e.target.value;const sc=EX/EXAG;e.target.style.setProperty('--fill',(EX-1)/.8*100+'%');world.scale.y=sc;$('#height-value').textContent=EX===1?'真实比例 ×1.0':`地形增强 ×${EX.toFixed(1)}`;const dy=hAt(controls.target.x,controls.target.z)*(sc-old);controls.target.y+=dy;camera.position.y+=dy;if(homePose){const hy=hAt(homePose.target.x,homePose.target.z)*(sc-old);homePose.target.y+=hy;homePose.pos.y+=hy;}for(const p of places)if(p.label)p.label.position.y=(p.top+5)*sc;for(const q of extraLabels)q.label.position.y=(q.top+4)*sc;};
-$('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#credit-data').onclick=$('#credit-mobile').onclick=e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();};$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
-// The browser hands focus back to the credits button as the dialog closes, but on a phone the credits row is still
-// hidden at that moment (the open dialog hides the map chrome), so focus falls to the page; once the row is back, it goes there.
-$('#data-dialog').addEventListener('close',()=>{if(!started)return;syncViewShift();if(focusLost())restoreFocus(dataOpener,$('#credit-mobile'),$('#credit-data'));dataOpener=null;});
+$('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
+// Return to the guide and its data button after closing the details, including on phones where the guide was put away.
+$('#data-dialog').addEventListener('close',()=>{if(!started)return;if(dataOpener){openPanel('guide');focusOn(dataOpener);}else syncViewShift();dataOpener=null;});
 // PNG export (map-export.js). The next frame places the labels for the screen again.
 $('#capture').onclick=()=>{const out=exportMapImage({frame:renderer.domElement,stats:G.stats,render:keepClear=>{camera.updateMatrixWorld();updateLabels(keepClear);syncMist();renderer.render(scene,camera);routes?.updateLabels(performance.now());renderLabelLayer();labelsDirty=true;return [...labels.domElement.children];}});
  const a=document.createElement('a');a.download='九华山三维地图-实景增强版.png';a.href=out.toDataURL('image/png');a.click();toast('当前三维画面已导出');
@@ -1550,7 +1549,7 @@ function occluded(p,slack=4,tail=0){const a=camera.position,b=p.label.position,e
 // status pill changes width with the scale bar on every zoom step, the row does not. offset* gives the resting place of
 // a bar or sheet still sliding; chrome hidden by its own class drops out at once, chrome fading out on a body class
 // counts until it has gone.
-const COVERS='.brand,.viewbar,.rail>*,.dock,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
+const COVERS='.viewbar,.rail>*,.dock,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
 function restRect(el){let x=0,y=0;for(let e=el;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}return[x,y,x+el.offsetWidth,y+el.offsetHeight];}
 function measureCovers(){const w=innerWidth,h=innerHeight,settingsOpen=!$('#settings').classList.contains('collapsed');coversDirty=false;chromeRects=[];coverMeasures++;
  for(const el of $$(COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||el.id==='panel'&&el.classList.contains('closed')||(el.id==='card'||el.id==='flight-hint')&&!el.classList.contains('show')||el.matches('.settings-wrap')&&!settingsOpen||getComputedStyle(el).visibility==='hidden')continue;

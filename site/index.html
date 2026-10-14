@@ -2,23 +2,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ea">
 <meta name="robots" content="noindex,nofollow">
 <title>九华山 · 三维实地导览</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261013-icp"><link rel="stylesheet" href="mobile.css?v=20261013-icp-mobile"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261014-compact-menu"><link rel="stylesheet" href="mobile.css?v=20261014-compact-menu"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},45000);</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
-<header class="brand map-chrome">
- <div class="brand-row"><div class="seal" aria-hidden="true"><span>九</span><span>华</span></div><div class="brand-text"><h1>九华山</h1><p>三维实地导览<span class="brand-more"> · 走近九华</span></p></div></div>
- <button id="featured-cta" class="featured-cta" type="button" aria-label="查看居之林民宿">
-  <span class="cta-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z"/></svg></span>
-  <span class="cta-text"><b>居之林民宿</b><small>凤形新村 19 号<span class="cta-more"> · 带您看看</span></small></span>
-  <svg class="cta-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
- </button>
-</header>
-
-<nav class="viewbar map-chrome" aria-label="地图视角"><span class="seg-ind" aria-hidden="true"></span><button data-view="town" class="active">九华街</button><button data-view="all">全山</button><button data-view="top">俯视</button><button data-view="baisui">百岁宫</button><button data-view="tiantai">天台</button></nav>
+<nav class="viewbar map-chrome" aria-label="地图视角与民宿"><span class="seg-ind" aria-hidden="true"></span><button data-view="town" class="active">九华街</button><button data-view="all">全山</button><button data-view="top">俯视</button><button data-view="baisui">百岁宫</button><button data-view="tiantai">天台</button><button id="featured-cta" type="button" aria-label="查看居之林民宿">居之林民宿</button></nav>
 
 <section id="gesture-tour" class="gesture-tour" aria-label="地图操作动画" hidden>
  <svg class="gesture-symbols" aria-hidden="true"><defs>
@@ -108,8 +99,6 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 
 <div class="map-meta">
  <div class="status"><span class="status-dot"></span><span id="scene-status">加载模型中</span><span id="scale-line"></span></div>
- <div class="credit"><span class="credit-text" title="© OpenStreetMap contributors · Overture Maps Foundation · Copernicus DEM (ESA) · 补充轮廓 Qian Shi 等 / CC BY 4.0 · 楼高与立面为风貌复原">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> · Copernicus DEM (ESA) · 补充轮廓 Qian Shi 等 / CC BY 4.0 · 楼高与立面为风貌复原</span><span class="credit-sep" aria-hidden="true">·</span><button id="credit-data">查看精度</button></div>
- <div class="credit-mobile">© OSM 等 · <button id="credit-mobile" aria-label="资料：数据来源与精度说明">资料</button></div>
 </div>
 
 <div id="flight-hint" class="flight-hint" role="status" hidden><span class="fh-dot" aria-hidden="true"></span><span class="fh-text">正在前往</span><b class="fh-name"></b></div>
@@ -130,4 +119,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=a17ad2290405"></script></body></html>
+<script type="module" src="app.bundle.js?v=16da2ce7670e"></script></body></html>

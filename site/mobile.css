@@ -1,6 +1,6 @@
 /* 九华山三维导览 · phone layouts. Loaded on every screen, so every rule sits inside a phone query that mirrors
    app.js compactViewport(): portrait (max-width 820) gets bottom sheets, landscape phones get right-hand side sheets.
-   At rest a phone shows the brand bar, the view switcher, a small tool rail and one dock; everything else is summoned. */
+   At rest a phone shows one view-and-guesthouse menu, a small tool rail and one dock; everything else is summoned. */
 
 /* ---------- both phone orientations ---------- */
 @media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
@@ -9,14 +9,11 @@
  .search input{font-size:16px} /* iOS does not zoom into 16px fields */
  .btn .full{display:none}.btn .short{display:inline}
  #zoom-in,#zoom-out{display:none} /* pinch covers zoom */
- .credit{display:none}
  /* Scale the filing text and its backing together; desktop keeps its original size. */
  .site-filing a{transform:scale(.82);transform-origin:center bottom}
- /* one row: the status pill (its place name ellipsizes if it must) and the short credit in plain lettering */
+ /* A single status pill sits above the dock; data credits live in the guide. */
  .map-meta{flex-wrap:nowrap;gap:10px}
  .status{flex:0 1 auto;height:26px;padding:0 10px;font-size:11.5px}
- .credit-mobile{display:block;flex:none;margin-left:auto}
- .credit-mobile button{position:relative;padding:14px 11px;margin:-14px -11px} /* 44px hit area */
  .panel-head h2{font-size:19px}
  .panel-tabs button{font-size:15px}
  .place-item strong{font-size:15.5px}
@@ -33,29 +30,18 @@
 
 /* ---------- portrait phones (and narrow windows): bottom sheets ---------- */
 @media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
- /* brand bar */
- .brand{top:calc(10px + var(--st));left:12px;right:12px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 7px 0 9px;border-radius:18px}
- .brand-row{gap:10px}
- .seal{width:34px;height:34px;border-radius:9px;font-size:12.5px;box-shadow:inset 0 0 0 1.5px #b23a2d,inset 0 0 0 2.5px rgba(251,241,230,.55),0 2px 5px -2px rgba(150,40,30,.45)}
- .brand h1{font-size:20px;line-height:1.2}
- .brand p{margin-top:1px;font-size:11.5px;letter-spacing:.08em}
- .brand-more{display:none}
- .featured-cta{flex:none;height:38px;gap:7px;padding:0 9px 0 6px;border-radius:var(--r-pill)}
- .cta-pin{width:26px;height:26px}.cta-pin svg{width:15px;height:15px}
- .cta-text b{font-size:14px;letter-spacing:.08em}
- .cta-text small{display:none}
- .cta-go{width:15px;height:15px;margin-left:-2px}
- /* view switcher: five equal segments */
- .viewbar{top:calc(70px + var(--st));left:12px;right:12px;height:40px}
+ /* Six entries share one row, with more room for the guesthouse name. */
+ .viewbar{top:calc(10px + var(--st));left:12px;right:12px;height:40px}
  .viewbar button{flex:1;min-width:0;padding:0}
+ .viewbar #featured-cta{flex:1.7}
  /* tool rail */
- .rail{top:calc(122px + var(--st));right:12px}
+ .rail{top:calc(62px + var(--st));right:12px}
  /* dock */
  .dock{left:12px;right:12px;bottom:calc(28px + var(--sb));height:56px;display:flex;align-items:center;gap:4px;padding:0 6px;border-radius:20px}
  .dock-search{flex:1;height:44px;padding:0 12px}
  .dock-sep{margin:0 2px}
  .dock-btn{flex:none;flex-direction:column;gap:3px;min-width:52px;height:48px;padding:0 4px;font-size:11px;line-height:1.2}
- /* status + credits, just above the dock */
+ /* status, just above the dock */
  .map-meta{left:12px;right:12px;bottom:calc(96px + var(--sb));justify-content:space-between}
  .flight-hint{top:calc(12px + var(--st));left:12px;right:12px}
  .route-hud{top:calc(10px + var(--st));left:12px;right:12px}
@@ -63,7 +49,7 @@
  body.route-on .flight-hint{top:calc(148px + var(--st))}
  #toast{bottom:calc(148px + var(--sb))}
  /* the gesture tour's free area: below the view switcher, left of the rail column, above the credits row */
- .gesture-tour{padding:calc(118px + var(--st)) 68px calc(116px + var(--sb)) 12px}
+ .gesture-tour{padding:calc(58px + var(--st)) 68px calc(116px + var(--sb)) 12px}
 
  /* sheets: #panel and #card share geometry, grip and motion */
  .directory,.info-card{position:absolute;left:0;right:0;bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:var(--hi),var(--sh-3)}
@@ -102,8 +88,8 @@
   transition:opacity .26s var(--ease-in),transform .26s var(--ease-in),visibility 0s linear .26s}
  /* A route is on and the sheet is down: the route bar owns the top, so the compass capsule slides down below it and the
     credits row slides down into the dock's place. Both move by transform, so neither jumps when the route closes. */
- body.route-on .rail>.map-actions{transform:translateY(30px)}
- body.route-on.panel-open .rail>.map-actions,body.route-on.card-open .rail>.map-actions{transform:translate(12px,30px)}
+ body.route-on .rail>.map-actions{transform:translateY(90px)}
+ body.route-on.panel-open .rail>.map-actions,body.route-on.card-open .rail>.map-actions{transform:translate(12px,90px)}
  body.route-on .map-meta{transform:translateY(68px)}
  body.route-on.panel-open .map-meta,body.route-on.card-open .map-meta,body.route-on.settings-open .map-meta{transform:translateY(76px)}
 
@@ -143,22 +129,12 @@
 }
 @media (max-width:350px){
  .viewbar button{font-size:12.5px}
- .brand h1{font-size:18px;letter-spacing:.1em}
- .brand p{display:none}
 }
 
 /* ---------- landscape phones: right-hand side sheets ---------- */
 @media (max-width:960px) and (orientation:landscape) and (max-height:520px){
  :root{--dock-w:min(360px,calc(50vw - 24px))}
- .brand{top:calc(8px + var(--st));left:calc(8px + var(--sl));height:44px;display:flex;align-items:center;gap:12px;padding:0 3px 0 7px;border-radius:16px}
- .brand-row{gap:8px}
- .seal{width:30px;height:30px;border-radius:8px;font-size:11px;box-shadow:inset 0 0 0 1.5px #b23a2d,inset 0 0 0 2.5px rgba(251,241,230,.55),0 2px 5px -2px rgba(150,40,30,.45)}
- .brand h1{font-size:17px;letter-spacing:.12em}
- .brand p{display:none}
- .featured-cta{flex:none;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%}
- .cta-pin{width:auto;height:auto;background:none}.cta-pin svg{width:18px;height:18px}
- .cta-text,.cta-go{display:none}
- .viewbar{top:calc(60px + var(--st));left:calc(8px + var(--sl));height:38px}
+ .viewbar{top:calc(8px + var(--st));left:calc(8px + var(--sl));height:38px}
  .viewbar button{padding:0 12px;font-size:13px}
  /* the rail sits at the right edge, centred; the box spans the height but lets map gestures through */
  .rail{top:0;bottom:0;right:calc(8px + var(--sr));justify-content:center;pointer-events:none}

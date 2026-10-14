@@ -41,4 +41,12 @@ export function setupGuide(G, root) {
     if (s.sources?.length) body.append(sourceLine(s.sources));
     root.append(sec);
   }
+  const credit = el('div', 'guide-data');
+  credit.append(sourceLine([
+    {name:'© OpenStreetMap contributors',url:'https://www.openstreetmap.org/copyright'},
+    {name:'Overture Maps Foundation',url:'https://docs.overturemaps.org/attribution/'}
+  ]));
+  const dataButton = el('button', '', '地图数据来源与精度说明');
+  dataButton.id = 'guide-data'; dataButton.type = 'button';
+  credit.append(dataButton); root.append(credit);
 }

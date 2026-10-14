@@ -64,7 +64,8 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
      assert((await page.locator('#card .card-hero img').first().getAttribute('src')).endsWith(p.photos[0].thumb||p.photos[0].src));
      await page.locator('#card .card-hero a').first().click();await page.waitForFunction(()=>document.querySelector('#viewer').classList.contains('show'));
      assert((await page.locator('#viewer .slide img').first().getAttribute('src')).endsWith(p.photos[0].src));
-     assert((await page.locator('.viewer-caption').innerText()).includes(p.photos[0].author));
+     if(p.photos[0].author)assert((await page.locator('.viewer-caption').innerText()).includes(p.photos[0].author));
+     if(p.photos[0].sourceUrl)assert.equal(await page.locator('.viewer-caption a').first().getAttribute('href'),p.photos[0].sourceUrl);
      await page.keyboard.press('Escape');await page.locator('#viewer').waitFor({state:'hidden'});
      assert(await page.locator('#card').evaluate(e=>e.classList.contains('show')));
     }
@@ -123,9 +124,26 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await page.locator('label.switch').filter({has:page.locator('#layer-buildings')}).click();assert(!(await page.locator('#layer-buildings').isChecked()));await page.locator('label.switch').filter({has:page.locator('#layer-buildings')}).click();assert(await page.locator('#layer-buildings').isChecked());
    await page.locator('#height').focus();await page.keyboard.press('End');assert((await page.locator('#height-value').innerText()).includes('1.8'));
    await page.keyboard.press('Escape');assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'false');
-   await page.locator('#credit-mobile').click();assert(await page.locator('#data-dialog').evaluate(e=>e.open));await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#data-dialog').open);
-   // The map chrome fades back in just after the dialog closes.
-   await page.locator('#panel-open').waitFor({state:'visible'});assert(await page.locator('#panel-open').isVisible());
+   await openPanel('guide');await page.locator('#guide-data').click();assert(await page.locator('#data-dialog').evaluate(e=>e.open));await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#data-dialog').open);
+   await settle('#panel');assert(await page.locator('#tab-guide').isVisible());assert(await page.locator('#guide-data').isVisible());
+   await page.waitForFunction(()=>document.activeElement?.id==='guide-data');
+  });
+  await check('unified-menu-guesthouse',async()=>{
+   const layouts=[];
+   for(const [width,height] of [[320,568],[390,844],[440,956],[667,375],[844,390],[1024,768],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await paint();
+    const layout=await page.evaluate(()=>{
+     const nav=document.querySelector('.viewbar'),r=nav.getBoundingClientRect(),buttons=[...nav.querySelectorAll('button')];
+     return {width:innerWidth,height:innerHeight,top:r.top,labels:buttons.map(b=>b.textContent),fits:buttons.every(b=>{const q=b.getBoundingClientRect();return q.left>=r.left&&q.right<=r.right+.5&&q.bottom<=r.bottom+.5&&b.scrollWidth<=b.clientWidth+1;}),removed:!document.querySelector('.brand,.credit,.credit-mobile')};
+    });
+    assert.deepEqual(layout.labels,['九华街','全山','俯视','百岁宫','天台','居之林民宿']);assert(layout.fits);assert(layout.removed);assert(layout.top<=20);
+    await page.locator('#featured-cta').click();await page.locator('#card.show h2').waitFor();await settle('#card');
+    assert((await page.locator('#card h2').innerText()).includes('居之林'));
+    await closeCard();await page.locator('#featured-cta').waitFor({state:'visible'});
+    layouts.push(layout);
+   }
+   return layouts;
   });
   await check('responsive-card-and-close',async()=>{
    await open('迎仙桥游客服务分中心');const geometry=[];
