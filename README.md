@@ -40,13 +40,13 @@ python3 scripts/serve_lan.py
 
 ## 可选 GPS 定位
 
-点击右侧定位按钮后才请求浏览器权限，再次点击关闭。坐标沿用数据的 WGS84 原点与东/南向米制比例，只在地图范围内显示；本应用不上传、保存定位数据，导出地图也不包含位置标记。
+点击侧边定位按钮后才请求浏览器权限，再次点击关闭。坐标沿用数据的 WGS84 原点与东/南向米制比例，只在地图范围内显示；本应用不上传、保存定位数据。截图/PNG 导出入口与实现已按用户要求移除。
 
 首次可靠定位只在点击后 20 秒内、没有后续操作、镜头飞行或路线预演时自动居中。之后只更新标记。超出范围或拒绝权限立即隐藏；暂时超时、短暂精度波动、返回前台会保留灰色“上次位置”。30 秒未更新即不再标成实时位置，旧位置最多保留 2 分钟。首次尚未取得可靠位置时，超时、暂时不可用或无效结果会在约 5 秒后重试，连续失败逐步延长至 10、20、40、60 秒（定时器最多另有 5 秒调度误差）；拒绝权限不自动重试。监听没有新结果时按 60、120、240 秒间隔重新请求，成功后恢复 60 秒；切到后台会停止监听和定时器。
 
 精度超过 100 米的新结果不会直接显示；有可靠历史位置时，连续 3 次超过 100 米或单次超过 200 米才隐藏历史标记。超过 1000 米时提示检查系统“精确位置”或到开阔处。错误提示每次开启最多各显示一次，读屏只播报状态变化。
 
-运行 `node --test scripts/test_geolocation.mjs` 验证状态、数据坐标和生命周期；运行 `sh scripts/test_geolocation_browser.sh` 验证实际 bundle 的允许/拒绝权限、范围进出，以及镜头、标签、提示和图片导出。浏览器测试结果位于 `build/gps-browser-test/`，测试检查入口只存在于测试服务器临时生成的文件里。
+运行 `node --test scripts/test_geolocation.mjs` 验证状态、数据坐标和生命周期；运行 `sh scripts/test_geolocation_browser.sh` 验证实际 bundle 的允许/拒绝权限、范围进出，以及镜头、标签、提示及已移除的截图入口检查。浏览器测试结果位于 `build/gps-browser-test/`，测试检查入口只存在于测试服务器临时生成的文件里。
 
 真机验收仍需使用 HTTPS（GitHub Pages 可满足；普通局域网 HTTP 不满足，localhost 开发例外），分别检查 iPhone Safari、iOS 微信和安卓微信的首次授权、拒绝后重试、系统精确位置开关、切后台及静止/步行时更新。若使用 iframe，父页面还需要允许 geolocation。地图输入固定按 WGS84 解释；不能只凭微信/浏览器名称自动转换 GCJ-02，需要在多个已知点位对照实测后再决定。浏览器与系统的定位服务自身可能使用网络，这与本应用不上传定位数据是两回事。
 
@@ -106,7 +106,7 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.bundle.js`（`build_web.sh` 生成的打包文件，网页实际加载它）、`app.js`（Three.js 场景）、`dom.js`（通用 DOM 小工具）、`photo-viewer.js`（照片放大查看与署名）、`map-export.js`（导出 PNG）、`data-notes.js`（“资料与许可”弹窗内容）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍；`media/thumbs/` 是卡片缩略图）、`vendor/`（Three.js） |
+| `site/` | 网页：`index.html`、`app.bundle.js`（`build_web.sh` 生成的打包文件，网页实际加载它）、`app.js`（Three.js 场景）、`dom.js`（通用 DOM 小工具）、`photo-viewer.js`（照片放大查看与署名）、`data-notes.js`（“资料与许可”弹窗内容）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍；`media/thumbs/` 是卡片缩略图）、`vendor/`（Three.js） |
 | `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |
