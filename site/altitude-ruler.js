@@ -19,8 +19,9 @@ export function setupRuler(el, {onScrubStart, onScrub, onCommit, onCancel, onSel
     const over = pos[0] - .95; if (over > 0) { const k = .9 / (pos[0] - pos[n - 1]); pos = pos.map(p => .05 + (p - pos[n - 1]) * k); }
     stops.forEach((s, i) => { s.button.style.top = (pos[i] * 100).toFixed(2) + '%'; });
     scale.innerHTML = '';
-    for (let a = Math.ceil(lo / 50) * 50; a <= hi; a += 50) {
-      const t = document.createElement('i'); if (a % 100 === 0) t.className = 'major';
+    // One tick per 100 m keeps the ruler quiet; the stops carry the names.
+    for (let a = Math.ceil(lo / 100) * 100; a <= hi; a += 100) {
+      const t = document.createElement('i'); t.className = 'major';
       t.style.top = (yOfU(uOfAlt(a)) * 100).toFixed(2) + '%'; scale.append(t);
     }
     knob.setAttribute('aria-valuemin', Math.round(lo)); knob.setAttribute('aria-valuemax', Math.round(hi));

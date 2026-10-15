@@ -5,7 +5,10 @@
    - 印章 (.seal-dock): one seal holds the guide's entries, which fan out on an arc.
    Motion: exponential arrivals (--out) for state, one authored spring for the fan; transform and opacity only. */
 :root{--out:cubic-bezier(.16,1,.3,1);--fan:cubic-bezier(.3,1.35,.5,1);--seal:#b5392c;--seal-deep:#8f2a20;--seal-ink:#fbefe6;
- --col-top:20px;--rail-w:150px;--stamp:44px}
+ --col-top:20px;--rail-w:150px;--stamp:44px;
+ /* Controls retain their safe-area clearance; the filing itself is flush with the viewport. */
+ --fb:max(0px,calc(var(--sb) - 18px))}
+.site-filing{bottom:0}
 .viewbar,.dock,.rail{display:none!important}
 
 /* ---------- Scheme A lens ring; the user-approved first-screen navigation ---------- */
@@ -60,14 +63,13 @@
 .ruler{position:absolute;z-index:5;width:132px;touch-action:none;-webkit-user-select:none;user-select:none;--ky:90%;
  transition:opacity .35s var(--out),transform .45s var(--out),visibility 0s}
 .ruler-scale{position:absolute;right:21px;top:0;bottom:0;width:2px;border-radius:1px;background:rgba(251,249,243,.92);box-shadow:0 0 0 .5px rgba(28,42,37,.3),0 1px 6px rgba(0,0,0,.25)}
-.ruler-scale i{position:absolute;right:2px;width:7px;height:1.5px;background:rgba(251,249,243,.85);box-shadow:0 0 0 .5px rgba(28,42,37,.22)}
-.ruler-scale i.major{width:12px}
-.ruler-stop{position:absolute;right:38px;display:flex;align-items:center;height:30px;margin-top:-15px;padding:0 10px;border-radius:8px;
+.ruler-scale i{position:absolute;right:2px;width:9px;height:1.5px;background:rgba(251,249,243,.8);box-shadow:0 0 0 .5px rgba(28,42,37,.2)}
+.ruler-stop{position:absolute;right:44px;display:flex;align-items:center;height:30px;margin-top:-15px;padding:0 10px;border-radius:8px;
  background:rgba(251,249,243,.9);color:var(--ink);font:600 14px/1 var(--serif);letter-spacing:.12em;white-space:nowrap;
  box-shadow:0 0 0 .5px rgba(28,42,37,.14),0 6px 14px -8px rgba(20,32,27,.5);transform-origin:right center;
  transition:transform .45s var(--out),background-color .2s,color .2s,opacity .25s}
 .ruler-stop::before{content:"";position:absolute;inset:-8px 0;pointer-events:auto}
-.ruler-stop::after{content:"";position:absolute;right:-21px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fbf9f3;box-shadow:0 0 0 2px var(--ink-2)}
+.ruler-stop::after{content:"";position:absolute;right:-27px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fbf9f3;box-shadow:0 0 0 2px var(--ink-2)}
 .ruler-stop.zhu{color:var(--seal-deep)}.ruler-stop.zhu::after{box-shadow:0 0 0 2px var(--seal)}
 .ruler-stop.active{background:var(--ink);color:#fbf9f3}.ruler-stop.zhu.active{background:var(--seal);color:var(--seal-ink)}
 .ruler-stop.near{transform:scale(1.1)}
@@ -152,9 +154,12 @@ body.seal-open .seal-scrim{opacity:1;visibility:visible;transition:opacity .3s,v
  .stamp-row{top:calc(150px + var(--st));left:12px;right:auto;flex-direction:column;gap:8px}
  .stamp-tools{gap:2px;padding:4px}
  .ruler{right:6px;top:calc(170px + var(--st));bottom:calc(170px + var(--sb));width:118px}
- .ruler-stop{font-size:13.5px;height:28px;margin-top:-14px;padding:0 8px}
- .seal-dock{left:50%;bottom:calc(64px + var(--sb))}
- .map-meta{left:12px;right:auto;bottom:calc(20px + var(--sb))}
+ .seal-dock{left:50%;bottom:calc(var(--fb) + 61px)}
+ /* Only the scale stays beside the seal; the gesture hint lives in the guide. */
+ .map-meta{left:12px;right:auto;bottom:calc(var(--fb) + 23px)}
+ .map-meta .status{gap:0;padding:0 10px}
+ .map-meta .status-dot,.map-meta #scene-status{display:none}
+ .ruler-stop{font-size:13px;height:26px;margin-top:-13px;padding:0 8px}
  .gesture-tour{padding:calc(110px + var(--st)) 90px calc(140px + var(--sb)) 62px}
  body.panel-open .stamp-row,body.card-open .stamp-row,body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools,
  body.panel-open .seal-dock,body.card-open .seal-dock,body.settings-open .seal-dock,body.route-on .seal-dock,body.map-chrome-hidden .seal-dock{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s linear .22s}
