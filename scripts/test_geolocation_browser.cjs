@@ -56,7 +56,7 @@ const results=[],errors=[];let browser,server;
  await check('no prompt, no unsolicited off message, toolbar divider restored',async()=>{
   assert.equal(await page.evaluate(()=>window.__geo.calls),0);await page.evaluate(()=>dispatchEvent(new Event('pagehide')));
   assert.match(await page.locator('#location-status').textContent(),/点击定位/);
-  assert.notEqual(await page.locator('#north').evaluate(e=>getComputedStyle(e,'::before').content),'none');
+  assert.equal(await page.locator('#north svg').count(),1);assert.equal((await page.locator('#north').textContent()).trim(),'');
  });
  await check('first timely fix focuses once; later fixes never fly',async()=>{
   await page.locator('#locate').click();const n=await page.evaluate(()=>window.__gpsFlyCalls||0);await fix(page);assert.equal(await page.evaluate(()=>window.__gpsFlyCalls),n+1);await fix(page,temple.x+2);assert.equal(await page.evaluate(()=>window.__gpsFlyCalls),n+1);
@@ -103,8 +103,9 @@ const results=[],errors=[];let browser,server;
   await page.evaluate(()=>{const original=performance.now.bind(performance);performance.now=()=>original()+21000;window.__restoreGpsTime=()=>{performance.now=original;};});
   await fix(page);await page.evaluate(()=>window.__restoreGpsTime());assert.equal(await page.evaluate(()=>window.__gpsFlyCalls||0),n);
  });
- await check('export excludes private location label',async()=>{
-  await page.evaluate(()=>{window.__drawnText=[];document.querySelector('#capture').click();});assert(!(await page.evaluate(()=>window.__drawnText)).some(s=>/我的位置|上次位置/.test(s)));
+ await check('screenshot feature is absent, including private location export',async()=>{
+  assert.equal(await page.locator('#capture').count(),0);
+  assert(!fs.readFileSync(path.join(root,'site/app.js'),'utf8').includes('exportMapImage'));
  });
  await context.close();assert.deepEqual(errors,[]);
 })().catch(e=>{console.error(e);results.push({status:'failed',error:e.stack});process.exitCode=1;}).finally(async()=>{

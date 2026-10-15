@@ -1,7 +1,7 @@
 // A non-modal tour: the map stays visible and receives gestures through it.
 export function setupInteractionGuide() {
   const tour = document.querySelector('#gesture-tour');
-  const replay = document.querySelector('#help-open');
+  const replay = document.querySelector('#tour-open');
   const skip = document.querySelector('#tour-skip');
   const steps = [...tour.querySelectorAll('.tour-step')];
   const dots = [...tour.querySelectorAll('.tour-progress i')];
@@ -52,7 +52,7 @@ export function setupInteractionGuide() {
   // Start exploring at any moment; the tour never consumes a map gesture.
   document.addEventListener('pointerdown', event => {
     if (!tour.hidden && event.target instanceof Element &&
-        !event.target.closest('#gesture-tour,#help-open')) stop();
+        !event.target.closest('#gesture-tour,#tour-open,#seal')) stop();
   }, {passive: true});
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   return {start, stop};
