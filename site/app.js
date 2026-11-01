@@ -19,6 +19,10 @@ import {dataNotesHtml} from './data-notes.js';
 import {createLocationTracker} from './geolocation.js';
 import {setupRuler} from './altitude-ruler.js';
 import {setupLensRing} from './lens-ring.js';
+import {createDawnAtmosphere} from './proto-atmosphere.js';
+import {createCloudSeaOpening} from './proto-opening.js';
+
+const protoA=document.documentElement.classList.contains('proto-a');
 
 const interactionGuide=setupInteractionGuide();
 
@@ -34,7 +38,8 @@ const TIERS=[
  {name:'高清',dpr:2,pbr:true,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:2600,detailDist:2600,landmarkDist:4000,labelCap:null,shadows:false},
  {name:'极致',dpr:2,pbr:true,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:1e9,detailDist:1e9,landmarkDist:4000,labelCap:null,shadows:true}];
 const maxTier=lowPower?2:3;
-let tier=+(store.get('autoTier')??(lowPower?1:3));if(!(tier>=0&&tier<=maxTier))tier=lowPower?1:3;
+const tierStoreKey=protoA?'protoAAutoTier':'autoTier';
+let tier=+(store.get(tierStoreKey)??(lowPower?1:3));if(!(tier>=0&&tier<=maxTier))tier=lowPower?1:3;
 let emergency=false; // below 流畅: automatic only, when even 流畅 cannot hold ~25 fps
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fineMouse=matchMedia('(hover:hover) and (pointer:fine)');
 
@@ -103,11 +108,12 @@ const attachedLabels=[];let labelsDirty=true,labelPasses=0,labelSelections=0,cov
 // Clear-day air: only a faint blue haze the colour of #stage's horizon, its density following the viewing distance
 // (syncMist) so the subject is always crisp and just the farthest ridges soften against the sky.
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2('#f4dcc0',.0002);
-const syncMist=()=>{scene.fog.density=.13/clamp(camera.position.distanceTo(controls.target),600,20000);};
+const syncMist=()=>{if(!protoA)scene.fog.density=.13/clamp(camera.position.distanceTo(controls.target),600,20000);};
 const world=new THREE.Group(),built=new THREE.Group(),forest=new THREE.Group(),trailGroup=new THREE.Group(),decor=new THREE.Group();scene.add(world);world.add(built,forest,trailGroup,decor);
 const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=createMapControls(camera,$('#stage'),onMapTap);
 controls.enableDamping=true;controls.dampingFactor=.075;
 scene.add(new THREE.HemisphereLight('#fff6e8','#7a8a70',1.1));const sun=new THREE.DirectionalLight('#fff0d6',2.6);sun.position.set(-2600,1900,-1500);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
+const dawn=protoA?createDawnAtmosphere({scene,camera,world,sun,hMin,focus:(()=>{const p=G.places.find(p=>p.featured);return{x:p.x,y:hAt(p.x,p.z),z:p.z};})(),reducedMotion:reduce}):null;
 const color=c=>new THREE.Color(c);
 // Phones and tablets shade with Lambert (diffuse only): the scene is matte almost everywhere, so it looks nearly the same at
 // a fraction of the per-pixel cost. Gloss-only parameters are dropped there.
@@ -616,6 +622,7 @@ let featuredPin=null;
   mWater=M('#17344d',{roughness:.06,metalness:.45}),mGlass=StdMat({color:'#cfeee9',transparent:true,opacity:.26,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}),
   mGlassEdge=M('#8fe0d2',{emissive:'#7fe7d6',emissiveIntensity:.55}),mLED=M('#ffb24a',{emissive:'#ff9f2e',emissiveIntensity:2.2}),mSconce=M('#ffdca0',{emissive:'#ffc46b',emissiveIntensity:1.8}),
   mWin=StdMat({map:winTex,emissive:'#ffffff',emissiveMap:winTex,emissiveIntensity:.8,roughness:.25,side:THREE.DoubleSide});
+ dawn?.warmHomestay([mStucco,mTile,mTileCap,mDeck,mResin,mFloor,mStep,mPlanter]);
  // ---- merged builders (local frame: x = u along the facade, y = height above the road datum, z = -v into the hill) ----
  const kit=new Map(),add=(geo,m)=>{if(!kit.has(m))kit.set(m,[]);kit.get(m).push(geo.index?geo.toNonIndexed():geo);};
  function bx(m,u0,u1,y0,y1,v0,v1,tm=2){if(u1-u0<1e-3||y1-y0<1e-3||v1-v0<1e-3)return;const w=u1-u0,h=y1-y0,d=v1-v0,geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv,dims=[[d,h,v0,y0],[d,h,v0,y0],[w,d,u0,v0],[w,d,u0,v0],[w,h,u0,y0],[w,h,u0,y0]];
@@ -1205,6 +1212,7 @@ if(renderer.capabilities.isWebGL2||renderer.extensions.has('OES_element_index_ui
 // Mesh transforms are static; moving cable cars and the featured pin are groups.
 // Parent/world matrices still update, including the height-exaggeration control.
 world.traverse(o=>{if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false;}});
+dawn?.applyTo(world);
 
 const places=G.places.map(p=>({...p}));const byName=new Map(places.map(p=>[p.n,p])),byId=new Map(places.map(p=>[p.placeId,p]));const estimated=p=>p.quality?.startsWith('legacy')||['overture','unverified_listing','derived_area','owner_reported'].includes(p.quality);
 let selected=null,category='all',search='',frame=0,visibleLabelCount=0,labelCap=null;
@@ -1304,7 +1312,8 @@ function placePose(p){if(p.model?.kind==='entrance-checkpoint'&&checkpointSite)r
 function indicator(bar,a,px,pw){const n=bar.getBoundingClientRect(),r=a.getBoundingClientRect(),k=n.width/bar.offsetWidth||1;bar.style.setProperty(px,((r.left-n.left)/k-bar.clientLeft).toFixed(2)+'px');bar.style.setProperty(pw,(r.width/k).toFixed(2)+'px');}
 function syncSeg(){const v=$('[data-view].active')?.dataset.view;ruler?.setActive(v);lensRing?.setActive(v,{smooth:true});}
 function clearViews(){$$('[data-view]').forEach(b=>b.classList.remove('active'));syncSeg();}
-const townPose=()=>pose(-1390,50,mobile?1550:1370,38,53);
+// A approaches from the guesthouse side: its lit roof stays in the foreground.
+const townPose=()=>pose(-1390,50,mobile?1550:1370,protoA?125:38,protoA?84:53);
 // Repeated buttons accumulate against the pending destination, not a partly
 // completed frame. Toolbar navigation takes ownership just like a real gesture.
 function navigationPose(options){const base=cameraFlight.destination?.orbit?cameraFlight.destination:null;controls.dispatchEvent({type:'gesturestart'});return navigation.pose({...options,base});}
@@ -1708,7 +1717,7 @@ function applyBudget(result,now){
   tierProbeAllowed=false;
   if(tier>0)setTier(benchPhase===2&&tier>benchFrom?benchFrom:tier-1,'slow');
   else if(!emergency)setTier(0,'emergency');else return false;
-  store.set('autoTier',tier);return true;
+  store.set(tierStoreKey,tier);return true;
  }
  return false;
 }
@@ -1722,7 +1731,7 @@ function measure(dt,now){
   if(benchPhase===1&&tierProbeAllowed&&result.fast&&resolution.limit===resolution.ceiling&&tier<maxTier&&!emergency){
    tierProbeAllowed=false;benchFrom=tier;setTier(tier+1,'probe');startBench(2);return;}
   if(benchPhase===2&&result.mean>22){setTier(benchFrom,'probe-revert');}
-  benchPhase=0;store.set('autoTier',tier);return;
+  benchPhase=0;store.set(tierStoreKey,tier);return;
  }
  frameAvg=frameN?frameAvg+(Math.min(dt,250)-frameAvg)*.05:Math.min(dt,250);frameN++;
  samples.push(Math.min(dt,250));if(samples.length>240)samples.shift();
@@ -1744,7 +1753,7 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;
  for(const batch of spatialBatches)batch.update(distance);
  for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;for(const m of farDetail)m.visible=distance<TQ.detailDist;
- if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
+ if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=protoA&&reduce?0:now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
  camera.updateMatrixWorld();const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;
  const selectedLabels=labelsDirty||selectionPending&&now-selectionAt>=110;
@@ -1754,12 +1763,16 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
   const moved=camera.position.distanceTo(labelPassPos)>Math.max(.02,camera.position.distanceTo(controls.target)*4e-4)||labelPassQuat.angleTo(camera.quaternion)>4e-4;
   labelPassPos.copy(camera.position);labelPassQuat.copy(camera.quaternion);selectionPending=updateLabels(null,moved)||moved;selectionAt=now;}
  if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;if(ruler&&!ruler.dragging)ruler.setFromMap(realH(hAt(ct.x,ct.z)));$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
- syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
+ syncMist();dawn?.update(now,controls.target);renderer.render(scene,camera);
+ if(protoA){$('#stage').classList.add('proto-a-ready');opening.afterRender();}
+ const routeLabelsChanged=routes?.updateLabels(now);
  if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty)renderLabelLayer();labelsDirty=locationDirty=false;
  labelCamera.copy(camera.matrixWorld);labelProjection.copy(camera.projectionMatrix);
  if(++frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
 }
-started=true;applyTier();startBench(1);$('#loading').classList.add('done');setTimeout(()=>{$('#loading').hidden=true;if(!document.body.classList.contains('map-chrome-hidden'))interactionGuide.start();},700);requestAnimationFrame(tick);
+const opening=protoA?createCloudSeaOpening({camera,controls,flight:cameraFlight,start:pose(-250,-300,8200,116,78),destination:townPose(),reducedMotion:reduce,stage:$('#stage'),onFinish:()=>requestAnimationFrame(()=>{if($('#loading').hidden&&!document.body.classList.contains('map-chrome-hidden'))interactionGuide.start();})}):null;
+started=true;applyTier();startBench(1);$('#loading').classList.add('done');setTimeout(()=>{$('#loading').hidden=true;if(!opening?.active&&!document.body.classList.contains('map-chrome-hidden'))interactionGuide.start();},700);requestAnimationFrame(tick);
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
 window.mapDiagnostics={version:G.version,buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
+if(protoA)window.protoADiagnostics={atmosphere:dawn.diagnostics,get opening(){return opening.diagnostics;},setTimeOfDay:dawn.setTimeOfDay};
 }
