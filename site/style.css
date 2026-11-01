@@ -73,6 +73,21 @@ svg{display:block}
 /* Focus inside a moving sheet must not scroll the fixed map shell; lists scroll inside their own panes. */
 #app{overflow:clip}
 #stage{z-index:0;touch-action:none;background:linear-gradient(180deg,#4f9fe0 0%,#a8d4f0 52%,#fbe3c4 82%,#f7d2a8 100%)}
+/* Direction A is a URL-gated prototype. The original chrome/layout stays in
+   charge; this gradient also works before the map or without WebGL. */
+.proto-a #stage{background:linear-gradient(180deg,#34486b 0%,#a9b1c7 38%,#f2c6a6 67%,#d9dce5 100%)}
+.proto-a #stage>canvas{opacity:0;transition:opacity .7s ease-out}
+.proto-a #stage.proto-a-ready>canvas{opacity:1}
+.proto-a .loading{background-color:#e4d5cb;background-image:linear-gradient(180deg,#a9b1c7 0%,#f2d4bc 55%,#e1e2e8 100%)}
+.proto-a .lens-ring{background:linear-gradient(90deg,rgba(31,39,59,.08),rgba(31,39,59,.38) 35%,rgba(31,39,59,.38) 65%,rgba(31,39,59,.08))}
+.proto-a .ruler-alt{background:rgba(36,43,58,.90)}
+.proto-a-skip{position:fixed;z-index:8;top:calc(88px + var(--st));left:50%;transform:translateX(-50%);min-height:40px;padding:0 16px;border:1px solid rgba(255,238,215,.32);border-radius:24px;background:rgba(36,43,58,.88);color:#fff2df;font:500 12px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
+.proto-a-skip:active{transform:translateX(-50%) scale(.96)}
+.proto-a-skip:focus-visible{outline:2px solid #fff2df;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ .proto-a *,.proto-a *::before,.proto-a *::after{animation:none!important;transition:none!important}
+ .proto-a .load-art path{stroke-dashoffset:0}
+}
 canvas{display:block}
 /* Touch: pinches on the UI must not zoom the page; long presses on controls should not select text. Card text stays selectable. */
 .viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
