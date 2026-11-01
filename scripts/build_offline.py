@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
 bundle = (SITE / 'app.bundle.js').read_text()
 html = (SITE / 'index.html').read_text()
+# The live page starts these fetches in the head. The offline file already carries the data.
+html = re.sub(r'\n?<script id="map-data">.*?</script>', '', html, count=1)
 data = [json.loads((SITE / 'data' / name).read_text()) for name in ['terrain.json', 'geodata.json']]
 exports = {}  # the page no longer offers the GIS/CSV downloads (they list every business; the map names only 居之林)
 
@@ -32,5 +34,5 @@ notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'sc
 html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')
 destination = ROOT / '九华山三维地图-双击打开.html'
 destination.write_text(html)
-assert 'src="app.bundle.js' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html
+assert 'src="app.bundle.js' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html and 'id="map-data"' not in html
 print(f'{destination}\n{destination.stat().st_size:,} bytes; all rendering assets embedded')

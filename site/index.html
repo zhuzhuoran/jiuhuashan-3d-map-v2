@@ -2,10 +2,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ea">
 <meta name="robots" content="noindex,nofollow">
 <title>九华山 · 三维实地导览</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="temple.css?v=20261015-bottom-v2"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
-<script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. */
+<script id="map-data">if(location.protocol!=="file:")window.__JIUHUA_PREFETCH__=Promise.all(["data/terrain.json?v=20261005-public-places","data/geodata.json?v=20261014-resident-half-court"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}));</script>
+<script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
-setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},45000);</script>
+setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
+<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="temple.css?v=20261015-bottom-v2"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
@@ -139,4 +140,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=cea71d4aad91"></script></body></html>
+<script type="module" src="app.bundle.js?v=4e8a64d8b0dc"></script></body></html>
