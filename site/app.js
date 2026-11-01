@@ -44,9 +44,14 @@ function fatal(msg){const l=$('#loading');l.hidden=false;l.classList.remove('don
 addEventListener('gesturestart',e=>e.preventDefault());
 // If the page's watchdog offered a reload while the data was slow, take the offer back once the data is in.
 function unstall(){const r=$('#reload');if(r.hidden||$('#loading').classList.contains('failed'))return;r.hidden=true;$('#load-text').textContent='读取地形与真实建筑轮廓';}
+// A frame callback runs before paint, so the new status would be covered by the next long task. Wait until after paint.
+const afterPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
 try{await init();}catch(e){console.error(e);fatal(/webgl/i.test(e.message)?'这个浏览器无法显示三维地图（WebGL 不可用）。请换用系统浏览器或更新浏览器后重试；在微信里可点右上角“···”，选“在浏览器打开”。':'地图加载失败，请重新加载。'+e.message);}
 async function init(){
-const [M,G]=window.__JIUHUA_DATA__||await Promise.all(['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261014-resident-half-court'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}));
+// Terrain, then buildings. scripts/build_web.sh copies this list into index.html, which starts the same fetches while the bundle downloads.
+// init awaits that promise, so each file is requested once. The offline file sets __JIUHUA_DATA__ instead.
+const DATA_FILES=['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261014-resident-half-court'];
+const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
 unstall();
 // Lane from 芙蓉路 past the public toilet to 娘娘塔 and the 化城寺 forecourt, a shortcut the user drew on a screenshot
 // (2026-10-01; on no published map). Traced between the mapped footprints, about 1.2 m wide.
@@ -198,7 +203,7 @@ for(let i=1;i<sides.length;i++){const [a,b]=sides[i-1],[c,d]=sides[i],x=-W/2+a*W
 {const sm=skirt.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),world),P=sm.geometry.attributes.position,C=sm.geometry.attributes.color,top=color('#6c6f5c'),foot=color('#f3d6b2'),c=new THREE.Color();
  for(let i=0;i<P.count;i++){c.copy(top).lerp(foot,P.getY(i)<hMin-80?1:0);C.setXYZ(i,c.r,c.g,c.b);}sm.castShadow=sm.receiveShadow=false;}
 $('#load-text').textContent='按真实轮廓重建屋顶、窗户和沿街立面';
-await new Promise(requestAnimationFrame);
+await afterPaint();
 
 function textureTile(mode){const c=document.createElement('canvas');c.width=c.height=256;const ct=c.getContext('2d');ct.fillStyle=mode==='roof'?'#e4e2da':'#e6e3d9';ct.fillRect(0,0,256,256);const r=rng(mode==='roof'?44:98);for(let i=0;i<3500;i++){ct.fillStyle=`rgba(${r()>.5?'255,255,255':'50,55,44'},${r()*.07})`;ct.fillRect(r()*256,r()*256,1+r()*3,1+r()*2);}if(mode==='roof'){for(let x=0;x<256;x+=12){ct.fillStyle='#e3dfd540';ct.fillRect(x,0,3,256);ct.fillStyle='#222c2c2c';ct.fillRect(x+8,0,2,256);}for(let y=0;y<256;y+=20){ct.fillStyle='#23333122';ct.fillRect(0,y,256,1);}}const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;}
 // Art grading of the surveyed colours (research/r3): same hues, toned to sit with the ink-green hills.
@@ -1065,7 +1070,7 @@ roadL.edge.mesh(bandMat(-2),world);trailL.edge.mesh(bandMat(-2),trailGroup);wate
 waterL.fill.mesh(bandMat(-4),world);trailL.fill.mesh(bandMat(-4),trailGroup);roadL.fill.mesh(bandMat(-6),world);markB.mesh(bandMat(-8),world);
 for(const a of G.areas.filter(a=>a.kind==='water')){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#6b9290');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world);}
 
-$('#load-text').textContent='铺设山林、缆车与地点标记';await new Promise(requestAnimationFrame);
+$('#load-text').textContent='铺设山林、缆车与地点标记';await afterPaint();
 // Bamboo groves (竹海): the official 闵园 guide describes bamboo seas along 龙溪; groves are also common on mid slopes
 // round the town. Density falls off with distance from the 闵园 villages; exact grove outlines are not mapped.
 const minyuanPts=G.places.filter(p=>['上闵园','中闵园','下闵园','闵园'].includes(p.n)).map(p=>[p.x,p.z]);
