@@ -67,7 +67,7 @@ function save(){fs.writeFileSync(`${out}/results.json`,JSON.stringify({engine,ch
    await page.getByRole('button',{name:'关闭地点详情',exact:true}).click();await page.locator('#card').waitFor({state:'hidden'});await page.waitForFunction(()=>!window.__mapFixTest.moving);
    results.push({viewport,name,meshClicks:2,labelClicks:1,closeAndReturn:'passed'});save();
   }
-  if(mobile){await page.locator('#seal').click();await page.locator('#routes-open').click();}else await page.locator('[data-tab="routes"]').click();
+  await page.locator('.panel-tabs [data-tab="routes"]').click();
   await page.locator('#route-list .route-card').first().click();await page.waitForFunction(()=>!window.__mapFixTest.moving);
   assert((await page.locator('#route-detail .route-legend').innerText()).includes('未核实可通行'));
   const text=await page.locator('#route-detail').innerText();assert(text.includes('150 米直线示意接驳（未核实通行，末段约 110 米）'));

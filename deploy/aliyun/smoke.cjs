@@ -16,10 +16,10 @@ const {chromium} = require('playwright');
         console.error(JSON.stringify({mobile,errors,bad,state:await page.evaluate(()=>({loading:document.querySelector('#loading')?.innerText,diagnostics:window.mapDiagnostics,canvases:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height}))}))}));
         throw error;
       }
-      // Exercise the visible replacement controls, never the hidden legacy [data-view] buttons.
-      await page.locator('#lens-ring [data-lens="all"]').click();
-      await page.waitForFunction(()=>document.querySelector('#lens-ring [data-lens="all"]').getAttribute('aria-current')==='true');
-      assert.equal(await page.locator('#lens-ring [data-lens]').nth(2).innerText(),'居之林民宿');
+      // The quick-place chips fly the camera and light the chosen one; 居之林民宿 is the third.
+      await page.locator('#topbar .chip[data-view="all"]').click();
+      await page.waitForFunction(()=>document.querySelector('#topbar .chip[data-view="all"]').classList.contains('active'));
+      assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'居之林民宿');
       assert.equal(await page.locator('#capture,#guesthouse-shortcut').count(),0);
       await page.locator('#featured-cta').click();
       await page.locator('#card.show h2').waitFor({timeout:60000});
@@ -34,11 +34,18 @@ const {chromium} = require('playwright');
         assert.equal((await page.locator('#'+id).textContent()).trim(),'');
         assert.equal(await page.locator('#'+id+' svg').count(),1);
       }
-      await page.locator('#seal').click();
-      assert.equal(await page.locator('#seal').getAttribute('aria-expanded'),'true');
-      assert.equal(await page.locator('#petals .petal').count(),4);
-      await page.locator('#seal').click();
-      assert.equal(await page.locator('#seal').getAttribute('aria-expanded'),'false');
+      // The search pill opens 找地点 with the search box focused; on a phone the directory then goes back to its strip.
+      await page.locator('#search-open').click();
+      await page.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed')&&document.activeElement?.id==='search');
+      assert.equal(await page.locator('.panel-tabs .active').innerText(),'找地点');
+      if(mobile){
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
+        await page.locator('.panel-tabs [data-tab="guide"]').click();
+        await page.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));
+        assert.equal(await page.locator('#tour-open').isVisible(),true);
+      }
+      assert.equal(await page.locator('#seal,#lens-ring,#ruler').count(),0);
       assert.equal(await page.evaluate(()=>window.mapDiagnostics.drawCalls>0),true);
       assert.equal(await page.locator('.site-filing a').getAttribute('href'),'https://beian.miit.gov.cn/');
       assert.deepEqual(errors,[]); assert.deepEqual(bad,[]);

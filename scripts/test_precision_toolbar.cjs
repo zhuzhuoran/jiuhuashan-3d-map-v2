@@ -1,4 +1,4 @@
-// Tests the actual served bundle and the approved paper-white toolbar geometry.
+// Tests the actual served bundle and the sticker toolbar geometry: ink-outlined groups, 44px targets, a tinted press.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -17,7 +17,7 @@ async function check(name, fn) {
   console.log(JSON.stringify(results.at(-1)));
 }
 async function settled(page) {
-  await page.waitForFunction(() => ['.stamp-row', '#lens-ring', '#ruler'].every(s => document.querySelector(s).getAnimations({subtree:true}).every(a => a.playState !== 'running')));
+  await page.waitForFunction(() => ['.stamp-row', '#topbar'].every(s => document.querySelector(s).getAnimations({subtree:true}).every(a => a.playState !== 'running')));
 }
 async function measure(page) {
   return page.evaluate(() => {
@@ -37,7 +37,7 @@ async function measure(page) {
     for (const [name, width, height, mobile] of [['mobile',390,844,true],['desktop',1440,900,false]]) {
       if(process.env.TOOLBAR_VIEW&&process.env.TOOLBAR_VIEW!==name)continue;
       const context = await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:2,reducedMotion:'no-preference',permissions:['geolocation'],geolocation:{latitude:geodata.geo.origin.lat,longitude:geodata.geo.origin.lon,accuracy:10}});
-      await context.addInitScript(() => {localStorage.setItem('jiuhua.autoTier','0');localStorage.setItem('jiuhua.sealSeen','1');});
+      await context.addInitScript(() => {localStorage.setItem('jiuhua.autoTier','0');localStorage.setItem('jiuhua.hintSeen','1');});
       const page = await context.newPage(); page.setDefaultTimeout(12000);
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(url);
@@ -49,13 +49,13 @@ async function measure(page) {
       const m = await measure(page); measurements.push(m);
       await check(`${name}-approved-grouping-and-icon-geometry`, async () => {
         assert.equal(m.groups.length, mobile ? 2 : 3, 'navigation, optional desktop zoom, and layers need separate surfaces');
-        assert.deepEqual(m.groups.map(g=>g.buttons), mobile ? [['locate','north'],['settings-toggle']] : [['locate','north'],['zoom-in','zoom-out'],['settings-toggle']]);
-        m.groups.forEach((g,i) => {near(g.rect.width,52,'group width');assert.equal(g.radius,'16px');assert.equal(g.padding,'4px');if(i)near(g.rect.y-(m.groups[i-1].rect.y+m.groups[i-1].rect.height),8,'group gap');});
-        for (const b of m.buttons) {near(b.rect.width,44,'touch width');near(b.rect.height,44,'touch height');assert.equal(b.text,'');assert(b.label);near(b.svg.width,22,'SVG width');near(Number.parseFloat(b.svg.stroke),1.75,'stroke',.01);assert.equal(b.svg.vectorEffect,'non-scaling-stroke');assert.equal(b.shadow,'none');}
+        assert.deepEqual(m.groups.map(g=>g.buttons), mobile ? [['locate','north','top-view'],['settings-toggle']] : [['locate','north','top-view'],['zoom-in','zoom-out'],['settings-toggle']]);
+        m.groups.forEach((g,i) => {near(g.rect.width,48.5,'group width',.6);assert.equal(g.radius,'15px');assert.equal(g.padding,'0px');if(i)near(g.rect.y-(m.groups[i-1].rect.y+m.groups[i-1].rect.height),10,'group gap',3.5);});
+        for (const b of m.buttons) {near(b.rect.width,44,'touch width');near(b.rect.height,44,'touch height');assert.equal(b.text,'');assert(b.label);near(b.svg.width,22,'SVG width');near(Number.parseFloat(b.svg.stroke),2.1,'stroke',.01);assert.equal(b.svg.vectorEffect,'non-scaling-stroke');assert.equal(b.shadow,'none');}
         const icons = m.buttons.filter(b=>['locate','north','settings-toggle'].includes(b.id));
         assert(Math.max(...icons.map(b=>b.svg.inkWidth))/Math.min(...icons.map(b=>b.svg.inkWidth)) <= 1.06,'utility icon optical widths differ');
         for(const b of m.buttons.filter(b=>b.id.startsWith('zoom-')))near(b.svg.inkWidth,14,'zoom line length',.2);
-        assert.equal(await page.locator('#lens-ring [data-lens]').nth(2).innerText(),'居之林民宿');
+        assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'居之林民宿');
         assert.equal(await page.locator('#guesthouse-shortcut,#capture').count(),0);
       });
       await check(`${name}-${mobile&&engine==='webkit'?'tap-states-and-keyboard-feedback':'consistent-press-release-and-states'}`, async () => {
@@ -68,12 +68,14 @@ async function measure(page) {
           else {await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();}
           let held;
           try {
-            held=await button.evaluate(e=>new Promise(resolve=>{const start=performance.now(),samples=[];function sample(){const s=getComputedStyle(e);samples.push({ms:performance.now()-start,scale:parseFloat(s.scale),active:e.matches(':active'),pressed:e.dataset.pressed});if(performance.now()-start<450)requestAnimationFrame(sample);else resolve({...samples.at(-1),duration:s.transitionDuration,samples});}sample();}));
+            held=await button.evaluate(e=>new Promise(resolve=>{const start=performance.now(),samples=[];function sample(){const s=getComputedStyle(e);samples.push({ms:performance.now()-start,scale:parseFloat(s.scale)||1,bg:s.backgroundColor,active:e.matches(':active'),pressed:e.dataset.pressed});if(performance.now()-start<450)requestAnimationFrame(sample);else resolve({...samples.at(-1),duration:s.transitionDuration,samples});}sample();}));
           } finally {if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});else{await page.mouse.move(r.x-30,r.y+r.height/2);await page.mouse.up();}}
-          near(held.scale,.96,id+' pressed scale '+JSON.stringify(held),.002);
+          near(held.scale,1,id+' a press tints, it does not shrink '+JSON.stringify(held),.002);
+          assert(held.active||held.pressed==='true',id+' must show its pressed state');
+          if(id!=='settings-toggle'&&id!=='locate')assert.equal(held.bg,'rgba(37, 51, 31, 0.1)',id+' pressed tint');
           assert(held.duration.split(',').every(t=>parseFloat(t)===.08),id+' should enter in 80ms');
           const release=await button.evaluate(e=>new Promise(resolve=>{const start=performance.now(),samples=[];function frame(t){samples.push({ms:t-start,scale:parseFloat(getComputedStyle(e).scale)||1});if(t-start<1200&&(t-start<160||e.getAnimations().some(a=>a.playState==='running')))requestAnimationFrame(frame);else resolve({samples,duration:getComputedStyle(e).transitionDuration});}requestAnimationFrame(frame);}));
-          assert(release.samples.every(s=>s.scale>=.959&&s.scale<=1.001),'decorative overshoot');
+          assert(release.samples.every(s=>s.scale>=.999&&s.scale<=1.001),'no scale motion on release');
           near(release.samples.at(-1).scale,1,'settled scale',.002);
           assert(release.duration.split(',').every(t=>parseFloat(t)===.16),'release should take 160ms');
           interactions.push({viewport:name,id,held,release});
@@ -89,22 +91,22 @@ async function measure(page) {
         }
         await page.locator('#locate').focus();await page.keyboard.press(engine==='webkit'?'Alt+Tab':'Tab');
         assert.equal(await page.evaluate(()=>document.activeElement.id),'north');
-        assert.equal(await page.locator('#north').evaluate(e=>getComputedStyle(e).outlineWidth),'2px');
+        assert.equal(await page.locator('#north').evaluate(e=>getComputedStyle(e).outlineWidth),'3px');
         await activate('#settings-toggle');
         assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'true');
         await settled(page);
         const opened=await page.locator('#settings-toggle').evaluate(e=>({bg:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color,surface:getComputedStyle(e.parentElement).backgroundColor}));
-        assert.equal(opened.bg,'rgba(38, 53, 47, 0.08)','layers use a local pale-ink selection, not a black tile');
-        assert.equal(opened.color,'rgb(38, 53, 47)');
-        assert.equal(opened.surface,'rgba(251, 250, 246, 0.97)');
+        assert.equal(opened.bg,'rgb(245, 190, 50)','open layers light their button sun-yellow, like the active chip');
+        assert.equal(opened.color,'rgb(37, 51, 31)');
+        assert.equal(opened.surface,'rgb(255, 252, 242)');
         await activate('label.switch:first-of-type');assert.equal(await page.locator('#layer-buildings').isChecked(),false);
         await activate('label.switch:first-of-type');
         await page.keyboard.press('Escape');await settled(page);
         assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'false');
         await activate('#locate');await page.waitForFunction(()=>document.querySelector('#locate').getAttribute('aria-pressed')==='true');
-        await page.waitForFunction(()=>getComputedStyle(document.querySelector('#locate')).color==='rgb(22, 114, 196)');
+        await page.waitForFunction(()=>getComputedStyle(document.querySelector('#locate')).color==='rgb(31, 98, 196)');
         assert.equal(await page.locator('#locate').getAttribute('aria-pressed'),'true');
-        assert.equal(await page.locator('#locate .location-dot').evaluate(e=>getComputedStyle(e).fill),'rgb(22, 114, 196)');
+        assert.equal(await page.locator('#locate .location-dot').evaluate(e=>getComputedStyle(e).fill),'rgb(31, 98, 196)');
         await activate('#locate');
         if (!mobile) {
           await page.locator('#north').hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#north'),'::after').opacity==='1');

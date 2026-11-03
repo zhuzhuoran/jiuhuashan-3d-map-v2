@@ -17,8 +17,6 @@ import {$,$$,store,clamp,rng,node,reveal,conceal,toast} from './dom.js';
 import {createPhotoViewer,photoCredit} from './photo-viewer.js';
 import {dataNotesHtml} from './data-notes.js';
 import {createLocationTracker} from './geolocation.js';
-import {setupRuler} from './altitude-ruler.js';
-import {setupLensRing} from './lens-ring.js';
 
 const interactionGuide=setupInteractionGuide();
 
@@ -1251,7 +1249,7 @@ const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
 
 
 function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,hAt(x,z)*world.scale.y,z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
-let routes=null,started=false,ruler=null,lensRing=null,scrub=null;const frameHooks=[]; // routes: set up after the panel; frameHooks run each frame before the controls
+let routes=null,started=false;const frameHooks=[]; // routes: set up after the panel; frameHooks run each frame before the controls
 const cameraFlight=createCameraFlight(camera,controls,{reducedMotion:reduce});
 const navigation=createTerrainNavigation(camera,controls,{width:W,depth:D,cellSize:Math.min(W,D)/(N-1),heightAt:(x,z)=>hAt(x,z)*world.scale.y,isCut:inTerrainCut,automatic:()=>cameraFlight.active||!!routes?.previewing});
 // One persistent CSS2D anchor, outside the place/search/route label filters.
@@ -1287,7 +1285,7 @@ locationButton.onclick=()=>{
 };
 controls.addEventListener('gesturestart',()=>{locationFocusAt=null;});
 function syncLocation(){if(locationPoint){const {x,z}=locationPoint;locationLabel.position.set(x,hAt(x,z)*world.scale.y+8,z);locationLabel.updateMatrixWorld(true);}}
-function fly(to,ms=1200,onDone=null,arrivalDelay=0){if(scrub){ruler?.cancel();scrub=null;}locationFocusAt=null;routes?.stopPreview();cameraFlight.move(to,ms,onDone,arrivalDelay);if(started)syncViewShift();}
+function fly(to,ms=1200,onDone=null,arrivalDelay=0){locationFocusAt=null;routes?.stopPreview();cameraFlight.move(to,ms,onDone,arrivalDelay);if(started)syncViewShift();}
 // Longer hops take a little longer so the move never feels rushed.
 const flightMs=to=>clamp(900+camera.position.distanceTo(to.pos)*.35,1100,2400);
 // The view from before a card first moved the camera (the destination if a flight is under way); closing the card eases back to it.
@@ -1302,7 +1300,8 @@ function placePose(p){if(p.model?.kind==='entrance-checkpoint'&&checkpointSite)r
 // Sliding indicators (view bar, panel tabs) are placed from fractional rects, not the rounded offset* values, so the pill
 // lines up to the device pixel; k undoes any scale on the bar mid-transition. x is from the bar's padding box.
 function indicator(bar,a,px,pw){const n=bar.getBoundingClientRect(),r=a.getBoundingClientRect(),k=n.width/bar.offsetWidth||1;bar.style.setProperty(px,((r.left-n.left)/k-bar.clientLeft).toFixed(2)+'px');bar.style.setProperty(pw,(r.width/k).toFixed(2)+'px');}
-function syncSeg(){const v=$('[data-view].active')?.dataset.view;ruler?.setActive(v);lensRing?.setActive(v,{smooth:true});}
+// The quick-place chips: a sliding sticker sits under the active one; with none active (the map moved by hand) it fades.
+function syncSeg(){const track=$('.chip-track'),a=$('.chip-track .chip.active');track.classList.toggle('has-active',!!a);if(a)indicator(track,a,'--chip-x','--chip-w');}
 function clearViews(){$$('[data-view]').forEach(b=>b.classList.remove('active'));syncSeg();}
 const townPose=()=>pose(-1390,50,mobile?1550:1370,38,53);
 // Repeated buttons accumulate against the pending destination, not a partly
@@ -1311,7 +1310,7 @@ function navigationPose(options){const base=cameraFlight.destination?.orbit?came
 function viewPose(name){const poses={town:townPose,all:()=>pose(-150,200,7800,110,51),top:()=>navigationPose({heading:0,polar:Math.PI/180}),baisui:()=>{const b=G.buildings.find(b=>b.osmId===541482372);return pose(...b.center,260,60,63);},juzhilin:()=>featuredPose(),tiantai:()=>pose(773,1635,520,130,64)};return poses[name]();}
 function view(name,ms=1200){homePose=null;const to=viewPose(name);fly(to,ms);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));syncSeg();}
 // A card flight the visitor takes over mid-air leaves no card: its selection and the view it would return to go too.
-$$('[data-view]:not(.ruler-stop)').forEach(b=>b.onclick=()=>view(b.dataset.view));controls.addEventListener('gesturestart',()=>{const cardFlight=!!cameraFlight.destination?.onDone;if(scrub){ruler?.cancel();scrub=null;}cameraFlight.cancel();clearViews();if(cardFlight&&!$('#card').classList.contains('show')){cardToken++;deselect();homePose=null;}syncViewShift();});
+$$('[data-view]').forEach(b=>b.onclick=()=>{view(b.dataset.view);b.scrollIntoView?.({block:'nearest',inline:'nearest'});});controls.addEventListener('gesturestart',()=>{const cardFlight=!!cameraFlight.destination?.onDone;cameraFlight.cancel();clearViews();if(cardFlight&&!$('#card').classList.contains('show')){cardToken++;deselect();homePose=null;}syncViewShift();});
 controls.addEventListener('gesturestart',()=>navigation.constrain());
 fly(townPose(),0);
 $('#north').onclick=()=>fly(navigationPose({heading:0}),650);
@@ -1341,14 +1340,16 @@ let cardToken=0; // bumps whenever the card is closed or replaced, cancelling a 
 // control that opened it (or the nearest sensible control) as it closes, so it is never left on something hidden.
 const shown=el=>!!el?.isConnected&&!el.disabled&&!el.closest('[inert]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
 const focusLost=()=>{const a=document.activeElement;return !a||a===document.body||!shown(a);};
-function focusOn(el){if(!el)return;const go=()=>{if(shown(el)&&document.activeElement!==el)el.focus({preventScroll:true});};go();if(document.activeElement!==el)requestAnimationFrame(go);}
+// A touch browser hands focus to the tapped control after its click has run (and drops it when that control has just
+// been disabled, as the top bar's are when a sheet opens), so focus is checked once more after the tap has finished.
+function focusOn(el){if(!el)return;const go=()=>{if(shown(el)&&document.activeElement!==el)el.focus({preventScroll:true});};go();if(document.activeElement!==el)requestAnimationFrame(go);clearTimeout(focusOn.t);focusOn.t=setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!shown(a)||a.closest('#topbar,.panel-tabs'))go();},120);}
 function restoreFocus(...cands){for(const el of cands)if(shown(el)){el.focus({preventScroll:true});return true;}return false;}
 // The control that opened the card (kept while one card replaces another) and the list row's place, for a list redrawn meanwhile.
 let cardOpener=null,cardOpenerName=null,panelOpener=null;
 function noteCardOpener(){const card=$('#card'),a=document.activeElement;if(card.classList.contains('show')||card.contains(a))return;cardOpener=a&&a!==document.body?a:null;cardOpenerName=a?.matches?.('.place-item')?a.dataset.name:null;}
 // back=false when another mobile sheet takes the card's place: the camera stays and the saved view is dropped.
 function closeCard(back=true){const card=$('#card'),wasShown=card.classList.contains('show'),had=card.contains(document.activeElement);cardToken++;cameraFlight.cancel();deselect();conceal(card);syncViewShift();if(back)flyHome();else homePose=null;
- if(wasShown&&(had||focusLost())){const row=cardOpenerName&&[...$$('#place-list .place-item')].find(b=>b.dataset.name===cardOpenerName);restoreFocus(cardOpener,row,!mobile&&!$('#panel').classList.contains('closed')?$('.panel-tabs [aria-selected="true"]'):null,$('#panel-open'));}
+ if(wasShown&&(had||focusLost())){const row=cardOpenerName&&[...$$('#place-list .place-item')].find(b=>b.dataset.name===cardOpenerName);restoreFocus(cardOpener,row,!mobile&&!$('#panel').classList.contains('closed')?$('.panel-tabs [aria-selected="true"]'):null,$('#search-open'));}
  cardOpener=cardOpenerName=null;}
 function setSettings(open){const s=$('#settings'),had=!open&&s.querySelector('.settings-wrap').contains(document.activeElement);s.classList.toggle('collapsed',!open);$('#settings-toggle').setAttribute('aria-expanded',open);if(started)syncViewShift();if(had)focusOn($('#settings-toggle'));}
 function closeDialog(){const d=$('#data-dialog');if(!d.open)return;d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close();syncViewShift();},190);}
@@ -1476,50 +1477,39 @@ $$('.panel-tabs [data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));set
 $('.panel-tabs').addEventListener('keydown',e=>{const tabs=$$('.panel-tabs [data-tab]'),i=tabs.indexOf(document.activeElement),k={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key];if(i<0||k===undefined)return;e.preventDefault();const t=tabs[(k+tabs.length)%tabs.length];setTab(t.dataset.tab);t.focus();});
 // Putting the panel away (its ×, a drag down, Esc) hands focus back to what opened it, or to the dock or the route bar.
 function hidePanel(){const panel=$('#panel'),had=panel.contains(document.activeElement);panel.classList.add('closed');$('#search').blur();resize();return had;}
-function panelFocusBack(had){if(had||focusLost())restoreFocus(panelOpener,$('#route-hud .rh-list'),$('#seal'));panelOpener=null;}
+function panelFocusBack(had){if(had||focusLost())restoreFocus(panelOpener,$('#route-hud .rh-list'),$('#search-open'));panelOpener=null;}
 // Closing the panel with its × on a route's page leaves the route: its bar goes and the map returns to the opening view.
 // A paused preview is kept, to be resumed from the route bar; a drag down (sheet-drag.js) only puts the sheet away.
-$('#panel-close').onclick=()=>{const leave=routes?.active&&!routes.canResume&&!$('#tab-routes').hidden,had=hidePanel();if(leave){routes.close();view('town');}panelFocusBack(had);};$('#panel-open').onclick=()=>openPanel('places');$('#routes-open').onclick=()=>openPanel('routes');$('#guide-open').onclick=()=>openPanel('guide');if(mobile)$('#panel').classList.add('closed');
+$('#panel-close').onclick=()=>{const leave=routes?.active&&!routes.canResume&&!$('#tab-routes').hidden,had=hidePanel();if(leave){routes.close();view('town');}panelFocusBack(had);};$('#search-open').onclick=()=>openPanel('places');$('#panel-open').onclick=()=>openPanel($('.panel-tabs .active')?.dataset.tab||'routes');if(mobile)$('#panel').classList.add('closed');
+// 居之林民宿's chip opens its card (the flight comes with it) and stays lit while that card is the one in view.
+$('#featured-cta').onclick=()=>{selectPlace(featured,true);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.id==='featured-cta'));syncSeg();};
+// A portrait phone keeps the directory as a strip of tabs above the map (panel.closed): a tap opens it on the tab
+// touched, and an upward swipe on the strip opens it too. Its content stays hidden in the strip (CSS), out of the tab order.
+const peeking=()=>mobile&&$('#panel').classList.contains('closed')&&$('#panel').offsetWidth>innerWidth*.6;
+// The strip's height (grip, tabs, the home-indicator inset), published as --peek for the CSS that rests on it.
+const sbProbe=document.body.appendChild(node('div','sb-probe'));
+const peekHeight=()=>{const g=$('#panel .sheet-grip'),t=$('.panel-tabs');return Math.round((g?.offsetHeight||20)+t.offsetHeight+14+sbProbe.offsetHeight);};
+// The strip counts as on screen unless a card, a route, the layer sheet or another full sheet has put it away.
+const stripShown=()=>peeking()&&!document.body.matches('.card-open,.route-on,.settings-open,.map-chrome-hidden');
+let peekPress=null;
+$('#panel').addEventListener('pointerdown',e=>{peekPress=peeking()&&e.isPrimary?{id:e.pointerId,y:e.clientY}:null;});
+$('#panel').addEventListener('pointerup',e=>{const p=peekPress;peekPress=null;if(p&&e.pointerId===p.id&&p.y-e.clientY>24&&peeking())openPanel($('.panel-tabs .active')?.dataset.tab);});
+$('#panel').addEventListener('click',e=>{if(!peeking())return;const tab=e.target.closest('.panel-tabs [data-tab]');e.preventDefault();e.stopPropagation();openPanel(tab?tab.dataset.tab:$('.panel-tabs .active')?.dataset.tab);},true);
 // Layers start folded everywhere: a phone sheet or, on desktop, a popover beside the rail.
 $('#settings-toggle').onclick=()=>{const open=$('#settings').classList.contains('collapsed');if(open)closeMobileSheets('settings');setSettings(open);};setSettings(false);
-lensRing=setupLensRing($('#lens-ring'),{reducedMotion:reduce,onSelect(name,source){if(name==='juzhilin'&&source!=='scroll'){selectPlace(featured,true);}else view(name);}});
-// 印章: its idle nudge and ink rings remain discoverable on repeat visits. Only the first-use text hint is remembered.
-const sealDock=$('.seal-dock'),sealBtn=$('#seal');
-function layoutFan(){const petals=$$('.petal'),n=petals.length,R=Math.min(138,innerWidth/2-40);petals.forEach((p,i)=>{const a=(172-i*164/(n-1))*Math.PI/180;p.style.setProperty('--x',`${(Math.cos(a)*R).toFixed(1)}px`);p.style.setProperty('--y',`${(-Math.sin(a)*150-22).toFixed(1)}px`);});}
-layoutFan();addEventListener('resize',layoutFan);
-function setSeal(open){sealDock.classList.toggle('open',open);document.body.classList.toggle('seal-open',open);sealBtn.setAttribute('aria-expanded',String(open));sealBtn.setAttribute('aria-label',open?'收起导览菜单':'打开导览菜单：找地点、推荐路线、居之林、游览须知');if(open&&!sealDock.classList.contains('seen')){sealDock.classList.add('seen');store.set('sealSeen','1');}$('#petals').inert=!open;if(open)requestAnimationFrame(()=>{if(sealDock.classList.contains('open'))$('.petal')?.focus({preventScroll:true});});}
-if(store.get('sealSeen'))sealDock.classList.add('seen');$('#petals').inert=true;
-sealBtn.onclick=()=>setSeal(!sealDock.classList.contains('open'));$('.seal-scrim').onclick=()=>setSeal(false);
-$$('.petal').forEach(p=>p.addEventListener('click',()=>setSeal(false)));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&sealDock.classList.contains('open')){e.preventDefault();e.stopImmediatePropagation();setSeal(false);sealBtn.focus({preventScroll:true});}},true);
-controls.addEventListener('gesturestart',()=>{if(sealDock.classList.contains('open'))setSeal(false);});
-// 海拔尺: dragging scrubs the camera between the stops' views as the finger moves (blended each frame toward the
-// finger's pose), and letting go settles on the nearest stop with a short glide.
-function blendPose(a,b,t){const s=t*t*(3-2*t),target=a.target.clone().lerp(b.target,s),oa=new THREE.Spherical().setFromVector3(a.pos.clone().sub(a.target)),ob=new THREE.Spherical().setFromVector3(b.pos.clone().sub(b.target));
- const turn=ob.theta-oa.theta;ob.theta=oa.theta+Math.atan2(Math.sin(turn),Math.cos(turn));const hop=Math.min(.6,a.target.distanceTo(b.target)/(oa.radius+ob.radius)*.5),m=(x,y)=>x+(y-x)*s;
- const off=new THREE.Vector3().setFromSpherical(new THREE.Spherical(m(oa.radius,ob.radius)*(1+hop*Math.sin(s*Math.PI)),m(oa.phi,ob.phi),m(oa.theta,ob.theta)));return{target,pos:target.clone().add(off)};}
-ruler=setupRuler($('#ruler'),{reducedMotion:reduce,
- onScrubStart(stops){routes?.stopPreview();cameraFlight.cancel();controls.dispatchEvent({type:'gesturestart'});controls.stopMotion?.();scrub={poses:stops.map(s=>viewPose(s.view)),goal:null};},
- onScrub(u){if(!scrub)return;const i=clamp(Math.floor(u),0,scrub.poses.length-2);scrub.goal=blendPose(scrub.poses[i],scrub.poses[i+1],clamp(u-i,0,1));},
- onCommit(name){scrub=null;view(name,650);},
- onCancel(){scrub=null;controls.stopMotion?.();},
- onSelect(name){if(name==='juzhilin')selectPlace(featured,true);else view(name);}});
-frameHooks.push((now,dt)=>{const g=scrub?.goal;if(!g)return;const k=reduce?1:1-Math.pow(.78,dt/16.7);camera.position.lerp(g.pos,k);controls.target.lerp(g.target,k);});
-addEventListener('blur',()=>ruler.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)ruler.cancel();});
-ruler.setStops(['town','juzhilin','baisui','tiantai'].map(v=>{const p=viewPose(v),b=$(`.ruler-stop[data-view="${v}"]`);return{view:v,name:b.textContent,alt:realH(p.target.y/world.scale.y)};}));
 // The part of the map left uncovered, for framing a route: below the view bar or the route bar and above a phone's sheet
 // (or left of a side sheet), or right of the desktop column (panel or card) and left of the tool rail, above the credits.
 // A landscape phone with no side sheet keeps its route clear of the rail too. The view shift centres the map in the same
 // area (the rail aside, which it leaves be). offset* is where a bar or sheet rests, whatever it is sliding through.
-function visibleRect(){const w=innerWidth,h=innerHeight,p=$('#panel'),card=$('#card'),open=!p.classList.contains('closed'),hud=$('#route-hud'),rail=$('#ruler'),tools=rail;let top=document.body.classList.contains('map-chrome-hidden')?0:mobile?$('#lens-ring').getBoundingClientRect().bottom:0,bottom=h,left=0,right=w;
+function visibleRect(){const w=innerWidth,h=innerHeight,p=$('#panel'),card=$('#card'),open=!p.classList.contains('closed'),hud=$('#route-hud'),rail=$('.stamp-row'),tools=rail;let top=document.body.classList.contains('map-chrome-hidden')?0:mobile?$('#topbar').getBoundingClientRect().bottom:0,bottom=h,left=0,right=w;
  const railOn=!!tools?.offsetWidth&&getComputedStyle(tools).visibility!=='hidden';
- if(mobile){if(open){if(p.offsetWidth>w*.6)bottom=p.offsetTop;else right=p.offsetLeft;}else if(w>h&&railOn)right=rail.offsetLeft-8;}
+ if(mobile){if(open){if(p.offsetWidth>w*.6)bottom=p.offsetTop;else right=p.offsetLeft;}else{if(stripShown())bottom=Math.min(bottom,h-peekHeight());if(w>h&&railOn)right=rail.offsetLeft-8;}}
  else{left=columnEdge(card.classList.contains('show')?card:open?p:null);if(railOn)right=rail.offsetLeft-12;const meta=$('.map-meta');if(meta.offsetHeight)bottom=Math.min(h,meta.offsetTop-8);}
  if(!hud.hidden&&hud.offsetParent)top=Math.max(top,hud.getBoundingClientRect().bottom);
  return{left,top,right,bottom,shiftX:shiftTarget.x,shiftY:shiftTarget.y};}
 // What lies over the map as drawn (transforms included, so the rail and credits row where route mode moves them), for the
 // route's stop names to step aside from: every piece of chrome still showing, not only the edges of visibleRect().
-const ROUTE_COVERS='#lens-ring,#ruler,.ruler-alt,.stamp-tools,.tool-layers,.seal-dock,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
+const ROUTE_COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
 function routeCovers(){const out=[];for(const el of $$(ROUTE_COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||getComputedStyle(el).visibility==='hidden')continue;const r=el.getBoundingClientRect();out.push([r.left,r.top,r.right,r.bottom]);}return out;}
 // Leaving or starting over a route stops the camera where it is, but a card's flight is left to land: the card has its own
 // bookkeeping, and a preview that starts closes it anyway (closeSheetsForRoute).
@@ -1531,7 +1521,7 @@ routes=setupRoutes({routes:G.routes||[],scene,world,camera,controls,hAt,realH,fl
 // (desktop), or one on its way, keeps the camera on its place instead, and closing that card is what then returns to 九华街.
 $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(document.activeElement),cardShown=$('#card').classList.contains('show'),cardFlight=!!cameraFlight.destination?.onDone;routes.close();
  if(cardShown||cardFlight)homePose={...townPose(),view:'town'};else view('town');
- if(had||focusLost())restoreFocus(cardShown?$('#card .card-head h2'):null,cardFlight?cardOpener:null,!mobile&&!$('#panel').classList.contains('closed')?$('#route-list .route-card'):null,$('#seal'));};
+ if(had||focusLost())restoreFocus(cardShown?$('#card .card-head h2'):null,cardFlight?cardOpener:null,!mobile&&!$('#panel').classList.contains('closed')?$('#route-list .route-card'):null,$('#search-open'));};
 // Phone sheets drag (sheet-drag.js); each change of their size re-centres the map.
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
 $('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;
@@ -1560,7 +1550,7 @@ function syncViewShift(){const w=innerWidth,h=innerHeight,card=$('#card'),panel=
   if(hideChrome)interactionGuide.stop();
  }
  // The active layer panel keeps its own toggle available so it can be closed.
- for(const el of $$('.map-chrome')){const hide=!mobile?hideChrome&&el.matches('#ruler,#lens-ring'):el.id==='settings'?otherInteraction:hideChrome;if(el.inert!==(hide||viewerOpen))el.inert=hide||viewerOpen;if(el.classList.contains('is-hidden')===hide)continue;
+ for(const el of $$('.map-chrome')){const hide=!mobile?hideChrome&&el.matches('#topbar,#map-hint'):el.id==='settings'?otherInteraction:hideChrome;if(el.inert!==(hide||viewerOpen))el.inert=hide||viewerOpen;if(el.classList.contains('is-hidden')===hide)continue;
   el.classList.toggle('is-hidden',hide);el.setAttribute('aria-hidden',String(hide));if(el.matches('button'))el.disabled=hide;for(const button of el.querySelectorAll('button'))button.disabled=hide;}
  // The photo viewer is modal: the page behind it is inert while it is open. On desktop the directory under an open card
  // is inert too, so Tab never lands on a list row hidden beneath it.
@@ -1572,11 +1562,13 @@ function syncViewShift(){const w=innerWidth,h=innerHeight,card=$('#card'),panel=
  if(!mobile)x=-columnEdge(cardShown?card:directoryOpen||cardFlight?panel:null)/2;
  else{const sheet=cardShown?card:directoryOpen?panel:null;
   // Chrome is hidden whenever a phone sheet is up, so the free map starts at the top (8 px clear of the edge for a card).
-  if(sheet&&sheet.offsetWidth>w*.6){const bar=$('#lens-ring'),top=hideChrome?(sheet===card?8:0):bar.offsetTop+bar.offsetHeight;y=Math.max(0,h/2-(top+sheet.offsetTop)/2);}
-  else if(sheet)x=Math.max(0,(w-sheet.offsetLeft)/2);}
+  if(sheet&&sheet.offsetWidth>w*.6){const bar=$('#topbar'),top=hideChrome?(sheet===card?8:0):bar.offsetTop+bar.offsetHeight;y=Math.max(0,h/2-(top+sheet.offsetTop)/2);}
+  else if(sheet)x=Math.max(0,(w-sheet.offsetLeft)/2);
+  // the directory's strip of tabs: the map centres between the top bar and the strip
+  else if(mobile&&!hideChrome&&panel.offsetWidth>w*.6){const bar=$('#topbar');y=Math.max(0,h/2-(bar.offsetTop+bar.offsetHeight+h-peekHeight())/2);}}
  shiftTarget={x,y};if(!started){shift={x,y};applyViewShift();}}
 function resize(){labelsDirty=true;coversChanged();resolution.setCeiling(resolutionCeiling());syncResolution(idleResolution);const w=innerWidth,h=innerHeight,narrow=compactViewport(),flip=narrow!==mobile;if(flip){mobile=narrow;if(narrow){$('#panel').classList.add('closed');setSettings(false);}renderer.shadowMap.enabled=sun.castShadow=shadows();}renderer.setSize(w,h);labels.setSize(w,h);
- const open=!mobile&&!$('#panel').classList.contains('closed');document.body.classList.toggle('with-panel',open);syncViewShift();applyViewShift();syncSeg();
+ const open=!mobile&&!$('#panel').classList.contains('closed');document.body.classList.toggle('with-panel',open);if(mobile)document.documentElement.style.setProperty('--peek',peekHeight()+'px');syncViewShift();applyViewShift();syncSeg();
  // Crossing between the phone and desktop layouts (a window resize, a tablet turned) with a card open: the card moves from
  // the column to a sheet or back, so its place is framed again for the new layout (no hint, the card stays as it is).
  if(flip&&selected&&$('#card').classList.contains('show')&&!cameraFlight.active)fly(selected.featured?featuredPose():placePose(selected),700);}
@@ -1595,11 +1587,12 @@ function occluded(p,slack=4,tail=0){const a=camera.position,b=p.label.position,e
 // status pill changes width with the scale bar on every zoom step, the row does not. offset* gives the resting place of
 // a bar or sheet still sliding; chrome hidden by its own class drops out at once, chrome fading out on a body class
 // counts until it has gone.
-const COVERS='#lens-ring,#ruler,.ruler-alt,.stamp-tools,.tool-layers,.seal-dock,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
+const COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
 function restRect(el){let x=0,y=0;for(let e=el;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}return[x,y,x+el.offsetWidth,y+el.offsetHeight];}
 function measureCovers(){const w=innerWidth,h=innerHeight,settingsOpen=!$('#settings').classList.contains('collapsed');coversDirty=false;chromeRects=[];coverMeasures++;
- for(const el of $$(COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||el.id==='panel'&&el.classList.contains('closed')||(el.id==='card'||el.id==='flight-hint')&&!el.classList.contains('show')||el.matches('.settings-wrap')&&!settingsOpen||getComputedStyle(el).visibility==='hidden')continue;
+ for(const el of $$(COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||el.id==='panel'&&el.classList.contains('closed')&&!stripShown()||(el.id==='card'||el.id==='flight-hint')&&!el.classList.contains('show')||el.matches('.settings-wrap')&&!settingsOpen||getComputedStyle(el).visibility==='hidden')continue;
   const r=restRect(el);
+  if(el.id==='panel'&&el.classList.contains('closed'))r[1]=h-peekHeight(); // the phone strip: only its visible part
   if(el.matches('.sheet')){if(!mobile)r[0]=r[1]=0;else if(el.offsetWidth>w*.6){r[0]=0;r[2]=w;}else{r[1]=0;r[2]=w;}r[3]=h;}
   // Chrome that floats within a gutter of a screen edge covers the gutter too: a point there counts as under it.
   else{if(r[0]<16)r[0]=0;if(w-r[2]<16)r[2]=w;if(r[1]<16)r[1]=0;if(h-r[3]<16)r[3]=h;}
@@ -1753,13 +1746,16 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
   // The first pass after it stops is always run, with no cost for moving a label, so labels settle into the best layout.
   const moved=camera.position.distanceTo(labelPassPos)>Math.max(.02,camera.position.distanceTo(controls.target)*4e-4)||labelPassQuat.angleTo(camera.quaternion)>4e-4;
   labelPassPos.copy(camera.position);labelPassQuat.copy(camera.quaternion);selectionPending=updateLabels(null,moved)||moved;selectionAt=now;}
- if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;if(ruler&&!ruler.dragging)ruler.setFromMap(realH(hAt(ct.x,ct.z)));$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
+ if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
  syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
  if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty)renderLabelLayer();labelsDirty=locationDirty=false;
  labelCamera.copy(camera.matrixWorld);labelProjection.copy(camera.projectionMatrix);
  if(++frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
 }
-started=true;applyTier();startBench(1);$('#loading').classList.add('done');setTimeout(()=>{$('#loading').hidden=true;if(!document.body.classList.contains('map-chrome-hidden'))interactionGuide.start();},700);requestAnimationFrame(tick);
+// First visit: one line of gesture help under the top bar, gone after 7 s or at the first touch. The full demo is in 游览须知.
+function showHint(){const h=$('#map-hint');if(store.get('hintSeen')||document.body.classList.contains('map-chrome-hidden'))return;store.set('hintSeen','1');reveal(h);
+ const done=()=>{conceal(h,260);removeEventListener('pointerdown',done,true);};setTimeout(done,7000);addEventListener('pointerdown',done,true);}
+started=true;applyTier();startBench(1);$('#loading').classList.add('done');setTimeout(()=>{$('#loading').hidden=true;showHint();},700);requestAnimationFrame(tick);
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
 window.mapDiagnostics={version:G.version,buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
 }

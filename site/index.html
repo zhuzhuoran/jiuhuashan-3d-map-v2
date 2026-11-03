@@ -6,22 +6,15 @@
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="temple.css?v=20261015-bottom-v2"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-phase1"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
-<nav id="lens-ring" class="lens-ring map-chrome" aria-label="地图镜头环：左右滑动或点击地名切换视角">
- <div class="lens-track">
-  <button type="button" data-lens="all">全山</button><button type="button" data-lens="town" aria-current="true">九华街</button><button id="featured-cta" type="button" data-lens="juzhilin" class="lens-featured" aria-label="查看居之林民宿">居之林民宿</button><button type="button" data-lens="baisui">百岁宫</button><button type="button" data-lens="tiantai">天台</button><button type="button" data-lens="top">俯视</button>
- </div><i class="lens-marker" aria-hidden="true"></i>
-</nav>
-<nav id="ruler" class="ruler map-chrome" aria-label="海拔尺：拖动滑块上山下山，镜头随之移动">
- <div class="ruler-scale" aria-hidden="true"></div>
- <button class="ruler-stop active" data-view="town" type="button">九华街</button><button class="ruler-stop zhu" data-view="juzhilin" type="button">居之林</button><button class="ruler-stop" data-view="baisui" type="button">百岁宫</button><button class="ruler-stop" data-view="tiantai" type="button">天台</button>
- <div class="ruler-knob" role="slider" tabindex="0" aria-orientation="vertical" aria-label="海拔滑块：上下方向键切换景点" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
- <output class="ruler-read" aria-hidden="true"><b>—</b><small></small></output>
- <span class="ruler-alt" aria-hidden="true"><small>约海拔</small><b>—</b></span>
-</nav>
+<header id="topbar" class="topbar map-chrome" aria-label="搜索与快捷地点">
+ <button id="search-open" class="search-pill" type="button" aria-label="搜索寺庙、景点、车站、公厕"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜寺庙、景点、车站、公厕…</span><b aria-hidden="true">搜索</b></button>
+ <nav class="chips" aria-label="快捷地点：点一下飞过去"><div class="chip-track"><i class="chip-blob" aria-hidden="true"></i><button type="button" class="chip" data-view="all">全山</button><button type="button" class="chip active" data-view="town">九华街</button><button id="featured-cta" type="button" class="chip chip-featured" data-view="juzhilin" aria-label="查看居之林民宿"><i aria-hidden="true"></i>居之林民宿</button><button type="button" class="chip" data-view="baisui">百岁宫</button><button type="button" class="chip" data-view="tiantai">天台</button></div></nav>
+</header>
+<p id="map-hint" class="map-hint map-chrome" role="status" hidden><span class="t-touch">单指拖动转视角 · 双指缩放 · 点寺名看详情</span><span class="t-mouse">左键拖动转视角 · 滚轮缩放 · 点寺名看详情</span></p>
 
 <section id="gesture-tour" class="gesture-tour" aria-label="地图操作动画" hidden>
  <svg class="gesture-symbols" aria-hidden="true"><defs>
@@ -58,7 +51,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
    </div>
   </div>
   <div class="tour-progress" aria-hidden="true"><i></i><i></i><i></i></div>
-  <p class="tour-return">找不到方向？点右侧海拔尺上的「九华街」</p>
+  <p class="tour-return">找不到方向？点顶部的「九华街」</p>
   <button id="tour-skip" class="tour-skip" type="button">跳过演示 <span aria-hidden="true">×</span></button>
  </div>
 </section>
@@ -74,34 +67,23 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <div class="list-summary" id="list-summary"></div>
  <div id="place-list" class="place-list" tabindex="0" role="region" aria-label="地点列表"></div>
  </div>
- <div id="tab-guide" class="tab-pane guide-pane" role="tabpanel" aria-labelledby="tab-btn-guide" hidden><div id="guide" class="guide" tabindex="0" role="region" aria-label="游览须知"></div></div>
+ <div id="tab-guide" class="tab-pane guide-pane" role="tabpanel" aria-labelledby="tab-btn-guide" hidden><button id="tour-open" class="tour-open" type="button" aria-controls="gesture-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>看一遍操作演示</button><div id="guide" class="guide" tabindex="0" role="region" aria-label="游览须知"></div></div>
 </aside>
 
 <div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol></div>
 
-<div class="seal-scrim" aria-hidden="true"></div>
-<nav class="seal-dock" aria-label="导览菜单">
- <div id="petals" class="petals">
-  <button id="panel-open" class="petal" type="button" style="--i:0"><i aria-hidden="true">寻</i><em>找地点</em></button>
-  <button id="routes-open" class="petal" type="button" style="--i:1"><i aria-hidden="true">径</i><em>推荐路线</em></button>
-  <button id="guide-open" class="petal" type="button" style="--i:3"><i aria-hidden="true">知</i><em>游览须知</em></button>
-  <button id="tour-open" class="petal" type="button" style="--i:4" aria-controls="gesture-tour"><i aria-hidden="true">问</i><em>操作指南</em></button>
- </div>
- <span class="seal-hint" aria-hidden="true">轻点印章，打开导览</span>
- <button id="seal" class="seal" type="button" aria-expanded="false" aria-controls="petals" aria-label="打开导览菜单：找地点、推荐路线、居之林、游览须知"><span class="seal-face" aria-hidden="true"><span>九华</span><span>导览</span></span></button>
-</nav>
 
 <div class="stamp-row">
  <div class="stamp-tools tool-group tool-navigation" role="group" aria-label="定位与方向">
   <button id="locate" class="tool-button" type="button" aria-label="显示我的位置" aria-pressed="false" aria-describedby="location-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.46a9.75 9.75 0 0 1 7.54 7.54M21.54 14a9.75 9.75 0 0 1-7.54 7.54M10 21.54A9.75 9.75 0 0 1 2.46 14M2.46 10A9.75 9.75 0 0 1 10 2.46"/><circle class="location-dot" cx="12" cy="12" r="2.25"/></svg></button>
   <button id="north" class="tool-button compass" type="button" aria-label="朝北，保持当前远近"><svg id="north-arrow" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.75"/><path class="n" d="M12 4.5 15 12H9Z"/><path class="s" d="M12 19.5 9 12h6Z"/></svg></button>
-  <button class="tool-button" data-view="all" type="button" aria-label="全山视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6-11 4 7 3-5 5 9z"/></svg></button>
-  <button class="tool-button" data-view="top" type="button" aria-label="俯视，保持当前远近"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 8-9 8-9-8zM12 8v8M8 12h8"/></svg></button>
+  <button id="top-view" class="tool-button" data-view="top" type="button" aria-label="俯视，保持当前远近"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 8-9 8-9-8zM12 8v8M8 12h8"/></svg></button>
  </div>
  <div class="stamp-tools tool-group tool-zoom" role="group" aria-label="地图缩放">
   <button id="zoom-in" class="tool-button" type="button" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.36v15.28M4.36 12h15.28"/></svg></button>
   <button id="zoom-out" class="tool-button" type="button" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.36 12h15.28"/></svg></button>
  </div>
+ <div class="tool-group tool-panel" role="group" aria-label="导览面板"><button id="panel-open" class="tool-button" type="button" aria-label="打开导览：推荐路线、找地点、游览须知"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button></div>
  <span id="location-status" class="location-status" role="status" aria-live="polite">点击定位，仅在本页显示位置，不保存或上传</span>
  <section id="settings" class="settings map-chrome collapsed">
   <div class="tool-group tool-layers">
@@ -140,4 +122,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=4e8a64d8b0dc"></script></body></html>
+<script type="module" src="app.bundle.js?v=3fa558b72d9b"></script></body></html>
