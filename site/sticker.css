@@ -3,11 +3,28 @@
    - 顶栏 (#topbar): an always-visible search pill and one row of quick-place chips; a yellow sticker slides to the active one.
    - 工具 (.stamp-row): locate, north and top-down, layers; zoom on desktop; the directory toggle on landscape phones.
    - 导览面板 (#panel): on portrait phones it rests as a strip of tabs above the map (.closed) and opens from there.
-   - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知. */
+   - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知.
+   - 加载 (#loading): a tilted sun-yellow 九华 sticker that pops in, ink hills drawing in, a chunky sticker progress bar. */
 :root{--ol:#25331f;--cream:#fffcf2;--sun:#f5be32;--hong:#e8563f;--qing:#2f9e6e;--lan:#3b7ddd;--ink-soft:#5c6853;
  --stk-sh:0 3px 0 var(--ol);--pop:cubic-bezier(.3,1.45,.5,1);--out:cubic-bezier(.16,1,.3,1)}
 .sb-probe{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 .site-filing{bottom:0}
+
+/* ---------- loading ---------- */
+.load-badge{flex:none;display:grid;place-content:center;width:64px;height:64px;border:3px solid var(--ol);border-radius:18px;background:var(--sun);color:var(--ol);
+ box-shadow:0 4px 0 var(--ol);font:900 21px/1.02 var(--sans);text-align:center;letter-spacing:.04em;transform:rotate(-6deg);animation:badgePop .6s var(--pop) .1s backwards}
+@keyframes badgePop{from{transform:rotate(-14deg) scale(.3);opacity:0}}
+.loading h2{font:900 32px/1.2 var(--sans);color:var(--ol)}
+.load-sub{color:var(--ink-soft);font-weight:700}
+.load-art path{stroke-width:2.6}
+.load-art .far{stroke:#9fb38a}
+.load-art .near{stroke:var(--ol)}
+.load-bar{width:168px;height:12px;border:2.5px solid var(--ol);border-radius:8px;background:var(--cream);box-shadow:0 2px 0 var(--ol)}
+.load-bar span{border-radius:4px;background:var(--sun)}
+#load-text{color:var(--ink-soft);font-weight:600}
+.reload-btn{border:2.5px solid var(--ol);background:var(--sun);color:var(--ol);font-weight:800;box-shadow:var(--stk-sh);transition:transform .09s,box-shadow .09s}
+.reload-btn:active{scale:none;transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.loading.failed .load-badge{background:#ece7d8;transform:rotate(-6deg)}
 
 /* ---------- top bar ---------- */
 .topbar{position:absolute;z-index:8;display:grid;gap:10px;transition:opacity .3s var(--out),transform .4s var(--pop),visibility 0s}
@@ -126,5 +143,6 @@
  .stamp-row .tool-zoom{display:none}
 }
 @media (prefers-reduced-motion:reduce){
+ .load-badge{animation:none}
  .chip-blob,.tab-ind,.topbar,.map-hint,.stamp-row :is(.tool-button,#settings-toggle){transition-duration:0s!important}
 }
