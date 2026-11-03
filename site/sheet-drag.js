@@ -48,7 +48,8 @@ export function setupSheetDrag({compact, closePanel = null}) {
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
     if (!g.drag) {
       if (Math.hypot(dx, dy) < 8) return;
-      if (g.kind === 'hero' && Math.abs(dy) <= Math.abs(dx)) { g = null; return; }  // sideways: the photos scroll
+      // sideways: the photos scroll (hero), or the card slides to a nearby place (head; app.js)
+      if ((g.kind === 'hero' || g.kind === 'head' && g.s.el.id === 'card') && Math.abs(dy) <= Math.abs(dx)) { g = null; return; }
       g.drag = true; capture(e); g.s.el.style.transition = 'none';
     }
     track(e);

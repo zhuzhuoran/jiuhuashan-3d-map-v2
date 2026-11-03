@@ -11,8 +11,8 @@ const results=[],errors=[];
 async function check(name,fn){try{const detail=await fn();results.push({name,status:'passed',detail});}catch(e){results.push({name,status:'failed',error:e.message});}console.log(JSON.stringify(results.at(-1)));}
 const launch=()=>wk?webkit.launch():chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
 
-async function open(browser,{width,height,mobile,hint=false}){
-  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:2,reducedMotion:'reduce'});
+async function open(browser,{width,height,mobile,hint=false,motion='reduce'}){
+  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:2,reducedMotion:motion});
   await ctx.addInitScript(h=>{localStorage.setItem('jiuhua.autoTier','0');if(!h)localStorage.setItem('jiuhua.hintSeen','1');},hint);
   const p=await ctx.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(`${width}x${height}: ${e.message}`));
   await p.goto(url);
@@ -163,6 +163,91 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         assert.equal(await p.locator('.maplabel.c-temple').count(),0);
         await p.locator('#settings-toggle').tap();await p.locator('.kind[data-kind="temple"]').tap();
         await p.waitForFunction(()=>[...document.querySelectorAll('.maplabel.c-temple')].some(e=>e.getBoundingClientRect().width>0));
+      });
+      await ctx.close();
+    }
+
+    // The place card: grown from its label, half height, nearby places, hours, read aloud, my trip, photos.
+    {
+      const {ctx,p}=await open(browser,{width:390,height:844,mobile:true,motion:'no-preference'});
+      await p.evaluate(()=>{window.__spoken=[];const fake={speak(u){window.__spoken.push(u.text);this._u=u;},cancel(){},getVoices(){return [];}};Object.defineProperty(window,'speechSynthesis',{value:fake,configurable:true});});
+      const title=()=>p.locator('#card .card-head h2').innerText();
+      const settled=()=>p.waitForFunction(()=>{const c=document.querySelector('#card');return c.classList.contains('show')&&!c.classList.contains('morphing')&&!document.querySelector('.card-ghost')&&!c.className.match(/leave-|enter-/)||c.classList.contains('show')&&!document.querySelector('.card-ghost');});
+      await check('label-grows-into-a-half-height-card-with-the-place-above',async()=>{
+        const label=p.locator('.maplabel.major button',{hasText:'化城寺'});
+        await label.tap();
+        await p.locator('.card-ghost').waitFor({state:'attached',timeout:2000});
+        await p.waitForFunction(()=>!document.querySelector('.card-ghost')&&!document.querySelector('#card').classList.contains('morphing'));
+        assert.equal(await title(),'化城寺');
+        await p.waitForTimeout(900);
+        const g=await p.evaluate(()=>{const c=document.querySelector('#card').getBoundingClientRect(),l=[...document.querySelectorAll('.maplabel button')].find(b=>b.textContent.includes('化城寺'))?.getBoundingClientRect();return{cardTop:c.top,cardH:c.height,vh:innerHeight,label:l&&{x:l.left+l.width/2,y:l.bottom}};});
+        assert(g.cardH<=g.vh*.52+1,'the card opens at about half the screen '+JSON.stringify(g));
+        assert(g.label&&g.label.y<g.cardTop&&Math.abs(g.label.x-195)<90,'the camera brings the place into the clear space above the card '+JSON.stringify(g));
+        return g;
+      });
+      await check('temple-card-says-when-it-closes',async()=>{
+        const rows=await p.locator('#card .open-status').allInnerTexts();
+        assert(rows.some(t=>t.includes('17:00')),JSON.stringify(rows));
+      });
+      await check('nearby-places-by-arrow-trackpad-and-swipe',async()=>{
+        const first=await title();
+        await p.locator('#card .card-near button[aria-label="下一个附近地点"]').tap();
+        await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent!==t,first);
+        const second=await title();
+        await p.locator('#card').evaluate(c=>{for(let i=0;i<5;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaX:-20,deltaY:1,bubbles:true,cancelable:true}));});
+        await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent!==t,second);
+        assert.equal(await title(),first,'a swipe back returns to the first place');
+        const box=await p.locator('#card .card-summary').boundingBox(),s=await ctx.newCDPSession(p),y=box.y+12;
+        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:320,y}]});
+        for(let i=1;i<=8;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:320-i*25,y:y+2}]});
+        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent!==t,first);
+        await p.locator('#card .card-near button[aria-label="上一个附近地点"]').tap();
+        await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent===t,first);
+      });
+      await check('read-aloud-toggles',async()=>{
+        await p.locator('#card .btn.listen').tap();
+        assert.equal(await p.locator('#card .btn.listen').getAttribute('aria-label'),'停止讲解');
+        const spoken=await p.evaluate(()=>window.__spoken.at(-1));
+        assert(spoken.startsWith('化城寺')&&spoken.length>40,spoken);
+        await p.locator('#card .btn.listen').tap();
+        assert.equal(await p.locator('#card .btn.listen').getAttribute('aria-label'),'听讲解');
+      });
+      await check('add-to-trip-counts-numbers-lists-and-remembers',async()=>{
+        await p.locator('#card .btn.trip-add').tap();
+        await p.waitForFunction(()=>document.querySelector('#trip-count').textContent==='1'&&!document.querySelector('#trip-count').hidden);
+        assert.equal(await p.locator('#card .btn.trip-add').innerText(),'已在行程');
+        assert.equal(await p.locator('.maplabel button[data-trip="1"]').count(),1,'the place is numbered on the map');
+        assert(await p.locator('#trip-open').isVisible(),'the trip tool stays in view beside the card');
+        await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
+        await p.locator('#trip-open').tap();
+        await p.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));
+        assert.equal(await p.locator('.panel-tabs .active').innerText(),'我的行程');
+        await p.waitForFunction(()=>document.querySelector('#trip .trip-go')?.innerText.includes('化城寺'));
+        const rows=await p.locator('#trip .trip-go').allInnerTexts();
+        assert(rows.length===1&&rows[0].includes('化城寺'),JSON.stringify(rows));
+        await p.locator('#trip .trip-show').tap();
+        await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'),null,{timeout:5000});
+        await p.reload();await p.waitForFunction(()=>window.mapDiagnostics&&document.querySelector('#loading').hidden,null,{timeout:90000});
+        assert.equal(await p.locator('#trip-count').innerText(),'1','the trip survives a reload');
+        await p.locator('#trip-open').tap();await p.locator('#trip .trip-clear').tap();
+        await p.waitForFunction(()=>document.querySelector('#trip-count').hidden);
+        await p.keyboard.press('Escape');
+      });
+      await check('photo-grows-from-thumbnail-and-drags-down-to-close',async()=>{
+        await p.locator('#topbar .chip[data-view="town"]').tap();await p.waitForTimeout(1500);
+        await p.locator('.maplabel.major button',{hasText:'化城寺'}).tap();
+        await p.waitForFunction(()=>!document.querySelector('.card-ghost')&&document.querySelector('#card .card-hero a'));
+        await p.locator('#card .card-hero a').first().tap();
+        await p.locator('#viewer.show').waitFor();
+        const grew=await p.evaluate(()=>document.querySelector('.viewer-strip').getAnimations().length);
+        assert(grew>=1,'the photo zooms out of its thumbnail');
+        const s=await ctx.newCDPSession(p);
+        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:300}]});
+        for(let i=1;i<=8;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:196,y:300+i*24}]});
+        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await p.locator('#viewer').waitFor({state:'hidden'});
+        assert(await p.locator('#card').evaluate(c=>c.classList.contains('show')),'closing the photo leaves the card');
       });
       await ctx.close();
     }
