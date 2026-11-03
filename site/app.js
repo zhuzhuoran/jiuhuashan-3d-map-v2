@@ -1218,10 +1218,10 @@ function closestBuilding(p,max=20){let best=null,dist=max;const gx=Math.floor(p.
 const buildingById=new Map(G.buildings.map(b=>[b.id,b]));
 // Labels are created for every place but only attached to the scene while shown (≈1,200 places).
 const HOUSE_SVG='<svg viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z"/></svg>';
-// Label sizes for collision culling, measured from the .maplabel rules in style.css (phone and desktop render alike):
+// Label sizes for collision culling, measured from the .maplabel rules in sticker.css (phone and desktop render alike):
 // px per CJK glyph (1em + letter-spacing, the same in every CJK font), px per other glyph (about .6em, e.g. "-"),
-// fixed px (padding, dot, gap, border) and the height above the anchor (pill + stem). Keep in step with style.css.
-const LABEL_SIZE={featured:[14.85,9.5,48,39],area:[16.5,11.5,4,15],major:[14.04,8.8,34,34],small:[10.71,6.6,24,27],road:[10.2,6.2,18,20],plain:[12.24,7.5,29,31]};
+// fixed px (padding, dot, gap, border) and the height above the anchor (pill + stem + drop). Keep in step with sticker.css.
+const LABEL_SIZE={featured:[14.84,9.2,51,44],area:[16.5,11.5,4,15],major:[14.84,8.9,26,38],small:[10.71,6.6,25,29],road:[10.2,6.2,18,20],plain:[12.24,7.5,32,33]};
 function labelSize(cls,text){const[cjk,other,fixed,height]=LABEL_SIZE[['featured','area','major','small','road'].find(k=>cls.includes(k))||'plain'];let w=fixed;for(const ch of text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;return[Math.ceil(w),height];}
 // Map labels stay out of the Tab order: the map (#stage, role=img) comes first in the page, and the list, search and
 // 居之林 button reach the same places by keyboard. A click or tap still opens them.
@@ -1239,13 +1239,20 @@ for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.sear
  const anchored=p.n==='百岁宫'?G.buildings.find(b=>b.osmId===541482372):TOILETS[p.n]?G.buildings.find(b=>b.osmId===TOILETS[p.n]):null,b=anchored||(p.buildingId&&buildingById.get(p.buildingId))||closestBuilding(p,p.featured?12:35);
  p.top=landmarkTop.get(p.n)??(TOILET_IDS.has(anchored?.osmId)?anchored.base+4.4:p.category==='village'?hAt(p.x,p.z)+40:b?b.base+b.wallHeight+b.roofRise:hAt(p.x,p.z)+(p.category==='temple'?22:p.featured?9:11));
  label.position.set(anchored?anchored.center[0]:p.x,p.top+5,anchored?anchored.center[1]:p.z);p.nearest=b;
- p.limit=p.featured||p.p===1?Infinity:p.category==='village'?2600:p.category==='temple'?3600:p.p<=2?3600:1900;}
+ // How near the camera must be: the big sights always, temples with a story from afar, other temples nearer, then
+ // scenery, and facilities (toilets, car parks, stations) only up close, so the map fills in layer by layer.
+ p.limit=p.featured||p.p===1?Infinity:p.category==='village'?2600:p.category==='temple'?(p.story?3600:2600):p.category==='service'?1100:p.category==='transport'?(p.p<=2?2400:1400):p.p<=2?3600:1900;}
 // Temple halls (Qunar hall records near their parent temple) and road names: small labels at close range only.
 const extraLabels=[];
 for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.top=hAt(h.x,h.z)+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
 {const best=new Map();for(const r of G.roads){if(!r.name||r.pts.length<2)continue;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best.has(r.name)||best.get(r.name).len<len)best.set(r.name,{r,len});}
  for(const[name,{r}]of best){const m=r.pts[Math.floor(r.pts.length/2)];const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
 const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
+// Kinds of place the map labels, switched in the layer sheet and remembered on this device. 居之林 and road names always
+// show, a temple hall follows its temple, and the chosen place stays labelled whatever its kind.
+const KIND={temple:'temple',sight:'sight',nature:'sight',service:'service',transport:'service',village:'village'};
+const hiddenKinds=new Set((store.get('hiddenKinds')||'').split(',').filter(k=>Object.values(KIND).includes(k)));
+function kindShown(p){if(p.featured||p.road||p===selected)return true;const k=KIND[(p.hall?p.parent:p).category];return !k||!hiddenKinds.has(k);}
 
 
 function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,hAt(x,z)*world.scale.y,z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
@@ -1524,6 +1531,8 @@ $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(docume
  if(had||focusLost())restoreFocus(cardShown?$('#card .card-head h2'):null,cardFlight?cardOpener:null,!mobile&&!$('#panel').classList.contains('closed')?$('#route-list .route-card'):null,$('#search-open'));};
 // Phone sheets drag (sheet-drag.js); each change of their size re-centres the map.
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
+for(const b of $$('.kind')){b.setAttribute('aria-pressed',String(!hiddenKinds.has(b.dataset.kind)));b.onclick=()=>{const k=b.dataset.kind,was=hiddenKinds.has(k);if(was)hiddenKinds.delete(k);else hiddenKinds.add(k);
+ b.setAttribute('aria-pressed',String(was));b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');store.set('hiddenKinds',[...hiddenKinds].join(','));labelsDirty=true;};}
 $('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;
 $('#height').oninput=e=>{controls.dispatchEvent({type:'gesturestart'});const old=world.scale.y;EX=+e.target.value;const sc=EX/EXAG;e.target.style.setProperty('--fill',(EX-1)/.8*100+'%');world.scale.y=sc;$('#height-value').textContent=EX===1?'真实比例 ×1.0':`地形增强 ×${EX.toFixed(1)}`;const dy=hAt(controls.target.x,controls.target.z)*(sc-old);controls.target.y+=dy;camera.position.y+=dy;if(homePose){const hy=hAt(homePose.target.x,homePose.target.z)*(sc-old);homePose.target.y+=hy;homePose.pos.y+=hy;}for(const p of places)if(p.label)p.label.position.y=(p.top+5)*sc;for(const q of extraLabels)q.label.position.y=(q.top+4)*sc;};
 $('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
@@ -1617,7 +1626,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
  const listing=!$('#panel').classList.contains('closed')&&!$('#tab-places').hidden,routeOn=document.body.classList.contains('route-on');
  for(const p of labelPlaces){const lp=p.label.position,dist=Math.hypot(lp.x-cam.x,lp.y-cam.y,lp.z-cam.z),tier=p===selected?2:p.tier||0;
   // A route shows its own stops; the other labels are hidden by CSS and need no room.
-  let v=show&&(!routeOn||p===selected)&&(dist<p.limit||p===selected||(p.hall&&p.parent===selected&&dist<900))&&(p.road||p.hall||p.featured||p===selected||!listing||filtered(p,search));let x=0,y=0;
+  let v=show&&kindShown(p)&&(!routeOn||p===selected)&&(dist<p.limit||p===selected||(p.hall&&p.parent===selected&&dist<900))&&(p.road||p.hall||p.featured||p===selected||!listing||filtered(p,search));let x=0,y=0;
   if(v){temp.copy(lp).project(camera);x=(temp.x+1)*w/2;y=(1-temp.y)*h/2;const hw=p.labelWidth/2,top=y-p.labelHeight;
    // A tiered label only needs its point on screen and clear of the opaque sheets (a tier-1 one clear of all chrome):
    // its pill can move. The rest must fit where they stand, clear of all chrome.

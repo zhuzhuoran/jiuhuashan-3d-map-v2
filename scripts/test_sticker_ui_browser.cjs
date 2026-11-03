@@ -119,6 +119,54 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
       await ctx.close();
     }
 
+    // Map labels: stickers by kind, distance tiers, the kind filter, and LABEL_SIZE kept in step with the CSS.
+    {
+      const {ctx,p}=await open(browser,{width:390,height:844,mobile:true});
+      const visible=()=>p.evaluate(()=>[...document.querySelectorAll('.maplabel:not(.route-stop)')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({cls:e.className,text:e.textContent})));
+      await check('labels-are-stickers-coloured-by-kind',async()=>{
+        const s=await p.evaluate(()=>{const st=sel=>{const b=document.querySelector(sel+' button');if(!b)return null;const c=getComputedStyle(b);return{bg:c.backgroundColor,border:c.borderTopWidth+' '+c.borderTopColor,shadow:c.boxShadow};};
+          return{major:st('.maplabel.major.c-temple'),plain:st('.maplabel.c-temple:not(.major)')};});
+        assert.equal(s.major.bg,'rgb(232, 86, 63)','big temples are solid temple red');
+        assert.equal(s.major.border,'2px rgb(37, 51, 31)');
+        assert.equal(s.plain.bg,'rgb(255, 252, 242)','the rest are cream');
+        assert.match(s.plain.shadow,/rgb\(37, 51, 31\) 0px 2px 0px/,'hard ink drop');
+      });
+      await check('label-sizes-match-LABEL_SIZE',async()=>{
+        const src=fs.readFileSync(path.join(root,'site/app.js'),'utf8'),LS=JSON.parse(src.match(/const LABEL_SIZE=(\{[^;]+\});/)[1].replace(/(\w+):/g,'"$1":'));
+        const rows=await p.evaluate(()=>[...document.querySelectorAll('.maplabel:not(.area):not(.road):not(.route-stop)')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({cls:e.className,text:e.querySelector('button').textContent,w:e.querySelector('button').getBoundingClientRect().width})));
+        assert(rows.length>5,'labels on show');
+        for(const r of rows){const k=['featured','major','small'].find(c=>r.cls.split(' ').includes(c))||'plain',[cjk,other,fixed]=LS[k];let w=fixed;for(const ch of r.text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;
+          assert(Math.abs(Math.ceil(w)-r.w)<=2.5,`${r.text} (${k}) renders ${r.w}px, LABEL_SIZE says ${Math.ceil(w)}px`);}
+        return rows.length;
+      });
+      await check('labels-fill-in-by-distance',async()=>{
+        const town=await visible();
+        assert(!town.some(l=>/c-service/.test(l.cls)),'facilities wait until the camera is close: '+JSON.stringify(town.filter(l=>/c-service/.test(l.cls))));
+        await p.locator('#topbar .chip[data-view="all"]').tap();
+        await p.waitForFunction(()=>document.querySelector('.chip[data-view="all"]').classList.contains('active'));
+        await p.waitForTimeout(1600);
+        const all=await visible();
+        assert(all.length>0&&all.every(l=>/\b(major|featured|area|road)\b/.test(l.cls)),'from afar only the big sights: '+JSON.stringify(all.filter(l=>!/\b(major|featured|area|road)\b/.test(l.cls))));
+        await p.locator('#topbar .chip[data-view="town"]').tap();await p.waitForTimeout(1600);
+        return {town:town.length,all:all.length};
+      });
+      await check('kind-filter-hides-and-remembers',async()=>{
+        const featuredBefore=await p.locator('.maplabel.featured').count();
+        await p.locator('#settings-toggle').tap();
+        await p.locator('.kind[data-kind="temple"]').tap();
+        await p.waitForFunction(()=>![...document.querySelectorAll('.maplabel.c-temple')].some(e=>e.getBoundingClientRect().width>0));
+        assert.equal(await p.locator('.kind[data-kind="temple"]').getAttribute('aria-pressed'),'false');
+        assert.equal(await p.locator('.maplabel.featured').count(),featuredBefore,'居之林 stays whatever is switched off');
+        await p.reload();
+        await p.waitForFunction(()=>window.mapDiagnostics&&document.querySelector('#loading').hidden,null,{timeout:90000});await p.waitForTimeout(800);
+        assert.equal(await p.locator('.kind[data-kind="temple"]').getAttribute('aria-pressed'),'false','the choice survives a reload');
+        assert.equal(await p.locator('.maplabel.c-temple').count(),0);
+        await p.locator('#settings-toggle').tap();await p.locator('.kind[data-kind="temple"]').tap();
+        await p.waitForFunction(()=>[...document.querySelectorAll('.maplabel.c-temple')].some(e=>e.getBoundingClientRect().width>0));
+      });
+      await ctx.close();
+    }
+
     // Landscape phones reach the directory from its tool; the desktop column stays put without a close button.
     {
       const {ctx,p}=await open(browser,{width:844,height:390,mobile:true});

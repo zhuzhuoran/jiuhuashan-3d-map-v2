@@ -36,7 +36,7 @@ const results=[],errors=[];let browser,server;
  await check('production bundle: permission, inside, outside and stop',async()=>{
   const {page,context}=await ready({mock:false});assert.equal(await page.locator('.my-location:visible').count(),0);
   await page.locator('#locate').click();await page.waitForFunction(()=>document.querySelector('#locate').dataset.state==='inside');assert.equal(await page.locator('.my-location:visible').count(),1);
-  await context.setGeolocation({latitude:data.geo.origin.lat,longitude:data.geo.origin.lon+1,accuracy:10});await page.waitForFunction(()=>document.querySelector('#locate').dataset.state==='outside');assert.equal(await page.locator('.my-location:visible').count(),0);
+  await context.setGeolocation({latitude:data.geo.origin.lat,longitude:data.geo.origin.lon+1,accuracy:10});await page.waitForFunction(()=>document.querySelector('#locate').dataset.state==='outside');await frames(page);assert.equal(await page.locator('.my-location:visible').count(),0);
   await page.locator('#locate').click();assert.equal(await page.locator('#locate').getAttribute('aria-pressed'),'false');await context.close();
  });
  await check('production bundle: denied permission leaves retry available',async()=>{

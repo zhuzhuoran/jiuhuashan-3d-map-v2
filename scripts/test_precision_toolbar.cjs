@@ -22,7 +22,7 @@ async function settled(page) {
 async function measure(page) {
   return page.evaluate(() => {
     const rect = e => e.getBoundingClientRect().toJSON();
-    const buttons = [...document.querySelectorAll('.stamp-row button')].filter(e => e.getBoundingClientRect().width > 0).map(e => {
+    const buttons = [...document.querySelectorAll('.stamp-row .tool-button')].filter(e => e.getBoundingClientRect().width > 0).map(e => {
       const s = getComputedStyle(e), svg = e.querySelector('svg'), b = svg.getBBox(), r = svg.getBoundingClientRect();
       const line = svg.querySelector('circle, path');
       return {id:e.id, rect:rect(e), text:e.textContent.trim(), label:e.getAttribute('aria-label'), svg:{width:parseFloat(getComputedStyle(svg).width),height:parseFloat(getComputedStyle(svg).height),screenWidth:r.width,inkWidth:b.width*22/24,inkHeight:b.height*22/24,stroke:getComputedStyle(line).strokeWidth,vectorEffect:getComputedStyle(line).vectorEffect},background:s.backgroundColor,shadow:s.boxShadow};
