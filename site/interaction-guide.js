@@ -52,7 +52,7 @@ export function setupInteractionGuide() {
   // Start exploring at any moment; the tour never consumes a map gesture.
   document.addEventListener('pointerdown', event => {
     if (!tour.hidden && event.target instanceof Element &&
-        !event.target.closest('#gesture-tour,#tour-open,#seal')) stop();
+        !event.target.closest('#gesture-tour,#tour-open')) stop();
   }, {passive: true});
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   return {start, stop};
