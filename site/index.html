@@ -6,7 +6,7 @@
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-phase1"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-labels"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
@@ -91,6 +91,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
   </div>
   <div class="settings-wrap"><div id="settings-body">
    <div class="settings-head"><b>图层与地形</b><small>按需开关，地图随时响应</small></div>
+   <div class="kind-filter" role="group" aria-label="地图上标出哪些地点"><button type="button" class="kind" data-kind="temple" aria-pressed="true"><i aria-hidden="true"></i>寺庙</button><button type="button" class="kind" data-kind="sight" aria-pressed="true"><i aria-hidden="true"></i>景点山水</button><button type="button" class="kind" data-kind="service" aria-pressed="true"><i aria-hidden="true"></i>公共设施</button><button type="button" class="kind" data-kind="village" aria-pressed="true"><i aria-hidden="true"></i>村镇地名</button></div>
    <label class="switch"><input type="checkbox" id="layer-buildings" checked><span class="track" aria-hidden="true"></span><span>建筑细节</span></label>
    <label class="switch"><input type="checkbox" id="layer-trees" checked><span class="track" aria-hidden="true"></span><span>山林植被</span></label>
    <label class="switch"><input type="checkbox" id="layer-labels" checked><span class="track" aria-hidden="true"></span><span>地点标注</span></label>
@@ -122,4 +123,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=ef522b3f4b32"></script></body></html>
+<script type="module" src="app.bundle.js?v=41c245ebee2b"></script></body></html>

@@ -4,6 +4,8 @@
    - 工具 (.stamp-row): locate, north and top-down, layers; zoom on desktop; the directory toggle on landscape phones.
    - 导览面板 (#panel): on portrait phones it rests as a strip of tabs above the map (.closed) and opens from there.
    - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知.
+   - 地名 (.maplabel): stickers by kind — big temples solid red, the rest cream with a coloured dot (red temple, green
+     scenery, blue facility), 居之林 sun-yellow; the chosen one turns ink. Kinds can be switched off in the layer sheet.
    - 加载 (#loading): a tilted sun-yellow 九华 sticker that pops in, ink hills drawing in, a chunky sticker progress bar. */
 :root{--ol:#25331f;--cream:#fffcf2;--sun:#f5be32;--hong:#e8563f;--qing:#2f9e6e;--lan:#3b7ddd;--ink-soft:#5c6853;
  --stk-sh:0 3px 0 var(--ol);--pop:cubic-bezier(.3,1.45,.5,1);--out:cubic-bezier(.16,1,.3,1)}
@@ -25,6 +27,53 @@
 .reload-btn{border:2.5px solid var(--ol);background:var(--sun);color:var(--ol);font-weight:800;box-shadow:var(--stk-sh);transition:transform .09s,box-shadow .09s}
 .reload-btn:active{scale:none;transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .loading.failed .load-badge{background:#ece7d8;transform:rotate(-6deg)}
+
+/* ---------- map labels ----------
+   Keep the pill sizes in step with LABEL_SIZE in app.js (collision culling measures from these numbers). */
+.maplabel{--k:var(--c,var(--ink-soft))}
+.maplabel.c-temple{--k:var(--hong)}.maplabel.c-sight,.maplabel.c-nature{--k:var(--qing)}.maplabel.c-service,.maplabel.c-transport{--k:var(--lan)}
+.maplabel button{height:24px;padding:0 9px 0 7px;gap:5px;border:2px solid var(--ol);border-radius:10px;background:var(--cream);box-shadow:0 2px 0 var(--ol);
+ color:var(--ol);font:800 12px/1 var(--sans);letter-spacing:.02em;animation:stkIn .38s var(--pop) backwards;transition:transform .2s var(--pop),box-shadow .12s,background-color .15s}
+.maplabel button::before{width:7px;height:7px;background:var(--k);box-shadow:0 0 0 1.5px var(--ol)}
+.maplabel i{width:2px;background:var(--ol);box-shadow:none}
+.maplabel i::after{background:var(--k);box-shadow:0 0 0 1.5px var(--ol)}
+.maplabel.major button{height:28px;padding:0 11px;border-color:var(--ol);background:var(--k);color:#fff;font:800 14px/1 var(--sans);letter-spacing:.06em;box-shadow:0 2.5px 0 var(--ol)}
+.maplabel.major button::before{display:none}
+.maplabel.estimated button{border-style:dashed;border-color:var(--ol)}
+.maplabel.small button{height:20px;padding:0 7px 0 6px;gap:4px;border-width:1.5px;font-size:10.5px;box-shadow:0 1.5px 0 var(--ol)}
+.maplabel.small button::before{width:5px;height:5px}
+.maplabel.hall button{color:var(--ol)}
+.maplabel.area button{color:var(--ol);font-weight:800;animation-name:lbIn}
+.maplabel:is(.area,.road) button{border:0;box-shadow:none}
+.maplabel.road button{background:rgba(255,252,242,.88);color:var(--ink-soft);font-weight:600}
+.maplabel.selected button{background:var(--ol);border-color:var(--ol);color:var(--cream);box-shadow:0 2.5px 0 var(--ol),0 0 0 4px rgba(245,190,50,.7);animation:stkSel .42s var(--pop)}
+.maplabel.selected button::before{background:var(--sun)}
+.maplabel.featured button{height:32px;padding:0 13px 0 5px;gap:7px;background:var(--sun);color:var(--ol);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);font:900 14px/1 var(--sans);letter-spacing:.06em}
+.maplabel.featured .lb-icon{background:var(--cream);box-shadow:0 0 0 2px var(--ol)}
+.maplabel.featured .lb-icon svg{fill:var(--ol)}
+.maplabel.featured i{background:var(--ol);box-shadow:none}
+.maplabel.featured i::after{background:var(--hong);box-shadow:0 0 0 2px var(--ol)}
+.maplabel.featured i::before{background:rgba(232,86,63,.5)}
+.maplabel.featured.selected button{background:var(--sun);color:var(--ol);box-shadow:0 3px 0 var(--ol),0 0 0 4px rgba(232,86,63,.35)}
+.maplabel:not(.area):not(.road) button:active{transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
+@media(hover:hover){
+ .maplabel:not(.area):not(.road) button:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ol)}
+ .maplabel:not(.area):not(.road):not(.major):not(.featured):not(.selected):not(.route-stop) button:hover{background:#fff6dc}
+}
+@keyframes stkIn{from{transform:scale(.35);opacity:0}}
+@keyframes stkSel{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ---------- which kinds of place the map labels (in the layer sheet) ---------- */
+.kind-filter{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.kind{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);color:var(--ol);box-shadow:var(--stk-sh);
+ font:800 13.5px/1 var(--sans);cursor:pointer;transition:transform .09s,box-shadow .09s,background-color .2s,color .2s}
+.kind i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ol);background:var(--k)}
+.kind[data-kind="temple"]{--k:var(--hong)}.kind[data-kind="sight"]{--k:var(--qing)}.kind[data-kind="service"]{--k:var(--lan)}.kind[data-kind="village"]{--k:#9aa890}
+.kind[aria-pressed="false"]{background:#ece7d8;color:#7d806f}
+.kind[aria-pressed="false"] i{background:transparent}
+.kind:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.kind:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
+.kind.flip i{animation:stkSel .4s var(--pop)}
 
 /* ---------- top bar ---------- */
 .topbar{position:absolute;z-index:8;display:grid;gap:10px;transition:opacity .3s var(--out),transform .4s var(--pop),visibility 0s}
@@ -143,6 +192,6 @@
  .stamp-row .tool-zoom{display:none}
 }
 @media (prefers-reduced-motion:reduce){
- .load-badge{animation:none}
+ .load-badge,.maplabel button,.kind.flip i{animation:none!important}
  .chip-blob,.tab-ind,.topbar,.map-hint,.stamp-row :is(.tool-button,#settings-toggle){transition-duration:0s!important}
 }
