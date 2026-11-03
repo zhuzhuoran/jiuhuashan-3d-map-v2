@@ -10,7 +10,7 @@ const toilets=['公厕（三角洲车站停车场旁）','公共厕所(AH-CIZ-06
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<820,isMobile:viewport.width<820,reducedMotion:'no-preference',deviceScaleFactor:1});page.setDefaultTimeout(40000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))external.push(r.url());});
   await page.goto(url);await page.waitForFunction(()=>window.mapDiagnostics?.frames>=3&&document.querySelector('#loading').hidden);
-  const open=async()=>{if(await page.locator('#panel').evaluate(e=>e.classList.contains('closed'))){await page.locator('#seal').click();await page.locator('#panel-open').click();}else await page.locator('#tab-btn-places').click();await page.locator('[data-category="all"]').click();};
+  const open=async()=>{await page.locator('#search-open').click();await page.locator('[data-category="all"]').click();};
   await open();const search=page.locator('#search');
   async function query(q,expected){await search.fill(q);const wanted=index.search(q,{accept:p=>q.trim()?true:p.searchable||p.featured}).slice(0,q?400:220).map(p=>p.n);await page.waitForFunction(names=>JSON.stringify([...document.querySelectorAll('#place-list .place-item')].map(e=>e.dataset.name))===JSON.stringify(names),wanted);if(expected!==undefined)await page.waitForFunction(n=>document.querySelector('#list-summary').textContent.startsWith(n+' 个结果'),expected);return page.locator('#place-list .place-item').evaluateAll(es=>es.map(e=>({n:e.dataset.name,id:e.dataset.placeId})));}
   const baseline=await query(''),baselineSummary=await page.locator('#list-summary').textContent();
