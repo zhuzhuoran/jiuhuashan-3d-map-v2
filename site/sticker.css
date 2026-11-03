@@ -6,6 +6,8 @@
    - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知.
    - 地名 (.maplabel): stickers by kind — big temples solid red, the rest cream with a coloured dot (red temple, green
      scenery, blue facility), 居之林 sun-yellow; the chosen one turns ink. Kinds can be switched off in the layer sheet.
+   - 卡片 (#card): the tapped label grows into it; it slides sideways to nearby places; it says whether a temple or a
+     line is open now, reads itself aloud, and adds the place to 我的行程 (a tool, a tab and numbered labels).
    - 加载 (#loading): a tilted sun-yellow 九华 sticker that pops in, ink hills drawing in, a chunky sticker progress bar. */
 :root{--ol:#25331f;--cream:#fffcf2;--sun:#f5be32;--hong:#e8563f;--qing:#2f9e6e;--lan:#3b7ddd;--ink-soft:#5c6853;
  --stk-sh:0 3px 0 var(--ol);--pop:cubic-bezier(.3,1.45,.5,1);--out:cubic-bezier(.16,1,.3,1)}
@@ -74,6 +76,75 @@
 .kind:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .kind:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
 .kind.flip i{animation:stkSel .4s var(--pop)}
+
+/* ---------- place card ---------- */
+.info-card{border:2.5px solid var(--ol);touch-action:pan-y}
+/* every descendant too: Chrome otherwise takes a sideways drag on the text as its own gesture and cancels the slide */
+.info-card :is(.card-head,.card-content),.info-card .card-content *{touch-action:pan-y}
+.info-card.morphing{opacity:0;transform:none!important;transition:none!important}
+.card-ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
+.card-head .tag{--k:var(--sun);padding:2px 8px;border:2px solid var(--ol);border-radius:8px;background:var(--k);color:var(--ol);font-weight:800}
+.card-head .tag:is(.c-temple,.c-sight,.c-nature,.c-service,.c-transport){color:#fff}
+.card-head .tag.c-temple{--k:var(--hong)}.card-head .tag:is(.c-sight,.c-nature){--k:var(--qing)}.card-head .tag:is(.c-service,.c-transport){--k:var(--lan)}.card-head .tag.c-village{--k:#9aa890}
+.info-card p.highlight{border:2px dashed var(--ol);border-radius:14px;background:#fff3cf;color:var(--ol);font-weight:700}
+.info-card .btn{border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);color:var(--ol);box-shadow:var(--stk-sh);font-weight:800;transition:transform .09s,box-shadow .09s,background-color .2s}
+.info-card .btn.accent{background:var(--hong);color:#fff}
+.info-card .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.info-card :is(.card-head,.card-content){transform:translateX(var(--swipe,0px));transition:transform .3s var(--pop),opacity .16s}
+.info-card.swiping :is(.card-head,.card-content){transition:none}
+.info-card.leave-l :is(.card-head,.card-content){transform:translateX(-56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
+.info-card.leave-r :is(.card-head,.card-content){transform:translateX(56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
+.info-card.enter-l :is(.card-head,.card-content){animation:cardInL .34s var(--pop) both}
+.info-card.enter-r :is(.card-head,.card-content){animation:cardInR .34s var(--pop) both}
+@keyframes cardInL{from{transform:translateX(56px);opacity:0}}@keyframes cardInR{from{transform:translateX(-56px);opacity:0}}
+.card-near{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px;border-radius:14px;background:#f3edda;color:var(--ink-soft);font-size:12.5px;font-weight:700}
+.card-near .lbl{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;text-align:center}
+.card-near .dots{display:flex;gap:5px}
+.card-near .dots i{width:7px;height:7px;border-radius:50%;background:#d6cfb8;transition:width .3s,background-color .3s}
+.card-near .dots i.on{width:18px;border-radius:4px;background:var(--ol)}
+.card-near button{flex:none;display:grid;place-items:center;width:38px;height:38px;border:2.5px solid var(--ol);border-radius:11px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);cursor:pointer}
+.card-near button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.card-near svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.open-status-list{display:grid;gap:6px}
+.open-status{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ol);border-radius:12px;color:var(--ol);font-size:13px;font-weight:800;line-height:1.35}
+.open-status i{flex:none;width:10px;height:10px;border:2px solid var(--ol);border-radius:50%}
+.open-status span{flex:1;min-width:0}
+.open-status small{flex:none;color:#4f5a46;font-size:12px;font-weight:700}
+.open-status.ok{background:#e3f3e9}.open-status.ok i{background:var(--qing)}
+.open-status.soon{background:#fff0c2}.open-status.soon i{background:var(--sun);animation:blink 1.2s ease-in-out infinite}
+.open-status.shut{background:#ece7d8;color:#4f5a46}.open-status.shut i{background:#b9b3a1}
+.open-note{color:#5f6a55;font-size:11.5px}
+@keyframes blink{50%{opacity:.35}}
+.card-summary .card-actions .btn.listen,.card-tools .btn.listen{flex:none;width:48px;padding:0}
+.card-tools{display:flex;gap:10px}
+.card-tools .btn{flex:1;height:46px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.trip-add.on{background:#e3f3e9}
+.btn.listen.on{background:var(--sun)}
+.bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.bars i{width:3px;height:5px;border-radius:2px;background:var(--ol);animation:bar .8s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}
+@keyframes bar{50%{height:16px}}
+
+/* ---------- my trip ---------- */
+.tool-trip{position:relative;overflow:visible}
+.trip-count{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;border:2px solid var(--ol);border-radius:11px;background:var(--hong);color:#fff;font:900 11px/18px var(--sans);text-align:center;pointer-events:none}
+.trip-count.bump{animation:stkSel .5s var(--pop)}
+.trip-flyer{position:fixed;left:0;top:0;z-index:31;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border:2.5px solid var(--ol);border-radius:50%;background:var(--sun);box-shadow:0 3px 0 var(--ol);color:var(--ol);pointer-events:none}
+.trip-flyer svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.maplabel button[data-trip]::after{content:attr(data-trip);position:absolute;top:-11px;right:-11px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--ol);border-radius:10px;background:var(--sun);color:var(--ol);font:900 11px/16px var(--sans);text-align:center}
+.trip{display:grid;gap:12px;padding:14px var(--pad) 24px;overflow-y:auto}
+.trip h3{font-size:16px;font-weight:900;color:var(--ol)}
+.trip-empty{color:#4f5a46;font-size:13.5px;line-height:1.65}
+.trip-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trip-head h3{flex:1 1 100%}
+.trip-head .btn{height:40px;padding:0 14px;border:2.5px solid var(--ol);border-radius:12px;background:var(--sun);color:var(--ol);box-shadow:var(--stk-sh);font-weight:800}
+.trip-head .btn.ghost{background:var(--cream)}
+.trip-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.trip-list li{display:flex;align-items:center;gap:8px}
+.trip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;color:var(--ol);font-size:15px;font-weight:700;text-align:left}
+.trip-go .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ol);border-radius:50%;background:var(--sun);font-size:12px;font-weight:900}
+.trip-rm{flex:none}
 
 /* ---------- top bar ---------- */
 .topbar{position:absolute;z-index:8;display:grid;gap:10px;transition:opacity .3s var(--out),transform .4s var(--pop),visibility 0s}
@@ -158,6 +229,8 @@
 }
 /* ---------- phones (portrait) ---------- */
 @media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+ /* the card opens at about half the screen so the place stays in view above it; drag up for the rest */
+ .info-card{height:min(calc(var(--visible-height,100dvh) * .5),460px)}
  .topbar{top:calc(10px + var(--st));left:12px;right:12px}
  .map-hint{top:calc(118px + var(--st))}
  .stamp-row{top:calc(124px + var(--st));right:12px}
@@ -173,7 +246,7 @@
  .map-meta{left:12px;right:auto;bottom:calc(var(--peek,96px) + 10px)}
  .map-meta .status{gap:0;padding:0 10px}
  .map-meta .status-dot,.map-meta #scene-status{display:none}
- body.panel-open .stamp-row,body.card-open .stamp-row,body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools{opacity:0;visibility:hidden;pointer-events:none;
+ body.panel-open .stamp-row,body.card-open .stamp-row>:not(.tool-trip),body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools{opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .22s,visibility 0s linear .22s}
  .stamp-row{transition:opacity .35s var(--out),visibility 0s}
 }
@@ -190,8 +263,9 @@
 }
 @media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
  .stamp-row .tool-zoom{display:none}
+ .info-card{border-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){
- .load-badge,.maplabel button,.kind.flip i{animation:none!important}
+ .load-badge,.maplabel button,.kind.flip i,.trip-count.bump,.bars i,.open-status.soon i,.info-card :is(.card-head,.card-content){animation:none!important}
  .chip-blob,.tab-ind,.topbar,.map-hint,.stamp-row :is(.tool-button,#settings-toggle){transition-duration:0s!important}
 }
