@@ -94,6 +94,8 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.keyboard.press('Escape');
         await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
         assert.equal(await p.locator('#topbar').evaluate(e=>e.classList.contains('is-hidden')),false);
+        // the strip is still sliding down after Esc: measure it once it rests, or the swipe may start above it
+        await p.waitForFunction(()=>document.querySelector('#panel').getAnimations().every(a=>a.playState!=='running'));
         const r=await p.locator('#panel').boundingBox();
         const s=await p.context().newCDPSession(p);
         await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:r.y+10}]});

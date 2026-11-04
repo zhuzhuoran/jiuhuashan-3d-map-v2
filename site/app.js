@@ -1366,7 +1366,11 @@ const shown=el=>!!el?.isConnected&&!el.disabled&&!el.closest('[inert]')&&el.getC
 const focusLost=()=>{const a=document.activeElement;return !a||a===document.body||!shown(a);};
 // A touch browser hands focus to the tapped control after its click has run (and drops it when that control has just
 // been disabled, as the top bar's are when a sheet opens), so focus is checked once more after the tap has finished.
-function focusOn(el){if(!el)return;const go=()=>{if(shown(el)&&document.activeElement!==el)el.focus({preventScroll:true});};go();if(document.activeElement!==el)requestAnimationFrame(go);clearTimeout(focusOn.t);focusOn.t=setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!shown(a)||a.closest('#topbar,.panel-tabs'))go();},120);}
+// The target may also only become visible a frame or two into its sheet's opening, later still on a busy phone, so it is
+// tried every frame while the sheet opens, and watched a little longer for a tap that takes the focus back.
+function focusOn(el){if(!el)return;const go=()=>{if(shown(el)&&document.activeElement!==el)el.focus({preventScroll:true});};go();cancelAnimationFrame(focusOn.f);const t0=performance.now();
+ const check=()=>{const a=document.activeElement,t=performance.now()-t0,lost=a!==el&&(!a||a===document.body||!shown(a)||!!a.closest('#topbar,.panel-tabs'));if(lost)go();if(t<700&&(lost||t<160))focusOn.f=requestAnimationFrame(check);};
+ focusOn.f=requestAnimationFrame(check);}
 function restoreFocus(...cands){for(const el of cands)if(shown(el)){el.focus({preventScroll:true});return true;}return false;}
 // The control that opened the card (kept while one card replaces another) and the list row's place, for a list redrawn meanwhile.
 let cardOpener=null,cardOpenerName=null,panelOpener=null;

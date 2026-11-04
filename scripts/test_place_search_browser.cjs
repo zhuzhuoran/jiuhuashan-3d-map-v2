@@ -10,17 +10,19 @@ const toilets=['公厕（三角洲车站停车场旁）','公共厕所(AH-CIZ-06
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   const page=await browser.newPage({viewport,hasTouch:viewport.width<820,isMobile:viewport.width<820,reducedMotion:'no-preference',deviceScaleFactor:1});page.setDefaultTimeout(40000);page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))external.push(r.url());});
   await page.goto(url);await page.waitForFunction(()=>window.mapDiagnostics?.frames>=3&&document.querySelector('#loading').hidden);
-  const open=async()=>{await page.locator('#search-open').click();await page.locator('[data-category="all"]').click();};
+  // On a phone the open search sheet covers the top bar and its search pill; the box is already there to type in.
+  const open=async()=>{if(!await page.locator('#search').isVisible())await page.locator('#search-open').click();await page.locator('[data-category="all"]').click();};
   await open();const search=page.locator('#search');
   async function query(q,expected){await search.fill(q);const wanted=index.search(q,{accept:p=>q.trim()?true:p.searchable||p.featured}).slice(0,q?400:220).map(p=>p.n);await page.waitForFunction(names=>JSON.stringify([...document.querySelectorAll('#place-list .place-item')].map(e=>e.dataset.name))===JSON.stringify(names),wanted);if(expected!==undefined)await page.waitForFunction(n=>document.querySelector('#list-summary').textContent.startsWith(n+' 个结果'),expected);return page.locator('#place-list .place-item').evaluateAll(es=>es.map(e=>({n:e.dataset.name,id:e.dataset.placeId})));}
   const baseline=await query(''),baselineSummary=await page.locator('#list-summary').textContent();
   for(const q of ['公厕','厕所','公共厕所','卫生间','洗手间','ＷＣ','公 厕']){
    const rows=await query(q,toilets.length);assert.deepEqual(rows.map(r=>r.n).sort(),toilets);assert.equal(new Set(rows.map(r=>r.id)).size,toilets.length);results.push({viewport,query:q,places:rows.map(r=>r.n)});save();
   }
-  const pairs=[['游客中心',2,['凤凰松游客服务分中心','迎仙桥游客服务分中心']],['祗园寺',5,['祇园寺','祗园寺塔院','九华山聚豐缘居民宿(九华山上祗园寺店)','九华山圣苑山庄(检票口祗园寺店)','仁德老和尚纪念堂']],['三角洲',2,['三角洲车站','公厕（三角洲车站停车场旁）']],['虎形山厕所',1,['公厕（虎形山车站旁）']],['虎形山售票处',1,['虎形山车站']],['天台 缆车 上站',1,['天台索道上站']],['ＺＨＩＹＵＡＮ　ＳＩ',1,['祇园寺']]];
+  const pairs=[['游客中心',2,['凤凰松游客服务分中心','迎仙桥游客服务分中心']],['祗园寺',3,['祇园寺','祗园寺塔院','仁德老和尚纪念堂']],['三角洲',2,['三角洲车站','公厕（三角洲车站停车场旁）']],['虎形山厕所',1,['公厕（虎形山车站旁）']],['虎形山售票处',1,['虎形山车站']],['天台 缆车 上站',1,['天台索道上站']],['ＺＨＩＹＵＡＮ　ＳＩ',1,['祇园寺']]];
   for(const [q,count,want] of pairs){const rows=await query(q,count);assert.deepEqual(rows.map(r=>r.n).sort(),want.sort());results.push({viewport,query:q,places:rows.map(r=>r.n)});save();}
   for(const q of ['化城寺','天台','肉身宝殿']){const rows=await query(q);assert.equal(rows[0].n,q);results.push({viewport,query:q,first:rows[0].n});}
-  for(const q of ['火星厕所','厕所 索道','<img src=x onerror=window.__injected=1>']){assert.equal((await query(q,0)).length,0);assert((await page.locator('#place-list').innerText()).includes('没有匹配'));}
+  // businesses other than 居之林 were taken out of the data and the search
+  for(const q of ['火星厕所','厕所 索道','瑞幸咖啡','聚豐缘居民宿','<img src=x onerror=window.__injected=1>']){assert.equal((await query(q,0)).length,0);assert((await page.locator('#place-list').innerText()).includes('没有匹配'));}
   assert.equal(await page.evaluate(()=>window.__injected),undefined);
   await search.fill('公');await search.fill('公厕');await search.fill('卫生间');await page.waitForFunction(()=>document.querySelector('#list-summary').textContent.startsWith('5 个结果'));assert.deepEqual((await query('卫生间',toilets.length)).map(r=>r.n).sort(),toilets);
   // IME preedit must not erase/reorder the committed results, even across the 90ms debounce window.
@@ -31,7 +33,7 @@ const toilets=['公厕（三角洲车站停车场旁）','公共厕所(AH-CIZ-06
   assert.deepEqual((await query('')).map(r=>r.n),baseline.map(r=>r.n));assert.equal(await page.locator('#list-summary').textContent(),baselineSummary);
   await query('卫生间',toilets.length);await page.screenshot({path:`${out}/${viewport.width}-toilet-results.png`});
   const source=JSON.parse(fs.readFileSync(`${root}/site/data/geodata.json`));
-  for(const name of [...toilets,'虎形山车站','瑞幸咖啡(九华山风景区店)']){
+  for(const name of [...toilets,'虎形山车站']){
    await open();await query(name);
    // Use the stable exact-name row, rather than a text substring shared by nearby businesses.
    const rows=page.locator('#place-list .place-item');const names=await rows.evaluateAll(es=>es.map(e=>e.dataset.name));const i=names.indexOf(name);assert(i>=0,name);const id=await rows.nth(i).getAttribute('data-place-id');await rows.nth(i).click();
