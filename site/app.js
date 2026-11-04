@@ -1686,7 +1686,12 @@ function routeCovers(){const out=[];for(const el of $$(ROUTE_COVERS)){if(!el.off
 // Leaving or starting over a route stops the camera where it is, but a card's flight is left to land: the card has its own
 // bookkeeping, and a preview that starts closes it anyway (closeSheetsForRoute).
 // 今天 (today.js): sunrise, sunset and opening hours under the recommended routes; redrawn every ten minutes for the date.
-const todayBox=node('section','today');todayBox.setAttribute('aria-label','今天');renderToday(todayBox,G.transit);setInterval(()=>renderToday(todayBox,G.transit),6e5);
+const todayBox=node('section','today');todayBox.setAttribute('aria-label','今天');
+// weather from our server (deploy/aliyun/weather_proxy.py); none on file:// or when it does not answer, and the block goes on without it
+let weather=null;const topPlace=places.find(p=>p.n==='天台正顶'),wxAlts={street:Math.round(realH(hAt(featured.x,featured.z))),top:topPlace?Math.round(realH(hAt(topPlace.x,topPlace.z))):1300};
+const drawToday=()=>renderToday(todayBox,G.transit,new Date(),weather,wxAlts);
+async function loadWeather(){if(location.protocol==='file:')return;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch('/api/weather',{signal:ctl.signal});if(r.ok){const w=await r.json();if(Array.isArray(w?.days)){weather=w;drawToday();}}}catch{}finally{clearTimeout(t);}}
+drawToday();setInterval(drawToday,6e5);loadWeather();setInterval(loadWeather,18e5);
 routes=setupRoutes({routes:G.routes||[],listFooter:todayBox,scene,world,camera,controls,hAt,realH,fly,pose,openPanel,isMobile:()=>mobile,visibleRect,covers:routeCovers,onFrame:f=>frameHooks.push(f),cancelFlight:()=>{if(!cameraFlight.destination?.onDone)cameraFlight.cancel();},
  onPlaybackChange:()=>{locationFocusAt=null;if(started)syncViewShift();syncRouteTeaser();},
  // a preview started from the sheet or card puts them away; keyboard focus moves on to the route bar's play button
