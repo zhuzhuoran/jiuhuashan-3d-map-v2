@@ -20,6 +20,7 @@ import {createLocationTracker} from './geolocation.js';
 import {createWalks,WALK_LIMIT} from './walk.js';
 import {createMinimap} from './minimap.js';
 import {createStamps} from './stamps.js';
+import {amapUrl} from './amap.js';
 import {renderToday} from './today.js';
 
 const interactionGuide=setupInteractionGuide();
@@ -1448,7 +1449,7 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
  if(p.photos?.length){const credits=node('div','photo-credits');credits.append(node('h4','',`实拍照片 · ${p.photos.length} 张`));for(const photo of p.photos)credits.append(node('p','',photo.alt),photoCredit(photo));d.append(credits);}
  for(const t of[`定位：${qualityText(p)}`,p.story?.length&&p.architecture,p.modelNote,p.positionNote,p.viewing?.source,p.aliases?.length&&!p.featured&&('其他名称：'+p.aliases.slice(0,4).join('、')),p.category==='village'&&p.addressCount&&`约 ${p.addressCount} 个公开地址含此地名。`,p.quality?.startsWith('legacy')&&'此点沿用原版导览位置，尚未获得独立坐标证据；虚线标注表示待核。'])if(t)d.append(node('p','',t));
  d.append(node('p','coords',`${p.lon?.toFixed(6)??''}°E · ${p.lat?.toFixed(6)??''}°N`),sourceLinks(p));card.append(d);
- if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,listenBtn(p),shareBtn(p));summary.append(acts);}
+ if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,navBtn(p),listenBtn(p),shareBtn(p));summary.append(acts);}
  };
  if(mobile){$('#panel').classList.add('closed');syncViewShift();}
  $$('.place-item').forEach(b=>b.classList.toggle('selected',b.dataset.name===p.n));
@@ -1548,6 +1549,9 @@ const hashOf=p=>p.featured?'居之林':p.n;
 function setHash(p){const h=p?'#'+encodeURIComponent(hashOf(p)):'';if(location.hash===h)return;try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch{}}
 function placeFromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1)).trim();}catch{return null;}if(!h)return null;if(/^居之林(民宿)?$/.test(h))return featured;
  return byName.get(h)||places.find(q=>(q.searchable||q.featured)&&(q.displayName===h||q.shortName===h))||null;}
+const NAV_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.5l6.5 2.5L13 20z"/></svg>';
+// 高德导航: a link, not a button, so it also works as a long-press "copy link"; 高德 picks the way from the visitor's spot
+function navBtn(p){const a=node('a','btn nav'),name=p.featured?'居之林民宿':tripName(p);a.href=amapUrl(p,name,G.geo);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=NAV_SVG;a.append(node('span','full','高德导航'),node('span','short','导航'));a.setAttribute('aria-label',`用高德地图导航到${name}`);return a;}
 function shareBtn(p){const b=node('button','btn share');b.type='button';b.setAttribute('aria-label','分享这个地点');b.innerHTML=SHARE_SVG;b.onclick=()=>sharePlace(p);return b;}
 // WeChat has no share sheet for pages: its own ··· menu forwards the address, hash and all. Elsewhere the system share
 // sheet, or the link copied.
@@ -1573,7 +1577,7 @@ let trip=(store.get('trip')||'').split('|').map(n=>byName.get(n)).filter(Boolean
 const tripName=p=>p.displayName||(p.featured?p.shortName:p.n),inTrip=p=>trip.includes(p);
 function saveTrip(){store.set('trip',trip.map(p=>p.n).join('|'));}
 function tripBtn(p){const on=inTrip(p),b=node('button','btn trip-add'+(on?' on':''));b.type='button';b.setAttribute('aria-pressed',String(on));b.innerHTML=ROUTE_SVG;b.append(on?'已在行程':'加入行程');b.onclick=()=>toggleTrip(p,b);return b;}
-function cardTools(p){const t=node('div','card-tools');t.append(tripBtn(p));if(p.highlight||p.note||p.story?.length)t.append(listenBtn(p));t.append(shareBtn(p));return t;}
+function cardTools(p){const t=node('div','card-tools');t.append(tripBtn(p),navBtn(p));if(p.highlight||p.note||p.story?.length)t.append(listenBtn(p));t.append(shareBtn(p));return t;}
 function toggleTrip(p,b){
  if(inTrip(p)){trip=trip.filter(q=>q!==p);toast(`已从行程移除「${tripName(p)}」`);}
  else if(trip.length>=12){toast('行程最多放 12 处');return;}
