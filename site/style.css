@@ -494,9 +494,12 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
 .info-card{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(28,42,37,.2) transparent;
  background-image:linear-gradient(var(--sheet) 40%,rgba(251,249,243,0)),linear-gradient(rgba(28,42,37,.10),rgba(28,42,37,0)),var(--grain);
  background-size:100% 28px,100% 10px,auto;background-repeat:no-repeat,no-repeat,repeat;background-attachment:local,scroll,scroll;background-position:center top,center top,0 0}
-.info-card>.close{position:sticky;top:12px;z-index:3;order:-1;align-self:flex-end;flex:none;width:36px;height:36px;margin:12px 12px -48px 0;background:rgba(251,249,243,.9);color:var(--ink);box-shadow:var(--sh-1);
- -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@media(hover:hover){.info-card>.close:hover{background:#fff}}
+.info-card>.card-bar{position:sticky;top:0;z-index:3;order:-1;flex:none;height:0;overflow:visible}
+.card-bar>.close{position:absolute;top:12px;right:12px;z-index:1;width:36px;height:36px;background:rgba(251,249,243,.9);color:var(--ink);box-shadow:var(--sh-1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card-bar-title{position:absolute;left:0;right:0;top:0;height:60px;padding:0 60px 0 20px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font:600 17px/60px var(--serif);letter-spacing:.06em;color:var(--ink);background:var(--sheet);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.info-card.scrolled .card-bar-title{opacity:1;transform:none}
+@media(hover:hover){.card-bar>.close:hover{background:#fff}}
 .info-card>.card-hero{order:0}.info-card>.card-head{order:1}.info-card>.card-content{order:2}
 .card-hero{position:relative;flex:none;display:flex;gap:3px;height:208px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;background:var(--paper-3)}
 .card-hero::-webkit-scrollbar{display:none}
@@ -508,7 +511,7 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
 @media(hover:hover){.card-hero a:hover img{transform:scale(1.03)}}
 .photo-date{position:absolute;left:10px;bottom:10px;padding:3px 8px;border-radius:var(--r-pill);background:rgba(20,26,23,.55);color:#fff;font-size:11px;line-height:1.4;pointer-events:none}
 .card-head{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px var(--pad) 8px}
-.info-card>.close:first-child+.card-head{padding-top:20px;padding-right:64px}
+.info-card>.card-bar:first-child+.card-head{padding-top:20px;padding-right:64px}
 .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:var(--c-soft,var(--paper-2));color:var(--c-ink,var(--ink-2));font-size:12px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
 .info-card.featured .tag{background:var(--zhu-soft);color:var(--zhu)}
 .card-head h2{font:600 25px/1.3 var(--serif);letter-spacing:.06em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
@@ -676,7 +679,7 @@ details.more .photo-credits p{margin:8px 0 2px;color:var(--ink-2)}
  transition:opacity .6s var(--ease-out),visibility 0s linear .6s}
 .loading.done{opacity:0;visibility:hidden}
 .load-inner{display:flex;flex-direction:column;align-items:center;padding:24px;text-align:center;transition:transform .6s var(--ease-out)}
-.loading.done .load-inner{transform:translateY(-8px)}
+.loading.done .load-inner{opacity:0;transform:translateY(-8px);transition:opacity .18s var(--ease-out),transform .4s var(--ease-out)}
 .loading h2{margin-top:20px;font:600 34px/1.2 var(--serif);letter-spacing:.3em;text-indent:.3em;color:var(--ink)}
 .load-sub{margin-top:8px;font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--muted)}
 .load-art{width:160px;height:70px;margin:24px 0 16px}
@@ -780,7 +783,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 /* ---------- touch: every control gets a hit area of at least 44px, the visuals stay as drawn ---------- */
 @media (pointer:coarse){
  .viewbar button::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
- .info-card>.close::before{content:"";position:absolute;inset:-4px;border-radius:50%}
+ .card-bar>.close::before{content:"";position:absolute;inset:-4px;border-radius:50%}
  #panel-close,#data-close,.tour-skip,.guide-phones a{position:relative}
  #panel-close::before,#data-close::before{content:"";position:absolute;inset:-2px;border-radius:50%}
  .categories button::before{content:"";position:absolute;inset:-4px}
@@ -846,7 +849,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 .lite .viewbar,.lite .map-actions,.lite #settings-toggle,.lite #help-open,.lite .dock,.lite .route-hud,.lite .flight-hint,.lite .status{
  background:var(--chrome-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite #settings-toggle[aria-expanded="true"]{background:var(--ink)}
-.lite .info-card>.close{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,249,243,.96)}
+.lite .card-bar>.close{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,249,243,.96)}
 .lite .sheet,.lite .settings-wrap,.lite dialog,.lite .tour-card,.lite .loading{background-image:none}
 .lite .info-card{background-image:linear-gradient(var(--sheet) 40%,rgba(251,249,243,0)),linear-gradient(rgba(28,42,37,.10),rgba(28,42,37,0))}
 .lite .maplabel.featured i::before{animation:none;display:none}

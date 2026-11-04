@@ -72,7 +72,7 @@
  .sheet-grip,.panel-head,.card-head,.settings-head{touch-action:none}
  .panel-head{padding:0 12px 4px var(--pad)}
  .search{margin-top:14px}
- .info-card>.close:first-child+.card-head{padding-top:28px}
+ .info-card>.card-bar:first-child+.card-head{padding-top:28px}
  .card-content{padding-bottom:calc(24px + var(--sb))}
  .card-content>.card-actions{bottom:calc(-24px - var(--sb));margin-bottom:calc(-24px - var(--sb));padding-bottom:calc(24px + var(--sb))}
 

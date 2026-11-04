@@ -1,0 +1,39 @@
+// 今天: one block under the recommended routes with what a visitor plans the day around — sunrise and sunset worked out
+// on this device (no network: a WeChat page may have none), when the temples stop receiving visitors (游览须知), and the
+// hours of the cable car and ropeways from the transit data. All in Beijing time, as guidance; the notices on site decide.
+
+// Sunrise and sunset (NOAA's simplified solar position, about a minute's accuracy at this latitude), for a flat horizon
+// at 九华街: ridges in the way make the real sunrise later in the valley, and 天台's height makes it a little earlier.
+export function sunTimes(date, lat = 30.48, lon = 117.81) {
+  const rad = Math.PI / 180, day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 864e5);
+  const g = 2 * Math.PI / 365 * (day - 1);
+  const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const cosH = (Math.cos(90.833 * rad) - Math.sin(lat * rad) * Math.sin(decl)) / (Math.cos(lat * rad) * Math.cos(decl));
+  if (Math.abs(cosH) > 1) return null;
+  const ha = Math.acos(cosH) / rad, noon = 720 - 4 * lon - eqTime;  // minutes after UTC midnight
+  const bj = m => Math.round(m + 480);  // Beijing time
+  return {rise: bj(noon - 4 * ha), set: bj(noon + 4 * ha)};
+}
+
+const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const WEEK = '日一二三四五六';
+
+export function renderToday(box, transit, now = new Date()) {
+  // the date as it is in 九华山, whatever the device's own time zone
+  const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 6e4);
+  const sun = sunTimes(bj), rows = [];
+  if (sun) rows.push(['日出', clock(sun.rise)], ['日落', clock(sun.set)]);
+  rows.push(['寺院', '17:00 停止接待']);
+  for (const c of transit?.cableways || []) rows.push([c.name, c.hours]);
+  box.replaceChildren();
+  const head = document.createElement('div'); head.className = 'today-head';
+  const h = document.createElement('h4'); h.textContent = '今天';
+  const d = document.createElement('span'); d.textContent = `${bj.getMonth() + 1} 月 ${bj.getDate()} 日 · 周${WEEK[bj.getDay()]}`;
+  head.append(h, d);
+  const dl = document.createElement('dl'); dl.className = 'today-rows';
+  for (const [k, v] of rows) { const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; row.append(dt, dd); dl.append(row); }
+  const note = document.createElement('p'); note.className = 'today-note';
+  note.textContent = '北京时间。日出日落按九华街平地估算，群山遮挡时会晚一些；运营时间以现场公示为准。';
+  box.append(head, dl, note);
+}
