@@ -85,7 +85,6 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
   <button id="zoom-out" class="tool-button" type="button" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.36 12h15.28"/></svg></button>
  </div>
  <div class="tool-group tool-panel" role="group" aria-label="导览面板"><button id="panel-open" class="tool-button" type="button" aria-label="打开导览：推荐路线、找地点、游览须知"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button></div>
- <div class="tool-group tool-trip" role="group" aria-label="我的行程"><button id="trip-open" class="tool-button" type="button" aria-label="我的行程"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.25"/><circle cx="18" cy="6" r="2.25"/><path d="M8.5 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.5"/></svg></button><span id="trip-count" class="trip-count" aria-hidden="true" hidden>0</span></div>
  <span id="location-status" class="location-status" role="status" aria-live="polite">点击定位，仅在本页显示位置，不保存或上传</span>
  <section id="settings" class="settings map-chrome collapsed">
   <div class="tool-group tool-layers">
@@ -101,6 +100,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
    <div class="height-control"><div class="hc-row"><span>地形高度</span><output id="height-value">地形增强 ×1.6</output></div><input id="height" aria-label="地形高度比例" type="range" min="1" max="1.8" step="0.1" value="1.6" style="--fill:75%"></div>
   </div></div>
  </section>
+ <div class="tool-group tool-trip" role="group" aria-label="我的行程"><button id="trip-open" class="tool-button" type="button" aria-label="我的行程"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.25"/><circle cx="18" cy="6" r="2.25"/><path d="M8.5 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.5"/></svg></button><span id="trip-count" class="trip-count" aria-hidden="true" hidden>0</span></div>
 </div>
 
 <div class="map-meta">

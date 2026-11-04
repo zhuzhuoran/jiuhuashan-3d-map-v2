@@ -48,8 +48,8 @@ async function measure(page) {
       await page.locator('.stamp-row').screenshot({path:path.join(out,`${name}-toolbar.png`)});
       const m = await measure(page); measurements.push(m);
       await check(`${name}-approved-grouping-and-icon-geometry`, async () => {
-        assert.equal(m.groups.length, mobile ? 2 : 3, 'navigation, optional desktop zoom, and layers need separate surfaces');
-        assert.deepEqual(m.groups.map(g=>g.buttons), mobile ? [['locate','north','top-view'],['settings-toggle']] : [['locate','north','top-view'],['zoom-in','zoom-out'],['settings-toggle']]);
+        assert.equal(m.groups.length, mobile ? 3 : 4, 'navigation, optional desktop zoom, layers and the trip need separate surfaces');
+        assert.deepEqual(m.groups.map(g=>g.buttons), mobile ? [['locate','north','top-view'],['settings-toggle'],['trip-open']] : [['locate','north','top-view'],['zoom-in','zoom-out'],['settings-toggle'],['trip-open']]);
         m.groups.forEach((g,i) => {near(g.rect.width,48.5,'group width',.6);assert.equal(g.radius,'15px');assert.equal(g.padding,'0px');if(i)near(g.rect.y-(m.groups[i-1].rect.y+m.groups[i-1].rect.height),10,'group gap',3.5);});
         for (const b of m.buttons) {near(b.rect.width,44,'touch width');near(b.rect.height,44,'touch height');assert.equal(b.text,'');assert(b.label);near(b.svg.width,22,'SVG width');near(Number.parseFloat(b.svg.stroke),2.1,'stroke',.01);assert.equal(b.svg.vectorEffect,'non-scaling-stroke');assert.equal(b.shadow,'none');}
         const icons = m.buttons.filter(b=>['locate','north','settings-toggle'].includes(b.id));
