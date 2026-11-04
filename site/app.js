@@ -1759,14 +1759,22 @@ window.visualViewport?.addEventListener('resize',syncVisibleViewport);window.vis
 addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')v._go(e.key==='ArrowLeft'?-1:1);return;}if(e.key==='Escape'&&!$('#data-dialog').open){const panel=$('#panel'),sheet=mobile&&!panel.classList.contains('closed'),had=panel.contains(document.activeElement);closeCard();closeMobileSheets('detail');if(!mobile)setSettings(false);if(sheet)panelFocusBack(had);}});addEventListener('resize',resize);resize();
 // 小方位图 (minimap.js): shown once the camera is down among the streets. Its outline is the screen's four corners laid on
 // the ground at the height of the point looked at; a corner that sees sky is taken out along its own heading instead.
-const minimap=createMinimap({el:$('#minimap'),W,D,height:hAt,roads:G.roads,marks:places.filter(p=>p.featured||p.p===1&&p.category==='temple'),
+// Names on the little map, in the order they are written while there is room: the big landmarks, then the temples near by.
+const mmAt=n=>places.find(p=>p.n===n),mmTown=places.filter(p=>p.zone==='九华街（镇区）'),mmLandmarks=[['天台','天台正顶'],['花台','花台正顶'],['百岁宫'],['化城寺'],['肉身宝殿'],['祇园寺'],['甘露寺'],['东崖禅寺'],['凤凰松']].map(([name,n=name])=>{const p=mmAt(n);return p&&{name,x:p.x,z:p.z,rank:1,temple:p.category==='temple'};}).filter(Boolean);
+const mmMinor=places.filter(p=>p.p===2&&p.category==='temple'&&p.searchable&&!estimated(p)).map(p=>({name:(p.displayName||p.n).replace(/[(（].*$/,''),x:p.x,z:p.z,rank:2,temple:true}));
+const mmHome={name:'居之林',x:featured.x,z:featured.z,rank:1,home:true};
+const minimap=createMinimap({el:$('#minimap'),W,D,height:hAt,roads:G.roads,buildings:G.buildings,
+  labels:[...(mmTown.length?[{name:'九华街',x:mmTown.reduce((s,p)=>s+p.x,0)/mmTown.length,z:mmTown.reduce((s,p)=>s+p.z,0)/mmTown.length,rank:1,area:true}]:[]),...mmLandmarks,mmHome,...mmMinor],
+  marks:[...mmMinor,...mmLandmarks,mmHome],
  onPick:(x,z)=>{const o=camera.position.clone().sub(controls.target),d=o.length()||1,pol=Math.acos(clamp(o.y/d,-1,1))*180/Math.PI,az=Math.atan2(-o.x,o.z)*180/Math.PI;controls.dispatchEvent({type:'gesturestart'});homePose=null;fly(pose(clamp(x,-W/2+50,W/2-50),clamp(z,-D/2+50,D/2-50),d,az,pol),900);}});
 const groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),cornerRay=new THREE.Raycaster(),cornerHit=new THREE.Vector3(),cornerNdc=new THREE.Vector2();
-function syncMinimap(distance){const el=$('#minimap'),on=started&&distance<2600;if(el.classList.contains('show')!==on){el.classList.toggle('show',on);minimap.invalidate();}if(!on)return;
+// Hidden at the usual street view, which shows enough around it; it comes in once the camera is close in among the houses
+// (a little later than it goes again, so it does not blink at the edge).
+function syncMinimap(distance){const el=$('#minimap'),on=started&&distance<(el.classList.contains('show')?760:600);if(el.classList.contains('show')!==on){el.classList.toggle('show',on);minimap.invalidate();}if(!on)return;
  groundPlane.constant=-controls.target.y;const c=camera.position,far=distance*4;
  const ground=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{cornerNdc.set(x,y);cornerRay.setFromCamera(cornerNdc,camera);const r=cornerRay.ray,hit=r.intersectPlane(groundPlane,cornerHit);
   let dx=hit?hit.x-c.x:r.direction.x,dz=hit?hit.z-c.z:r.direction.z;const len=Math.hypot(dx,dz)||1,k=hit?Math.min(len,far):far;return[c.x+dx/len*k,c.z+dz/len*k];});
- minimap.update({ground,target:[controls.target.x,controls.target.z]});}
+ minimap.update({ground,target:[controls.target.x,controls.target.z],look:[controls.target.x-c.x,controls.target.z-c.z]});}
 // Rows that scroll sideways (the quick-place chips) fade at whichever edge still has more to show.
 function edgeFade(el){const sync=()=>{el.classList.toggle('more-l',el.scrollLeft>2);el.classList.toggle('more-r',el.scrollLeft+el.clientWidth<el.scrollWidth-2);};el.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);window.ResizeObserver&&new ResizeObserver(sync).observe(el.firstElementChild||el);sync();}
 edgeFade($('#topbar .chips'));

@@ -314,6 +314,21 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         const g=await d.p.evaluate(()=>({col:document.querySelector('#panel').getBoundingClientRect().right,bar:document.querySelector('#topbar').getBoundingClientRect().left}));
         assert(g.bar>=g.col,JSON.stringify(g));
       });
+      await check('minimap-only-close-in-and-covers-the-ground-near-by',async()=>{
+        const shown=()=>d.p.locator('#minimap').evaluate(e=>e.classList.contains('show'));
+        const metres=()=>d.p.locator('#scale-line').evaluate(e=>{const t=e.textContent;return parseFloat(t)*(t.includes('km')?1000:1);});
+        assert.equal(await shown(),false,'the usual street view has no little map');
+        await d.p.mouse.move(900,450);
+        for(let i=0;i<40&&!await shown();i++){await d.p.mouse.wheel(0,-300);await d.p.waitForTimeout(150);}
+        assert.equal(await shown(),true,'close in, the little map comes');
+        const close=await metres();assert(close<=50,`it came only close in, at a ${close} m scale`);
+        await d.p.waitForTimeout(600);
+        const painted=await d.p.locator('#minimap canvas').evaluate(c=>{const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<x.length;i+=4)if(x[i])n++;return n/(x.length/4);});
+        assert(painted>.9,`painted ${painted}`);
+        for(let i=0;i<80&&await shown();i++){await d.p.mouse.wheel(0,300);await d.p.waitForTimeout(150);}
+        assert.equal(await shown(),false,'back out, it goes');
+        return {close,back:await metres()};
+      });
       await d.ctx.close();
     }
   }finally{
