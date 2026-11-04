@@ -6,7 +6,7 @@
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-card"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-route"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
@@ -63,6 +63,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <div id="tab-routes" class="tab-pane routes-pane" role="tabpanel" aria-labelledby="tab-btn-routes"><div id="route-list" class="route-list"></div><div id="route-detail" class="route-detail" tabindex="0" role="region" aria-label="路线详情" hidden></div></div>
  <div id="tab-places" class="tab-pane places-pane" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" maxlength="200" aria-label="搜索寺庙、景点、公共设施或居之林" placeholder="搜索寺庙、景点、车站、公厕…" autocomplete="off"></label>
+ <div id="hot-picks" class="hot-picks" role="group" aria-label="大家常搜"><span>大家常搜</span><button type="button">肉身宝殿</button><button type="button">化城寺</button><button type="button">百岁宫</button><button type="button">公厕</button><button type="button">停车场</button><button type="button">居之林</button></div>
  <div id="categories" class="categories"><button data-category="all" class="active">全部</button><button data-category="temple">寺庙</button><button data-category="sight">景点山水</button><button data-category="service">公共服务</button></div>
  <div class="list-summary" id="list-summary"></div>
  <div id="place-list" class="place-list" tabindex="0" role="region" aria-label="地点列表"></div>
@@ -71,7 +72,8 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <div id="tab-trip" class="tab-pane trip-pane" role="tabpanel" aria-labelledby="tab-btn-trip" hidden><div id="trip" class="trip" tabindex="0" role="region" aria-label="我的行程"></div></div>
 </aside>
 
-<div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol></div>
+<div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol><p class="rh-tip" aria-live="polite"></p></div>
+<div id="route-done" class="route-done" aria-hidden="true"><b>走完啦</b><span></span></div>
 
 
 <div class="stamp-row">
@@ -125,4 +127,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=d15b6e70a243"></script></body></html>
+<script type="module" src="app.bundle.js?v=84cca020f720"></script></body></html>
