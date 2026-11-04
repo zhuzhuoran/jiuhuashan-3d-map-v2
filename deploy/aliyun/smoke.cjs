@@ -7,8 +7,7 @@ const {chromium} = require('playwright');
       const context=await browser.newContext(mobile ? {viewport:{width:390,height:844},isMobile:true,hasTouch:true} : {viewport:{width:1440,height:1000}});
       const page=await context.newPage(); const errors=[],bad=[];
       page.on('pageerror',e=>errors.push(e.message));
-      // /api/weather is the host Nginx's (weather_proxy.py), not the site's: a static test server has none, and the page goes on without it
-      page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).pathname!=='/api/weather')bad.push([r.status(),r.url()]);});
+      page.on('response',r=>{if(r.status()>=400)bad.push([r.status(),r.url()]);});
       const response=await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8769/',{waitUntil:'networkidle',timeout:60000});
       assert.equal(response.status(),200);
       try {
