@@ -81,7 +81,7 @@
 .info-card{border:2.5px solid var(--ol);touch-action:pan-y}
 /* every descendant too: Chrome otherwise takes a sideways drag on the text as its own gesture and cancels the slide */
 .info-card :is(.card-head,.card-content),.info-card .card-content *{touch-action:pan-y}
-.info-card.morphing{opacity:0;transform:none!important;transition:none!important}
+.info-card.morphing{opacity:0;pointer-events:none;transform:none!important;transition:none!important}
 .card-ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
 .card-head .tag{--k:var(--sun);padding:2px 8px;border:2px solid var(--ol);border-radius:8px;background:var(--k);color:var(--ol);font-weight:800}
 .card-head .tag:is(.c-temple,.c-sight,.c-nature,.c-service,.c-transport){color:#fff}

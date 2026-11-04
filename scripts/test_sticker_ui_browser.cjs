@@ -185,6 +185,19 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         assert(g.label&&g.label.y<g.cardTop&&Math.abs(g.label.x-195)<90,'the camera brings the place into the clear space above the card '+JSON.stringify(g));
         return g;
       });
+      await check('a-label-low-on-screen-opens-only-its-card',async()=>{
+        // the browser's follow-up click lands where the card now stands; it must not open a photo or press a button
+        await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
+        await p.locator('#topbar .chip[data-view="town"]').tap();await p.waitForTimeout(1500);
+        await p.locator('.maplabel.major button',{hasText:'肉身宝殿'}).tap();
+        await p.waitForFunction(()=>!document.querySelector('.card-ghost'));await p.waitForTimeout(400);
+        assert.equal(await p.locator('#viewer').evaluate(v=>v.classList.contains('show')),false,'no photo opened by the same tap');
+        assert.equal(await p.locator('#card h2').innerText(),'肉身宝殿');
+        await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
+        await p.locator('#topbar .chip[data-view="town"]').tap();await p.waitForTimeout(1500);
+        await p.locator('.maplabel.major button',{hasText:'化城寺'}).tap();
+        await p.waitForFunction(()=>!document.querySelector('.card-ghost')&&document.querySelector('#card h2')?.textContent==='化城寺');
+      });
       await check('temple-card-says-when-it-closes',async()=>{
         const rows=await p.locator('#card .open-status').allInnerTexts();
         assert(rows.some(t=>t.includes('17:00')),JSON.stringify(rows));

@@ -1232,7 +1232,7 @@ for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.sear
  const cls=(p.featured?'featured ':'')+'c-'+p.category+(p.p===1&&!p.featured?' major':'')+(estimated(p)?' estimated':'')+(p.category==='village'?' area':'');
  // A map label is already in view: open its card immediately. Search results
  // still fly to their destination before opening; a later drag cannot cancel a label card.
- const label=makeLabel(p,cls,p.displayName||p.shortName||p.n,()=>{cardFrom=p.el.querySelector('button');selectPlace(p,false,{recentre:true});});
+ const label=makeLabel(p,cls,p.displayName||p.shortName||p.n,()=>{cardFrom=p.el.querySelector('button');labelTapAt=performance.now();selectPlace(p,false,{recentre:true});});
  // Label tiers. 2 = must show (居之林 and the major sights, p1): never dropped. 1 = temples with a story: placed ahead of
  // the rest, a leader line if need be, and only left out when no spot keeps them readable. 0 = the rest.
  p.tier=p.featured||p.p===1?2:p.category==='temple'&&p.story?1:0;
@@ -1345,6 +1345,10 @@ function deselect(){if(selected?.el)selected.el.classList.remove('selected');sel
 let cardToken=0; // bumps whenever the card is closed or replaced, cancelling a card still waiting for its camera flight
 // cardFrom: the label just tapped, which the card grows out of; cardDir: the side a nearby place slides in from.
 let cardFrom=null,cardDir=0,speaking=null; // speaking: the place being read aloud
+// map-input.js opens a label at pointerup and swallows the browser's follow-up click on the label; with the card now
+// in place under the finger at once, that follow-up would land on the card (a photo, a button), so it is swallowed too.
+let labelTapAt=-1e9;
+addEventListener('click',e=>{if(performance.now()-labelTapAt<450&&(e.detail>0||e.pointerType)&&!e.target.closest?.('.maplabel')){labelTapAt=-1e9;e.preventDefault();e.stopPropagation();}},true);
 // Keyboard focus follows what opens and closes: into the directory, card or photo viewer as it opens, and back to the
 // control that opened it (or the nearest sensible control) as it closes, so it is never left on something hidden.
 const shown=el=>!!el?.isConnected&&!el.disabled&&!el.closest('[inert]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
