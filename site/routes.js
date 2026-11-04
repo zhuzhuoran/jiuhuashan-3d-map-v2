@@ -23,6 +23,14 @@ const FIT_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M2
 
 const km = m => m >= 1000 ? `${(m / 1000).toFixed(1)} 公里` : `${Math.round(m / 10) * 10} 米`;
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+// A route's name is “where from · what”: the starting point as a small line over the name, so a long name never breaks
+// at the dot.
+function titled(tag, cls, name) {
+  const t = el(tag, cls), i = name.indexOf(' · ');
+  if (i < 0) { t.textContent = name; return t; }
+  t.append(el('small', 'rt-from', name.slice(0, i)), el('span', 'rt-name', name.slice(i + 3)));
+  return t;
+}
 
 export function setupRoutes(ctx) {
   const {routes, world, camera, controls, hAt, realH = h => h, fly, pose, cancelFlight, openPanel, closeSheetsForRoute, onFrame, isMobile, visibleRect} = ctx;
@@ -340,14 +348,15 @@ export function setupRoutes(ctx) {
   // ---- panel: list and itinerary
   function card(route) {
     const b = el('button', 'route-card' + (route.featured ? ' featured' : '')); b.type = 'button';
-    b.append(el('span', 'rc-by', route.by), el('strong', '', route.name),
+    b.append(el('span', 'rc-by', route.by), titled('strong', '', route.name),
       el('span', 'rc-meta', `${route.duration} · 步行 ${km(route.walkM)} · 爬升 ${route.climb} 米`));
     if (route.fit) b.append(el('span', 'rc-fit', '适合：' + route.fit));  // who it suits, so a visitor can pick between routes
     b.append(el('span', 'rc-path', route.stops.map(s => s.n).filter((n, i, a) => a.indexOf(n) === i).join(' → ')));
     b.onclick = () => open(route.id);
     return b;
   }
-  function renderList() { list.replaceChildren(...routes.map(card)); }
+  // ctx.listFooter (今天, app.js) stays under the routes
+  function renderList() { list.replaceChildren(...routes.map(card), ...(ctx.listFooter ? [ctx.listFooter] : [])); }
 
   function profile(route) {
     // elevation along the walked and ridden parts (bus rides left out: flat and long), stops marked
@@ -395,7 +404,9 @@ export function setupRoutes(ctx) {
     top.append(back, el('span', 'rc-by', route.by));
     const stats = el('div', 'route-stats');
     const walkTime = route.walkMinutes >= 60 ? `约 ${(route.walkMinutes / 60).toFixed(1)} 小时` : `约 ${route.walkMinutes} 分钟`;
-    for (const [v, k] of [[route.duration, '全程'], [km(route.walkM), '步行'], [walkTime, '步行用时'], [`${route.climb} 米`, '累计爬升']]) {
+    // a walk from 居之林 is all walking: its first figure is the way down instead of a duration that repeats the walking time
+    const first = route.adhoc ? [`${route.descent} 米`, '累计下降'] : [route.duration, '全程'];
+    for (const [v, k] of [first, [km(route.walkM), '步行'], [walkTime, '步行用时'], [`${route.climb} 米`, '累计爬升']]) {
       const s = el('span'); s.append(el('b', '', v), el('small', '', k)); stats.append(s);
     }
     const acts = el('div', 'route-actions');
@@ -423,13 +434,14 @@ export function setupRoutes(ctx) {
     for (const s of route.sources) { if (s.url) { const a = el('a', '', s.name); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; links.append(a); } else links.append(el('span', '', s.name)); }
     more.append(links);
     const legend = el('p', 'route-summary route-legend', '橙色实线：地图步道；橙色虚线：直线示意接驳，未核实可通行；蓝／紫虚线：乘车段（其中直线接驳见行程提示）。');
-    detail.append(top, el('h3', 'route-title', route.name), stats, acts, legend, el('p', 'route-summary', route.summary), profile(route), steps,
+    detail.append(top, titled('h3', 'route-title', route.name), stats, acts, legend, el('p', 'route-summary', route.summary), profile(route), steps,
       el('h4', '', '出发前看看'), tips, more);
     detail.scrollTop = 0;
   }
 
+  // id: a recommended route's id, or a route built on the spot (a walk from 居之林, app.js), shown the same way
   function open(id) {
-    const route = routes.find(r => r.id === id); if (!route) return;
+    const route = typeof id === 'object' ? id : routes.find(r => r.id === id); if (!route) return;
     stopPreview(); preview = null; current = route; focusIndex = -1;
     openPanel('routes');
     list.hidden = true; detail.hidden = false; renderDetail(route); draw(route); renderStrip(route); stripKey = '';

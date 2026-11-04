@@ -6,7 +6,7 @@
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261014-ui-polish"><link rel="stylesheet" href="mobile.css?v=20261014-ui-polish"><link rel="stylesheet" href="sticker.css?v=20261104-release"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261104-walk-share"><link rel="stylesheet" href="mobile.css?v=20261104-walk-share"><link rel="stylesheet" href="sticker.css?v=20261104-walk-share"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
@@ -70,6 +70,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  </div>
  <div id="tab-guide" class="tab-pane guide-pane" role="tabpanel" aria-labelledby="tab-btn-guide" hidden><button id="tour-open" class="tour-open" type="button" aria-controls="gesture-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>看一遍操作演示</button><div id="guide" class="guide" tabindex="0" role="region" aria-label="游览须知"></div></div>
  <div id="tab-trip" class="tab-pane trip-pane" role="tabpanel" aria-labelledby="tab-btn-trip" hidden><div id="trip" class="trip" tabindex="0" role="region" aria-label="我的行程"></div></div>
+ <p class="sheet-filing"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></p>
 </aside>
 
 <div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol><p class="rh-tip" aria-live="polite"></p></div>
@@ -106,6 +107,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 </div>
 
 <div class="map-meta">
+ <div id="minimap" class="minimap" aria-hidden="true" title="小方位图：点一下飞到那里"></div>
  <div class="status"><span class="status-dot"></span><span id="scene-status">加载模型中</span><span id="scale-line"></span></div>
 </div>
 
@@ -127,4 +129,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
 <div id="toast" role="status" hidden></div>
 </main>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=07d17c65f23b"></script></body></html>
+<script type="module" src="app.bundle.js?v=16548507d774"></script></body></html>

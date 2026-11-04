@@ -94,6 +94,8 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.keyboard.press('Escape');
         await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
         assert.equal(await p.locator('#topbar').evaluate(e=>e.classList.contains('is-hidden')),false);
+        // the strip is still sliding down after Esc: measure it once it rests, or the swipe may start above it
+        await p.waitForFunction(()=>document.querySelector('#panel').getAnimations().every(a=>a.playState!=='running'));
         const r=await p.locator('#panel').boundingBox();
         const s=await p.context().newCDPSession(p);
         await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:r.y+10}]});
@@ -126,7 +128,7 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
       await check('labels-are-stickers-coloured-by-kind',async()=>{
         const s=await p.evaluate(()=>{const st=sel=>{const b=document.querySelector(sel+' button');if(!b)return null;const c=getComputedStyle(b);return{bg:c.backgroundColor,border:c.borderTopWidth+' '+c.borderTopColor,shadow:c.boxShadow};};
           return{major:st('.maplabel.major.c-temple'),plain:st('.maplabel.c-temple:not(.major)')};});
-        assert.equal(s.major.bg,'rgb(232, 86, 63)','big temples are solid temple red');
+        assert.equal(s.major.bg,'rgb(201, 65, 44)','big temples are solid temple red (#c9412c, deepened 2026-11 for white text)');
         assert.equal(s.major.border,'2px rgb(37, 51, 31)');
         assert.equal(s.plain.bg,'rgb(255, 252, 242)','the rest are cream');
         assert.match(s.plain.shadow,/rgb\(37, 51, 31\) 0px 2px 0px/,'hard ink drop');
@@ -200,7 +202,8 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
       });
       await check('temple-card-says-when-it-closes',async()=>{
         const rows=await p.locator('#card .open-status').allInnerTexts();
-        assert(rows.some(t=>t.includes('17:00')),JSON.stringify(rows));
+        // before 17:00 the row names the time; after it, the day's receiving is over (Beijing time, so either can be right)
+        assert(rows.some(t=>t.includes('17:00')||t.includes('今天已停止接待')),JSON.stringify(rows));
       });
       await check('nearby-places-by-arrow-trackpad-and-swipe',async()=>{
         const first=await title();

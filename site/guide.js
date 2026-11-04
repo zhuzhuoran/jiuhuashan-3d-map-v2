@@ -21,7 +21,8 @@ export function setupGuide(G, root) {
   for (const s of guide.sections) {
     const sec = el('details', 'guide-sec'), sum = el('summary'), body = el('div', 'guide-body');
     sec.dataset.id = s.id; sum.append(el('b', '', s.title), el('small', '', s.teaser)); sec.append(sum, body);
-    for (const [k, t] of s.paras || []) { const p = el('p', 'story'); p.append(kindLabel(k), t); body.append(p); }
+    let kind = '';  // a run of paragraphs of one kind is labelled once
+    for (const [k, t] of s.paras || []) { const p = el('p', 'story'); if (k !== kind) p.append(kindLabel(k)); kind = k; p.append(t); body.append(p); }
     if (s.rows?.length) body.append(rows(s.rows));
     if (s.transitHours && G.transit) {
       body.append(el('h4', '', '运营时间'), rows([...G.transit.routes.map(r => [r.name, r.hours]),

@@ -30,7 +30,7 @@ jobs:
       - name: Test deployment boundaries and map logic
         run: |
           python3 -m unittest discover -s deploy/aliyun -p 'test_*.py' -v
-          node --test scripts/test_geolocation.mjs scripts/test_place_search.mjs
+          node --test scripts/test_geolocation.mjs scripts/test_place_search.mjs scripts/test_amap.mjs
       - name: Build current JavaScript sources
         run: sh scripts/build_web.sh
       - name: Install isolated browser test tools
