@@ -25,10 +25,8 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
   await context.addInitScript(()=>localStorage.setItem('jiuhua.autoTier','0'));
   const page=await context.newPage();page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
-  // /api/weather is served by the host Nginx in production, not by this static server; the page does without it
-  const optional=u=>{try{return new URL(u).pathname==='/api/weather';}catch{return false;}};
-  page.on('console',m=>{if(m.type()==='error'&&!optional(m.location()?.url||''))errors.push(m.text());});
-  page.on('response',r=>{if(r.status()>=400&&!optional(r.url()))errors.push(`${r.status()} ${r.url()}`);});
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   async function paint(){await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));}
   async function settle(sel){await page.waitForFunction(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return Math.abs(r.x-e.offsetLeft)<1&&Math.abs(r.y-e.offsetTop)<1&&getComputedStyle(e).visibility==='visible'&&e.getAnimations({subtree:true}).every(a=>a.playState!=='running');},sel);await paint();}
   async function check(name,fn){if(process.env.UI_TEST_FILTER&&!name.includes(process.env.UI_TEST_FILTER))return;try{await ready();const detail=await fn();results.push({name,status:'passed',detail});}catch(e){results.push({name,status:'failed',error:e.stack,state:await page.evaluate(()=>({body:document.body.className,panel:document.querySelector('#panel').className,card:document.querySelector('#card').className,touch:window.__touchEvents,play:document.querySelector('#route-detail .route-play')?.textContent,routeDetailHidden:document.querySelector('#route-detail').hidden}))});await page.screenshot({path:`${out}/${name}-failed.png`});}save();console.log(JSON.stringify(results.at(-1)));}

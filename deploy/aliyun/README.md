@@ -15,15 +15,6 @@
 
 网站更新不会改动 同机其他服务 的配置、原 API、证书或续期任务。地图仍仅绑定 `127.0.0.1:8080`，由已有 Nginx 转发。
 
-## 天气转发（管理员安装，不随自动发布）
-
-“今天”栏的天气由服务器上的 `weather_proxy.py` 提供：读取 `/etc/jiuhuashan-map/amap.env` 里的高德 Web服务 Key（root 600），每 30 分钟最多向高德查询一次青阳县（341723）的实况和预报，缓存后经宿主 Nginx 的 `/api/weather` 交给网页。高德暂时连不上时沿用旧数据最长 6 小时，之后返回 503，网页就不显示天气。
-
-- 程序：`/opt/jiuhuashan-weather/weather_proxy.py`（root 644），仅监听 `127.0.0.1:8091`，只有 `GET /weather`。
-- 服务：`jiuhuashan-weather.service`，systemd 以 root 读 Key 文件，进程用临时无权限用户运行。
-- Nginx：把 `nginx-weather.conf` 的 `location` 放进 jhsjuzhilin.cn 的 HTTPS server 块，`nginx -t` 后 reload。
-- 日志不记录请求地址（地址里带 Key）。测试：`python3 -m unittest discover -s deploy/aliyun -p 'test_*.py'`。
-
 ## 凭据与维护
 
 - 仓库 Actions secrets：`ALIYUN_MAP_DEPLOY_KEY`、`ALIYUN_MAP_KNOWN_HOSTS`。
