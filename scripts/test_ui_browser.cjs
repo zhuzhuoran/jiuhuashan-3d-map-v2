@@ -152,7 +152,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await open('迎仙桥游客服务分中心');const geometry=[];
    for(const [width,height] of [[320,568],[390,844],[430,932],[667,375],[844,390],[1024,768],[1440,900]]){
     await page.setViewportSize({width,height});await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await page.waitForFunction(()=>document.querySelector('#card').getAnimations({subtree:true}).every(a=>a.playState!=='running'));await paint();
-    const g=await page.evaluate(()=>{const c=document.querySelector('#card'),b=c.getBoundingClientRect(),x=c.querySelector(':scope > .close').getBoundingClientRect();return {w:innerWidth,h:innerHeight,card:{x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom},close:{x:x.x,y:x.y,right:x.right,bottom:x.bottom},overflow:document.documentElement.scrollWidth>innerWidth};});
+    const g=await page.evaluate(()=>{const c=document.querySelector('#card'),b=c.getBoundingClientRect(),x=c.querySelector(':scope > .card-bar > .close').getBoundingClientRect();return {w:innerWidth,h:innerHeight,card:{x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom},close:{x:x.x,y:x.y,right:x.right,bottom:x.bottom},overflow:document.documentElement.scrollWidth>innerWidth};});
     assert(!g.overflow);assert(g.card.y>=-1&&g.card.bottom<=height+1,'card leaves viewport: '+JSON.stringify(g));assert(g.close.x>=0&&g.close.right<=width&&g.close.y>=0&&g.close.bottom<=height,'close button leaves viewport: '+JSON.stringify(g));geometry.push(g);
     await page.screenshot({path:`${out}/card-${width}x${height}.png`});
    }
