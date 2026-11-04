@@ -1,0 +1,299 @@
+/* 晴山童趣: the map's interface as stickers laid over the cartoon terrain — thick ink outlines, a hard 3px drop, and
+   colour that names the kind of thing (temple red, scenery green, facility blue, guesthouse yellow).
+   - 顶栏 (#topbar): an always-visible search pill and one row of quick-place chips; a yellow sticker slides to the active one.
+   - 工具 (.stamp-row): locate, north and top-down, layers; zoom on desktop; the directory toggle on landscape phones.
+   - 导览面板 (#panel): on portrait phones it rests as a strip of tabs above the map (.closed) and opens from there.
+   - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知.
+   - 地名 (.maplabel): stickers by kind — big temples solid red, the rest cream with a coloured dot (red temple, green
+     scenery, blue facility), 居之林 sun-yellow; the chosen one turns ink. Kinds can be switched off in the layer sheet.
+   - 卡片 (#card): the tapped label grows into it; it slides sideways to nearby places; it says whether a temple or a
+     line is open now, reads itself aloud, and adds the place to 我的行程 (a tool, a tab and numbered labels).
+   - 加载 (#loading): a tilted sun-yellow 九华 sticker that pops in, ink hills drawing in, a chunky sticker progress bar. */
+:root{--ol:#25331f;--cream:#fffcf2;--sun:#f5be32;--hong:#e8563f;--qing:#2f9e6e;--lan:#3b7ddd;--ink-soft:#5c6853;
+ --stk-sh:0 3px 0 var(--ol);--pop:cubic-bezier(.3,1.45,.5,1);--out:cubic-bezier(.16,1,.3,1)}
+.sb-probe{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
+.site-filing{bottom:0}
+
+/* ---------- loading ---------- */
+.load-badge{flex:none;display:grid;place-content:center;width:64px;height:64px;border:3px solid var(--ol);border-radius:18px;background:var(--sun);color:var(--ol);
+ box-shadow:0 4px 0 var(--ol);font:900 21px/1.02 var(--sans);text-align:center;letter-spacing:.04em;transform:rotate(-6deg);animation:badgePop .6s var(--pop) .1s backwards}
+@keyframes badgePop{from{transform:rotate(-14deg) scale(.3);opacity:0}}
+.loading h2{font:900 32px/1.2 var(--sans);color:var(--ol)}
+.load-sub{color:var(--ink-soft);font-weight:700}
+.load-art path{stroke-width:2.6}
+.load-art .far{stroke:#9fb38a}
+.load-art .near{stroke:var(--ol)}
+.load-bar{width:168px;height:12px;border:2.5px solid var(--ol);border-radius:8px;background:var(--cream);box-shadow:0 2px 0 var(--ol)}
+.load-bar span{border-radius:4px;background:var(--sun)}
+#load-text{color:var(--ink-soft);font-weight:600}
+.reload-btn{border:2.5px solid var(--ol);background:var(--sun);color:var(--ol);font-weight:800;box-shadow:var(--stk-sh);transition:transform .09s,box-shadow .09s}
+.reload-btn:active{scale:none;transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.loading.failed .load-badge{background:#ece7d8;transform:rotate(-6deg)}
+
+/* ---------- map labels ----------
+   Keep the pill sizes in step with LABEL_SIZE in app.js (collision culling measures from these numbers). */
+.maplabel{--k:var(--c,var(--ink-soft))}
+.maplabel.c-temple{--k:var(--hong)}.maplabel.c-sight,.maplabel.c-nature{--k:var(--qing)}.maplabel.c-service,.maplabel.c-transport{--k:var(--lan)}
+.maplabel button{height:24px;padding:0 9px 0 7px;gap:5px;border:2px solid var(--ol);border-radius:10px;background:var(--cream);box-shadow:0 2px 0 var(--ol);
+ color:var(--ol);font:800 12px/1 var(--sans);letter-spacing:.02em;animation:stkIn .38s var(--pop) backwards;transition:transform .2s var(--pop),box-shadow .12s,background-color .15s}
+.maplabel button::before{width:7px;height:7px;background:var(--k);box-shadow:0 0 0 1.5px var(--ol)}
+.maplabel i{width:2px;background:var(--ol);box-shadow:none}
+.maplabel i::after{background:var(--k);box-shadow:0 0 0 1.5px var(--ol)}
+.maplabel.major button{height:28px;padding:0 11px;border-color:var(--ol);background:var(--k);color:#fff;font:800 14px/1 var(--sans);letter-spacing:.06em;box-shadow:0 2.5px 0 var(--ol)}
+.maplabel.major button::before{display:none}
+.maplabel.estimated button{border-style:dashed;border-color:var(--ol)}
+.maplabel.small button{height:20px;padding:0 7px 0 6px;gap:4px;border-width:1.5px;font-size:10.5px;box-shadow:0 1.5px 0 var(--ol)}
+.maplabel.small button::before{width:5px;height:5px}
+.maplabel.hall button{color:var(--ol)}
+.maplabel.area button{color:var(--ol);font-weight:800;animation-name:lbIn}
+.maplabel:is(.area,.road) button{border:0;box-shadow:none}
+.maplabel.road button{background:rgba(255,252,242,.88);color:var(--ink-soft);font-weight:600}
+.maplabel.selected button{background:var(--ol);border-color:var(--ol);color:var(--cream);box-shadow:0 2.5px 0 var(--ol),0 0 0 4px rgba(245,190,50,.7);animation:stkSel .42s var(--pop)}
+.maplabel.selected button::before{background:var(--sun)}
+.maplabel.featured button{height:32px;padding:0 13px 0 5px;gap:7px;background:var(--sun);color:var(--ol);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);font:900 14px/1 var(--sans);letter-spacing:.06em}
+.maplabel.featured .lb-icon{background:var(--cream);box-shadow:0 0 0 2px var(--ol)}
+.maplabel.featured .lb-icon svg{fill:var(--ol)}
+.maplabel.featured i{background:var(--ol);box-shadow:none}
+.maplabel.featured i::after{background:var(--hong);box-shadow:0 0 0 2px var(--ol)}
+.maplabel.featured i::before{background:rgba(232,86,63,.5)}
+.maplabel.featured.selected button{background:var(--sun);color:var(--ol);box-shadow:0 3px 0 var(--ol),0 0 0 4px rgba(232,86,63,.35)}
+.maplabel:not(.area):not(.road) button:active{transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
+@media(hover:hover){
+ .maplabel:not(.area):not(.road) button:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ol)}
+ .maplabel:not(.area):not(.road):not(.major):not(.featured):not(.selected):not(.route-stop) button:hover{background:#fff6dc}
+}
+@keyframes stkIn{from{transform:scale(.35);opacity:0}}
+@keyframes stkSel{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ---------- which kinds of place the map labels (in the layer sheet) ---------- */
+.kind-filter{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.kind{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);color:var(--ol);box-shadow:var(--stk-sh);
+ font:800 13.5px/1 var(--sans);cursor:pointer;transition:transform .09s,box-shadow .09s,background-color .2s,color .2s}
+.kind i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ol);background:var(--k)}
+.kind[data-kind="temple"]{--k:var(--hong)}.kind[data-kind="sight"]{--k:var(--qing)}.kind[data-kind="service"]{--k:var(--lan)}.kind[data-kind="village"]{--k:#9aa890}
+.kind[aria-pressed="false"]{background:#ece7d8;color:#7d806f}
+.kind[aria-pressed="false"] i{background:transparent}
+.kind:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.kind:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
+.kind.flip i{animation:stkSel .4s var(--pop)}
+
+/* ---------- place card ---------- */
+.info-card{border:2.5px solid var(--ol);touch-action:pan-y}
+/* every descendant too: Chrome otherwise takes a sideways drag on the text as its own gesture and cancels the slide */
+.info-card :is(.card-head,.card-content),.info-card .card-content *{touch-action:pan-y}
+.info-card.morphing{opacity:0;pointer-events:none;transform:none!important;transition:none!important}
+.card-ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
+.card-head .tag{--k:var(--sun);padding:2px 8px;border:2px solid var(--ol);border-radius:8px;background:var(--k);color:var(--ol);font-weight:800}
+.card-head .tag:is(.c-temple,.c-sight,.c-nature,.c-service,.c-transport){color:#fff}
+.card-head .tag.c-temple{--k:var(--hong)}.card-head .tag:is(.c-sight,.c-nature){--k:var(--qing)}.card-head .tag:is(.c-service,.c-transport){--k:var(--lan)}.card-head .tag.c-village{--k:#9aa890}
+.info-card p.highlight{border:2px dashed var(--ol);border-radius:14px;background:#fff3cf;color:var(--ol);font-weight:700}
+.info-card .btn{border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);color:var(--ol);box-shadow:var(--stk-sh);font-weight:800;transition:transform .09s,box-shadow .09s,background-color .2s}
+.info-card .btn.accent{background:var(--hong);color:#fff}
+.info-card .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.info-card :is(.card-head,.card-content){transform:translateX(var(--swipe,0px));transition:transform .3s var(--pop),opacity .16s}
+.info-card.swiping :is(.card-head,.card-content){transition:none}
+.info-card.leave-l :is(.card-head,.card-content){transform:translateX(-56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
+.info-card.leave-r :is(.card-head,.card-content){transform:translateX(56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
+.info-card.enter-l :is(.card-head,.card-content){animation:cardInL .34s var(--pop) both}
+.info-card.enter-r :is(.card-head,.card-content){animation:cardInR .34s var(--pop) both}
+@keyframes cardInL{from{transform:translateX(56px);opacity:0}}@keyframes cardInR{from{transform:translateX(-56px);opacity:0}}
+.card-near{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px;border-radius:14px;background:#f3edda;color:var(--ink-soft);font-size:12.5px;font-weight:700}
+.card-near .lbl{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;text-align:center}
+.card-near .dots{display:flex;gap:5px}
+.card-near .dots i{width:7px;height:7px;border-radius:50%;background:#d6cfb8;transition:width .3s,background-color .3s}
+.card-near .dots i.on{width:18px;border-radius:4px;background:var(--ol)}
+.card-near button{flex:none;display:grid;place-items:center;width:38px;height:38px;border:2.5px solid var(--ol);border-radius:11px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);cursor:pointer}
+.card-near button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.card-near svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.open-status-list{display:grid;gap:6px}
+.open-status{display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ol);border-radius:12px;color:var(--ol);font-size:13px;font-weight:800;line-height:1.35}
+.open-status i{flex:none;width:10px;height:10px;border:2px solid var(--ol);border-radius:50%}
+.open-status span{flex:1;min-width:0}
+.open-status small{flex:none;color:#4f5a46;font-size:12px;font-weight:700}
+.open-status.ok{background:#e3f3e9}.open-status.ok i{background:var(--qing)}
+.open-status.soon{background:#fff0c2}.open-status.soon i{background:var(--sun);animation:blink 1.2s ease-in-out infinite}
+.open-status.shut{background:#ece7d8;color:#4f5a46}.open-status.shut i{background:#b9b3a1}
+.open-note{color:#5f6a55;font-size:11.5px}
+@keyframes blink{50%{opacity:.35}}
+.card-summary .card-actions .btn.listen,.card-tools .btn.listen{flex:none;width:48px;padding:0}
+.card-tools{display:flex;gap:10px}
+.card-tools .btn{flex:1;height:46px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.trip-add.on{background:#e3f3e9}
+.btn.listen.on{background:var(--sun)}
+.bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.bars i{width:3px;height:5px;border-radius:2px;background:var(--ol);animation:bar .8s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}
+@keyframes bar{50%{height:16px}}
+
+/* ---------- my trip ---------- */
+.tool-trip{position:relative;overflow:visible}
+.trip-count{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;border:2px solid var(--ol);border-radius:11px;background:var(--hong);color:#fff;font:900 11px/18px var(--sans);text-align:center;pointer-events:none}
+.trip-count.bump{animation:stkSel .5s var(--pop)}
+.trip-flyer{position:fixed;left:0;top:0;z-index:31;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border:2.5px solid var(--ol);border-radius:50%;background:var(--sun);box-shadow:0 3px 0 var(--ol);color:var(--ol);pointer-events:none}
+.trip-flyer svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.maplabel button[data-trip]::after{content:attr(data-trip);position:absolute;top:-11px;right:-11px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--ol);border-radius:10px;background:var(--sun);color:var(--ol);font:900 11px/16px var(--sans);text-align:center}
+.trip{display:grid;gap:12px;padding:14px var(--pad) 24px;overflow-y:auto}
+.trip h3{font-size:16px;font-weight:900;color:var(--ol)}
+.trip-empty{color:#4f5a46;font-size:13.5px;line-height:1.65}
+.trip-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trip-head h3{flex:1 1 100%}
+.trip-head .btn{height:40px;padding:0 14px;border:2.5px solid var(--ol);border-radius:12px;background:var(--sun);color:var(--ol);box-shadow:var(--stk-sh);font-weight:800}
+.trip-head .btn.ghost{background:var(--cream)}
+.trip-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.trip-list li{display:flex;align-items:center;gap:8px}
+.trip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;color:var(--ol);font-size:15px;font-weight:700;text-align:left}
+.trip-go .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ol);border-radius:50%;background:var(--sun);font-size:12px;font-weight:900}
+.trip-rm{flex:none}
+
+/* ---------- search ---------- */
+.hot-picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px var(--pad) 0}
+.hot-picks[hidden]{display:none}
+.hot-picks span{flex:1 1 100%;color:var(--ink-soft);font-size:12px;font-weight:800;letter-spacing:.06em}
+.hot-picks button{height:34px;padding:0 12px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);font:800 13px/1 var(--sans);
+ animation:stkIn .38s var(--pop) backwards;transition:transform .09s,box-shadow .09s}
+.hot-picks button:nth-of-type(2){animation-delay:.04s}.hot-picks button:nth-of-type(3){animation-delay:.08s}.hot-picks button:nth-of-type(4){animation-delay:.12s}.hot-picks button:nth-of-type(5){animation-delay:.16s}.hot-picks button:nth-of-type(6){animation-delay:.2s}
+.hot-picks button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.places-pane .search{border:2.5px solid var(--ol);border-radius:16px;background:#fff;box-shadow:var(--stk-sh)}
+.categories button.active{background:var(--ol);color:var(--cream)}
+
+/* ---------- route preview ---------- */
+.route-hud{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 3px 0 var(--ol);overflow:visible}
+.route-hud .rh-bar{border-radius:3px;background:#e2dbc4}
+.route-hud .rh-bar i{background:var(--ol)}
+.route-hud .rh-play{background:var(--sun);border:2.5px solid var(--ol);box-shadow:0 2px 0 var(--ol);color:var(--ol)}
+.rh-tip{position:absolute;left:10px;right:10px;top:calc(100% + 10px);margin:0;padding:8px 12px;border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);box-shadow:0 3px 0 var(--ol);
+ color:#3e4a37;font-size:13px;font-weight:600;line-height:1.5;opacity:0;transform:translateY(-8px) scale(.92);pointer-events:none;transition:opacity .2s,transform .4s var(--pop)}
+.rh-tip.show{opacity:1;transform:none}
+.rh-tip b{margin-right:6px;padding:0 6px;border-radius:6px;background:var(--ol);color:var(--cream);font-size:12px}
+.maplabel.route-stop button{border:2px solid var(--ol);box-shadow:0 2px 0 var(--ol)}
+.maplabel.route-stop .rs-name{border:2px solid var(--ol);background:var(--cream);color:var(--ol);font-weight:800}
+.route-done{position:fixed;left:50%;top:40%;z-index:32;padding:12px 22px;border:3px solid var(--ol);border-radius:18px;background:var(--sun);box-shadow:0 5px 0 var(--ol);color:var(--ol);text-align:center;
+ opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(.2);transition:transform .5s var(--pop),opacity .2s}
+.route-done.show{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+.route-done b{display:block;font:900 26px/1.2 var(--sans)}
+.route-done span{font-size:13px;font-weight:700}
+
+/* ---------- top bar ---------- */
+.topbar{position:absolute;z-index:8;display:grid;gap:10px;transition:opacity .3s var(--out),transform .4s var(--pop),visibility 0s}
+.topbar.is-hidden{opacity:0;transform:translateY(-18px);visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s var(--out),visibility 0s linear .25s}
+.search-pill{display:flex;align-items:center;gap:10px;min-width:0;height:48px;padding:0 9px 0 14px;border:2.5px solid var(--ol);border-radius:16px;background:var(--cream);color:var(--ol);
+ box-shadow:var(--stk-sh);font:600 15px/1 var(--sans);text-align:left;cursor:pointer;transition:transform .09s,box-shadow .09s}
+.search-pill svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.search-pill span{flex:1;min-width:0;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-pill b{flex:none;padding:4px 7px;border:2px solid var(--ol);border-radius:8px;background:var(--sun);font-size:12px;font-weight:800}
+.chips{min-width:0;margin:-4px -4px 0;padding:4px 4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+.chip-track{position:relative;display:flex;gap:7px;width:max-content}
+.chip{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 13px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);color:var(--ol);
+ box-shadow:var(--stk-sh);font:800 14px/1 var(--sans);white-space:nowrap;cursor:pointer;transition:transform .09s,box-shadow .09s,background-color .2s}
+.chip-featured i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ol);background:var(--hong)}
+.chip.active{background:transparent;box-shadow:none}
+.chip-blob{position:absolute;z-index:0;left:0;top:0;width:var(--chip-w,0px);height:36px;transform:translateX(var(--chip-x,0px));border:2.5px solid var(--ol);border-radius:12px;
+ background:var(--sun);box-shadow:var(--stk-sh);opacity:0;transition:transform .45s var(--pop),width .45s var(--pop),opacity .2s}
+.chip-track.has-active .chip-blob{opacity:1}
+:is(.search-pill,.chip:not(.active)):active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+:is(.search-pill,.chip,.tour-open):focus-visible{outline:3px solid var(--lan);outline-offset:2px}
+@media(hover:hover){.search-pill:hover span{color:var(--ol)}.chip:not(.active):hover{background:#fff6dc}}
+
+/* ---------- first-visit hint ---------- */
+.map-hint{position:absolute;z-index:8;left:50%;margin:0;padding:6px 12px;border-radius:12px;background:var(--ol);color:var(--cream);font:700 13px/1.45 var(--sans);white-space:nowrap;
+ transform:translate(-50%,-6px) scale(.9);opacity:0;pointer-events:none;transition:opacity .25s,transform .45s var(--pop)}
+.map-hint.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- tools ---------- */
+.stamp-row{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.stamp-row>*{pointer-events:auto}
+.tool-group{position:relative;display:flex;flex-direction:column;overflow:hidden;border:2.5px solid var(--ol);border-radius:15px;background:var(--cream);box-shadow:var(--stk-sh)}
+.tool-group>*+*{border-top:2px solid rgba(37,51,31,.12)}
+.tool-panel{display:none}
+.stamp-row :is(.tool-button,#settings-toggle){position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ol);box-shadow:none;cursor:pointer;
+ transition:background-color .16s,color .16s}
+.stamp-row .tool-button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.stamp-row .tool-button svg *{vector-effect:non-scaling-stroke}
+.stamp-row .location-dot{fill:currentColor;stroke:none}
+.stamp-row :is(.tool-button,#settings-toggle):is(:active,[data-pressed="true"]){background:rgba(37,51,31,.1);transition-duration:.08s}
+.stamp-row :is(.tool-button,#settings-toggle):focus-visible{outline:3px solid var(--lan);outline-offset:-3px}
+.stamp-row #north-arrow{transform-box:view-box;transform-origin:center;transition:transform .15s linear}
+.stamp-row #north-arrow .n{fill:var(--hong);stroke:var(--hong)}
+.stamp-row #north-arrow .s{fill:var(--cream)}
+.stamp-row #settings-toggle:active{scale:none}
+.stamp-row #settings-toggle[aria-expanded="true"]{background:var(--sun);color:var(--ol);box-shadow:none}
+.stamp-row #locate[aria-pressed="true"]{background:#dce9fb;color:#1f62c4}
+.stamp-row [data-view].active{background:var(--sun)}
+@media(hover:hover) and (pointer:fine){
+ .stamp-row :is(.tool-button,#settings-toggle):hover:not(:active):not([aria-expanded="true"]):not([aria-pressed="true"]):not(.active){background:#fff2cc}
+ .stamp-row :is(.tool-button,#settings-toggle)::after{content:attr(aria-label);position:absolute;right:calc(100% + 14px);top:50%;transform:translate(4px,-50%);padding:5px 9px;border-radius:9px;
+  background:var(--ol);color:var(--cream);font:700 12.5px/1.3 var(--sans);white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,transform .12s,visibility 0s linear .12s}
+ .stamp-row :is(.tool-button,#settings-toggle):is(:hover,:focus-visible)::after{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .16s .35s,transform .16s .35s,visibility 0s .35s}
+ .tool-group{overflow:visible}
+ .tool-group>:first-child{border-radius:12px 12px 0 0}.tool-group>:last-child{border-radius:0 0 12px 12px}.tool-group>:only-child{border-radius:12px}
+}
+
+/* ---------- directory tabs and the demo button ---------- */
+.panel-tabs{gap:4px;margin:0 var(--pad);padding:3px;border:2px solid var(--ol);border-radius:14px;background:#efe8d2;box-shadow:none}
+.panel-tabs button{position:relative;z-index:1;height:36px;border-radius:10px;font-weight:800;color:var(--ol);transition:color .2s}
+.panel-tabs button.active{color:var(--cream);font-weight:800}
+.tab-ind{z-index:0;top:3px;bottom:auto;left:0;height:36px;border-radius:10px;background:var(--ol);width:var(--tab-w,0px);transform:translateX(calc(var(--tab-x,0px) - 3px));
+ transition:transform .45s var(--pop),width .45s var(--pop)}
+@media(hover:hover){.panel-tabs button:not(.active):hover{color:var(--ol);background:rgba(255,255,255,.5)}}
+.tour-open{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin:14px var(--pad) 2px;border:2.5px solid var(--ol);border-radius:14px;background:var(--sun);color:var(--ol);
+ box-shadow:var(--stk-sh);font:800 14.5px/1 var(--sans);cursor:pointer;transition:transform .09s,box-shadow .09s}
+.tour-open svg{width:15px;height:15px;fill:currentColor}
+.tour-open:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+
+/* ---------- desktop / tablet ---------- */
+@media (min-width:961px),(min-width:821px) and (orientation:portrait),(min-width:821px) and (min-height:521px){
+ :root{--col-top:16px} /* nothing sits above the column any more */
+ .topbar{top:16px;left:var(--map-x);right:var(--rail-w);max-width:760px;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}
+ body:not(.with-panel) .topbar{left:20px}
+ .topbar .chips{padding-bottom:8px}
+ .map-hint{top:84px;left:calc((var(--map-x) + 100vw - var(--rail-w)) / 2)}
+ .stamp-row{top:16px;right:20px}
+ .settings-wrap{top:0;right:calc(100% + 12px)}
+ .flight-hint{top:84px}
+ .map-meta{bottom:24px}
+ #panel-close{display:none} /* the desktop column stays; its tabs are the way around it */
+}
+/* ---------- phones (portrait) ---------- */
+@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+ /* the card opens at about half the screen so the place stays in view above it; drag up for the rest */
+ .info-card{height:min(calc(var(--visible-height,100dvh) * .5),460px)}
+ .topbar{top:calc(10px + var(--st));left:12px;right:12px}
+ .map-hint{top:calc(118px + var(--st))}
+ .stamp-row{top:calc(124px + var(--st));right:12px}
+ .gesture-tour{padding:calc(124px + var(--st)) 70px calc(var(--peek,96px) + 16px) 12px}
+ /* the directory's resting strip: grip and tabs only, the rest of the sheet below the screen edge */
+ .directory.closed{transform:translateY(calc(100% - var(--peek,96px)));visibility:visible;pointer-events:auto;transition:transform .42s var(--ease-sheet),height .46s var(--ease-sheet),visibility 0s}
+ .directory.closed .panel-head{display:none}
+ .directory.closed .panel-tabs{margin-top:2px}
+ .directory.closed .tab-pane{visibility:hidden}
+ .directory.closed .sheet-grip{cursor:pointer}
+ body:is(.card-open,.route-on,.settings-open,.map-chrome-hidden) .directory.closed{transform:translateY(calc(100% + 32px));visibility:hidden;pointer-events:none;
+  transition:transform .28s var(--ease-in),visibility 0s linear .28s}
+ .map-meta{left:12px;right:auto;bottom:calc(var(--peek,96px) + 10px)}
+ .map-meta .status{gap:0;padding:0 10px}
+ .map-meta .status-dot,.map-meta #scene-status{display:none}
+ body.panel-open .stamp-row,body.card-open .stamp-row>:not(.tool-trip),body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools{opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s,visibility 0s linear .22s}
+ .stamp-row{transition:opacity .35s var(--out),visibility 0s}
+}
+/* ---------- landscape phones ---------- */
+@media (max-width:960px) and (orientation:landscape) and (max-height:520px){
+ .topbar{top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(70px + var(--sr));grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:start}
+ .search-pill{height:42px}
+ .search-pill b{display:none}
+ .map-hint{top:calc(60px + var(--st))}
+ .stamp-row{top:calc(8px + var(--st));right:calc(8px + var(--sr));gap:8px}
+ .tool-panel{display:flex}
+ .settings-wrap{top:0;left:auto;right:calc(100% + 8px)}
+ .map-meta{left:calc(8px + var(--sl));bottom:calc(12px + var(--sb))}
+}
+@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+ .stamp-row .tool-zoom{display:none}
+ .info-card{border-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){
+ .hot-picks button,.load-badge,.maplabel button,.kind.flip i,.trip-count.bump,.bars i,.open-status.soon i,.info-card :is(.card-head,.card-content){animation:none!important}
+ .chip-blob,.tab-ind,.topbar,.map-hint,.stamp-row :is(.tool-button,#settings-toggle){transition-duration:0s!important}
+}

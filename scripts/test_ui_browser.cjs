@@ -30,10 +30,10 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
   async function paint(){await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));}
   async function settle(sel){await page.waitForFunction(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return Math.abs(r.x-e.offsetLeft)<1&&Math.abs(r.y-e.offsetTop)<1&&getComputedStyle(e).visibility==='visible'&&e.getAnimations({subtree:true}).every(a=>a.playState!=='running');},sel);await paint();}
   async function check(name,fn){if(process.env.UI_TEST_FILTER&&!name.includes(process.env.UI_TEST_FILTER))return;try{await ready();const detail=await fn();results.push({name,status:'passed',detail});}catch(e){results.push({name,status:'failed',error:e.stack,state:await page.evaluate(()=>({body:document.body.className,panel:document.querySelector('#panel').className,card:document.querySelector('#card').className,touch:window.__touchEvents,play:document.querySelector('#route-detail .route-play')?.textContent,routeDetailHidden:document.querySelector('#route-detail').hidden}))});await page.screenshot({path:`${out}/${name}-failed.png`});}save();console.log(JSON.stringify(results.at(-1)));}
-  async function petal(sel){if(sel==='#featured-cta'){await page.locator(sel).click();return;}if(await page.locator('#seal').getAttribute('aria-expanded')!=='true')await page.locator('#seal').click();await page.locator(`${sel}`).click();}
+  // The directory opens from the search pill (找地点) or, on a phone, from its strip of tabs; the desktop column stays open.
   async function openPanel(tab='places'){
-   if(await page.locator('#panel').evaluate(e=>e.classList.contains('closed'))){await petal(tab==='places'?'#panel-open':tab==='routes'?'#routes-open':'#guide-open');}
-   else await page.locator(`[data-tab="${tab}"]`).click();
+   if(tab==='places')await page.locator('#search-open').click();
+   else await page.locator(`.panel-tabs [data-tab="${tab}"]`).click();
    await page.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));await settle('#panel');
   }
   async function open(name){
@@ -70,7 +70,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
      await page.keyboard.press('Escape');await page.locator('#viewer').waitFor({state:'hidden'});
      assert(await page.locator('#card').evaluate(e=>e.classList.contains('show')));
     }
-    await closeCard();assert(await page.locator('#seal').isVisible());
+    await closeCard();assert(await page.locator('#search-open').isVisible());
    }
    return {cards:4};
   });
@@ -89,7 +89,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    assert(!(await page.locator('#panel').evaluate(e=>e.classList.contains('expanded'))),'downward drag did not collapse expanded directory');
    r=await page.locator('#panel').boundingBox();await swipe(195,r.y+10,0,180);
    assert(await page.locator('#panel').evaluate(e=>e.classList.contains('closed')),'downward drag did not close directory');
-   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.seal-dock')).visibility==='visible');
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#topbar')).visibility==='visible'&&document.querySelector('#panel').getBoundingClientRect().top<innerHeight);
   });
   await check('card-native-drag-and-horizontal-photo',async()=>{
    await open('化城寺');let r=await page.locator('#card').boundingBox();await swipe(195,r.y+10,0,-130);
@@ -118,7 +118,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await page.locator('#route-hud .rh-play').click();await page.waitForFunction(()=>!document.querySelector('#route-hud').classList.contains('playing'));
    await page.locator('#route-hud .rh-list').click();await page.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));await settle('#panel');assert.equal(await page.locator('#route-detail .route-play').innerText(),'继续预演');
    await page.locator('#route-detail .route-play').click();await page.waitForFunction(()=>document.querySelector('#route-hud').classList.contains('playing'));
-   await page.locator('#route-hud .rh-close').click();assert(await page.locator('#route-hud').evaluate(e=>e.hidden));await page.locator('#seal').waitFor({state:'visible'});assert(await page.locator('#seal').isVisible());
+   await page.locator('#route-hud .rh-close').click();assert(await page.locator('#route-hud').evaluate(e=>e.hidden));await page.locator('#search-open').waitFor({state:'visible'});assert(await page.locator('#search-open').isVisible());
   });
   await check('layers-and-data-dialog',async()=>{
    await page.locator('#settings-toggle').click();assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'true');
@@ -129,19 +129,21 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await settle('#panel');assert(await page.locator('#tab-guide').isVisible());assert(await page.locator('#guide-data').isVisible());
    await page.waitForFunction(()=>document.activeElement?.id==='guide-data');
   });
-  await check('unified-menu-guesthouse',async()=>{
+  await check('top-bar-chips-and-guesthouse',async()=>{
    const layouts=[];
    for(const [width,height] of [[320,568],[390,844],[440,956],[667,375],[844,390],[1024,768],[1440,900]]){
     await page.setViewportSize({width,height});
-    await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await page.waitForFunction(()=>['#ruler','#lens-ring','.stamp-row'].every(s=>document.querySelector(s).getAnimations({subtree:true}).every(a=>a.playState!=='running')));await paint();
+    await page.waitForFunction(h=>getComputedStyle(document.documentElement).getPropertyValue('--visible-height').trim()===`${h}px`,height);await page.waitForFunction(()=>['#topbar','.stamp-row'].every(s=>document.querySelector(s).getAnimations({subtree:true}).every(a=>a.playState!=='running')));await paint();
     const layout=await page.evaluate(()=>{
-     const nav=document.querySelector('#ruler'),r=nav.getBoundingClientRect(),buttons=[...nav.querySelectorAll('.ruler-stop')],tools=document.querySelector('.stamp-row').getBoundingClientRect(),seal=document.querySelector('#seal').getBoundingClientRect();
-     return {width:innerWidth,height:innerHeight,top:document.querySelector('#lens-ring').getBoundingClientRect().top,labels:buttons.map(b=>b.textContent),debug:buttons.map(b=>{const t=document.createRange();t.selectNodeContents(b);return {name:b.textContent,box:b.getBoundingClientRect().toJSON(),text:t.getBoundingClientRect().toJSON()};}),tools:tools.toJSON(),seal:seal.toJSON(),fits:buttons.every(b=>{const q=b.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth+.5&&q.top>=r.top-16&&q.bottom<=r.bottom+16&&(()=>{const t=document.createRange();t.selectNodeContents(b);const tr=t.getBoundingClientRect();return tr.left>=q.left&&tr.right<=q.right+.5;})();})&&tools.right<=innerWidth+.5&&seal.bottom<=innerHeight&&seal.top>0,removed:!document.querySelector('.brand,.credit,.credit-mobile')};
+     const bar=document.querySelector('#topbar').getBoundingClientRect(),chips=[...document.querySelectorAll('#topbar .chip')],tools=document.querySelector('.stamp-row').getBoundingClientRect(),pill=document.querySelector('#search-open').getBoundingClientRect();
+     const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+     return {width:innerWidth,height:innerHeight,top:bar.top,labels:chips.map(b=>b.textContent),bar:bar.toJSON(),tools:tools.toJSON(),
+      fits:pill.left>=0&&pill.right<=innerWidth+.5&&bar.right<=innerWidth+.5&&tools.right<=innerWidth+.5&&!hit(bar,tools),removed:!document.querySelector('#seal,#lens-ring,#ruler,.brand,.credit,.credit-mobile')};
     });
-    assert.deepEqual(layout.labels,['九华街','居之林','百岁宫','天台']);assert(layout.fits,JSON.stringify(layout));assert(layout.removed);assert(layout.top<=20);
-    await petal('#featured-cta');await page.locator('#card.show h2').waitFor();await settle('#card');
+    assert.deepEqual(layout.labels,['全山','九华街','居之林民宿','百岁宫','天台']);assert(layout.fits,JSON.stringify(layout));assert(layout.removed);assert(layout.top<=20);
+    await page.locator('#featured-cta').click();await page.locator('#card.show h2').waitFor();await settle('#card');
     assert((await page.locator('#card h2').innerText()).includes('居之林'));
-    await closeCard();await page.locator('#seal').waitFor({state:'visible'});
+    await closeCard();await page.locator('#search-open').waitFor({state:'visible'});
     layouts.push(layout);
    }
    return layouts;

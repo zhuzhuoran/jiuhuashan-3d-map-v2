@@ -1,23 +1,23 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-15T01:27:33.980490+08:00",
-  "title": "Design System: 九华山三维导览 · 寺门与印",
+  "generatedAt": "2026-11-04T10:04:27+08:00",
+  "title": "Design System: 九华山三维导览 · 晴山童趣",
   "extensions": {
     "motion": [
       {
+        "name": "pop",
+        "value": "cubic-bezier(.3,1.45,.5,1)",
+        "purpose": "贴纸弹出、选中、快捷地点黄色底块滑动；0.3–0.45s"
+      },
+      {
         "name": "out",
         "value": "cubic-bezier(.16,1,.3,1)",
-        "purpose": "图标按钮及常规界面自然减速"
+        "purpose": "顶栏和工具的进出"
       },
       {
-        "name": "fan",
-        "value": "cubic-bezier(.3,1.35,.5,1)",
-        "purpose": "用户选定的印章扇形展开；620ms，兄弟项最多160ms间隔总量"
-      },
-      {
-        "name": "camera-scrub",
-        "value": "1 - pow(.78, dt / 16.7)",
-        "purpose": "拖动过程中每帧跟随目标；非松手后触发"
+        "name": "press",
+        "value": "translateY(3px), shadow 0, 80ms",
+        "purpose": "按下贴纸像把它按平"
       }
     ],
     "breakpoints": [
@@ -32,46 +32,61 @@
     ],
     "shadows": [
       {
-        "name": "seal-face",
-        "value": "inset 0 0 0 3px #a3302a, inset 0 0 0 4.5px rgba(255,236,224,.62), 0 1px 2px rgba(80,14,8,.3), 0 16px 30px -12px rgba(110,22,12,.75)",
-        "purpose": "印面内框和浮起层级"
+        "name": "sticker",
+        "value": "0 3px 0 #25331f",
+        "purpose": "贴纸的硬投影，配 2–2.5px 墨线描边"
+      },
+      {
+        "name": "label",
+        "value": "0 2px 0 #25331f",
+        "purpose": "地名贴纸"
       }
     ]
   },
   "components": [
     {
-      "name": "九华导览印章",
+      "name": "快捷地点贴纸",
       "kind": "button",
-      "refersTo": "seal",
-      "description": "主入口，文字与首用提示说明可点击",
-      "html": "<button class=\"ds-seal\" aria-label=\"打开导览菜单\">九华<br>导览</button>",
-      "css": ".ds-seal{width:76px;height:76px;border:0;border-radius:20px;background:#b5392c;color:#fbefe6;font:700 21px/1.08 'Songti SC',serif;box-shadow:inset 0 0 0 3px #a3302a,inset 0 0 0 4.5px rgba(255,236,224,.62);cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-seal:hover{transform:translateY(-2px)}.ds-seal:active{transform:scale(.9)}.ds-seal:focus-visible{outline:3px solid #2f5e57;outline-offset:4px}"
+      "refersTo": "chip",
+      "description": "顶栏一排地点；选中的那个下面是日光黄贴纸",
+      "html": "<button class=\"ds-chip\">九华街</button><button class=\"ds-chip on\">百岁宫</button>",
+      "css": ".ds-chip{height:36px;padding:0 13px;border:2.5px solid #25331f;border-radius:12px;background:#fffcf2;color:#25331f;box-shadow:0 3px 0 #25331f;font:800 14px/1 system-ui,sans-serif;cursor:pointer;transition:transform .09s,box-shadow .09s}.ds-chip.on{background:#f5be32}.ds-chip:active{transform:translateY(3px);box-shadow:0 0 0 #25331f}"
     },
     {
-      "name": "纸白精密工具条",
-      "kind": "button",
-      "refersTo": "tool",
-      "description": "52px暖白工具组，16px圆角与8px组距；44px触摸区，22px SVG与1.75px非缩放描边；定位/方向、缩放、图层分组",
-      "html": "<button class=\"ds-tool\" aria-label=\"图层与地形\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 21.75 8.25 12 13.5 2.25 8.25ZM2.25 12.25 12 17.5 21.75 12.25M2.25 16.25 12 21.5 21.75 16.25\"/></svg></button>",
-      "css": ".ds-tool{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:#fbfaf6;color:#26352f;cursor:pointer;transition:background-color .16s,scale .16s cubic-bezier(.2,.8,.2,1)}.ds-tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.ds-tool svg path{vector-effect:non-scaling-stroke}.ds-tool:hover{background:rgba(38,53,47,.05)}.ds-tool:active{scale:.96;transition-duration:.08s}.ds-tool:focus-visible{outline:2px solid #2f5e57;outline-offset:2px}"
+      "name": "地名贴纸",
+      "kind": "label",
+      "refersTo": "maplabel",
+      "description": "大寺整块寺庙红；其余奶白贴纸加类别色圆点",
+      "html": "<span class=\"ds-lb major\">化城寺</span> <span class=\"ds-lb\"><i></i>长生庵</span>",
+      "css": ".ds-lb{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border:2px solid #25331f;border-radius:10px;background:#fffcf2;color:#25331f;box-shadow:0 2px 0 #25331f;font:800 12px/1 system-ui,sans-serif}.ds-lb i{width:7px;height:7px;border-radius:50%;background:#e8563f;box-shadow:0 0 0 1.5px #25331f}.ds-lb.major{height:28px;padding:0 11px;background:#e8563f;color:#fff;font-size:14px}"
+    },
+    {
+      "name": "贴纸工具组",
+      "kind": "group",
+      "refersTo": "tool-group",
+      "description": "右侧一列 44px 工具，墨线圆角组",
+      "html": "<div class=\"ds-tools\"><button aria-label=\"定位\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"6.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg></button><button aria-label=\"图层\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3 21.5 8.2 12 13.4 2.5 8.2ZM2.5 12.2 12 17.4l9.5-5.2\"/></svg></button></div>",
+      "css": ".ds-tools{display:inline-flex;flex-direction:column;border:2.5px solid #25331f;border-radius:15px;background:#fffcf2;box-shadow:0 3px 0 #25331f;overflow:hidden}.ds-tools button{width:44px;height:44px;border:0;background:none;color:#25331f}.ds-tools button+button{border-top:2px solid rgba(37,51,31,.12)}.ds-tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}"
     }
   ],
   "narrative": {
-    "northStar": "寺门与印",
-    "overview": "保留印章主入口、顶部镜头环和连续海拔尺；侧边工具使用简约中性的SVG图标，截图功能已删除。",
+    "northStar": "晴山童趣",
+    "overview": "卡通光影山体上的一层贴纸：常驻搜索框和快捷地点、按远近分层的地名贴纸、标签展开成卡片、我的行程。印章菜单、镜头环和海拔尺已删除。",
     "keyCharacteristics": [
-      "朱红印面",
-      "明确功能文字",
-      "真实镜头连续响应",
-      "老用户仍有间歇交互提示"
+      "粗墨线与硬投影",
+      "颜色说明类别：寺庙红、景点绿、设施蓝",
+      "日光黄只表示当前选中",
+      "按下会沉、选中会弹"
     ],
     "dos": [
-      "保留真实项目地形、资料、照片出处和导航安全边界。",
-      "先保证功能可发现、触摸连续性和中断正确，再修饰。"
+      "保留真实地形、资料、照片出处和导航安全边界。",
+      "改地名贴纸尺寸时同步 LABEL_SIZE。",
+      "每个贴纸组件都有按下、选中、键盘焦点状态。"
     ],
     "donts": [
-      "不把景点间插值称为真实道路或精确测绘。",
-      "未获授权不发布。"
+      "不用网络字体、毛玻璃和柔和大阴影。",
+      "开放时间只作参考，不写成实时。",
+      "推送到 main 即部署，未获授权不合并。"
     ]
   }
 }
