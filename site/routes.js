@@ -29,6 +29,15 @@ export function setupRoutes(ctx) {
   const list = document.querySelector('#route-list'), detail = document.querySelector('#route-detail');
   const hud = document.querySelector('#route-hud'), strip = hud.querySelector('.rh-stops'), bar = hud.querySelector('.rh-bar i');
   const group = new THREE.Group(); group.renderOrder = 5; world.add(group);
+  // The bold route (white casing and colour) of each drawn segment, with where it starts and ends along the path. During a
+  // preview only the stretch already travelled is bold, drawn on behind the traveller; the faint line shows the way ahead.
+  let trail = [];
+  function drawTo(s) {
+    for (const t of trail) {
+      const segs = t.n - 1, k = s === null || s >= t.s1 ? segs : s <= t.s0 ? 0 : Math.ceil(segs * (s - t.s0) / Math.max(1e-6, t.s1 - t.s0));
+      for (const l of t.top) { l.geometry.instanceCount = k; l.visible = k > 0; }
+    }
+  }
   const materials = [];
   let current = null, labels = [], marks = [], path = null, preview = null, focusIndex = -1;
   let finishTimer = null;
@@ -76,8 +85,8 @@ export function setupRoutes(ctx) {
         const pts = sample({...part, pts: segment.pts}), schematic = segment.estimated;
         const opts = {dashed: ride || schematic};
         line(pts, color, 4, {...opts, depthTest: false, opacity: .38, order: 4});
-        line(pts, '#ffffff', 8.5, {...opts, order: 5});
-        line(pts, color, 5, {...opts, opacity: schematic ? .75 : 1, order: 6});
+        const top = [line(pts, '#ffffff', 8.5, {...opts, order: 5}), line(pts, color, 5, {...opts, opacity: schematic ? .75 : 1, order: 6})];
+        trail.push({top, from: pts3.length, n: pts.length});
         for (const p of pts) pts3.push({p, mode: part.mode, leg: li});
       }
     }));
@@ -98,11 +107,12 @@ export function setupRoutes(ctx) {
     }
     placedKey = '';
     path = buildPath(route, pts3);
+    for (const t of trail) { t.s0 = path.cum[t.from]; t.s1 = path.cum[t.from + t.n - 1]; }
     document.body.classList.add('route-on');
   }
   function clearDrawing() {
     for (const o of [...group.children]) { group.remove(o); if (o.isLine2) { o.geometry.dispose(); o.material.dispose(); } if (o.isCSS2DObject) o.element.remove(); }
-    materials.length = 0; labels = []; marks = []; path = null; document.body.classList.remove('route-on');
+    materials.length = 0; labels = []; marks = []; trail = []; path = null; document.body.classList.remove('route-on');
   }
 
   // ---- stop dots and names. Stops close together would hide each other's numbers, so a dot that would cover one already
@@ -261,7 +271,7 @@ export function setupRoutes(ctx) {
     cancelFinish(); cancelFlight(); closeSheetsForRoute(); controls.stopMotion?.();
     const secs = Math.min(50, Math.max(22, path.total / 90)), dist = current.id === 'tiantai-classic' ? 430 : 250;
     preview ??= {s: 0, speed: path.total / secs, pause: 1.2, stop: 0, heading: null, dist, camDist: dist};
-    preview.paused = false;
+    preview.paused = false; drawTo(preview.s);
     setFocus(preview.stop); updateHud();
   }
   function stopPreview() { cancelFinish(); if (!preview || preview.paused) return; preview.paused = true; updateHud(); }
@@ -273,8 +283,8 @@ export function setupRoutes(ctx) {
       const sw = path.switches.find(w => w > from && w <= to && w < stopS);
       if (sw !== undefined) { to = sw; preview.pause = .8; preview.switching = true; }
       else if (to >= stopS) { to = stopS; preview.stop = next; preview.pause = 1.1; }
-      preview.s = to;
-      if (preview.stop === next) setFocus(next);
+      preview.s = to; drawTo(to);
+      if (preview.stop === next) { setFocus(next); tip(current.stops[next]); }
     }
     const mode = modeAt(path, preview.s), pace = PACE[mode];
     // the camera draws back for a ride (from the station where it is boarded) and comes back in once it is over
@@ -295,7 +305,7 @@ export function setupRoutes(ctx) {
     if (moving !== preview.moving) { preview.moving = moving; if (moving) preview.swapped = false; updateHud(); }
     setProgress(preview.s / path.total);
     if (preview.s >= path.total && preview.pause <= 0) {
-      preview = null; setFocus(-1); updateHud(true);
+      preview = null; setFocus(-1); updateHud(true); drawTo(null); tip(null); done();
       // back to the route's page: the itinerary opens again and the camera shows the whole route
       finishTimer = setTimeout(() => { finishTimer = null; openPanel('routes'); detail.scrollTop = 0; overview(); }, 400);
     }
@@ -456,6 +466,12 @@ export function setupRoutes(ctx) {
     });
   }
   let stripKey = '';
+  // A stop's own note, on a sticker under the route bar while the traveller pauses there; and a 走完啦 stamp at the end.
+  const tipEl = hud.querySelector('.rh-tip'), doneEl = document.querySelector('#route-done');
+  function tip(stop) { clearTimeout(tip.t); if (!tipEl) return; if (!stop?.note) { tipEl.classList.remove('show'); return; }
+    tipEl.replaceChildren(el('b', '', stop.n), stop.note); tipEl.classList.add('show'); tip.t = setTimeout(() => tipEl.classList.remove('show'), 2600); }
+  function done() { if (!doneEl || matchMedia('(prefers-reduced-motion:reduce)').matches) return; doneEl.querySelector('span').textContent = `${current.short} · ${current.duration}`;
+    doneEl.classList.remove('show'); void doneEl.offsetWidth; doneEl.classList.add('show'); clearTimeout(done.t); done.t = setTimeout(() => doneEl.classList.remove('show'), 2200); }
   function setProgress(f) { bar.style.transform = `scaleX(${Math.max(0, Math.min(1, f)).toFixed(4)})`; }
   function updateHud(finished) {
     ctx.onPlaybackChange?.();

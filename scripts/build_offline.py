@@ -18,8 +18,8 @@ def safe(value):
 start = html.index('<script type="importmap">')
 end = html.index('</script>', start) + len('</script>')
 html = html[:start] + html[end:]
-html = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'style.css').read_text() + '</style>', html)
-html = re.sub(r'<link rel="stylesheet" href="mobile\.css(?:\?[^"]*)?">', lambda _: '<style>' + (SITE / 'mobile.css').read_text() + '</style>', html)
+# Every local stylesheet the page links (style, mobile, sticker…) is inlined; a missed one would leave its layer unstyled.
+html = re.sub(r'<link rel="stylesheet" href="([\w-]+\.css)(?:\?[^"]*)?">', lambda m: '<style>' + (SITE / m[1]).read_text() + '</style>', html)
 import base64
 image_types = {'.jpg': 'image/jpeg', '.png': 'image/png'}
 media = {str(f.relative_to(SITE)): 'data:' + image_types[f.suffix] + ';base64,' + base64.b64encode(f.read_bytes()).decode()
@@ -34,5 +34,5 @@ notices = (SITE / 'vendor/LICENSE-three.txt').read_text() + '\n\n' + (ROOT / 'sc
 html = html.replace('<head>', '<head>\n<!-- Third-party notices:\n' + notices + '\n-->')
 destination = ROOT / '九华山三维地图-双击打开.html'
 destination.write_text(html)
-assert 'src="app.bundle.js' not in html and 'href="style.css' not in html and 'href="mobile.css' not in html and 'id="map-data"' not in html
+assert 'src="app.bundle.js' not in html and not re.search(r'<link rel="stylesheet" href="[\w-]+\.css', html) and 'id="map-data"' not in html
 print(f'{destination}\n{destination.stat().st_size:,} bytes; all rendering assets embedded')
