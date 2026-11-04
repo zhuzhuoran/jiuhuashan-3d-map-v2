@@ -146,6 +146,34 @@
 .trip-go .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ol);border-radius:50%;background:var(--sun);font-size:12px;font-weight:900}
 .trip-rm{flex:none}
 
+/* ---------- search ---------- */
+.hot-picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px var(--pad) 0}
+.hot-picks[hidden]{display:none}
+.hot-picks span{flex:1 1 100%;color:var(--ink-soft);font-size:12px;font-weight:800;letter-spacing:.06em}
+.hot-picks button{height:34px;padding:0 12px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);font:800 13px/1 var(--sans);
+ animation:stkIn .38s var(--pop) backwards;transition:transform .09s,box-shadow .09s}
+.hot-picks button:nth-of-type(2){animation-delay:.04s}.hot-picks button:nth-of-type(3){animation-delay:.08s}.hot-picks button:nth-of-type(4){animation-delay:.12s}.hot-picks button:nth-of-type(5){animation-delay:.16s}.hot-picks button:nth-of-type(6){animation-delay:.2s}
+.hot-picks button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
+.places-pane .search{border:2.5px solid var(--ol);border-radius:16px;background:#fff;box-shadow:var(--stk-sh)}
+.categories button.active{background:var(--ol);color:var(--cream)}
+
+/* ---------- route preview ---------- */
+.route-hud{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 3px 0 var(--ol);overflow:visible}
+.route-hud .rh-bar{border-radius:3px;background:#e2dbc4}
+.route-hud .rh-bar i{background:var(--ol)}
+.route-hud .rh-play{background:var(--sun);border:2.5px solid var(--ol);box-shadow:0 2px 0 var(--ol);color:var(--ol)}
+.rh-tip{position:absolute;left:10px;right:10px;top:calc(100% + 10px);margin:0;padding:8px 12px;border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);box-shadow:0 3px 0 var(--ol);
+ color:#3e4a37;font-size:13px;font-weight:600;line-height:1.5;opacity:0;transform:translateY(-8px) scale(.92);pointer-events:none;transition:opacity .2s,transform .4s var(--pop)}
+.rh-tip.show{opacity:1;transform:none}
+.rh-tip b{margin-right:6px;padding:0 6px;border-radius:6px;background:var(--ol);color:var(--cream);font-size:12px}
+.maplabel.route-stop button{border:2px solid var(--ol);box-shadow:0 2px 0 var(--ol)}
+.maplabel.route-stop .rs-name{border:2px solid var(--ol);background:var(--cream);color:var(--ol);font-weight:800}
+.route-done{position:fixed;left:50%;top:40%;z-index:32;padding:12px 22px;border:3px solid var(--ol);border-radius:18px;background:var(--sun);box-shadow:0 5px 0 var(--ol);color:var(--ol);text-align:center;
+ opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(.2);transition:transform .5s var(--pop),opacity .2s}
+.route-done.show{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+.route-done b{display:block;font:900 26px/1.2 var(--sans)}
+.route-done span{font-size:13px;font-weight:700}
+
 /* ---------- top bar ---------- */
 .topbar{position:absolute;z-index:8;display:grid;gap:10px;transition:opacity .3s var(--out),transform .4s var(--pop),visibility 0s}
 .topbar.is-hidden{opacity:0;transform:translateY(-18px);visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s var(--out),visibility 0s linear .25s}
@@ -266,6 +294,6 @@
  .info-card{border-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){
- .load-badge,.maplabel button,.kind.flip i,.trip-count.bump,.bars i,.open-status.soon i,.info-card :is(.card-head,.card-content){animation:none!important}
+ .hot-picks button,.load-badge,.maplabel button,.kind.flip i,.trip-count.bump,.bars i,.open-status.soon i,.info-card :is(.card-head,.card-content){animation:none!important}
  .chip-blob,.tab-ind,.topbar,.map-hint,.stamp-row :is(.tool-button,#settings-toggle){transition-duration:0s!important}
 }

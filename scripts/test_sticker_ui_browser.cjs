@@ -249,6 +249,35 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.locator('#viewer').waitFor({state:'hidden'});
         assert(await p.locator('#card').evaluate(c=>c.classList.contains('show')),'closing the photo leaves the card');
       });
+      await check('search-opens-full-height-with-hot-picks-and-enter',async()=>{
+        await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
+        await p.locator('#search-open').tap();
+        await p.waitForFunction(()=>{const pn=document.querySelector('#panel');return !pn.classList.contains('closed')&&pn.classList.contains('expanded')&&document.activeElement?.id==='search';});
+        assert(await p.locator('#hot-picks').isVisible(),'大家常搜 shows on an empty box');
+        await p.locator('#hot-picks button',{hasText:'公厕'}).tap();
+        assert.equal(await p.locator('#search').inputValue(),'公厕');
+        await p.waitForFunction(()=>document.querySelector('#hot-picks').hidden&&[...document.querySelectorAll('#place-list .place-item')].every(e=>/厕/.test(e.textContent)));
+        const first=await p.locator('#place-list .place-item').first().getAttribute('data-name');
+        await p.locator('#search').press('Enter');
+        await p.locator('#card.show h2').waitFor({timeout:60000});
+        assert.equal(await p.locator('#card h2').innerText(),first);
+        await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
+        await p.locator('#search-open').tap();await p.locator('#search').fill('');await p.locator('#search').dispatchEvent('input');
+        await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
+      });
+      await check('route-preview-tips-each-stop-and-stamps-the-end',async()=>{
+        await p.locator('.panel-tabs [data-tab="routes"]').tap();
+        await p.locator('#route-list .route-card').first().tap();
+        await p.locator('#route-detail .route-play').tap();
+        await p.waitForFunction(()=>document.querySelector('#route-hud').classList.contains('playing'));
+        await p.locator('#route-hud .rh-tip.show').waitFor({timeout:45000});
+        const tip=await p.locator('#route-hud .rh-tip').innerText();
+        assert(tip.length>4,tip);
+        await p.locator('#route-done.show').waitFor({timeout:120000});
+        assert.match(await p.locator('#route-done').innerText(),/走完啦/);
+        // the end reopens the route's page (as before); the route bar steps aside for it on a phone
+        await p.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));
+      });
       await ctx.close();
     }
 

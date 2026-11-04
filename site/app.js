@@ -1571,6 +1571,11 @@ function renderList(animate){const list=$('#place-list');list.classList.toggle('
 // Committed text updates both rows and labels; IME preedit stays untouched.
 const searchInput=bindPlaceSearch($('#search'),query=>{search=query;labelsDirty=true;renderList();});
 const applySearch=()=>searchInput.flush();
+// 大家常搜 shows while the box is empty; a pick fills the box. Enter opens the first place in the list.
+const syncHotPicks=()=>{$('#hot-picks').hidden=!!$('#search').value.trim();};
+$('#search').addEventListener('input',syncHotPicks);
+$('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=$('#search');s.value=b.textContent;s.dispatchEvent(new Event('input',{bubbles:true}));applySearch();syncHotPicks();s.focus({preventScroll:true});});
+$('#search').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;applySearch();const first=$('#place-list .place-item');if(first){e.preventDefault();first.click();}});
 $$('[data-category]').forEach(b=>b.onclick=()=>{applySearch();category=b.dataset.category;$$('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderList(true);});renderList();
 function syncTab(){indicator($('.panel-tabs'),$('.panel-tabs .active'),'--tab-x','--tab-w');}
 // ARIA tabs with a roving tab stop: Tab reaches the selected tab only, the arrow keys (and Home / End) choose another.
@@ -1589,7 +1594,8 @@ function hidePanel(){const panel=$('#panel'),had=panel.contains(document.activeE
 function panelFocusBack(had){if(had||focusLost())restoreFocus(panelOpener,$('#route-hud .rh-list'),$('#search-open'));panelOpener=null;}
 // Closing the panel with its × on a route's page leaves the route: its bar goes and the map returns to the opening view.
 // A paused preview is kept, to be resumed from the route bar; a drag down (sheet-drag.js) only puts the sheet away.
-$('#panel-close').onclick=()=>{const leave=routes?.active&&!routes.canResume&&!$('#tab-routes').hidden,had=hidePanel();if(leave){routes.close();view('town');}panelFocusBack(had);};$('#search-open').onclick=()=>openPanel('places');$('#panel-open').onclick=()=>openPanel($('.panel-tabs .active')?.dataset.tab||'routes');if(mobile)$('#panel').classList.add('closed');
+$('#panel-close').onclick=()=>{const leave=routes?.active&&!routes.canResume&&!$('#tab-routes').hidden,had=hidePanel();if(leave){routes.close();view('town');}panelFocusBack(had);};// The search pill opens 找地点 at full height on a phone, the keyboard up with it: a search screen rather than a sheet.
+$('#search-open').onclick=()=>{openPanel('places');if(mobile){$('#panel').classList.add('expanded');dispatchEvent(new Event('sheetchange'));}};$('#panel-open').onclick=()=>openPanel($('.panel-tabs .active')?.dataset.tab||'routes');if(mobile)$('#panel').classList.add('closed');
 // 居之林民宿's chip opens its card (the flight comes with it) and stays lit while that card is the one in view.
 $('#featured-cta').onclick=()=>{selectPlace(featured,true);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.id==='featured-cta'));syncSeg();};
 // A portrait phone keeps the directory as a strip of tabs above the map (panel.closed): a tap opens it on the tab
