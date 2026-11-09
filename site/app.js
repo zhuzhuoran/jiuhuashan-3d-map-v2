@@ -21,7 +21,8 @@ import {createWalks,WALK_LIMIT} from './walk.js';
 import {createMinimap} from './minimap.js';
 import {createStamps} from './stamps.js';
 import {amapUrl} from './amap.js';
-import {renderToday} from './today.js';
+import {renderToday, transitStatus} from './today.js';
+import {openBasicGuide} from './basic-guide.js';
 
 const interactionGuide=setupInteractionGuide();
 
@@ -42,19 +43,24 @@ let emergency=false; // below 流畅: automatic only, when even 流畅 cannot ho
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fineMouse=matchMedia('(hover:hover) and (pointer:fine)');
 
 // The loading screen doubles as the error screen, with a reload button.
-function fatal(msg){const l=$('#loading');l.hidden=false;l.classList.remove('done');l.classList.add('failed');$('#load-text').textContent=msg;const r=$('#reload');r.hidden=false;r.onclick=()=>location.reload();}
+let basicGuideData;
+function fatal(msg){const l=$('#loading');l.hidden=false;l.classList.remove('done');l.classList.add('failed');$('#load-text').textContent=msg;const r=$('#reload');r.hidden=false;r.onclick=()=>location.reload();$('#basic-guide-open').hidden=false;}
 // iOS Safari ignores user-scalable; a pinch that starts on a panel or label would zoom the whole page instead of the map.
 addEventListener('gesturestart',e=>e.preventDefault());
 // If the page's watchdog offered a reload while the data was slow, take the offer back once the data is in.
 function unstall(){const r=$('#reload');if(r.hidden||$('#loading').classList.contains('failed'))return;r.hidden=true;$('#load-text').textContent='读取地形与真实建筑轮廓';}
 // A frame callback runs before paint, so the new status would be covered by the next long task. Wait until after paint.
 const afterPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
-try{await init();}catch(e){console.error(e);fatal(/webgl/i.test(e.message)?'这个浏览器无法显示三维地图（WebGL 不可用）。请换用系统浏览器或更新浏览器后重试；在微信里可点右上角“···”，选“在浏览器打开”。':'地图加载失败，请重新加载。'+e.message);}
+$('#basic-guide-open').onclick=()=>openBasicGuide(basicGuideData);
+try{await init();}catch(e){console.error(e);const unsupported=/webgl/i.test(e.message);
+ fatal(unsupported?'这个浏览器无法显示三维地图（WebGL 不可用）。也可以使用文字导览查地点和路线。':'地图加载失败，请重新加载。');
+ if(unsupported)openBasicGuide(basicGuideData);}
 async function init(){
 // Terrain, then buildings. scripts/build_web.sh copies this list into index.html, which starts the same fetches while the bundle downloads.
 // init awaits that promise, so each file is requested once. The offline file sets __JIUHUA_DATA__ instead.
 const DATA_FILES=['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261014-resident-half-court'];
 const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
+basicGuideData=G;
 unstall();
 // Lane from 芙蓉路 past the public toilet to 娘娘塔 and the 化城寺 forecourt, a shortcut the user drew on a screenshot
 // (2026-10-01; on no published map). Traced between the mapped footprints, about 1.2 m wide.
@@ -1328,12 +1334,14 @@ function navigationPose(options){const base=cameraFlight.destination?.orbit?came
 function viewPose(name){const poses={town:townPose,all:()=>pose(-150,200,7800,110,51),top:()=>navigationPose({heading:0,polar:Math.PI/180}),baisui:()=>{const b=G.buildings.find(b=>b.osmId===541482372);return pose(...b.center,260,60,63);},juzhilin:()=>featuredPose(),tiantai:()=>pose(773,1635,520,130,64)};return poses[name]();}
 function view(name,ms=1200){homePose=null;const to=viewPose(name);fly(to,ms);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));syncSeg();}
 // A card flight the visitor takes over mid-air leaves no card: its selection and the view it would return to go too.
-$$('[data-view]').forEach(b=>b.onclick=()=>{view(b.dataset.view);b.scrollIntoView?.({block:'nearest',inline:'nearest'});});controls.addEventListener('gesturestart',()=>{const cardFlight=!!cameraFlight.destination?.onDone;cameraFlight.cancel();clearViews();if(cardFlight&&!$('#card').classList.contains('show')){cardToken++;deselect();homePose=null;}syncViewShift();});
+$$('[data-view]').forEach(b=>b.onclick=()=>{view(b.dataset.view);b.scrollIntoView?.({block:'nearest',inline:'nearest'});});controls.addEventListener('gesturestart',()=>{const cardFlight=!!cameraFlight.destination?.onDone;cameraFlight.cancel();clearViews();if(cardFlight&&!$('#card').classList.contains('show')){deselect();homePose=null;}syncViewShift();});
 controls.addEventListener('gesturestart',()=>navigation.constrain());
 fly(townPose(),0);
 $('#north').onclick=()=>fly(navigationPose({heading:0}),650);
-$('#zoom-in').onclick=()=>fly(navigationPose({scale:.65}),450);
-$('#zoom-out').onclick=()=>fly(navigationPose({scale:1/.65}),450);
+for(const b of $$('#zoom-in,#zoom-out,[data-sheet-zoom]')){
+ const scale=b.id==='zoom-in'||b.dataset.sheetZoom==='in' ? .65 : 1/.65;
+ b.onclick=()=>fly(navigationPose({scale}),450);
+}
 // Touch browsers may delay :active until touchend. Mirror only the held pointer,
 // without preventing native clicks, taking capture, or changing map gestures.
 let pressedTool=null,pressedPointer=null;
@@ -1353,12 +1361,12 @@ addEventListener('blur',clearToolPress);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearToolPress();});
 function sourceLinks(p){const links=node('div','links');for(const s of p.sources||[]){if(!/^https:\/\//.test(s.url))continue;const a=node('a','',s.name);a.href=s.url;a.target='_blank';a.rel='noopener';links.append(a);}return links;}
 function deselect(){if(selected?.el)selected.el.classList.remove('selected');selected=null;for(const b of $$('.place-item.selected'))b.classList.remove('selected');}
-let cardToken=0; // bumps whenever the card is closed or replaced, cancelling a card still waiting for its camera flight
 // cardFrom: the label just tapped, which the card grows out of; cardDir: the side a nearby place slides in from.
 let cardFrom=null,cardDir=0,speaking=null; // speaking: the place being read aloud
 // map-input.js opens a label at pointerup and swallows the browser's follow-up click on the label; with the card now
 // in place under the finger at once, that follow-up would land on the card (a photo, a button), so it is swallowed too.
 let labelTapAt=-1e9;
+addEventListener('pointerdown',()=>{labelTapAt=-1e9;},true);
 addEventListener('click',e=>{if(performance.now()-labelTapAt<450&&(e.detail>0||e.pointerType)&&!e.target.closest?.('.maplabel')){labelTapAt=-1e9;e.preventDefault();e.stopPropagation();}},true);
 // Keyboard focus follows what opens and closes: into the directory, card or photo viewer as it opens, and back to the
 // control that opened it (or the nearest sensible control) as it closes, so it is never left on something hidden.
@@ -1376,7 +1384,7 @@ function restoreFocus(...cands){for(const el of cands)if(shown(el)){el.focus({pr
 let cardOpener=null,cardOpenerName=null,panelOpener=null;
 function noteCardOpener(){const card=$('#card'),a=document.activeElement;if(card.classList.contains('show')||card.contains(a))return;cardOpener=a&&a!==document.body?a:null;cardOpenerName=a?.matches?.('.place-item')?a.dataset.name:null;}
 // back=false when another mobile sheet takes the card's place: the camera stays and the saved view is dropped.
-function closeCard(back=true){setHash(null);const card=$('#card'),wasShown=card.classList.contains('show'),had=card.contains(document.activeElement);cardToken++;card._ghost?.cancel();stopSpeech();cameraFlight.cancel();deselect();conceal(card);syncViewShift();if(back)flyHome();else homePose=null;
+function closeCard(back=true){setHash(null);const card=$('#card'),wasShown=card.classList.contains('show'),had=card.contains(document.activeElement);card._ghost?.cancel();stopSpeech();cameraFlight.cancel();deselect();conceal(card);syncViewShift();if(back)flyHome();else homePose=null;
  if(wasShown&&(had||focusLost())){const row=cardOpenerName&&[...$$('#place-list .place-item')].find(b=>b.dataset.name===cardOpenerName);restoreFocus(cardOpener,row,!mobile&&!$('#panel').classList.contains('closed')?$('.panel-tabs [aria-selected="true"]'):null,$('#search-open'));}
  cardOpener=cardOpenerName=null;}
 function setSettings(open){const s=$('#settings'),had=!open&&s.querySelector('.settings-wrap').contains(document.activeElement);s.classList.toggle('collapsed',!open);$('#settings-toggle').setAttribute('aria-expanded',open);if(started)syncViewShift();if(had)focusOn($('#settings-toggle'));}
@@ -1389,21 +1397,22 @@ function closeMobileSheets(keep){
  if(keep!=='data')closeDialog();
 }
 const X_SVG='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-function cardBase(title,tag,{cat='',sub='',hero=null,featured=false}={}){
+function cardBase(title,tag,{cat='',sub='',hero=null,featured=false,nav=null}={}){
  closeMobileSheets('detail');
- const card=$('#card'),open=card.classList.contains('show'),dir=cardDir;cardDir=0;card.replaceChildren();card.classList.toggle('featured',featured);
- card.classList.remove('enter-l','enter-r','leave-l','leave-r');if(open&&dir&&!reduce){void card.offsetWidth;card.classList.add(dir>0?'enter-l':'enter-r');}
+ const card=$('#card'),open=card.classList.contains('show'),dir=cardDir,hadFocus=card.contains(document.activeElement);
+ cardDir=0;card._ghost?.cancel();card.replaceChildren();card.classList.toggle('featured',featured);card.classList.toggle('quick-nav',!!nav);
+ card.classList.remove('enter-l','enter-r');if(open&&dir&&!reduce){void card.offsetWidth;card.classList.add(dir>0?'enter-l':'enter-r');}
  const head=node('div','card-head'),body=node('div','card-content'+(open?' swap':''));
  const close=node('button','close icon-btn');close.innerHTML=X_SVG;close.setAttribute('aria-label','关闭地点详情');close.onclick=()=>closeCard();
  const h2=node('h2','',title);h2.tabIndex=-1;head.append(node('span','tag'+(cat?' c-'+cat:''),tag),h2);if(sub)head.append(node('p','sub',sub));
  body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label','地点详细内容');
- const a=document.activeElement,take=a===cardOpener||card.contains(a);
+ const take=document.activeElement===cardOpener||hadFocus;
  // A real sticky grip keeps touch-action:none even when the photos and header have scrolled out of view.
  const grip=node('div','sheet-grip');grip.setAttribute('aria-hidden','true');
  // The close button rides in a bar pinned to the card's top; once the title has scrolled away the bar fills in and
  // repeats the name, so the button never floats over the text (.scrolled, set by the card's scroll listener).
- const bar=node('div','card-bar');bar.append(node('b','card-bar-title',title),close);card.classList.remove('scrolled');
- if(hero)card.append(hero);card.append(bar,head,body,grip,filingLine());const from=cardFrom;cardFrom=null;if(!open){reveal(card);if(from)morphCard(from,card);}syncViewShift();requestAnimationFrame(syncViewShift);
+ const bar=node('div','card-bar');bar.append(node('b','card-bar-title',title));if(nav)bar.append(nav);bar.append(close);card.classList.remove('scrolled');
+ if(hero)card.append(hero);card.append(bar,head,body,grip,filingLine());const from=cardFrom;cardFrom=null;if(!open){reveal(card);if(from)morphCard(from,card);}else card.scrollTop=0;syncViewShift();requestAnimationFrame(syncViewShift);
  // Focus moves to the card's title (read first, then Tab runs into its content), unless the visitor has since moved on.
  if(take||focusLost())focusOn(h2);
  return body;
@@ -1426,7 +1435,7 @@ function routeTeaser(body){const r=G.routes?.find(r=>r.id==='juzhilin-halfday'),
  if(old){const had=document.activeElement===old;old.replaceWith(t);if(had)t.focus({preventScroll:true});}else if(summary)summary.after(t);else body.append(t);}
 function syncRouteTeaser(){const card=$('#card');if(card.classList.contains('show')&&card.classList.contains('featured'))routeTeaser(card.querySelector('.card-content'));}
 // With doFly the camera moves first; the card is only built and eased in once the flight has finished.
-function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&speaking!==p)stopSpeech();deselect();selected=p;if(p.el)p.el.classList.add('selected');const token=++cardToken;
+function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&speaking!==p)stopSpeech();deselect();selected=p;if(p.el)p.el.classList.add('selected');
  const build=()=>{
  let hero=null;
  if(p.featured){hero=node('div','card-hero');// Photo sizes (all 960 wide) are set up front: in Safari a strip of still-zero-width images makes scroll-snap settle on a later photo.
@@ -1437,7 +1446,7 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
  const placePhotos=[...(p.photos||[]),...(p.viewing?.photos||[])];
  if(placePhotos.length){hero=node('div','card-hero');const photos=placePhotos,srcs=photos.map(photo=>window.__JIUHUA_MEDIA__?.[photo.src]||photo.src);
  for(const [i,photo]of photos.entries()){const a=node('a');a.href=srcs[i];a.setAttribute('aria-label',photo.alt+'，点开放大');a.onclick=e=>{e.preventDefault();openViewer(srcs,i,p.n,photos,a);};const img=node('img'),media=window.__JIUHUA_MEDIA__,thumb=photo.thumb&&(media?media[photo.thumb]:photo.thumb);img.src=thumb||srcs[i];img.width=photo.width;img.height=photo.height;img.alt=photo.alt;img.loading='lazy';a.append(img);if(photo.takenAt)a.append(node('span','photo-date',photo.takenAt.slice(0,4)+'年实拍 · 点开放大'));hero.append(a);}}
- setHash(p);const card=cardBase(p.displayName||(p.featured?p.shortName:p.n),p.featured?'精选民宿 · 实拍建模':CAT[p.category]||'地点',{cat:p.category,hero,featured:!!p.featured});
+ setHash(p);const card=cardBase(p.displayName||(p.featured?p.shortName:p.n),p.featured?'精选民宿 · 实拍建模':CAT[p.category]||'地点',{cat:p.category,hero,featured:!!p.featured,nav:navBtn(p)});
  const chips=node('div','chips');if(p.address||p.zone)chips.append(node('span','',p.address||p.zone));if(p.featured)chips.append(node('span','','业主实拍 · 三维建模'));chips.append(node('span','',`海拔约 ${Math.round(realH(hAt(p.x,p.z)))} m`));if(p.halls?.length)chips.append(node('span','',`殿堂 ${p.halls.length} 处`));if(p.transit?.length)chips.append(node('span','','景区交通站点'));const summary=node('div','card-summary');summary.append(chips);const status=openStatus(p);if(status)summary.append(status);if(!p.featured){const w=walkRow(p),st=stamps.cardLine(p);if(w)summary.append(w);if(st)summary.append(st);summary.append(cardTools(p));}card.append(nearRow(p),summary);if(p.featured)routeTeaser(card);
  if(p.featured)card.append(node('p','lead','三层退台的山地民宿：屋顶露台远眺九华诸峰，二层木平台与罗汉松小院，门前停车场带充电桩，挡墙上方是挂满灯笼的大松树。'));
  // Why go first, then the story with how each paragraph should be read; where a story exists the building notes move into 资料与依据.
@@ -1453,19 +1462,21 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
  if(p.photos?.length){const credits=node('div','photo-credits');credits.append(node('h4','',`实拍照片 · ${p.photos.length} 张`));for(const photo of p.photos)credits.append(node('p','',photo.alt),photoCredit(photo));d.append(credits);}
  for(const t of[`定位：${qualityText(p)}`,p.story?.length&&p.architecture,p.modelNote,p.positionNote,p.viewing?.source,p.aliases?.length&&!p.featured&&('其他名称：'+p.aliases.slice(0,4).join('、')),p.category==='village'&&p.addressCount&&`约 ${p.addressCount} 个公开地址含此地名。`,p.quality?.startsWith('legacy')&&'此点沿用原版导览位置，尚未获得独立坐标证据；虚线标注表示待核。'])if(t)d.append(node('p','',t));
  d.append(node('p','coords',`${p.lon?.toFixed(6)??''}°E · ${p.lat?.toFixed(6)??''}°N`),sourceLinks(p));card.append(d);
- if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,navBtn(p),listenBtn(p),shareBtn(p));summary.append(acts);}
+ if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,listenBtn(p),shareBtn(p));summary.append(acts);}
  };
  if(mobile){$('#panel').classList.add('closed');syncViewShift();}
  $$('.place-item').forEach(b=>b.classList.toggle('selected',b.dataset.name===p.n));
- // A label tapped on the map opens its card at once; the camera then glides the place into the clear space above it.
- if(!doFly){routes?.stopPreview();cameraFlight.cancel();build();if(recentre){saveHome();fly(recentrePose(p),650);}return;}
- const card=$('#card');if(card.classList.contains('show'))conceal(card,440);saveHome();clearViews();
- // The flight hint names the place while the camera travels (syncViewShift shows and hides it with the flight).
+ // Reveal the card independently of the camera. A search hit and a map label respond on the same turn.
+ if(doFly||recentre)saveHome();
+ routes?.stopPreview();cameraFlight.cancel();if(doFly)clearViews();
+ build();
+ if(recentre){fly(recentrePose(p),650);return;}
+ if(!doFly)return;
  const to=p.featured?featuredPose():placePose(p);$('#flight-hint .fh-name').textContent=p.displayName||(p.featured?p.shortName:p.n);
- fly(to,flightMs(to),()=>{if(token!==cardToken||selected!==p){syncViewShift();return;}card.classList.add('arrive');build();clearTimeout(card._arrive);card._arrive=setTimeout(()=>card.classList.remove('arrive'),1600);},150);
+ fly(to,flightMs(to),syncViewShift);
 }
 // Only temple halls open a card; houses and shops are scenery, so tapping one acts like tapping the ground (the owner, 2026-10-04).
-function selectBuilding(b){const place=buildingPlace(b,byName);if(place){selectPlace(place,false);return;}noteCardOpener();routes?.stopPreview();cameraFlight.cancel();cardToken++;deselect();const ml=b.positionQuality==='ml_roofprint';
+function selectBuilding(b){const place=buildingPlace(b,byName);if(place){selectPlace(place,false);return;}noteCardOpener();routes?.stopPreview();cameraFlight.cancel();deselect();const ml=b.positionQuality==='ml_roofprint';
  const card=cardBase(b.name||b.precinct||b.templeGuess||'寺院建筑','寺院建筑',{cat:'temple',sub:b.precinct?`${b.precinct} 寺院范围内`:''});
  const chips=node('div','chips');chips.append(node('span','',`占地约 ${Math.round(b.area)} m²`),node('span','',`${b.levels||'-'} 层`),node('span','',`墙高 ${b.wallHeight.toFixed(1)} m`));card.append(chips);
  const d=more('外观与数据依据');d.append(node('p','',ml?'平面轮廓来自影像识别，可能包含识别误差。':'平面形状与朝向来自地图记录。'));
@@ -1474,16 +1485,16 @@ function selectBuilding(b){const place=buildingPlace(b,byName);if(place){selectP
  const acts=node('div','card-actions'),btn=actionBtn('ghost',ORBIT_SVG,'环看这栋建筑');btn.onclick=()=>{saveHome();fly(pose(...b.center,Math.max(70,b.width*3),heading()+70,66));clearViews();};acts.append(btn);card.append(acts);}
 
 // ---------- 晴山童趣 card: grow from the label, nearby places, opening hours, read aloud, my trip ----------
-// The tapped label grows into the card: a ghost in the label's colour stretches to the card's resting place while the
-// card waits invisible beneath it, then the card's content arrives (.arrive) as the ghost fades.
-function morphCard(from,card){if(reduce||!from.isConnected)return;const a=from.getBoundingClientRect();if(!a.width)return;
- const r=restRect(card),fs=getComputedStyle(from),cs=getComputedStyle(card),g=node('div','card-ghost');$('#app').append(g);card.classList.add('morphing');
- const at=(x,y,w,h,bg,rad)=>({transform:`translate(${x}px,${y}px)`,width:w+'px',height:h+'px',backgroundColor:bg,borderRadius:rad});
- const an=g.animate([at(a.left,a.top,a.width,a.height,fs.backgroundColor,fs.borderRadius),at(r[0],r[1],r[2]-r[0],r[3]-r[1],cs.backgroundColor,cs.borderRadius)],{duration:420,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'});
+// A lightweight ghost connects the tapped label to the card while the card itself stays interactive.
+function morphCard(from,card){if(reduce||!from.isConnected||!from.animate)return;const a=from.getBoundingClientRect();if(!a.width||!a.height)return;
+ const [left,top,right]=restRect(card),fs=getComputedStyle(from),g=node('div','card-ghost');
+ Object.assign(g.style,{width:a.width+'px',height:a.height+'px',backgroundColor:fs.backgroundColor,borderRadius:fs.borderRadius});
+ $('#app').append(g);
+ const at=(x,y,k,opacity)=>({transform:'translate('+x+'px,'+y+'px) scale('+k+')',opacity});
+ const an=g.animate([at(a.left,a.top,1,.85),at(left+12,top+12,Math.min(1.7,(right-left)/a.width),0)],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'});
  card._ghost=an;
- an.onfinish=()=>{card._ghost=null;card.classList.remove('morphing');card.classList.add('arrive');clearTimeout(card._arrive);card._arrive=setTimeout(()=>card.classList.remove('arrive'),1600);
-  g.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>g.remove();};
- an.oncancel=()=>{card._ghost=null;card.classList.remove('morphing');g.remove();};}
+ an.onfinish=an.oncancel=()=>{if(card._ghost===an)card._ghost=null;g.remove();};
+}
 // Keep the current height, heading and tilt of the view, centred on the place (and no further than a close look).
 function recentrePose(p){const o=camera.position.clone().sub(controls.target),d=o.length()||1,pol=Math.acos(clamp(o.y/d,-1,1))*180/Math.PI,az=Math.atan2(-o.x,o.z)*180/Math.PI;
  return pose(p.x,p.z,Math.min(d,p.featured?260:p.category==='temple'?700:560),az,pol);}
@@ -1497,8 +1508,8 @@ function nearRow(p){const list=nearbyOf(p),i=list.indexOf(p),row=node('div','car
  lbl.append(node('span','',`左右滑，看附近 ${i+1} / ${list.length}`));for(const q of list)dots.append(node('i',q===p?'on':''));lbl.append(dots);
  row.append(arrow(-1,'上一个附近地点','m15 5-7 7 7 7'),lbl,arrow(1,'下一个附近地点','m9 5 7 7-7 7'));return row;}
 function stepNear(d){const p=selected,list=cardNear,i=list.indexOf(p);if(!p||i<0||list.length<2)return;const q=list[(i+d+list.length)%list.length],card=$('#card');
- const go=()=>{card.classList.remove('leave-l','leave-r');cardDir=d;selectPlace(q,false,{recentre:true});};
- if(reduce)return go();card.classList.add(d>0?'leave-l':'leave-r');setTimeout(go,150);}
+ if(!card.classList.contains('show'))return;
+ cardDir=d;selectPlace(q,false,{recentre:true});}
 // Sideways on the card (not on its photo strip, which scrolls) slides to the next place; so do a trackpad's two-finger
 // swipe and the arrows. Vertical drags stay with sheet-drag.js and the card's own scrolling.
 {const card=$('#card');let sw=null,swallow=0;
@@ -1514,17 +1525,14 @@ function stepNear(d){const p=selected,list=cardNear,i=list.indexOf(p);if(!p||i<0
  card.addEventListener('wheel',e=>{if(!card.classList.contains('show')||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.target.closest('.card-hero'))return;e.preventDefault();
   clearTimeout(idle);idle=setTimeout(()=>{acc=0;},180);if(performance.now()<cool)return;acc+=e.deltaX;if(Math.abs(acc)>50){stepNear(acc>0?1:-1);acc=0;cool=performance.now()+650;}},{passive:false});}
 
-// Open now? Temples stop receiving visitors at 17:00 (游览须知); a stop's transit lines carry their own hours, read from
-// the data as earliest first run to latest last run. Beijing time, as guidance: the notices on site decide.
+// Temple closing and public transit hours are shown in Beijing time. Directional and seasonal schedules keep their qualifiers.
 const bjMinutes=()=>{const [h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);return h*60+m;};
-const clock=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`,until=m=>m>=60?`还有 ${Math.floor(m/60)} 小时 ${m%60} 分`:`还有 ${m} 分钟`;
+const until=m=>m>=60?`还有 ${Math.floor(m/60)} 小时 ${m%60} 分`:`还有 ${m} 分钟`;
 function openStatus(p){const now=bjMinutes(),rows=[];
  if(p.category==='temple'){const end=17*60;rows.push(now<6*60?['shut','清晨，开门时间以现场为准','17:00 停止接待']:now<end?[end-now<=60?'soon':'ok','今天 17:00 停止接待',until(end-now)]:['shut','今天已停止接待','明天再来']);}
- for(const t of p.transit||[]){const spans=[...String(t.hours||'').matchAll(/(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})/g)].map(m=>[Number(m[1])*60+Number(m[2]),Number(m[3])*60+Number(m[4])]);if(!spans.length)continue;
-  const a=Math.min(...spans.map(x=>x[0])),b=Math.max(...spans.map(x=>x[1]));
-  rows.push(now<a?['shut',`${t.route}还没开`,`${clock(a)} 起`]:now<b?[b-now<=60?'soon':'ok',`${t.route}运营中`,`最晚约 ${clock(b)}`]:['shut',`${t.route}今天已收班`,`明早 ${clock(a)} 起`]);}
+ for(const t of p.transit||[]){const status=transitStatus(t,now);if(status)rows.push(status);}
  if(!rows.length)return null;const box=node('div','open-status-list');
- for(const [c,t,small] of rows){const r=node('p','open-status '+c);r.append(node('i'),node('span','',t),node('small','',small));box.append(r);}
+ for(const [c,t,small] of rows){const r=node('p','open-status '+c);r.append(node('i'),node('span','',t));for(const line of [].concat(small))r.append(node('small','',line));box.append(r);}
  box.append(node('small','open-note','按北京时间，依据游览须知和交通信息；以现场公示为准'));return box;}
 
 // Read aloud with the device's own voice: name, why go, and the story.
@@ -1562,8 +1570,10 @@ function shareBtn(p){const b=node('button','btn share');b.type='button';b.setAtt
 async function sharePlace(p){const name=tripName(p),url=location.href.split('#')[0]+'#'+encodeURIComponent(hashOf(p));
  if(location.protocol==='file:'){toast('离线文件不能分享链接，请用线上地址打开');return;}
  if(/MicroMessenger/i.test(navigator.userAgent)){toast('点右上角「···」转发给朋友，打开就是这里');return;}
- if(navigator.share){try{await navigator.share({title:`九华山 · ${name}`,text:`在九华山三维导览里看「${name}」`,url});}catch{}return;}
- try{await navigator.clipboard.writeText(url);toast('链接已复制，发给朋友，打开就是这里');}catch{toast('复制不成功，可复制地址栏里的网址');}}
+ if(navigator.share){try{await navigator.share({title:`九华山 · ${name}`,text:`在九华山三维导览里看「${name}」`,url});return;}catch(e){if(e?.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(url);toast('链接已复制，发给朋友，打开就是这里');}catch{
+  const dialog=$('#share-link-dialog'),field=$('#share-link');if(!dialog.open){field.value=url;dialog.showModal();field.select();}
+ }}
 addEventListener('hashchange',()=>{const p=placeFromHash();if(p&&p!==selected)selectPlace(p,true);});
 // The filing number also closes each phone sheet, where the page-wide one is put away under it (sticker.css).
 function filingLine(){const f=node('p','sheet-filing'),a=node('a','','皖ICP备2026035031号');a.href='https://beian.miit.gov.cn/';a.target='_blank';a.rel='noopener noreferrer';f.append(a);return f;}
@@ -1581,7 +1591,7 @@ let trip=(store.get('trip')||'').split('|').map(n=>byName.get(n)).filter(Boolean
 const tripName=p=>p.displayName||(p.featured?p.shortName:p.n),inTrip=p=>trip.includes(p);
 function saveTrip(){store.set('trip',trip.map(p=>p.n).join('|'));}
 function tripBtn(p){const on=inTrip(p),b=node('button','btn trip-add'+(on?' on':''));b.type='button';b.setAttribute('aria-pressed',String(on));b.innerHTML=ROUTE_SVG;b.append(on?'已在行程':'加入行程');b.onclick=()=>toggleTrip(p,b);return b;}
-function cardTools(p){const t=node('div','card-tools');t.append(tripBtn(p),navBtn(p));if(p.highlight||p.note||p.story?.length)t.append(listenBtn(p));t.append(shareBtn(p));return t;}
+function cardTools(p){const t=node('div','card-tools');t.append(tripBtn(p));if(p.highlight||p.note||p.story?.length)t.append(listenBtn(p));t.append(shareBtn(p));return t;}
 function toggleTrip(p,b){
  if(inTrip(p)){trip=trip.filter(q=>q!==p);toast(`已从行程移除「${tripName(p)}」`);}
  else if(trip.length>=12){toast('行程最多放 12 处');return;}
@@ -1635,9 +1645,10 @@ const applySearch=()=>searchInput.flush();
 // 大家常搜 shows while the box is empty; a pick fills the box. Enter opens the first place in the list.
 const syncHotPicks=()=>{$('#hot-picks').hidden=!!$('#search').value.trim();};
 $('#search').addEventListener('input',syncHotPicks);
-$('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=$('#search');s.value=b.textContent;s.dispatchEvent(new Event('input',{bubbles:true}));applySearch();syncHotPicks();s.focus({preventScroll:true});});
+$('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=$('#search');setCategory('all');s.value=b.textContent;s.dispatchEvent(new Event('input',{bubbles:true}));applySearch();syncHotPicks();s.focus({preventScroll:true});});
 $('#search').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;applySearch();const first=$('#place-list .place-item');if(first){e.preventDefault();first.click();}});
-$$('[data-category]').forEach(b=>b.onclick=()=>{applySearch();category=b.dataset.category;$$('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderList(true);});renderList();
+function setCategory(next){category=next;$$('[data-category]').forEach(b=>{const on=b.dataset.category===next;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
+$$('[data-category]').forEach(b=>b.onclick=()=>{applySearch();setCategory(b.dataset.category);renderList(true);});setCategory(category);renderList();
 function syncTab(){indicator($('.panel-tabs'),$('.panel-tabs .active'),'--tab-x','--tab-w');}
 // ARIA tabs with a roving tab stop: Tab reaches the selected tab only, the arrow keys (and Home / End) choose another.
 function setTab(tab){const was=$('.panel-tabs .active')?.dataset.tab;$$('.panel-tabs [data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});$$('.tab-pane').forEach(pn=>pn.hidden=pn.id!=='tab-'+tab);if(tab==='places'&&was!=='places')renderList(true);syncTab();}
@@ -1756,7 +1767,7 @@ function syncVisibleViewport(){const vv=window.visualViewport,visible=vv?vv.heig
 window.visualViewport?.addEventListener('resize',syncVisibleViewport);window.visualViewport?.addEventListener('scroll',syncVisibleViewport);addEventListener('focusin',syncVisibleViewport);addEventListener('focusout',()=>requestAnimationFrame(syncVisibleViewport));addEventListener('resize',syncVisibleViewport);syncVisibleViewport();
 // Esc: the photo viewer first; otherwise the card closes (its flight home is kept) with any other phone sheet, or the
 // desktop layer popover.
-addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')v._go(e.key==='ArrowLeft'?-1:1);return;}if(e.key==='Escape'&&!$('#data-dialog').open){const panel=$('#panel'),sheet=mobile&&!panel.classList.contains('closed'),had=panel.contains(document.activeElement);closeCard();closeMobileSheets('detail');if(!mobile)setSettings(false);if(sheet)panelFocusBack(had);}});addEventListener('resize',resize);resize();
+addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')v._go(e.key==='ArrowLeft'?-1:1);return;}if(e.key==='Escape'&&!$('#data-dialog').open&&!$('#share-link-dialog').open&&!$('#basic-guide').open){const panel=$('#panel'),sheet=mobile&&!panel.classList.contains('closed'),had=panel.contains(document.activeElement);closeCard();closeMobileSheets('detail');if(!mobile)setSettings(false);if(sheet)panelFocusBack(had);}});addEventListener('resize',resize);resize();
 // 小方位图 (minimap.js): shown once the camera is down among the streets. Its outline is the screen's four corners laid on
 // the ground at the height of the point looked at; a corner that sees sky is taken out along its own heading instead.
 // Names on the little map, in the order they are written while there is room: the big landmarks, then the temples near by.
