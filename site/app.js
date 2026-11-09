@@ -1640,15 +1640,22 @@ function renderList(animate){const list=$('#place-list');list.classList.toggle('
  if(!found.length)list.append(node('p','empty','没有匹配的地点。可以搜寺庙、景点、村名或车站、公厕、停车场，例如“化城寺”“凤凰松”“车站”。'));
 }
 // Committed text updates both rows and labels; IME preedit stays untouched.
-const searchInput=bindPlaceSearch($('#search'),query=>{search=query;labelsDirty=true;renderList();});
+const searchBox=$('#search');
+const searchInput=bindPlaceSearch(searchBox,query=>{search=query;labelsDirty=true;renderList();});
 const applySearch=()=>searchInput.flush();
-// 大家常搜 shows while the box is empty; a pick fills the box. Enter opens the first place in the list.
-const syncHotPicks=()=>{$('#hot-picks').hidden=!!$('#search').value.trim();};
-$('#search').addEventListener('input',syncHotPicks);
-$('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=$('#search');setCategory('all');s.value=b.textContent;s.dispatchEvent(new Event('input',{bubbles:true}));applySearch();syncHotPicks();s.focus({preventScroll:true});});
-$('#search').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;applySearch();const first=$('#place-list .place-item');if(first){e.preventDefault();first.click();}});
+// A hot pick starts a global search. A category change returns to browsing unless the visitor typed their own query.
+let hotPickActive=false;
+const syncHotPicks=()=>{$('#hot-picks').hidden=!!searchBox.value.trim();};
+searchBox.addEventListener('input',()=>{hotPickActive=false;syncHotPicks();});
+$('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ setCategory('all');searchBox.value=b.textContent;hotPickActive=true;applySearch();syncHotPicks();searchBox.focus({preventScroll:true});});
+searchBox.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;applySearch();const first=$('#place-list .place-item');if(first){e.preventDefault();first.click();}});
 function setCategory(next){category=next;$$('[data-category]').forEach(b=>{const on=b.dataset.category===next;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
-$$('[data-category]').forEach(b=>b.onclick=()=>{applySearch();setCategory(b.dataset.category);renderList(true);});setCategory(category);renderList();
+$$('[data-category]').forEach(b=>b.onclick=()=>{
+ const next=b.dataset.category;
+ if(hotPickActive&&next!==category){hotPickActive=false;searchBox.value='';syncHotPicks();}
+ setCategory(next);applySearch();renderList(true);
+});setCategory(category);renderList();
 function syncTab(){indicator($('.panel-tabs'),$('.panel-tabs .active'),'--tab-x','--tab-w');}
 // ARIA tabs with a roving tab stop: Tab reaches the selected tab only, the arrow keys (and Home / End) choose another.
 function setTab(tab){const was=$('.panel-tabs .active')?.dataset.tab;$$('.panel-tabs [data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});$$('.tab-pane').forEach(pn=>pn.hidden=pn.id!=='tab-'+tab);if(tab==='places'&&was!=='places')renderList(true);syncTab();}
