@@ -18,7 +18,7 @@ const WALK_SVG = '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><pa
 const RIDE_SVG = '<svg viewBox="0 0 24 24"><path d="M3 5.5 21 3M12 4.3V8M6.5 8h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 16.5v-7A1.5 1.5 0 0 1 6.5 8zM5 12.5h14"/></svg>';
 const BUS_SVG = '<svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="15" rx="2.5"/><path d="M4.5 11h15M8 18.5V21M16 18.5V21"/><circle cx="8.5" cy="15" r=".9"/><circle cx="15.5" cy="15" r=".9"/></svg>';
 const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
-const STOP_SVG = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg>';
 const FIT_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
 const km = m => m >= 1000 ? `${(m / 1000).toFixed(1)} 公里` : `${Math.round(m / 10) * 10} 米`;
@@ -489,29 +489,36 @@ export function setupRoutes(ctx) {
     ctx.onPlaybackChange?.();
     const playing = !!preview && !preview.paused, playLabel = playing ? '暂停预演' : preview ? '继续预演' : '路线预演';
     const play = detail.querySelector('.route-play');
-    if (play) { play.innerHTML = playing ? STOP_SVG : PLAY_SVG; play.append(playLabel); }
+    if (play) { play.innerHTML = playing ? PAUSE_SVG : PLAY_SVG; play.append(playLabel); }
     if (!current) { hud.hidden = true; return; }
-    const n = current.stops.length, cur = preview ? preview.stop : focusIndex, moving = !!preview?.moving;
-    const s = current.stops[Math.max(0, cur)], next = current.stops[cur + 1];
+    const n = current.stops.length, playbackStop = preview?.stop ?? focusIndex;
+    const inspecting = !!preview?.paused && focusIndex >= 0 && focusIndex !== playbackStop;
+    const cur = inspecting ? focusIndex : playbackStop, moving = !!preview?.moving;
+    const s = current.stops[Math.max(0, cur)], next = current.stops[playbackStop + 1];
     hud.querySelector('b').textContent = current.short;
     // what is happening, in two parts: a place that may be cut short on a narrow screen, and a note (paused, or a change
     // between walking and a ride) that is always shown whole
     const say = (where, note, noteFirst) => {
       const w = el('span', 'rh-where', where), parts = note ? (noteFirst ? [el('span', 'rh-note', note), w] : [w, el('span', 'rh-note', note)]) : [w];
-      if (preview?.paused) parts.unshift(el('span', 'rh-note', '已暂停 ·\u00a0'));
+      if (preview?.paused && !inspecting) parts.unshift(el('span', 'rh-note', '已暂停 ·\u00a0'));
       hud.querySelector('small').replaceChildren(...parts);
     };
     if (!preview) say(cur >= 0 ? `${cur + 1}/${n} · ${s.n}` : finished ? '预演完毕 · 可再看一次' : `${n} 站 · ${current.duration} · 点 ▶ 开始预演`);
+    else if (inspecting) say('正在查看 ' + s.n, '预演停在 ' + current.stops[playbackStop].n + (moving ? '之后' : ''));
     else if (moving && next) say(`${VERB[preview.mode] ?? '正在'}前往 ${next.n}`);
     else if (preview.switching && next) say(`\u00a0· 前往 ${next.n}`, change(preview.fromMode, preview.mode), true);  // no-break spaces: a flex item drops edge spaces
     else say(cur === 0 ? `从 ${s.n} 出发` : `${cur + 1}/${n} 到达 ${s.n}`, preview.swapped ? `\u00a0· ${change(preview.fromMode, preview.mode)}` : '');
-    const pb = hud.querySelector('.rh-play'); pb.innerHTML = playing ? STOP_SVG : PLAY_SVG; pb.setAttribute('aria-label', playLabel);
+    const pb = hud.querySelector('.rh-play'); pb.innerHTML = playing ? PAUSE_SVG : PLAY_SVG; pb.setAttribute('aria-label', playLabel);
     hud.hidden = false; hud.classList.toggle('playing', playing); hud.classList.toggle('live', !!preview);
     for (const li of strip.children) {
       const i = +li.dataset.i, stop = li.classList.contains('rh-stop');
-      li.classList.toggle('done', !!finished || i < cur);
-      if (stop) { li.classList.toggle('current', i === cur); li.classList.toggle('next', !!preview && i === cur + 1); }
-      else li.classList.toggle('moving', moving && i === cur);
+      li.classList.toggle('done', !!finished || i < playbackStop);
+      if (stop) {
+        li.classList.toggle('current', i === cur);
+        li.classList.toggle('next', !!preview && !inspecting && i === playbackStop + 1);
+        if (i === cur) li.querySelector('button').setAttribute('aria-current', 'step');
+        else li.querySelector('button').removeAttribute('aria-current');
+      } else li.classList.toggle('moving', moving && !inspecting && i === playbackStop);
     }
     setProgress(preview ? preview.s / path.total : finished ? 1 : cur >= 0 && path ? path.stopAt[cur] / path.total : 0);
     // scroll so the current stop (the filled one, the most important) starts just inside the strip's padding, clear of its

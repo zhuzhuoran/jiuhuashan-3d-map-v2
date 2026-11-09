@@ -81,8 +81,7 @@
 .info-card{border:2.5px solid var(--ol);touch-action:pan-y}
 /* every descendant too: Chrome otherwise takes a sideways drag on the text as its own gesture and cancels the slide */
 .info-card :is(.card-head,.card-content),.info-card .card-content *{touch-action:pan-y}
-.info-card.morphing{opacity:0;pointer-events:none;transform:none!important;transition:none!important}
-.card-ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
+.card-ghost{position:fixed;left:0;top:0;transform-origin:top left;z-index:30;pointer-events:none;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
 .card-head .tag{--k:var(--sun);padding:2px 8px;border:2px solid var(--ol);border-radius:8px;background:var(--k);color:var(--ol);font-weight:800}
 .card-head .tag:is(.c-temple,.c-sight,.c-nature,.c-service,.c-transport){color:#fff}
 .card-head .tag.c-temple{--k:var(--hong)}.card-head .tag:is(.c-sight,.c-nature){--k:var(--qing)}.card-head .tag:is(.c-service,.c-transport){--k:var(--lan)}.card-head .tag.c-village{--k:#9aa890}
@@ -92,11 +91,9 @@
 .info-card .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .info-card :is(.card-head,.card-content){transform:translateX(var(--swipe,0px));transition:transform .3s var(--pop),opacity .16s}
 .info-card.swiping :is(.card-head,.card-content){transition:none}
-.info-card.leave-l :is(.card-head,.card-content){transform:translateX(-56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
-.info-card.leave-r :is(.card-head,.card-content){transform:translateX(56px);opacity:0;transition:transform .15s ease-in,opacity .15s}
-.info-card.enter-l :is(.card-head,.card-content){animation:cardInL .34s var(--pop) both}
-.info-card.enter-r :is(.card-head,.card-content){animation:cardInR .34s var(--pop) both}
-@keyframes cardInL{from{transform:translateX(56px);opacity:0}}@keyframes cardInR{from{transform:translateX(-56px);opacity:0}}
+.info-card.enter-l :is(.card-head,.card-content){animation:cardInL .22s var(--out) both}
+.info-card.enter-r :is(.card-head,.card-content){animation:cardInR .22s var(--out) both}
+@keyframes cardInL{from{transform:translateX(16px);opacity:.6}}@keyframes cardInR{from{transform:translateX(-16px);opacity:.6}}
 .card-near{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px;border-radius:14px;background:#f3edda;color:var(--ink-soft);font-size:12.5px;font-weight:700}
 .card-near .lbl{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;text-align:center}
 .card-near .dots{display:flex;gap:5px}
@@ -427,3 +424,47 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 }
 /* the card title takes focus so a screen reader starts there; it is a heading, not a control, so no focus ring */
 .card-head h2:focus{outline:none}
+
+/* Visitor controls: the search and the two key destination labels keep the strongest contrast. */
+.chip:not(.active,.chip-featured){border-color:#65745e;box-shadow:0 1px 0 #65745e}
+.maplabel:not(.major,.featured,.selected,.route-stop,.area,.road) button{border-color:#687460;box-shadow:0 1px 0 #687460}
+.open-status.schedule{display:grid;grid-template-columns:10px minmax(0,1fr);background:#f8f1dd}
+.open-status.schedule i{background:var(--cream)}
+.open-status.schedule small{grid-column:2;overflow-wrap:anywhere;font-weight:600}
+.info-card.show:not(.dragging){transition-duration:.22s,.22s}
+.card-bar>.nav{position:absolute;top:8px;right:58px;height:44px;padding:0 10px;border:2px solid var(--ol);border-radius:11px;
+ background:var(--cream);color:var(--ol);box-shadow:0 2px 0 var(--ol);display:flex;align-items:center;gap:5px;font-weight:800;white-space:nowrap}
+.card-bar>.nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.card-bar>.nav .full{display:none}.card-bar>.nav .short{display:inline}
+.card-bar>.nav:active{transform:translateY(2px);box-shadow:none}
+.card-bar>.nav:focus-visible,.sheet-zoom button:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
+.info-card.quick-nav .card-bar-title{padding-right:150px}
+.info-card.quick-nav>.card-bar:first-child+.card-head{padding-top:64px;padding-right:var(--pad)}
+.sheet-zoom{display:none}
+@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+ .sheet-zoom{display:flex;align-items:center;gap:8px;padding:6px 0}
+ .sheet-zoom span{flex:1;font-weight:700}
+ .sheet-zoom button{min-width:44px;min-height:44px;font-size:20px}
+}
+#basic-guide-open{margin-top:10px}
+#basic-guide,#share-link-dialog{margin:auto;inset:0;width:min(620px,calc(100% - 24px));max-height:min(760px,calc(100dvh - 24px));
+ height:auto;max-width:none;overflow:auto;border:2.5px solid var(--ol);border-radius:16px;padding:clamp(12px,4vw,24px);
+ background:var(--cream);color:var(--ol);box-shadow:0 4px 0 var(--ol);overscroll-behavior:contain}
+#share-link-dialog{width:min(420px,calc(100% - 24px))}
+#basic-guide :is(h2,h3),#share-link-dialog h2{font-family:var(--serif)}
+#basic-guide .btn,#share-link-dialog .btn{min-height:44px;border:2px solid var(--ol);background:var(--cream);color:var(--ol);border-radius:10px}
+#basic-guide :is(.btn,summary,input):focus-visible,#share-link-dialog :is(button,input):focus-visible{outline:3px solid var(--lan);outline-offset:2px}
+#basic-guide .basic-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#basic-guide .basic-guide-head p{font-weight:800;color:var(--ink-soft);margin-bottom:3px}
+#basic-guide .basic-guide-note{color:var(--ink-soft);margin:10px 0;font-size:13px}
+#basic-guide section{padding:12px 0;border-top:1px solid #b9c0aa}
+#basic-guide section h3{margin:0 0 6px}
+#basic-guide section p{margin:0 0 8px}
+#basic-guide details{margin:8px 0;padding:8px;border:1px solid #b9c0aa;border-radius:10px}
+#basic-guide summary{cursor:pointer;min-height:36px;font-weight:700}
+#basic-guide ol{margin:0;padding-left:22px;list-style:decimal}
+#basic-guide input,#share-link-dialog input{width:100%;min-height:44px;border:2px solid var(--ol);border-radius:10px;padding:6px 10px;background:#fff;font-size:16px}
+#basic-guide-places{list-style:none;padding:0;margin:6px 0}
+#basic-guide-places li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e2e3d5}
+#basic-guide-places small{display:block;color:var(--ink-soft)}
+#share-link-dialog form{display:grid;gap:10px}

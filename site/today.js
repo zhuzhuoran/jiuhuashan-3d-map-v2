@@ -19,6 +19,21 @@ export function sunTimes(date, lat = 30.48, lon = 117.81) {
 const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const WEEK = '日一二三四五六';
 
+// Compare the clock only with a single unconditional interval. Qualified schedules keep the source wording.
+export function transitStatus({route, hours}, now) {
+  const text = String(hours || '').trim();
+  if (!text) return null;
+  const span = /^(\d{1,2}):([0-5]\d)\s*[–—-]\s*(\d{1,2}):([0-5]\d)$/.exec(text);
+  const [from, to] = span ? [+span[1] * 60 + +span[2], +span[3] * 60 + +span[4]] : [];
+  if (!span || from >= to || to > 1440) {
+    const times = text.split(/[，；;]\s*(?=[^，；;:()（）]+\s*\d{1,2}:\d{2})/);
+    return ['schedule', route + ' · 班次参考', times];
+  }
+  if (now < from) return ['shut', route + '未到公示时段', clock(from) + ' 起'];
+  if (now >= to) return ['shut', route + '已过公示时段', clock(to) + ' 结束'];
+  return [to - now <= 60 ? 'soon' : 'ok', route + '在公示时段内', '约 ' + clock(to) + ' 结束'];
+}
+
 export function renderToday(box, transit, now = new Date()) {
   // the date as it is in 九华山, whatever the device's own time zone
   const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 6e4);
