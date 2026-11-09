@@ -141,3 +141,16 @@ test('the camera draws back for a bus ride and comes back in after it; the route
   const panels=f.calls.filter(x=>x==='panel').length; t.mock.timers.tick(500);
   assert.equal(f.calls.filter(x=>x==='panel').length,panels+1,'the route page opens again'); assert.equal(f.calls.at(-1),'fly');
 });
+
+test('inspecting a different stop keeps the paused playback position and highlights the inspected stop', t => {
+  const f = routeFixture(t);
+  f.controller.startPreview(); f.tick(20); f.controller.stopPreview();
+  f.document.querySelector('.rh-stop[data-i="1"] button').click();
+  assert.equal(f.controls.target.x, 1000);
+  assert.equal(f.document.querySelector('.rh-stop.current').dataset.i, '1');
+  assert.equal(f.document.querySelector('.rs-stop.active').dataset.i, '1');
+  assert.match(f.status(), /正在查看 终点.*预演停在 起点/);
+  assert.equal(f.controller.canResume, true);
+  f.controller.startPreview(); f.tick(5);
+  assert.equal(f.document.querySelector('.rh-stop.current').dataset.i, '0');
+});
