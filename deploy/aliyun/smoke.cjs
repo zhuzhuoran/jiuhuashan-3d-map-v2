@@ -47,7 +47,17 @@ const {chromium} = require('playwright');
       await page.locator('[data-category="temple"]').click();
       await page.locator('#hot-picks').getByRole('button',{name:'公厕',exact:true}).click();
       assert.equal(await page.locator('[data-category="all"]').getAttribute('aria-pressed'),'true');
-      assert.ok(await page.locator('#place-list .place-item').count()>0);
+      assert.equal(await page.locator('#place-list .place-item').count(),5);
+      await page.locator('[data-category="temple"]').click();
+      assert.equal(await page.locator('#search').inputValue(),'');
+      assert.ok(await page.locator('#place-list .place-item .c-temple').count()>0);
+      assert.equal(await page.locator('#hot-picks').isVisible(),true);
+
+      await page.locator('#hot-picks').getByRole('button',{name:'公厕',exact:true}).click();
+      await page.locator('#search').fill('化城寺');
+      await page.locator('[data-category="temple"]').click();
+      assert.equal(await page.locator('#search').inputValue(),'化城寺');
+      assert.match(await page.locator('#place-list .place-item').first().innerText(),/化城寺/);
       if(mobile){
         await page.keyboard.press('Escape');
         await page.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
