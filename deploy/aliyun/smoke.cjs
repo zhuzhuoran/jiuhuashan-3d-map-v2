@@ -21,13 +21,19 @@ const {chromium} = require('playwright');
       await page.waitForFunction(()=>document.querySelector('#topbar .chip[data-view="all"]').classList.contains('active'));
       assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'居之林民宿');
       assert.equal(await page.locator('#capture,#guesthouse-shortcut').count(),0);
-      await page.locator('#featured-cta').click();
+      // The card becomes actionable in the click itself, independent of a long camera flight.
+      const quickCard=await page.locator('#featured-cta').evaluate(button=>{
+        button.click();
+        return !!document.querySelector('#card.show .card-bar .nav');
+      });
+      assert.equal(quickCard,true);
       await page.locator('#card.show h2').waitFor({timeout:60000});
       assert.match(await page.locator('#card h2').innerText(),/居之林/);
       await page.locator('#card .close').click();
       await page.locator('#card').waitFor({state:'hidden'});
       await page.locator('#settings-toggle').click();
       assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'true');
+      assert.equal(await page.locator('[data-sheet-zoom="in"]').isVisible(),mobile);
       await page.locator('#settings-toggle').click();
       assert.equal(await page.locator('#settings-toggle').getAttribute('aria-expanded'),'false');
       for(const id of ['locate','north','settings-toggle']) {
@@ -38,6 +44,10 @@ const {chromium} = require('playwright');
       await page.locator('#search-open').click();
       await page.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed')&&document.activeElement?.id==='search');
       assert.equal(await page.locator('.panel-tabs .active').innerText(),'找地点');
+      await page.locator('[data-category="temple"]').click();
+      await page.locator('#hot-picks').getByRole('button',{name:'公厕',exact:true}).click();
+      assert.equal(await page.locator('[data-category="all"]').getAttribute('aria-pressed'),'true');
+      assert.ok(await page.locator('#place-list .place-item').count()>0);
       if(mobile){
         await page.keyboard.press('Escape');
         await page.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
@@ -52,5 +62,23 @@ const {chromium} = require('playwright');
       console.log(JSON.stringify({mobile,title:await page.title(),rendered:true,errors,bad}));
       await context.close();
     }
+    const fallback=await browser.newPage({viewport:{width:390,height:844}});
+    await fallback.addInitScript(()=>{
+      const getContext=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        if(type.includes('webgl'))return null;
+        return getContext.call(this,type,...args);
+      };
+    });
+    await fallback.goto(process.env.BASE_URL || 'http://127.0.0.1:8769/');
+    await fallback.locator('#basic-guide[open]').waitFor({timeout:60000});
+    assert.match(await fallback.locator('#basic-guide-lodge a').getAttribute('href'),/^https:\/\/uri\.amap\.com\//);
+    assert.equal(await fallback.locator('#basic-guide-routes details').count(),2);
+    await fallback.locator('#basic-guide-search').fill('化城寺');
+    assert.match(await fallback.locator('#basic-guide-places li').first().innerText(),/化城寺/);
+    await fallback.locator('#basic-guide button[type="submit"]').click();
+    await fallback.locator('#basic-guide-open').click();
+    await fallback.locator('#basic-guide[open]').waitFor();
+    console.log(JSON.stringify({basicGuideWithoutWebGL:true}));
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
