@@ -255,6 +255,12 @@
  .map-meta{bottom:24px}
  #panel-close{display:none} /* the desktop column stays; its tabs are the way around it */
 }
+/* Tablets upright and narrow windows: beside the column there is no room for search and quick places on one line (the
+   places were squeezed to a sliver under the tools), so they stack as on a phone and the hints move down a row. */
+@media (min-width:821px) and (max-width:1099px) and (min-height:521px){
+ .topbar{grid-template-columns:minmax(0,1fr)}
+ .map-hint,.flight-hint{top:128px}
+}
 /* ---------- phones (portrait) ---------- */
 @media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
  /* the card opens at about half the screen so the place stays in view above it; drag up for the rest */
