@@ -432,7 +432,6 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .card-head h2:focus{outline:none}
 
 /* Visitor controls: the search and the two key destination labels keep the strongest contrast. */
-.chip:not(.active,.chip-featured){border-color:#65745e;box-shadow:0 1px 0 #65745e}
 .maplabel:not(.major,.featured,.selected,.route-stop,.area,.road) button{border-color:#687460;box-shadow:0 1px 0 #687460}
 .open-status.schedule{display:grid;grid-template-columns:10px minmax(0,1fr);background:#f8f1dd}
 .open-status.schedule i{background:var(--cream)}
@@ -474,3 +473,42 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 #basic-guide-places li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e2e3d5}
 #basic-guide-places small{display:block;color:var(--ink-soft)}
 #share-link-dialog form{display:grid;gap:10px}
+
+/* ---------- 2026-11 polish: the same stickers, tightened ----------
+   One rule sorts the surfaces: an ink outline with a hard drop is a main control or a choice; a flat tint is something
+   to read, or a minor shortcut. Fewer outlines stacked in a sheet, so the ones that remain mean something. */
+/* paper: warmer and cleaner, so cream stickers lift off it (the grain was grey and read as dirt on a phone) */
+:root{--sheet:#f9f5e9;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .17 0 0 0 0 .11 0 0 0 1.7 -.66'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.13'/%3E%3C/svg%3E")}
+/* tabs: an icon over each name. The same four are the phone's resting strip, where nothing is "current" until one is opened. */
+.panel-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;font-size:12.5px;letter-spacing:.04em}
+.panel-tabs button svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tab-ind{height:calc(100% - 6px)}
+.panel-tabs button:not(.active):active{background:rgba(37,51,31,.1)}
+@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+ .directory.closed .tab-ind{opacity:0}
+ .directory.closed .panel-tabs button.active{font-weight:800}
+}
+/* the scale and the scene line: a small sticker tag, not the frosted pill of the earlier design */
+.map-meta .status{border:2px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);font-weight:800;-webkit-backdrop-filter:none;backdrop-filter:none}
+#scale-line{border-bottom-color:var(--ol)}
+#scale-line::before,#scale-line::after{background:var(--ol)}
+/* the sheet's own close button is the same sticker as the card's */
+#panel-close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol)}
+#panel-close:active{scale:none;transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
+#panel-close svg{stroke-width:2.2}
+/* names carry weight: the serif in its heaviest cut, to stand beside the chunky stickers */
+.panel-head h2{font-weight:900}
+.card-head h2{font-weight:900;font-size:27px;letter-spacing:.05em}
+.card-bar-title,.route-card strong,.today-head h4,.stamps-head h3,.guide-sec summary b,.route-title,.route-detail h4,.story-box h4,.settings-head b,.dialog-head h2,#data-content h3,.rh-text b,.tour-step strong,.fh-name{font-weight:900}
+.place-item strong{font-weight:700}
+/* small tags sit a little askew, like the 九华 badge on the loading screen */
+.card-head .tag{transform:rotate(-2deg);transform-origin:left center}
+.rc-by{transform:rotate(-1.5deg);transform-origin:left center}
+/* to read, not to press: flat */
+.open-status{border-color:transparent}
+.hot-picks button{height:32px;border-color:transparent;background:#efe8d2;box-shadow:none}
+.hot-picks button:active{transform:scale(.96);box-shadow:none}
+@media(hover:hover){.hot-picks button:hover{background:#e8dfc4}}
+@media (prefers-reduced-motion:reduce){.hot-picks button:active{transform:none}}
+/* names over two lines break evenly (sentences are left alone: Chinese may break anywhere, and an even break can split a quoted word) */
+.card-head h2,.route-card strong{text-wrap:balance}
