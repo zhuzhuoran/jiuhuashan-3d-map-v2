@@ -131,7 +131,7 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         assert.equal(s.major.bg,'rgb(201, 65, 44)','big temples are solid temple red (#c9412c, deepened 2026-11 for white text)');
         assert.equal(s.major.border,'2px rgb(37, 51, 31)');
         assert.equal(s.plain.bg,'rgb(255, 252, 242)','the rest are cream');
-        assert.match(s.plain.shadow,/rgb\(37, 51, 31\) 0px 2px 0px/,'hard ink drop');
+        assert.match(s.plain.shadow,/rgb\(104, 116, 96\) 0px 1px 0px/,'a lighter outline and drop than the big temples (#687460, since 5a977eb): secondary places sit back');
       });
       await check('label-sizes-match-LABEL_SIZE',async()=>{
         const src=fs.readFileSync(path.join(root,'site/app.js'),'utf8'),LS=JSON.parse(src.match(/const LABEL_SIZE=(\{[^;]+\});/)[1].replace(/(\w+):/g,'"$1":'));
