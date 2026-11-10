@@ -134,8 +134,8 @@ function twinOf(m,pbr){if(m.isMeshToonMaterial||!m.userData.params||m.isMeshStan
 const mat=(c,more={})=>StdMat({color:c,roughness:.9,metalness:0,...more});
 // Tree, bamboo and lantern shapes at two levels of detail; tiers below 高清 use the coarse ones (see setShapes).
 const SHAPES={};let lanternMesh=null;
-function shapes(hi){return SHAPES[hi]??=hi?{leaf:softBlob(),pine:new THREE.ConeGeometry(1,1,6),trunk:new THREE.CylinderGeometry(.18,.3,1,4,1,true),bamboo:softBlob(),lantern:new THREE.SphereGeometry(.24,10,8)}
- :{leaf:softBlob(),pine:new THREE.ConeGeometry(1,1,6,1,true),trunk:new THREE.CylinderGeometry(.18,.3,1,3,1,true),bamboo:softBlob(),lantern:softBlob().scale(.24,.24,.24)};}
+function shapes(hi){return SHAPES[hi]??=hi?{leaf:softBlob(),leafNear:lumpyCrown(),pine:new THREE.ConeGeometry(1,1,6),trunk:new THREE.CylinderGeometry(.18,.3,1,4,1,true),bamboo:softBlob(),lantern:new THREE.SphereGeometry(.24,10,8)}
+ :{leaf:softBlob(),leafNear:lumpyCrown(),pine:new THREE.ConeGeometry(1,1,6,1,true),trunk:new THREE.CylinderGeometry(.18,.3,1,3,1,true),bamboo:softBlob(),lantern:softBlob().scale(.24,.24,.24)};}
 const stone=mat('#b9b7a4'),wood=mat('#594937'),gold=mat('#e0a83a',{roughness:.67}),red=mat('#c0452f'),roofDark=mat('#77889a'),glass=mat('#466266',{roughness:.3,metalness:.15});
 const boxGeo=new THREE.BoxGeometry(1,1,1),cylGeo=new THREE.CylinderGeometry(1,1,1,8);
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(boxGeo,m);o.position.set(x,y+h/2,z);o.scale.set(w,h,d);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -179,6 +179,8 @@ ctx.putImageData(im,0,0);
 for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#b7b6a0',religious:'#bdb9a6',parking:'#92998f',water:'#4fa6d8',grass:'#849268',meadow:'#899767',plaza:'#b9b4a1',site:'#a9a89c'})[a.kind];ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
 // Roofprint footprints and actual road lines determine the settlement, never random houses.
 ctx.lineJoin='round';for(const b of G.buildings){if(b.style==='rural'||b.style==='tiantai')continue;drawPath(ctx,b.ring,px,true);ctx.strokeStyle='#a9a797';ctx.lineWidth=Math.max(1.2,7/W*TEX);ctx.stroke();}
+// The same painted shade beside every house, as long as the house is tall (the sun stands at about 50°, from the north-west).
+ctx.fillStyle='rgba(38,50,44,.3)';for(const b of G.buildings){const o=(b.wallHeight+b.roofRise*.5)*.56;drawPath(ctx,b.ring.map(p=>[p[0]+o,p[1]+o*1.08]),px,true);ctx.fill();}
 for(const b of G.buildings){drawPath(ctx,b.ring,px,true);ctx.fillStyle='#bcbcaf';ctx.fill();drawPath(mc,b.ring,mx,true);mc.fill();mc.lineWidth=3;mc.stroke();}
 for(const r of G.roads){drawPath(mc,r.pts,mx);mc.lineWidth=Math.max(2,(r.width+7)/W*1024);mc.stroke();}
 for(const r of G.water){drawPath(ctx,r.pts,px);ctx.strokeStyle='#4a9fd0';ctx.lineWidth=r.kind==='river'?3:1;ctx.stroke();drawPath(mc,r.pts,mx);mc.lineWidth=5;mc.stroke();}
@@ -219,6 +221,23 @@ function textureTile(mode){const c=document.createElement('canvas');c.width=c.he
 const ROOF_TONE={'#6A6F72':'#7b8da2','#8A4B35':'#a9483a','#B4623F':'#c9603d','#D9A93A':'#f6c02c','#7A2E26':'#b63a2a','#8C6A3E':'#b98a45','#3D4141':'#6f7f92','#C0582E':'#dc6435'},
  WALL_TONE={'#F0EEE8':'#fbf4e6','#D8D6CF':'#e6dece','#EAEAE6':'#f5efe2','#D8A035':'#f2b33a','#E4D9C4':'#f3e3c0'};
 const roofTex=textureTile('roof'),wallTex=textureTile('wall');const walls=new Batch(),roofs=new Batch(),foundation=new Batch(),windowBatch=new Batch(),trim=new Batch();
+// Mapped houses (2026-11 refinement). Painted, so they cost no triangles and mipmaps blend them away from afar:
+// roofs show rows of tiles running down the slope (0.75 m apart, 6 m per repeat), and walls under an eave carry a band
+// of shade (the top 0.6 m of a 16 m repeat; wall UVs measure down from the wall top, gable ends stay clear of it).
+const speckle=(ct,w,h,seed,n)=>{const r=rng(seed);for(let i=0;i<n;i++){ct.fillStyle=`rgba(${r()>.5?'255,255,255':'50,55,44'},${r()*.07})`;ct.fillRect(r()*w,r()*h,1+r()*3,1+r()*2);}};
+const houseRoofTex=paintTex(256,256,(ct,w,h)=>{ct.fillStyle='#ebe8df';ct.fillRect(0,0,w,h);speckle(ct,w,h,44,3000);
+ for(let x=0;x<w;x+=32){ct.fillStyle='rgba(28,34,40,.24)';ct.fillRect(x,0,5,h);ct.fillStyle='rgba(255,255,255,.2)';ct.fillRect(x+5,0,4,h);ct.fillStyle='rgba(28,34,40,.06)';ct.fillRect(x+20,0,8,h);}
+ for(let y=0;y<h;y+=64){ct.fillStyle='rgba(28,34,40,.1)';ct.fillRect(0,y,w,3);}},{repeat:true});
+const houseWallTex=paintTex(256,512,(ct,w,h)=>{ct.fillStyle='#e6e3d9';ct.fillRect(0,0,w,h);speckle(ct,w,h,98,7000);
+ const g=ct.createLinearGradient(0,0,0,20);g.addColorStop(0,'rgba(58,48,36,.36)');g.addColorStop(.55,'rgba(58,48,36,.2)');g.addColorStop(1,'rgba(58,48,36,0)');ct.fillStyle=g;ct.fillRect(0,0,w,20);},{repeat:true});
+const PLAIN_UV=[[0,.3],[.6,.3],[.6,.62],[0,.62]]; // a stretch of wall texture with no eave shade in it
+// Close up (see tick()), windows are a painted pane each: frame, four lights, sill. One quad a window, on every free wall
+// and floor in the same every-other-bay rhythm as the plain street-front row that shows from afar, which they cover.
+const winTex=paintTex(64,64,(ct,w,h)=>{ct.fillStyle='#74614c';ct.fillRect(0,0,w,h);ct.fillStyle='#50666b';ct.fillRect(6,6,w-12,h-20);
+ ct.fillStyle='#6d868a';ct.beginPath();ct.moveTo(6,6);ct.lineTo(34,6);ct.lineTo(6,30);ct.fill();
+ ct.fillStyle='#74614c';ct.fillRect(w/2-2,6,4,h-20);ct.fillRect(6,24,w-12,4);
+ ct.fillStyle='#d9d1bd';ct.fillRect(0,h-10,w,7);ct.fillStyle='#8f8672';ct.fillRect(0,h-3,w,3);});
+const WIN_UV=[[0,0],[1,0],[1,1],[0,1]],nearWin=new Batch(),nearDetail=[],roofTrim=new Batch(),midDetail=[];
 const roofEdges=[];const detailedGroups=[];const pickables=[];
 // Details a phone cannot resolve from afar (windows ~1 m wide, lanterns 0.5 m): tiers below 高清 hide them beyond a
 // distance, where they would only shimmer (no MSAA on phones) and cost triangles. See tick().
@@ -240,13 +259,16 @@ for(let bi=0;bi<G.buildings.length;bi++){
  const glassA=lattice?'#2f2721':'#56676a',glassB=lattice?'#3a3029':'#687675';
  let signed=0;ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];signed+=p[0]*q[1]-q[0]*p[1];});
  const party=new Set(b.partyEdges||[]);
+ const hipped=b.hip&&b.area/Math.max(1,b.width*b.depth)>.82,vOf=p=>-(p[0]-b.rectCenter[0])*b.axis[1]+(p[1]-b.rectCenter[1])*b.axis[0]; // vOf: distance from the ridge line
  for(let i=0;i<ring.length;i++){
   const a=ring[i],d=ring[(i+1)%ring.length],len=Math.hypot(d[0]-a[0],d[1]-a[1]);if(len<.1)continue;
   // Stone footing (≤1.2 m) along the ground, wall above it: the two used to overlap and z-fight. Where the ground
   // falls away downhill a house's wall runs down to the footing and gets lower storeys (see windows below); temple
   // halls stand on a stone terrace (台基) instead.
   const ya=Math.min(b.base,hAt(...a)-.12),yd=Math.min(b.base,hAt(...d)-.12),fa=temple?b.base+.5:Math.min(b.base+.5,ya+1.2),fdn=temple?b.base+.5:Math.min(b.base+.5,yd+1.2);
-  walls.quad([a[0],fa,a[1]],[d[0],fdn,d[1]],[d[0],top,d[1]],[a[0],top,a[1]],wallCol,[[0,fa/8],[len/8,fdn/8],[len/8,top/8],[0,top/8]],bi);
+  // A wall that ends in a gable has no eave above it: its texture starts below the band of eave shade (v0).
+  const va0=vOf(a),vd0=vOf(d),gableEnd=!hipped&&(va0*vd0<0||Math.min(Math.abs(va0),Math.abs(vd0))<Math.max(.8,b.depth/2)-.9),v0=gableEnd?-.1:0;
+  walls.quad([a[0],fa,a[1]],[d[0],fdn,d[1]],[d[0],top,d[1]],[a[0],top,a[1]],wallCol,[[0,v0+Math.max(-.84,(fa-top)/16)],[len/8,v0+Math.max(-.84,(fdn-top)/16)],[len/8,v0],[0,v0]],bi); // never wraps round to the band again, however tall the wall
   if(fa-ya>.25||fdn-yd>.25)foundation.quad([a[0],ya,a[1]],[d[0],yd,d[1]],[d[0],fdn,d[1]],[a[0],fa,a[1]],'#9c9a93',null,bi); // flat ground: the footing is hidden anyway
   // Walls shared with a neighbouring footprint stay blank: nothing may poke into the house next door.
   if(party.has(i))continue;
@@ -257,10 +279,13 @@ for(let bi=0;bi<G.buildings.length;bi++){
   const isFront=i===b.front&&b.frontDist!=null&&b.frontDist<14,shop=b.shopfront&&isFront&&len>2.4;
   if(len>2.4){const num=Math.max(1,Math.floor(len/(temple?3.1:3.3))),lmin=temple?0:-Math.floor((b.base+.35-Math.min(fa,fdn))/floorH);
    for(let l=lmin;l<levels;l++){if(l===0&&shop)continue;
-    for(let n=0;n<num;n++){if(i!==b.front||l!==levels-1||n%2)continue; // hand-drawn: one sparse row of plain windows, street front only
+    for(let n=0;n<num;n+=2){const main=i===b.front&&l===levels-1; // hand-drawn: from afar, one sparse row of plain windows on the street front
+     if(!main&&(l<0||len<4))continue; // close up (nearWin): the same rhythm on every floor and every free wall
      const along=(n+.5)*len/num,y=b.base+.35+l*floorH+(l===0?.95:.8),wh=Math.min(1.75,floorH*.54),ww=temple?1.3:lattice?1.1:1.4;
      if(l<0&&y<fa+(fdn-fa)*along/len+.35)continue; // lower storeys only where the wall stands clear of the footing
-     faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055);
+     if(!main&&i===b.front&&l===0&&!temple&&Math.abs(along-len/2)<1.7)continue; // the front door stands here
+     if(main)faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055);
+     faceQuad(nearWin,along,y-.2,ww+.3,wh+.32,lattice?((n+l)%3?'#b9a48e':'#cdb9a2'):(n+l)%3?'#ffffff':'#e9eeee',.075,WIN_UV);
     }}
    if(i===b.front&&!shop&&!temple&&len>3){faceQuad(windowBatch,len/2,b.base+.33,1.3,2.35,'#3a342d',.07);
     if(b.lanterns)for(const s of[-1.15,1.15])lanternPts.push([a[0]+ux*(len/2+s)+nx*.45,b.base+2.45,a[1]+uz*(len/2+s)+nz*.45]);}
@@ -276,6 +301,15 @@ for(let bi=0;bi<G.buildings.length;bi++){
  if(specialRoof)continue;
  const toUV=(pu,pv)=>[pu/6,pv/6];
  const rectFit=b.area/Math.max(1,b.width*b.depth);
+ // The roof is a sheet: a board hung from its edge (fascia) gives it thickness, and a ridge of tiles that lifts a
+ // little at both ends caps it. About 16 triangles a house, in a batch of their own that is hidden in the wide views
+ // (midDetail, beyond 1.9 km), where they would be smaller than a pixel.
+ const roofDk=shade(roofHex,-.1),ridgeCol=shade(roofHex,-.15);
+ const fascia=(p,q,t=.3)=>roofTrim.quad([p[0],p[1]-t,p[2]],[q[0],q[1]-t,q[2]],[q[0],q[1]+.02,q[2]],[p[0],p[1]+.02,p[2]],roofDk);
+ function ridgeCap(p,q){const dx=q[0]-p[0],dz=q[2]-p[2],l=Math.hypot(dx,dz);if(l<1.2)return;const w=.34,sx=-dz/l*w,sz=dx/l*w,lift=l>5?.26:0;
+  const at=(t,side,y)=>[p[0]+dx*t+sx*side,p[1]+y,p[2]+dz*t+sz*side],T=lift?[0,.5,1]:[0,1],peak=t=>.34+(lift?lift*Math.abs(t-.5)*2:0);
+  for(let k=1;k<T.length;k++){const t0=T[k-1],t1=T[k];for(const side of[-1,1])roofTrim.quad(at(t0,side,-.08),at(t1,side,-.08),at(t1,0,peak(t1)),at(t0,0,peak(t0)),ridgeCol);}
+  for(const t of[0,1])roofTrim.tri(at(t,-1,-.08),at(t,0,peak(t)),at(t,1,-.08),ridgeCol);}
  // Eaves stop short over a shared wall instead of running into the neighbour's walls and roof.
  const eaveG=b.partyGable?.12:eave,eaveE=b.partyEave?Math.min(eave,.15):eave;
  if(b.hip&&rectFit>.82){ // Hip roof over the fitted rectangle, with eaves.
@@ -283,8 +317,10 @@ for(let bi=0;bi<G.buildings.length;bi++){
   const P=(pu,pv,y)=>[cx+ux*pu-uz*pv,y,cz+uz*pu+ux*pv];
   const c1=P(-hw,-hd,eaveY),c2=P(hw,-hd,eaveY),c3=P(hw,hd,eaveY),c4=P(-hw,hd,eaveY),r1=P(-rh,0,top+rise),r2=P(rh,0,top+rise);
   roofs.quad(c1,c2,r2,r1,roofCol,[toUV(-hw,-hd),toUV(hw,-hd),toUV(rh,0),toUV(-rh,0)],bi);roofs.quad(c3,c4,r1,r2,roofCol,[toUV(hw,hd),toUV(-hw,hd),toUV(-rh,0),toUV(rh,0)],bi);
-  roofs.tri(c2,c3,r2,shade(roofHex,-.03),[toUV(hw,-hd),toUV(hw,hd),toUV(rh,0)],bi);roofs.tri(c4,c1,r1,shade(roofHex,-.03),[toUV(-hw,hd),toUV(-hw,-hd),toUV(-rh,0)],bi);
-  for(const[p,q]of[[c1,c2],[c2,c3],[c3,c4],[c4,c1],[r1,r2],[c1,r1],[c2,r2],[c3,r2],[c4,r1]])roofEdges.push(...p,...q);
+  roofs.tri(c2,c3,r2,shade(roofHex,-.03),[toUV(-hd,hw),toUV(hd,hw),toUV(0,rh)],bi);roofs.tri(c4,c1,r1,shade(roofHex,-.03),[toUV(hd,-hw),toUV(-hd,-hw),toUV(0,-rh)],bi); // tile rows run down the hip ends too
+  for(const[p,q]of[[c1,c2],[c2,c3],[c3,c4],[c4,c1]]){roofEdges.push(...p,...q);fascia(p,q);}
+  for(const[p,q]of[[r1,r2],[c1,r1],[c2,r2],[c3,r2],[c4,r1]])roofEdges.push(...p,...q);
+  if(rh>1)ridgeCap(r1,r2);
   continue;}
  const ku=b.horseHead?1:1+2*eaveG/Math.max(2,b.width),kv=1+2*eaveE/Math.max(2,b.depth);
  const ext=p=>{const pu=(p[0]-cx)*ux+(p[1]-cz)*uz,pv=-(p[0]-cx)*uz+(p[1]-cz)*ux,qu=pu*ku,qv=pv*kv;return[cx+ux*qu-uz*qv,top+rise*(1-Math.abs(qv)/half),cz+uz*qu+ux*qv,qu,qv];};
@@ -295,15 +331,24 @@ for(let bi=0;bi<G.buildings.length;bi++){
    const steps=len>9?5:3,prof=steps===5?[.42,.74,1,.74,.42]:[.6,1,.6];
    for(let k=0;k<steps;k++){const s0=k/steps,s1=(k+1)/steps,p0=[a[0]+(d[0]-a[0])*s0,a[1]+(d[1]-a[1])*s0],p1=[a[0]+(d[0]-a[0])*s1,a[1]+(d[1]-a[1])*s1];
     const h=top+(rise+.95)*prof[k]+.25,hin=Math.max(ry(p0),ry(p1))+.45,y=Math.max(h,hin);
-    walls.quad([p0[0],top,p0[1]],[p1[0],top,p1[1]],[p1[0],y,p1[1]],[p0[0],y,p0[1]],wallCol,null,bi);
+    walls.quad([p0[0],top,p0[1]],[p1[0],top,p1[1]],[p1[0],y,p1[1]],[p0[0],y,p0[1]],wallCol,PLAIN_UV,bi);
     const tx=-(d[1]-a[1])/len*.3,tz=(d[0]-a[0])/len*.3;trim.quad([p0[0]-tx,y-.04,p0[1]-tz],[p1[0]-tx,y-.04,p1[1]-tz],[p1[0],y+.2,p1[1]],[p0[0],y+.2,p0[1]],'#3e4144');trim.quad([p0[0],y+.2,p0[1]],[p1[0],y+.2,p1[1]],[p1[0]+tx,y-.04,p1[1]+tz],[p0[0]+tx,y-.04,p0[1]+tz],'#3e4144');}
    continue;}
-  const points=[a];if(gable){const t=va/(va-vd);points.push([a[0]+(d[0]-a[0])*t,a[1]+(d[1]-a[1])*t]);}points.push(d);for(let k=1;k<points.length;k++){const p=points[k-1],q=points[k];walls.quad([p[0],top,p[1]],[q[0],top,q[1]],[q[0],ry(q),q[1]],[p[0],ry(p),p[1]],wallCol,null,bi);}}
+  const points=[a];if(gable){const t=va/(va-vd);points.push([a[0]+(d[0]-a[0])*t,a[1]+(d[1]-a[1])*t]);}points.push(d);for(let k=1;k<points.length;k++){const p=points[k-1],q=points[k];walls.quad([p[0],top,p[1]],[q[0],top,q[1]],[q[0],ry(q),q[1]],[p[0],ry(p),p[1]],wallCol,PLAIN_UV,bi);}}
  for(const tri of b.roofTriangles){const vs=tri.map(ext);roofs.tri(...vs.map(v=>v.slice(0,3)),roofCol,vs.map(v=>toUV(v[3],v[4])),bi);}
- for(let i=0;i<ring.length;i++){const p=ext(ring[i]),q=ext(ring[(i+1)%ring.length]);roofEdges.push(p[0],p[1]+.06,p[2],q[0],q[1]+.06,q[2]);}
+ // Roof outline and fascia follow the roof's own edge: up to the ridge and down again across a gable end. A horse-head
+ // gable hides that edge behind its parapet. The ridge cap runs between the two gable ends.
+ const ridgeEnds=[];
+ for(let i=0;i<ring.length;i++){const a=ring[i],d=ring[(i+1)%ring.length],va=vOf(a),vd=vOf(d),pts=[ext(a)],gable=va*vd<0;
+  if(gable){const t=va/(va-vd),m=ext([a[0]+(d[0]-a[0])*t,a[1]+(d[1]-a[1])*t]);pts.push(m);ridgeEnds.push(m);}
+  pts.push(ext(d));if(gable&&b.horseHead&&Math.hypot(d[0]-a[0],d[1]-a[1])>4)continue;
+  for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];roofEdges.push(p[0],p[1]+.06,p[2],q[0],q[1]+.06,q[2]);fascia(p,q);}}
+ if(ridgeEnds.length===2)ridgeCap(ridgeEnds[0],ridgeEnds[1]);
 }
-const wallMesh=walls.mesh(mat('#ffffff',{vertexColors:true,map:wallTex,side:THREE.DoubleSide}),built),roofMesh=roofs.mesh(mat('#ffffff',{vertexColors:true,map:roofTex,side:THREE.DoubleSide}),built);
+const wallMesh=walls.mesh(mat('#ffffff',{vertexColors:true,map:houseWallTex,side:THREE.DoubleSide}),built),roofMesh=roofs.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),built);
 pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
+{const m=nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built);m.castShadow=false;nearDetail.push(m);}
+{const m=roofTrim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);m.castShadow=false;midDetail.push(m);}
 if(lanternPts.length){const lm=lanternMesh=new THREE.InstancedMesh(shapes(TIERS[tier].hiShapes).lantern,StdMat({color:'#c8261c',emissive:'#8a1208',emissiveIntensity:.55,roughness:.5}),lanternPts.length),o=new THREE.Object3D();lanternPts.forEach((p,i)=>{o.position.set(...p);o.scale.set(1,1.25,1);o.updateMatrix();lm.setMatrixAt(i,o.matrix);});built.add(lm);farDetail.push(lm);}
 if(acPts.length){const am=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.55,.3),mat('#d8d8d2',{roughness:.6}),acPts.length),o=new THREE.Object3D();acPts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.updateMatrix();am.setMatrixAt(i,o.matrix);});built.add(am);}
 const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(roofEdges,3));built.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#2b2420',transparent:true,opacity:.9})));
@@ -930,7 +975,7 @@ function templeHall(b,{double=false,roofCol='#f0b52e',wallCol='#f2b33a'}={}){
   for(const sz of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;
    rf.quad(eaveL(t0*ex,sz*ez),eaveL(t1*ex,sz*ez),[t1*gx,ys,sz*gz],[t0*gx,ys,sz*gz],col);}
   for(const sx of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;
-   rf.quad(eaveL(sx*ex,t0*ez),eaveL(sx*ex,t1*ez),[sx*gx,ys,t1*gz],[sx*gx,ys,t0*gz],col);}
+   rf.quad(eaveL(sx*ex,t0*ez),eaveL(sx*ex,t1*ez),[sx*gx,ys,t1*gz],[sx*gx,ys,t0*gz],col,[[t0*ez/8,ex/8],[t1*ez/8,ex/8],[t1*gz/8,gx/8],[t0*gz/8,gx/8]]);} // tile rows run down this slope too
   for(const sz of[-1,1])rf.quad([-gx,ys,sz*gz],[gx,ys,sz*gz],[gx+.15,yr,0],[-gx-.15,yr,0],col);           // upper gable slopes
   for(const sx of[-1,1])body.tri([sx*gx,ys,-gz],[sx*gx,ys,gz],[sx*gx,yr,0],red);                          // 山花 gable triangles
   slab(trimB,-gx-.4,gx+.4,yr-.15,yr+.55,-.32,.32,shade(col,-.18));                                          // ridge
@@ -943,12 +988,12 @@ function templeHall(b,{double=false,roofCol='#f0b52e',wallCol='#f2b33a'}={}){
   // lower eave: a skirt from the gallery edge up to the upper walls
   const ex=W+1.3,ez=D+1.3,yl=Hc+.2,top=yl+1.9,N=10,up=t=>1.1*Math.pow(t,3),E=(x,z)=>[x,yl+up(Math.max(Math.abs(x)/ex,Math.abs(z)/ez)),z];
   for(const sz of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;rf.quad(E(t0*ex,sz*ez),E(t1*ex,sz*ez),[t1*uix,top,sz*uiz],[t0*uix,top,sz*uiz],roofC);}
-  for(const sx of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;rf.quad(E(sx*ex,t0*ez),E(sx*ex,t1*ez),[sx*uix,top,t1*uiz],[sx*uix,top,t0*uiz],roofC);}
+  for(const sx of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;rf.quad(E(sx*ex,t0*ez),E(sx*ex,t1*ez),[sx*uix,top,t1*uiz],[sx*uix,top,t0*uiz],roofC,[[t0*ez/8,ex/8],[t1*ez/8,ex/8],[t1*uiz/8,uix/8],[t0*uiz/8,uix/8]]);}
   band(-uix,uix,uiz,uiz+.1,H);band(-uix,uix,-uiz-.1,-uiz,H);
   xieshan(uix+1.6,uiz+1.6,H,rise,roofC,1.6);}
  else xieshan(W+1.4,D+1.4,Hc+.15,rise,roofC,1.5);
  stone.mesh(mat('#ffffff',{vertexColors:true}),g);body.mesh(mat('#ffffff',{vertexColors:true,map:wallTex,side:THREE.DoubleSide}),g);
- rf.mesh(mat('#ffffff',{vertexColors:true,map:roofTex,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);}
+ rf.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);}
 // 公厕 the way most Chinese public toilets look: one storey of white tiles over a grey tiled dado, a flat roof with a
 // grey coping, a blue sign band 公共厕所 / WC over the front, and two entrances, 男 (blue plate) and 女 (red plate).
 for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_ID);if(b){
@@ -1095,6 +1140,9 @@ for(let i=0;i<treeLimit*8&&trees.length<treeLimit;i++){
  const gv=groveAt(x,z,hr);if(rf()>.06+.94*gv*gv)continue; // mostly inside groves, a few lone trees in the clearings
  const s=(6.5+rf()*6.7)*(gv>.6?1.15:.9),bz=bambooZone(x,z,hr,steep);if(bz&&rf()<bz){bamboo.push({x,z,h,s:9+rf()*4,r:rf()});continue;}trees.push({x,z,h,s,r:rf(),pine:rf()<.18+(hr>800?.25:0)});
 }
+// Each tree leaves a soft patch of shade painted on the ground, on the side away from the sun. It is part of the ground
+// texture: nothing per frame, and phones (which cast no live shadows) have it too.
+{const k=TEX/W;ctx.fillStyle='rgba(22,50,32,.3)';for(const t of trees){const r=Math.max(1.05,t.s*.62*k);ctx.beginPath();ctx.ellipse(...px(t.x+t.s*.3,t.z+t.s*.33),r,r*.82,.8,0,6.3);ctx.fill();}texture.needsUpdate=true;}
 // The forest is cut into TILES×TILES blocks over the terrain, each with its own instanced trunks, broadleaf crowns, pine
 // cones and bamboo, so a view of part of the mountain skips the blocks outside it. Tiers below 高清 use coarser shapes
 // (20-triangle crowns, three-sided trunks, six-sided cones) and hide trunks from afar; low-power devices plant one plume
@@ -1102,8 +1150,17 @@ for(let i=0;i<treeLimit*8&&trees.length<treeLimit;i++){
 // below hide the forest (applyTrees).
 const TILES=3,tileOf=(x,z)=>Math.min(TILES-1,Math.max(0,Math.floor((x+W/2)/W*TILES)))*TILES+Math.min(TILES-1,Math.max(0,Math.floor((z+D/2)/D*TILES)));
 function softBlob(){const g=new THREE.IcosahedronGeometry(1,0);g.deleteAttribute('normal');g.deleteAttribute('uv');const m=mergeVertices(g);m.setAttribute('normal',m.getAttribute('position').clone());return m;}
+// Close to the camera a broadleaf crown is three uneven lumps (60 triangles) instead of one 20-triangle blob, so it reads
+// as foliage rather than a gumdrop. The swap is per forest tile and by viewing distance (see tick()): the wide views,
+// where every tree is on screen, draw exactly what they drew before.
+function lumpyCrown(){const R=rng(77),parts=[[0,.1,0,.92],[.6,-.2,.22,.6],[-.5,-.12,-.42,.66]].map(([x,y,z,r],i)=>{const g=softBlob().rotateY(i*1.1).rotateX(i*.6),P=g.attributes.position,Nn=g.attributes.normal;
+  for(let k=0;k<P.count;k++){const q=r*(.86+R()*.28);P.setXYZ(k,x+Nn.getX(k)*q,y+Nn.getY(k)*q,z+Nn.getZ(k)*q);}return g;});return mergeGeometries(parts);}
 const S0=shapes(TIERS[tier].hiShapes);
+// Foliage is lighter on top and darker underneath (a multiply on the crown's own height, no extra light or geometry).
+const crownShade=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vCrownY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCrownY=position.y;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vCrownY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.74,1.07,smoothstep(-.75,.7,vCrownY));');};
 const trunkMat=mat('#686854'),leafMat=mat('#ffffff'),pineMat=mat('#ffffff'),bambooMat=mat('#ffffff',{roughness:.85}),culms=lowPower?1:4,culmW=lowPower?1.35:1;
+leafMat.onBeforeCompile=pineMat.onBeforeCompile=bambooMat.onBeforeCompile=crownShade;
 const forestTiles=[],tiles=[...Array(TILES*TILES)].map(()=>({list:[],bamboo:[]}));
 for(const t of trees)tiles[tileOf(t.x,t.z)].list.push(t);for(const t of bamboo)tiles[tileOf(t.x,t.z)].bamboo.push(t);
 const dummy=new THREE.Object3D(),tc=new THREE.Color();
@@ -1118,14 +1175,18 @@ for(const tile of tiles){
  // A grove reads as a few tall, soft, yellow-green plumes that lean outward (feathery 毛竹 canopy), lighter than broadleaf forest.
  for(const t of tile.bamboo)for(let c=0;c<culms;c++){const a=t.r*6.28+c*1.9,rr=c?2.2+((t.r*97+c*13)%1)*1.8:0;dummy.position.set(t.x+Math.cos(a)*rr,t.h+t.s*(.6-.05*c),t.z+Math.sin(a)*rr);dummy.rotation.set(Math.sin(a)*.22,0,Math.cos(a)*.22);dummy.scale.set((2.1+.4*((c*7)%3))*culmW,t.s*.46*(1-.06*c),(2.1+.4*((c*5)%3))*culmW);dummy.updateMatrix();bam.setMatrixAt(k,dummy.matrix);tc.set(['#8cc25a','#99ca62','#7fb852','#a6d16c'][(c+Math.floor(t.r*4))%4]);bam.setColorAt(k++,tc);}
  for(const m of[trunk,crown,cone,bam])if(m){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
- forestTiles.push({trunk,crown,cone,bam,n:L.length,leafPre,pinePre,nb:tile.bamboo.length});
+ forestTiles.push({trunk,crown,cone,bam,n:L.length,leafPre,pinePre,nb:tile.bamboo.length,near:false});
 }
 function setForestDensity(f){for(const t of forestTiles){const K=Math.round(f*t.n);if(t.trunk)t.trunk.count=K;if(t.crown)t.crown.count=t.leafPre[K];if(t.cone)t.cone.count=2*t.pinePre[K];if(t.bam)t.bam.count=Math.round(f*t.nb)*culms;}}
 // 山林植被: the tier decides whether the forest shows until the visitor flips the switch under 图层, whose choice then
 // stands. The switch always shows the real state, so it is off when a slow phone has the forest turned off.
 let treesChoice=null;
 function applyTrees(){const T=TIERS[tier],on=treesChoice??(T.forest>0&&!emergency);forest.visible=on;$('#layer-trees').checked=on;if(on)setForestDensity(T.forest||1);}
-function setShapes(hi){const S=shapes(hi);for(const t of forestTiles){if(t.trunk)t.trunk.geometry=S.trunk;if(t.crown)t.crown.geometry=S.leaf;if(t.cone)t.cone.geometry=S.pine;if(t.bam)t.bam.geometry=S.bamboo;}if(lanternMesh)lanternMesh.geometry=S.lantern;}
+// Lumpy crowns (leafNear) only in forest tiles within 450 m of the point looked at, and only below about 900 m.
+function syncCrowns(distance){const S=shapes(TIERS[tier].hiShapes),ct=controls.target;forestTiles.forEach((t,i)=>{if(!t.crown)return;
+ const dx=Math.max(0,Math.abs(ct.x+W/2-(Math.floor(i/TILES)+.5)*W/TILES)-W/TILES/2),dz=Math.max(0,Math.abs(ct.z+D/2-(i%TILES+.5)*D/TILES)-D/TILES/2);
+ const near=distance<(t.near?1000:860)&&Math.hypot(dx,dz)<(t.near?600:450);if(near!==t.near){t.near=near;t.crown.geometry=near?S.leafNear:S.leaf;}});}
+function setShapes(hi){const S=shapes(hi);for(const t of forestTiles){if(t.trunk)t.trunk.geometry=S.trunk;if(t.crown)t.crown.geometry=t.near?S.leafNear:S.leaf;if(t.cone)t.cone.geometry=S.pine;if(t.bam)t.bam.geometry=S.bamboo;}if(lanternMesh)lanternMesh.geometry=S.lantern;}
 // Everything a tier controls that can change while the map is open (MSAA and the tree count are fixed at start-up).
 function applyTier(){const T=TIERS[tier];resolution.setCeiling(resolutionCeiling(),true);syncResolution(false);labelsDirty=true;
  scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material=twinOf(o.material,T.pbr);});
@@ -1957,7 +2018,7 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  for(const m of movers){const t=reduce?m.phase:m.kind==='funicular'?(Math.sin(now/16000)*.5+.5)*.96+.02:((now/140000)+m.phase)%1;const p=m.curve.getPoint(t);m.g.position.copy(p);if(m.kind==='cable')m.g.position.y-=5.5;const tangent=m.curve.getTangent(t);m.g.rotation.y=Math.atan2(-tangent.z,tangent.x);}
  const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;
  for(const batch of spatialBatches)batch.update(distance);
- for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;for(const m of farDetail)m.visible=distance<TQ.detailDist;
+ for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;
  if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
  camera.updateMatrixWorld();const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;
