@@ -6,7 +6,7 @@
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261104-walk-share"><link rel="stylesheet" href="mobile.css?v=20261104-walk-share"><link rel="stylesheet" href="sticker.css?v=20261110-visitor-flow"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=20261104-walk-share"><link rel="stylesheet" href="mobile.css?v=20261104-walk-share"><link rel="stylesheet" href="sticker.css?v=20261110-refine"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
@@ -151,4 +151,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <p class="basic-guide-note">开放、班次和路况以现场公示为准。</p>
 </dialog>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=7fbac4b3f4f3"></script></body></html>
+<script type="module" src="app.bundle.js?v=e0b0a6f1903a"></script></body></html>
