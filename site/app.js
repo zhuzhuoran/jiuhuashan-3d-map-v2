@@ -215,6 +215,9 @@ for(const r of G.water){drawPath(ctx,r.pts,px);ctx.strokeStyle='#5aaccb';ctx.lin
 const maskPixels=mc.getImageData(0,0,1024,1024).data;const blocked=(x,z)=>{const [i,j]=mx(x,z).map(Math.floor);return i<0||j<0||i>=1024||j>=1024||maskPixels[(j*1024+i)*4+3]>0;};
 // Road beds: terrain fragments inside a road's graded corridor are discarded (the road and its cut/fill shoulders take
 // their place), so a level road is never buried by the hillside on its uphill side. Filled where the roads are built.
+// The shader reads the mask's ALPHA, which is how much of a pixel the painted corridor covers, so the cut follows the
+// corridor to about a quarter of a pixel. (Red is full on every pixel a stroke so much as touches: read that way the
+// cut ran up to a pixel, 1.3 m and 2.7 m on phones, past the shoulders, and the sky showed through along the paths.)
 const RMASK=lowPower?2048:4096,roadMaskCv=document.createElement('canvas');roadMaskCv.width=roadMaskCv.height=RMASK;const roadMaskCtx=roadMaskCv.getContext('2d');
 const roadMask=new THREE.CanvasTexture(roadMaskCv);roadMask.flipY=false;roadMask.generateMipmaps=false;roadMask.minFilter=roadMask.magFilter=THREE.LinearFilter;
 const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -234,7 +237,7 @@ const inTerrainCut=(x,z)=>{const o=terrainCut.o,c=terrainCut.s,dx=x-o.x,dz=z-o.y
  dx.putImageData(dimg,0,0);const detailTex=new THREE.CanvasTexture(dc);detailTex.wrapS=detailTex.wrapT=THREE.RepeatWrapping;detailTex.anisotropy=8;
  terrain.material.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms.roadMask={value:roadMask};sh.uniforms.terrainWD={value:new THREE.Vector2(W,D)};sh.uniforms.cutO={value:terrainCut.o};sh.uniforms.cutS={value:terrainCut.s};sh.uniforms.checkpointO={value:checkpointCut.o};sh.uniforms.checkpointS={value:checkpointCut.s};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;').replace('#include <project_vertex>','#include <project_vertex>\nvDetailPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;uniform sampler2D detailMap;uniform vec4 cutO;uniform vec4 cutS;uniform sampler2D roadMask;uniform vec2 terrainWD;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(texture2D(roadMask,vDetailPos.xz/terrainWD+.5).r>.5)discard;\n{vec2 dq=vDetailPos.xz-cutO.xy;float cu=dot(dq,cutO.zw),cv=dot(dq,vec2(cutO.w,-cutO.z));if(cu>cutS.x&&cu<cutS.y&&cv>cutS.z&&cv<cutS.w)discard;}').replace('#include <map_fragment>','#include <map_fragment>\n{float near=smoothstep(1600.0,150.0,length(vDetailPos-cameraPosition));float fine=texture2D(detailMap,vDetailPos.xz/7.0).r;float mid=texture2D(detailMap,vDetailPos.xz/61.0).g;float clump=smoothstep(0.36,0.64,texture2D(detailMap,vDetailPos.xz/19.0+0.37).g);diffuseColor.rgb*=mix(1.0,(0.74+0.38*fine+0.22*(mid-0.5))*(0.93+0.15*clump),near);}');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;uniform sampler2D detailMap;uniform vec4 cutO;uniform vec4 cutS;uniform sampler2D roadMask;uniform vec2 terrainWD;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(texture2D(roadMask,vDetailPos.xz/terrainWD+.5).a>.5)discard;\n{vec2 dq=vDetailPos.xz-cutO.xy;float cu=dot(dq,cutO.zw),cv=dot(dq,vec2(cutO.w,-cutO.z));if(cu>cutS.x&&cu<cutS.y&&cv>cutS.z&&cv<cutS.w)discard;}').replace('#include <map_fragment>','#include <map_fragment>\n{float near=smoothstep(1600.0,150.0,length(vDetailPos-cameraPosition));float fine=texture2D(detailMap,vDetailPos.xz/7.0).r;float mid=texture2D(detailMap,vDetailPos.xz/61.0).g;float clump=smoothstep(0.36,0.64,texture2D(detailMap,vDetailPos.xz/19.0+0.37).g);diffuseColor.rgb*=mix(1.0,(0.74+0.38*fine+0.22*(mid-0.5))*(0.93+0.15*clump),near);}');
   const prev=sh.fragmentShader;sh.fragmentShader=prev.replace('uniform vec4 cutS;','uniform vec4 cutS;uniform vec4 checkpointO;uniform vec4 checkpointS;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{vec2 dq=vDetailPos.xz-checkpointO.xy;float cu=dot(dq,checkpointO.zw),cv=dot(dq,vec2(-checkpointO.w,checkpointO.z));if(cu>checkpointS.x&&cu<checkpointS.y&&cv>checkpointS.z&&cv<checkpointS.w)discard;}');};
  terrain.material.needsUpdate=true;}
 const skirt=new Batch();const sides=[];for(let i=0;i<N;i++)sides.push([i,0]);for(let j=1;j<N;j++)sides.push([N-1,j]);for(let i=N-2;i>=0;i--)sides.push([i,N-1]);for(let j=N-2;j>=0;j--)sides.push([0,j]);
@@ -1134,8 +1137,9 @@ function band(pts,width,L,fill,edge=null,{lift=.15,step=3,smooth=true,level=true
  if(bridge){for(const sd of[-1,1])for(let i=1;i<n;i++)L.edge.quad(at(i-1,sd*w,yE(i-1)),at(i,sd*w,yE(i)),at(i,sd*w,yE(i)-1),at(i-1,sd*w,yE(i-1)-1),'#cfc8b6');} // deck sides
  if(level&&L.skirt&&!bridge){
   roadBeds.push({s,h,dir,w,shoulder,lift,id:roadSerial,L,off});roadEnds.push([s[0][0],s[0][1],h[0]],[s[n-1][0],s[n-1][1],h[n-1]]);
-  // corridor in the road-bed mask (terrain hidden under the road and most of each shoulder)
-  roadMaskCtx.lineCap=roadMaskCtx.lineJoin='round';roadMaskCtx.strokeStyle='#fff';roadMaskCtx.lineWidth=(width+shoulder*1.1)/W*RMASK;roadMaskCtx.beginPath();
+  // corridor in the road-bed mask: the road and 0.6 of each shoulder. With the mask's precision that always clears the
+  // road itself and never reaches past the shoulder, at both mask sizes and for the narrowest alley.
+  roadMaskCtx.lineCap=roadMaskCtx.lineJoin='round';roadMaskCtx.strokeStyle='#fff';roadMaskCtx.lineWidth=(width+shoulder*1.2)/W*RMASK;roadMaskCtx.beginPath();
   s.forEach((p,i)=>{const x=(p[0]+W/2)/W*RMASK,z=(p[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.stroke();
   for(let i=1;i<n;i++){const g=[s[i-1][0],s[i-1][1],s[i][0],s[i][1],h[i-1],h[i],w,roadSerial],keys=new Set();for(const t of[0,.25,.5,.75,1])keys.add(rkey(s[i-1][0]+(s[i][0]-s[i-1][0])*t,s[i-1][1]+(s[i][1]-s[i-1][1])*t));for(const k of keys){if(!roadSeen.has(k))roadSeen.set(k,[]);roadSeen.get(k).push(g);}}}
  roadSerial++;
@@ -1196,20 +1200,27 @@ const pond=(()=>{const area=G.areas.find(a=>a.id===538484361);if(!area)return nu
  return{B,n,en,mitre,out,within};})();
 // Cut/fill shoulders from each road edge to the hillside, in the terrain's own texture. A shoulder face is left out
 // wherever it would reach into another road, so it can never stand up through that road's surface at a junction.
+const APRON=.75*W/RMASK; // three quarters of a mask pixel: 1 m, 2 m on phones
 for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P=(i,o,y)=>{const[x,z]=off(o)[i];return[x,y??hMesh(x,z),z];};
  // a shoulder corner that lands inside another road is tucked 15 cm under that road's surface instead of rising through it
  const tuck=v=>{const q=roadAt(v[0],v[2],12,id);if(q)v[1]=Math.min(v[1],q[2]-.15);return v;};
- const face=(a,b,c,d)=>{if(pond&&[a,b,c,d].some(v=>pond.within(v[0],v[2],1)))return; // the pond's coping takes the place of a shoulder beside it
+ const face=(a,b,c,d)=>{if(pond&&[a,b,c,d].some(v=>pond.within(v[0],v[2],-.05)))return; // no shoulder may hang into the pond's basin: its wall and coping stand there
   L.skirt.quad(...[a,b,c,d].map(tuck),'#ffffff',[a,b,c,d].map(v=>terrainUV(v[0],v[2])));};
  for(const sd of[-1,1])for(let i=1;i<n;i++)face(P(i-1,sd*w,h[i-1]+lift-.06),P(i,sd*w,h[i]+lift-.06),P(i,sd*(w+shoulder)),P(i-1,sd*(w+shoulder)));
+ // Where another road runs close by (ways converging on a junction, a path beside a road), the strip of ground left
+ // between the two is narrower than the mask can resolve and the terrain there is cut away with the corridors. An apron
+ // a hand under the ground, outside the shoulder, shows there instead of the sky; elsewhere the terrain hides it.
+ for(const sd of[-1,1])for(let i=1;i<n;i++){const a=P(i-1,sd*(w+shoulder)),b=P(i,sd*(w+shoulder));if(!roadAt(a[0],a[2],APRON+4,id,true)&&!roadAt(b[0],b[2],APRON+4,id,true))continue;
+  const c=P(i,sd*(w+shoulder+APRON)),d=P(i-1,sd*(w+shoulder+APRON));
+  // never over a road: one cut into the slope lies below the ground, and the apron would cover it
+  if([a,b,c,d,[(a[0]+c[0])/2,0,(a[2]+c[2])/2],[(b[0]+d[0])/2,0,(b[2]+d[2])/2]].some(v=>{const q=roadAt(v[0],v[2],12,-1,true);return q&&Math.hypot(v[0]-q[0],v[2]-q[1])<q[3]+.3;}))continue;
+  for(const v of[a,b,c,d])v[1]-=.06;face(a,b,c,d);}
  for(const[i,sg]of[[0,-1],[n-1,1]]){const c=s[i],d=dir[i],base=Math.atan2(d[1],d[0]),y=h[i]+lift-.06;
   for(let k=0;k<8;k++){const a0=base-Math.PI/2+Math.PI*k/8,a1=base-Math.PI/2+Math.PI*(k+1)/8,Pp=a=>[c[0]+Math.cos(a)*w*sg,y,c[1]+Math.sin(a)*w*sg],Q=a=>{const x=c[0]+Math.cos(a)*(w+shoulder)*sg,z=c[1]+Math.sin(a)*(w+shoulder)*sg;return[x,hMesh(x,z),z];};
    face(Pp(a0),Pp(a1),Q(a1),Q(a0));}}}
-// The ground inside the pond's basin goes too. The shader reads the mask's red channel, which is full on every pixel
-// the painted shape so much as touches, so the cut ends anywhere up to one pixel (1.3 m, 2.7 m on phones) outside
-// what is painted here: the outline is painted a hand's width out, under the coping, and the paving round the pond
-// (below) is made wide enough to cover wherever the cut ends.
-const pondCut=.1;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
+// The ground inside the pond's basin goes too: its outline is painted a little wide (the mask is good to about a
+// quarter of a pixel), so the cut ends under the coping or the paving round the pond, never inside the wall.
+const pondCut=.1+.15*W/RMASK;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
 roadMask.needsUpdate=true;
 for(const w of G.water)band(w.pts,w.kind==='river'?5:1.8,waterL,w.kind==='river'?'#63b6d2':'#74c0d6',w.kind==='river'?'#a9dde6':null,{lift:.1,step:5,level:false}); // clear mountain water, paler in the shallows along the banks
 const bandMat=(units)=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});
@@ -1231,7 +1242,7 @@ if(pond){const{B,n,mitre}=pond;
  // One point to each vertex of the outline, with the way out from the pond there (mitred at the corners). at(k,d): point k moved out by d.
  const rim=B.map((q,i)=>({p:q,n:mitre(i)})),m=n,at=(k,d)=>[rim[k].p[0]+rim[k].n[0]*d,rim[k].p[1]+rim[k].n[1]*d];
  // The water stands a metre above the lowest ground on the rim: about half the basin is cut, half built up.
- const TOP=.45,IN=-.05,MID=.33,OUT=.62,paveOut=Math.max(2.05,pondCut+W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
+ const TOP=.45,IN=-.05,MID=.33,OUT=.62,paveOut=Math.max(2.05,pondCut+.25*W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
  const stone=new Batch(),marble=new Batch(),water=new Batch(),COPING='#d2cdc0',WALL='#c0bbad',WET='#8f9d94',PAVE='#bdb7a6',PATH='#ddd7c8',POST='#f8f6f0',PANEL='#e9e5db',P=(q,y)=>[q[0],y,q[1]];
  {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n];B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#78b7ba');});}
  for(let i=0;i<m;i++){const j=(i+1)%m,cm=[(at(i,MID)[0]+at(j,MID)[0])/2,(at(i,MID)[1]+at(j,MID)[1])/2];if(inHouse(...cm))continue;
@@ -1261,6 +1272,12 @@ if(pond){const{B,n,mitre}=pond;
    if(!free)continue;
    bar(a,b,y[i],y[j],0,.68,.08,PANEL);bar(a,b,y[i],y[j],.9,1.02,.13,POST);
    block([(a[0]+b[0])/2,(a[1]+b[1])/2],dir[i],(y[i]+y[j])/2+.68,(y[i]+y[j])/2+.9,.07,POST,false);}}
+ // A sheet of ground a hand under the surface, 4 m out all round: where the pond's cut in the terrain and a path's meet,
+ // the mask takes a little more than either shape (their edges share pixels), and this shows there instead of the sky.
+ {const under=new Batch(),low=q=>{const r=roadAt(q[0],q[1],4.2,-1,true);return[q[0],Math.min(hMesh(q[0],q[1])-.06,r?r[2]-.05:1e9),q[1]];};
+  // in rings 1.4 m apart, held at the footway's level within 4.2 m of it, so it never rises over the path, its end or the slope cut above it
+  for(let i=0;i<m;i++){const j=(i+1)%m;for(let d=0;d<4;d+=1.4){const qs=[at(i,d),at(j,d),at(j,d+1.4),at(i,d+1.4)];under.quad(...qs.map(low),'#ffffff',qs.map(q=>terrainUV(q[0],q[1])));}}
+  under.mesh(skirtMat,world).castShadow=false;}
  water.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world).castShadow=false;
  const sm=stone.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world);sm.castShadow=false;
  midDetail.push(marble.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built)); // posts under a quarter of a metre: hidden in the wide views
