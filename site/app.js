@@ -198,7 +198,8 @@ ctx.putImageData(im,0,0);
   ctx.fillStyle='rgba(18,58,44,.3)';ctx.beginPath();ctx.arc(u+r*.6,v+r*.62,r*1.05,0,6.3);ctx.fill();
   ctx.fillStyle=tone<.45?'rgba(132,186,108,.5)':tone<.9?'rgba(98,162,98,.5)':'rgba(176,204,116,.52)';ctx.beginPath();ctx.arc(u-r*.28,v-r*.32,r*.82,0,6.3);ctx.fill();}}
 // Plazas are paved open ground (traced on imagery): stone colour, and no trees or bamboo on them.
-for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#c9c4a6',religious:'#d3cbb0',parking:'#a3a8a1',water:'#62b4cc',grass:'#93b872',meadow:'#a0bf78',plaza:'#d2cbb6',site:'#c6c1b0'})[a.kind];ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
+// 放生池 (538484361) is built as a basin with its own water (see `pond`): under it the ground is painted as paving, so no blue shows round its rim.
+for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#c9c4a6',religious:'#d3cbb0',parking:'#a3a8a1',water:'#62b4cc',grass:'#93b872',meadow:'#a0bf78',plaza:'#d2cbb6',site:'#c6c1b0'})[a.kind];if(a.id===538484361)ctx.fillStyle='#b5b09f';ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
 // Roofprint footprints and actual road lines determine the settlement, never random houses.
 // Where houses stand close together (three or more neighbours within about 24 m) each gets a rim of stone paving, and
 // the rims run together into streets and yards. A house with room round it stands on the grass: at 2.7 m a pixel a rim
@@ -1161,16 +1162,54 @@ for(const r of [...G.roads].sort((a,b)=>(!!a.bridge-!!b.bridge)||(RANK[b.kind]||
   for(let t=(.7-run%.7)/len;t<1;t+=.7/len){const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,hw=width*.4,y=(roadAt(x,z,1)?.[2]??hMesh(x,z))+.2+rank*.012;line(trailGroup,[[x+nx*hw,y,z+nz*hw],[x-nx*hw,y,z-nz*hw]],'#9c8a6c');}run+=len;}}
  if(r.bridge){for(const side of[-1,1]){const pts=r.pts.map((p,i)=>{const q=r.pts[Math.min(i+1,r.pts.length-1)]||p;const prev=r.pts[Math.max(0,i-1)],dx=q[0]-prev[0],dz=q[1]-prev[1],l=Math.hypot(dx,dz)||1;const x=p[0]-dz/l*width/2*side,z=p[1]+dx/l*width/2*side;return[x,(roadAt(p[0],p[1],width)?.[2]??hAt(...p))+1.1,z];});line(decor,pts,'#ceccc0');}}
 }
+// 化城寺放生池 (月牙池) is a level pond let into the sloping ground (the owner, 2026-11-14: level water, and the marble
+// balustrade that was missing). Its basin is the convex hull of the mapped outline (the mapped ring doubles back on
+// itself at the east end of the straight side), cut back along the straight side to leave room for the footway that
+// runs on it: the mapped path lies half over the mapped water there, so the basin edge is moved in by up to 1.8 m.
+// Worked out here, between laying the roads and building their shoulders, because the path's shoulder must not hang
+// into the basin (see the shoulders below) and the ground inside it is taken out of the terrain (roadMask).
+const pond=(()=>{const area=G.areas.find(a=>a.id===538484361);if(!area)return null;
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),sorted=[...area.ring].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const chain=list=>{const h=[];for(const q of list){while(h.length>1&&cross(h.at(-2),h.at(-1),q)<=0)h.pop();h.push(q);}h.pop();return h;};
+ let B=[...chain(sorted),...chain([...sorted].reverse())];const mid=[B.reduce((t,q)=>t+q[0],0)/B.length,B.reduce((t,q)=>t+q[1],0)/B.length];
+ const edgeDist=(x,z,R)=>{let d=1e9;R.forEach((a,i)=>{const b=R[(i+1)%R.length],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t));});return d;};
+ for(const r of laidRoads){const nearPts=r.pts.filter(q=>edgeDist(q[0],q[1],B)<3);if(nearPts.length<2)continue;
+  // the line through the first and last of the path's points beside the pond; the basin keeps clear of the path's edge plus the coping
+  const a=nearPts[0],b=nearPts.at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<4)continue;let nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;if((mid[0]-a[0])*nx+(mid[1]-a[1])*nz<0){nx=-nx;nz=-nz;}
+  const side=q=>(q[0]-a[0])*nx+(q[1]-a[1])*nz,c=Math.max(...nearPts.map(side))+r.width/2+.72,cut=[];
+  B.forEach((q,i)=>{const w=B[(i+1)%B.length],sq=side(q)-c,sw=side(w)-c;if(sq>=0)cut.push(q);if(sq*sw<0){const t=sq/(sq-sw);cut.push([q[0]+(w[0]-q[0])*t,q[1]+(w[1]-q[1])*t]);}});
+  if(cut.length>2)B=cut;}
+ // The outline everything is built on: each run between two sharp corners divided evenly, about 1.9 m a step. Its
+ // vertices are where the balustrade posts stand, and wall, coping, paving and the cut in the terrain are all this one
+ // polygon moved in or out, so they meet without gaps at the bends.
+ {const k=B.length,dir=i=>{const a=B[i],b=B[(i+1)%k],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];};
+  const corners=B.map((_,i)=>i).filter(i=>{const a=dir((i+k-1)%k),b=dir(i);return a[0]*b[0]+a[1]*b[1]<.72;}),starts=corners.length?corners:[0],even=[];
+  starts.forEach((s0,j)=>{const e0=starts[(j+1)%starts.length],run=[];for(let i=s0;;i=(i+1)%k){run.push(B[i]);if(i===e0&&run.length>1)break;}even.push(...resample(run,1.9).slice(0,-1));});
+  if(even.length>2)B=even;}
+ const n=B.length,sgn=ringInward(B);
+ // outward normal of each edge; the ring moved out by d with mitred corners (the mitre capped at the sharp ends)
+ const en=B.map((a,i)=>{const b=B[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[sgn*(b[1]-a[1])/l,-sgn*(b[0]-a[0])/l];});
+ const mitre=i=>{const a=en[(i+n-1)%n],b=en[i],k=Math.min(2.2,1/Math.max(.2,1+a[0]*b[0]+a[1]*b[1]));return[(a[0]+b[0])*k,(a[1]+b[1])*k];};
+ const out=d=>B.map((v,i)=>{const m=mitre(i);return[v[0]+m[0]*d,v[1]+m[1]*d];});
+ // within g metres of the basin (or inside it)
+ const within=(x,z,g)=>B.every((v,i)=>(x-v[0])*en[i][0]+(z-v[1])*en[i][1]<=g);
+ return{B,n,en,mitre,out,within};})();
 // Cut/fill shoulders from each road edge to the hillside, in the terrain's own texture. A shoulder face is left out
 // wherever it would reach into another road, so it can never stand up through that road's surface at a junction.
 for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P=(i,o,y)=>{const[x,z]=off(o)[i];return[x,y??hMesh(x,z),z];};
  // a shoulder corner that lands inside another road is tucked 15 cm under that road's surface instead of rising through it
  const tuck=v=>{const q=roadAt(v[0],v[2],12,id);if(q)v[1]=Math.min(v[1],q[2]-.15);return v;};
- const face=(a,b,c,d)=>L.skirt.quad(...[a,b,c,d].map(tuck),'#ffffff',[a,b,c,d].map(v=>terrainUV(v[0],v[2])));
+ const face=(a,b,c,d)=>{if(pond&&[a,b,c,d].some(v=>pond.within(v[0],v[2],1)))return; // the pond's coping takes the place of a shoulder beside it
+  L.skirt.quad(...[a,b,c,d].map(tuck),'#ffffff',[a,b,c,d].map(v=>terrainUV(v[0],v[2])));};
  for(const sd of[-1,1])for(let i=1;i<n;i++)face(P(i-1,sd*w,h[i-1]+lift-.06),P(i,sd*w,h[i]+lift-.06),P(i,sd*(w+shoulder)),P(i-1,sd*(w+shoulder)));
  for(const[i,sg]of[[0,-1],[n-1,1]]){const c=s[i],d=dir[i],base=Math.atan2(d[1],d[0]),y=h[i]+lift-.06;
   for(let k=0;k<8;k++){const a0=base-Math.PI/2+Math.PI*k/8,a1=base-Math.PI/2+Math.PI*(k+1)/8,Pp=a=>[c[0]+Math.cos(a)*w*sg,y,c[1]+Math.sin(a)*w*sg],Q=a=>{const x=c[0]+Math.cos(a)*(w+shoulder)*sg,z=c[1]+Math.sin(a)*(w+shoulder)*sg;return[x,hMesh(x,z),z];};
    face(Pp(a0),Pp(a1),Q(a1),Q(a0));}}}
+// The ground inside the pond's basin goes too. The shader reads the mask's red channel, which is full on every pixel
+// the painted shape so much as touches, so the cut ends anywhere up to one pixel (1.3 m, 2.7 m on phones) outside
+// what is painted here: the outline is painted a hand's width out, under the coping, and the paving round the pond
+// (below) is made wide enough to cover wherever the cut ends.
+const pondCut=.1;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
 roadMask.needsUpdate=true;
 for(const w of G.water)band(w.pts,w.kind==='river'?5:1.8,waterL,w.kind==='river'?'#63b6d2':'#74c0d6',w.kind==='river'?'#a9dde6':null,{lift:.1,step:5,level:false}); // clear mountain water, paler in the shallows along the banks
 const bandMat=(units)=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});
@@ -1178,56 +1217,55 @@ const skirtMat=new THREE.MeshBasicMaterial({map:texture,color:'#d9d9d9',side:THR
 roadL.skirt.mesh(skirtMat,world);trailL.skirt.mesh(skirtMat,trailGroup);
 roadL.edge.mesh(bandMat(-2),world);trailL.edge.mesh(bandMat(-2),trailGroup);waterL.edge.mesh(bandMat(-2),world);
 waterL.fill.mesh(bandMat(-4),world);trailL.fill.mesh(bandMat(-4),trailGroup);roadL.fill.mesh(bandMat(-6),world);markB.mesh(bandMat(-8),world);
-for(const a of G.areas.filter(a=>a.kind==='water')){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#78b7ba');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world);}
-// 化城寺放生池 (月牙池). The owner, 2026-11-14: the outline is right, but the pond's marble balustrade was missing. Round
-// the mapped outline now runs a cut-stone coping with a strip of paving outside it, and on the coping a white marble
-// balustrade: a post (望柱) with a lotus-bud cap about every 1.9 m, between posts a panel (栏板) and above it the hand
-// rail (寻杖) on a small block. The outline used is the convex hull of the mapped ring (the ring doubles back on itself
-// at the east end of the straight side). Like the water, everything follows the ground as rendered (taking the level of
-// a path where it runs along one); bays that would stand inside a house are left out. Sizes are typical, not surveyed.
-{const pond=G.areas.find(a=>a.id===538484361);if(pond){
- const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),sorted=[...pond.ring].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
- const chain=list=>{const h=[];for(const q of list){while(h.length>1&&cross(h.at(-2),h.at(-1),q)<=0)h.pop();h.push(q);}h.pop();return h;};
- const hull=[...chain(sorted),...chain([...sorted].reverse())],n=hull.length,sgn=ringInward(hull);
- // outward normal of each edge, and the ring moved out by d with mitred corners (the mitre capped at the two sharp ends)
- const en=hull.map((a,i)=>{const b=hull[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[sgn*(b[1]-a[1])/l,-sgn*(b[0]-a[0])/l];});
- const out=d=>hull.map((v,i)=>{const a=en[(i+n-1)%n],b=en[i],k=Math.min(2.2,1/Math.max(.2,1+a[0]*b[0]+a[1]*b[1]))*d;return[v[0]+(a[0]+b[0])*k,v[1]+(a[1]+b[1])*k];});
- const near=G.buildings.filter(b=>Math.hypot(b.rectCenter[0]-hull[0][0],b.rectCenter[1]-hull[0][1])<90);
+for(const a of G.areas.filter(a=>a.kind==='water'&&!(pond&&a.id===538484361))){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#78b7ba');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world);}
+// 化城寺放生池, built (see `pond` above for its outline). The water is level. Where the ground stands above it (the
+// temple side) the basin is cut into the slope and shows a stone wall; where the ground falls below it (the far side of
+// the curve) the wall is built up to stand a hand above the water. On the wall a cut-stone coping, and on the coping a
+// white marble balustrade: a post (望柱) with a lotus-bud cap at every vertex of the outline (about 1.9 m apart),
+// between posts a panel (栏板) and above it the hand rail (寻杖) on a small block. Outside, a strip of paving; along the footway the strip is the path
+// widened to the coping. Sizes are typical, not surveyed.
+if(pond){const{B,n,mitre}=pond;
+ const near=G.buildings.filter(b=>Math.hypot(b.rectCenter[0]-B[0][0],b.rectCenter[1]-B[0][1])<90);
  const inHouse=(x,z)=>near.some(b=>{let c=false;const r=b.ring;for(let i=0,j=r.length-1;i<r.length;j=i++){const p=r[i],q=r[j];if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])c=!c;}return c;});
  const pathAt=(x,z)=>roadAt(x,z,2.7,-1,true),ground=(x,z)=>{const q=pathAt(x,z);return Math.max(hMesh(x,z),q?q[2]+.15:-1e9);};
- // Evenly spaced points round the ring moved out by d: each run between two sharp corners is divided on its own, so a
- // post stands on every corner and the spacing is even along the straight side and along the curve.
- const corners=hull.map((_,i)=>i).filter(i=>en[(i+n-1)%n][0]*en[i][0]+en[(i+n-1)%n][1]*en[i][1]<.72),starts=corners.length?corners:[0];
- const sample=(d,step)=>{const R=out(d),pts=[];starts.forEach((s,k)=>{const e=starts[(k+1)%starts.length],run=[];for(let i=s;;i=(i+1)%n){run.push(R[i]);if(i===e&&run.length>1)break;}pts.push(...resample(run,step).slice(0,-1));});return pts;};
- const stone=new Batch(),marble=new Batch(),COPING='#d2cdc0',PAVE='#bdb7a6',POST='#f8f6f0',PANEL='#e9e5db',TOP=.45; // grey granite under white marble; the coping stands a hand above the water
- // coping (inner lip, top, outer face) and the paving strip, in steps of about 2 m so they hug the ground
- {const inn=sample(.04,2),mid=sample(.62,2),far=sample(2.05,2),m=inn.length;
-  for(let i=0;i<m;i++){const j=(i+1)%m,cx=(mid[i][0]+mid[j][0])/2,cz=(mid[i][1]+mid[j][1])/2;if(inHouse(cx,cz))continue;
-   const ya=ground(...mid[i]),yb=ground(...mid[j]),P=(q,y)=>[q[0],y,q[1]];
-   stone.quad(P(inn[i],ya-.25),P(inn[j],yb-.25),P(inn[j],yb+TOP),P(inn[i],ya+TOP),COPING);stone.quad(P(inn[i],ya+TOP),P(inn[j],yb+TOP),P(mid[j],yb+TOP),P(mid[i],ya+TOP),COPING);
-   stone.quad(P(mid[i],ya+TOP),P(mid[j],yb+TOP),P(mid[j],yb-.6),P(mid[i],ya-.6),COPING);
-   const fx=(far[i][0]+far[j][0])/2,fz=(far[i][1]+far[j][1])/2;if(pathAt(fx,fz)||inHouse(fx,fz))continue; // a path is the paving there
-   stone.quad(P(mid[i],hMesh(...mid[i])+.14),P(mid[j],hMesh(...mid[j])+.14),P(far[j],hMesh(...far[j])+.14),P(far[i],hMesh(...far[i])+.14),PAVE);}}
+ // One point to each vertex of the outline, with the way out from the pond there (mitred at the corners). at(k,d): point k moved out by d.
+ const rim=B.map((q,i)=>({p:q,n:mitre(i)})),m=n,at=(k,d)=>[rim[k].p[0]+rim[k].n[0]*d,rim[k].p[1]+rim[k].n[1]*d];
+ // The water stands a metre above the lowest ground on the rim: about half the basin is cut, half built up.
+ const TOP=.45,IN=-.05,MID=.33,OUT=.62,paveOut=Math.max(2.05,pondCut+W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
+ const stone=new Batch(),marble=new Batch(),water=new Batch(),COPING='#d2cdc0',WALL='#c0bbad',WET='#8f9d94',PAVE='#bdb7a6',PATH='#ddd7c8',POST='#f8f6f0',PANEL='#e9e5db',P=(q,y)=>[q[0],y,q[1]];
+ {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n];B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#78b7ba');});}
+ for(let i=0;i<m;i++){const j=(i+1)%m,cm=[(at(i,MID)[0]+at(j,MID)[0])/2,(at(i,MID)[1]+at(j,MID)[1])/2];if(inHouse(...cm))continue;
+  const w0=at(i,0),w1=at(j,0),l0=at(i,IN),l1=at(j,IN),o0=at(i,OUT),o1=at(j,OUT),ya=top[i],yb=top[j];
+  // basin wall: stone, with a darker band where it is wet
+  stone.quad(P(w0,level-.4),P(w1,level-.4),P(w1,level+.22),P(w0,level+.22),WET);stone.quad(P(w0,level+.22),P(w1,level+.22),P(w1,yb-.04),P(w0,ya-.04),WALL);
+  // coping: a lip over the water, the top, and the outer face down into the ground
+  stone.quad(P(l0,ya-.2),P(l1,yb-.2),P(l1,yb),P(l0,ya),COPING);stone.quad(P(l0,ya),P(l1,yb),P(o1,yb),P(o0,ya),COPING);
+  stone.quad(P(o0,ya),P(o1,yb),P(o1,Math.min(g[j],hMesh(...o1))-.6),P(o0,Math.min(g[i],hMesh(...o0))-.6),COPING);
+  // paving outside: beside the footway it is the path, widened to the coping (set a finger under the path's own surface)
+  const px=(o0[0]+o1[0])/2+(rim[i].n[0]+rim[j].n[0])*.4,pz=(o0[1]+o1[1])/2+(rim[i].n[1]+rim[j].n[1])*.4,onPath=!!pathAt(px,pz),far0=at(i,onPath?OUT+1.6:paveOut),far1=at(j,onPath?OUT+1.6:paveOut);
+  const lay=q=>{const r=onPath&&pathAt(q[0],q[1]);return r?r[2]+.12:hMesh(q[0],q[1])+.14;};
+  stone.quad(P(o0,lay(o0)),P(o1,lay(o1)),P(far1,lay(far1)),P(far0,lay(far0)),onPath?PATH:PAVE);}
  // balustrade along the middle of the coping
- {const line=sample(.33,1.9),m=line.length,y=line.map(q=>ground(...q)+TOP),dir=line.map((q,i)=>{const a=line[(i+m-1)%m],b=line[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];});
+ {const line=rim.map((_,k)=>at(k,MID)),y=top,dir=line.map((q,i)=>{const a=line[(i+m-1)%m],b=line[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];});
   // a bar from post to post: two faces and a top, from height lo to hi above the coping at either end, w thick
-  const bar=(a,b,ya,yb,lo,hi,w,co)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2,P=(q,s,h)=>[q[0]+nx*s,h,q[1]+nz*s];
-   for(const s of[-1,1])marble.quad(P(a,s,ya+lo),P(b,s,yb+lo),P(b,s,yb+hi),P(a,s,ya+hi),co);marble.quad(P(a,-1,ya+hi),P(b,-1,yb+hi),P(b,1,yb+hi),P(a,1,ya+hi),co);};
-  // an upright square block round (x,z), turned to the line, from y0 to y1; cap: also closed on top
+  const bar=(a,b,ya,yb,lo,hi,w,co)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2,Q=(q,s,h)=>[q[0]+nx*s,h,q[1]+nz*s];
+   for(const s of[-1,1])marble.quad(Q(a,s,ya+lo),Q(b,s,yb+lo),Q(b,s,yb+hi),Q(a,s,ya+hi),co);marble.quad(Q(a,-1,ya+hi),Q(b,-1,yb+hi),Q(b,1,yb+hi),Q(a,1,ya+hi),co);};
+  // an upright square block round a point, turned to the line, from y0 to y1; cap: also closed on top
   const block=(q,d,y0,y1,hw,co,cap=true)=>{const c=(sx,sz,h)=>[q[0]+d[0]*hw*sx-d[1]*hw*sz,h,q[1]+d[1]*hw*sx+d[0]*hw*sz],K=[[-1,-1],[1,-1],[1,1],[-1,1]];
    K.forEach((k,i)=>{const k2=K[(i+1)%4];marble.quad(c(...k,y0),c(...k2,y0),c(...k2,y1),c(...k,y1),co);});if(cap)marble.quad(...K.map(k=>c(...k,y1)),co);};
-  for(let i=0;i<m;i++){const j=(i+1)%m,a=line[i],b=line[j],free=!inHouse((a[0]+b[0])/2,(a[1]+b[1])/2);
-   if(free||!inHouse((a[0]+line[(i+m-1)%m][0])/2,(a[1]+line[(i+m-1)%m][1])/2)){
+  for(let i=0;i<m;i++){const j=(i+1)%m,h=(i+m-1)%m,a=line[i],b=line[j],free=!inHouse((a[0]+b[0])/2,(a[1]+b[1])/2);
+   if(free||!inHouse((a[0]+line[h][0])/2,(a[1]+line[h][1])/2)){
     block(a,dir[i],y[i],y[i]+1.08,.11,POST,false);block(a,dir[i],y[i]+1.08,y[i]+1.14,.15,POST); // post and collar
-    const c=(sx,sz,h)=>[a[0]+(dir[i][0]*sx-dir[i][1]*sz)*.12,h,a[1]+(dir[i][1]*sx+dir[i][0]*sz)*.12],eq=[[1,0],[0,1],[-1,0],[0,-1]],apex=[a[0],y[i]+1.42,a[1]],foot=[a[0],y[i]+1.14,a[1]];
+    const c=(sx,sz,hh)=>[a[0]+(dir[i][0]*sx-dir[i][1]*sz)*.12,hh,a[1]+(dir[i][1]*sx+dir[i][0]*sz)*.12],eq=[[1,0],[0,1],[-1,0],[0,-1]],apex=[a[0],y[i]+1.42,a[1]],foot=[a[0],y[i]+1.14,a[1]];
     eq.forEach((e,k)=>{const f=eq[(k+1)%4];marble.tri(c(...e,y[i]+1.25),c(...f,y[i]+1.25),apex,POST);marble.tri(c(...f,y[i]+1.25),c(...e,y[i]+1.25),foot,POST);});} // lotus bud
    if(!free)continue;
    bar(a,b,y[i],y[j],0,.68,.08,PANEL);bar(a,b,y[i],y[j],.9,1.02,.13,POST);
-   const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,ym=(y[i]+y[j])/2;block([mx,mz],dir[i],ym+.68,ym+.9,.07,POST,false);}}
+   block([(a[0]+b[0])/2,(a[1]+b[1])/2],dir[i],(y[i]+y[j])/2+.68,(y[i]+y[j])/2+.9,.07,POST,false);}}
+ water.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world).castShadow=false;
  const sm=stone.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world);sm.castShadow=false;
  midDetail.push(marble.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built)); // posts under a quarter of a metre: hidden in the wide views
- const p=G.places.find(p=>p.n==='放生池');if(p)p.modelNote='月牙形水面按地图轮廓；池沿石和一圈汉白玉样式栏杆（望柱、栏板、扶手）按业主说明补上，柱距约 1.9 米、栏高约 1.2 米为示意，未实测。';
-}}
+ const p=G.places.find(p=>p.n==='放生池');if(p)p.modelNote='月牙形水面按地图轮廓，水面取平：靠寺一侧挖进坡里露出石壁，另一侧砌高；直边让出旁边步道的宽度（最多约 1.8 米）。池沿石和一圈汉白玉样式栏杆（望柱、栏板、扶手）按业主说明补上，柱距约 1.9 米、栏高约 1.2 米为示意，未实测。';
+}
 
 $('#load-text').textContent='铺设山林、缆车与地点标记';await afterPaint();
 // Bamboo groves (竹海): the official 闵园 guide describes bamboo seas along 龙溪; groves are also common on mid slopes
