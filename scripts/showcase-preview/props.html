@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>showcase props preview</title>
+<!-- Serve the repo root (python3 -m http.server 8791 --bind 127.0.0.1) and open /scripts/showcase-preview/props.html
+     ?kind=censer  one prop, large      ?px=120  target on-screen height of a prop in pixels (single / sheet view)
+     ?sheet=1      one tile per prop    ?low=1   lowPower geometry     ?dusk=1  evening light, glow parts visible
+     ?az=-50 ?el=45  camera azimuth (from +x towards +z) and elevation in degrees -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9ec5e8; font: 12px/1.3 system-ui, sans-serif; }
+  canvas { display: block; }
+  .lbl { position: absolute; color: #10202a; background: rgba(255, 255, 255, .72); padding: 1px 5px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+  .lbl.dusk { color: #e8e6ff; background: rgba(20, 22, 50, .7); }
+  #info { position: absolute; left: 6px; bottom: 6px; }
+</style>
+<script type="importmap">
+{"imports": {"three": "/site/vendor/build/three.module.js", "three/addons/": "/site/vendor/examples/jsm/"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import {PROP_KINDS, buildProp} from '/site/showcase/props.js';
+
+const q = new URLSearchParams(location.search);
+const low = q.get('low') === '1', dusk = q.get('dusk') === '1', sheet = q.get('sheet') === '1', kindQ = q.get('kind');
+const px = +q.get('px') || (kindQ ? 520 : 120);
+const az = (q.has('az') ? +q.get('az') : -50) * Math.PI / 180, el = (q.has('el') ? +q.get('el') : 45) * Math.PI / 180;
+const W = innerWidth, H = innerHeight, FOV = 30, TAN = Math.tan(FOV * Math.PI / 360);
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(+q.get('dpr') || 1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const sky = dusk ? '#2c3358' : '#9ec5e8';
+renderer.setClearColor(sky);
+document.body.appendChild(renderer.domElement);
+
+const ramp = new THREE.DataTexture(new Uint8Array([128, 199, 255]), 3, 1, THREE.RedFormat);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const toon = new THREE.MeshToonMaterial({vertexColors: true, gradientMap: ramp});
+const glowMat = new THREE.MeshBasicMaterial({vertexColors: true});
+const groundMat = new THREE.MeshToonMaterial({color: dusk ? '#4c5568' : '#8f9d84', gradientMap: ramp});
+const personMat = new THREE.MeshToonMaterial({color: '#767f8a', gradientMap: ramp});
+
+const props = {}, stats = {};
+for (const kind of PROP_KINDS) {
+  const p = props[kind] = buildProp(kind, {lowPower: low});
+  stats[kind] = {triangles: p.triangles, height: +p.height.toFixed(2), radius: +p.radius.toFixed(2), glow: p.glow ? p.glow.attributes.position.count / 3 : 0};
+}
+window.__stats = stats;
+
+function makeScene(items) {
+  const scene = new THREE.Scene();
+  const dir = new THREE.DirectionalLight('#fff0d2', 1.15), hemi = new THREE.HemisphereLight('#cfe3f5', '#8a9a78', 1.0);
+  if (dusk) { dir.color.set('#8c88d6'); dir.intensity = .575; hemi.color.set('#6b72b8'); hemi.groundColor.set('#3b4060'); hemi.intensity = .5; }
+  dir.position.set(-2600, 1900, -1500);
+  scene.add(dir, dir.target, hemi);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), groundMat);
+  scene.add(ground);
+  for (const {kind, x, z} of items) {
+    const p = props[kind], g = new THREE.Group();
+    g.add(new THREE.Mesh(p.body, toon));
+    if (p.glow) g.add(new THREE.Mesh(p.glow, glowMat));
+    const person = new THREE.Mesh(new THREE.BoxGeometry(.45, 1.7, .3), personMat);   // 1.7 m reference "person"
+    person.position.set(0, .85, p.radius + .7);
+    g.add(person);
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+  return scene;
+}
+function camera(aspect, target, dist) {
+  const c = new THREE.PerspectiveCamera(FOV, aspect, 1, 2000);
+  c.position.set(target.x + Math.cos(el) * Math.cos(az) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(el) * Math.sin(az) * dist);
+  c.lookAt(target);
+  return c;
+}
+const label = (text, x, y, shift = '') => {
+  const d = document.createElement('div');
+  d.className = 'lbl' + (dusk ? ' dusk' : ''); d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
+  if (shift) d.style.transform = shift;
+  document.body.appendChild(d); return d;
+};
+const tag = kind => `${kind} ${stats[kind].triangles}${low ? ' (low)' : ''}`;
+// distance at which a prop of height h is about `px` pixels tall in a viewport of height vh (the 45 degree view foreshortens it)
+// (squat, wide props count as at least 1.3 x their radius tall, so a bench or a lily pad is not blown up to fill the tile)
+const distFor = (p, vh) => vh * .85 * Math.max(p.height, p.radius * 1.3, 1) / (2 * px * TAN);
+
+if (sheet) {
+  const T = Math.round(px * 2), cols = Math.max(1, Math.floor(W / T));
+  renderer.setScissorTest(true);
+  PROP_KINDS.forEach((kind, i) => {
+    const x = (i % cols) * T, y = Math.floor(i / cols) * T, p = props[kind];
+    const scene = makeScene([{kind, x: 0, z: 0}]);
+    const cam = camera(1, new THREE.Vector3(0, p.height * .45, 0), distFor(p, T));
+    renderer.setViewport(x, H - y - T, T, T); renderer.setScissor(x, H - y - T, T, T);
+    renderer.setClearColor(sky); renderer.clear();
+    renderer.render(scene, cam);
+    label(tag(kind), x + 4, y + 4);
+  });
+} else if (kindQ) {
+  if (!props[kindQ]) throw new Error('unknown kind ' + kindQ);
+  const p = props[kindQ];
+  renderer.render(makeScene([{kind: kindQ, x: 0, z: 0}]), camera(W / H, new THREE.Vector3(0, p.height * .45, 0), distFor(p, H)));
+  const s = stats[kindQ];
+  label(`${kindQ}  ${s.triangles} tris${low ? ' (lowPower)' : ''}  glow ${s.glow}  h ${s.height} m  r ${s.radius} m`, 8, 8);
+} else {
+  const cols = 6, gap = 10, items = PROP_KINDS.map((kind, i) => ({kind, x: (i % cols - (cols - 1) / 2) * gap, z: (Math.floor(i / cols) - 1) * gap}));
+  const R = Math.hypot(cols * gap, 3 * gap) / 2, aspect = W / H, hfov = 2 * Math.atan(TAN * aspect);
+  const cam = camera(aspect, new THREE.Vector3(0, 1.5, 0), R * .5 / Math.sin(Math.min(FOV * Math.PI / 180, hfov) / 2));
+  renderer.render(makeScene(items), cam);
+  cam.updateMatrixWorld();
+  for (const {kind, x, z} of items) {
+    const v = new THREE.Vector3(x, -.2, z).project(cam);
+    label(tag(kind), (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, 'translate(-50%, 0)');
+  }
+}
+label(`${dusk ? 'dusk' : 'day'}${low ? ', lowPower' : ''}  –  grey box = 1.7 m person`, 8, H - 22);
+window.__ready = true;
+</script>
+</body>
+</html>
