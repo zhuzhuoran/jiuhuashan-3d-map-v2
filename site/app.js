@@ -24,6 +24,7 @@ import {amapUrl} from './amap.js';
 import {renderToday, transitStatus} from './today.js';
 import {openBasicGuide} from './basic-guide.js';
 import {createStreetLife} from './street-life.js';
+import {createShowcase} from './showcase/index.js';
 
 const interactionGuide=setupInteractionGuide();
 
@@ -119,8 +120,14 @@ const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=createMap
 controls.enableDamping=true;controls.dampingFactor=.075;
 // Balanced for no tone mapping, and bright on purpose (a picture-book noon): a sunlit white wall lands just under full
 // white, the same wall turned from the sun keeps about 80 % and one in cast shadow about 60 %, both tinted by the sky.
-scene.add(new THREE.HemisphereLight('#dfeaff','#d8d5c2',2.2));const sun=new THREE.DirectionalLight('#fff0d2',1.15);sun.position.set(-2600,1900,-1500);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight('#dfeaff','#d8d5c2',2.2);scene.add(hemi);const sun=new THREE.DirectionalLight('#fff0d2',1.15);sun.position.set(-2600,1900,-1500);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
 const color=c=>new THREE.Color(c);
+// 傍晚亮灯 (evening mode, the switch under 图层): the same lights, fog and sky eased from day (k = 0, exactly the day
+// image) to early evening (k = 1): a low warm sun at about half strength, a cooler bluer sky light so shaded walls go
+// blue-grey, violet mist, a blue-violet sky over a peach horizon (CSS behind the canvas), and lit windows, shops and
+// lanterns. No new lights or passes: only light colours and intensities, the fog colour, uniforms and emissive values.
+const DUSK={hemiSky:['#dfeaff','#93a3ea'],hemiGround:['#d8d5c2','#98a0bf'],hemi:[2.2,1],sun:['#fff0d2','#ffb070'],sunI:[1.15,.85],sunLift:[2100,900],fog:['#f1e7d2','#8d8fb5'],glow:'#ffd98a'};
+const duskU={k:{value:0},glow:{value:color(DUSK.glow).multiplyScalar(1.1)}};
 // Phones and tablets shade with Lambert (diffuse only): the scene is matte almost everywhere, so it looks nearly the same at
 // a fraction of the per-pixel cost. Gloss-only parameters are dropped there.
 const PBR_ONLY=['roughness','metalness','roughnessMap','metalnessMap','envMapIntensity'];
@@ -285,6 +292,9 @@ const GLAZED=['#D9A93A','#7A2E26','#C0582E'],palaceHalls=G.buildings.filter(b=>b
 for(const b of palaceHalls)replaced.add(b.osmId);
 // Public toilets drawn as themselves (below), by place name → footprint.
 const TOILETS=TOILET_MODELS,TOILET_IDS=new Set(Object.values(TOILETS));for(const id of TOILET_IDS)replaced.add(id);
+// Lit windows at dusk (applyDusk): a per-window hash, so the lit ones are scattered and stay the same each visit.
+const litWindow=(bi,i,l,n)=>{let h=Math.imul(bi+1,0x9e3779b1)^Math.imul(i+1,0x85ebca6b)^Math.imul(l+9,0xc2b2ae35)^Math.imul(n+1,0x27d4eb2f);h=Math.imul(h^h>>>15,0x2c1b3c6d);h^=h>>>12;return(h>>>0)%3!==0;};
+const duskPts=[]; // one point at each lit window and shop, the warm dots of the town seen from afar at dusk
 const lanternPts=[],acPts=[];const shade=(hex,k)=>{const c=new THREE.Color(hex);c.offsetHSL(0,0,k);return'#'+c.getHexString();};
 for(let bi=0;bi<G.buildings.length;bi++){
  const b=G.buildings[bi];if(replaced.has(b.osmId))continue;
@@ -314,7 +324,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   // Grey stone plinth (勒脚), a hand proud of the wall: it sits the white house on its slope. Under a metre high, so it
   // is one of the details the wide views hide (roofTrim / midDetail).
   if(!temple){const ph=Math.min(.8,top-Math.max(fa,fdn)-1.2),ox=nx*.04,oz=nz*.04;if(ph>.3)roofTrim.quad([a[0]+ox,fa-.06,a[1]+oz],[d[0]+ox,fdn-.06,d[1]+oz],[d[0]+ox,fdn+ph,d[1]+oz],[a[0]+ox,fa+ph,a[1]+oz],PLINTH);}
-  function faceQuad(batch,mid,y,width,height,co,offset=.035,uvs=null,right=false){const cx=a[0]+ux*mid+nx*offset,cz=a[1]+uz*mid+nz*offset,ww=width/2,sx=right?rx:ux,sz=right?rz:uz;batch.quad([cx-sx*ww,y,cz-sz*ww],[cx+sx*ww,y,cz+sz*ww],[cx+sx*ww,y+height,cz+sz*ww],[cx-sx*ww,y+height,cz-sz*ww],co,uvs);}
+  function faceQuad(batch,mid,y,width,height,co,offset=.035,uvs=null,right=false,id=-1){const cx=a[0]+ux*mid+nx*offset,cz=a[1]+uz*mid+nz*offset,ww=width/2,sx=right?rx:ux,sz=right?rz:uz;batch.quad([cx-sx*ww,y,cz-sz*ww],[cx+sx*ww,y,cz+sz*ww],[cx+sx*ww,y+height,cz+sz*ww],[cx-sx*ww,y+height,cz-sz*ww],co,uvs,id);}
   const isFront=i===b.front&&b.frontDist!=null&&b.frontDist<14,shop=b.shopfront&&isFront&&len>2.4;
   if(len>2.4){const num=Math.max(1,Math.floor(len/(temple?3.1:3.3))),lmin=temple?0:-Math.floor((b.base+.35-Math.min(fa,fdn))/floorH);
    for(let l=lmin;l<levels;l++){if(l===0&&shop)continue;
@@ -323,14 +333,16 @@ for(let bi=0;bi<G.buildings.length;bi++){
      const along=(n+.5)*len/num,y=b.base+.35+l*floorH+(l===0?.95:.8),wh=Math.min(1.75,floorH*.54),ww=temple?1.3:lattice?1.1:1.4;
      if(l<0&&y<fa+(fdn-fa)*along/len+.35)continue; // lower storeys only where the wall stands clear of the footing
      if(!main&&i===b.front&&l===0&&!temple&&Math.abs(along-len/2)<1.7)continue; // the front door stands here
-     if(main)faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055);
-     faceQuad(nearWin,along,y-.2,ww+.3,wh+.32,lattice?((n+l)%3?'#b9a48e':'#cdb9a2'):(n+l)%3?'#ffffff':'#e9eeee',.075,WIN_UV);
+     // 傍晚亮灯: about two windows in three are lit, the same ones close up and from afar (a stable choice per window)
+     const glow=litWindow(bi,i,l,n)?1:0;if(glow)duskPts.push(a[0]+ux*along+nx*.3,y+wh/2,a[1]+uz*along+nz*.3);
+     if(main)faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055,null,false,glow);
+     faceQuad(nearWin,along,y-.2,ww+.3,wh+.32,lattice?((n+l)%3?'#b9a48e':'#cdb9a2'):(n+l)%3?'#ffffff':'#e9eeee',.075,WIN_UV,false,glow);
     }}
    if(i===b.front&&!shop&&!temple&&len>3){faceQuad(windowBatch,len/2,b.base+.33,1.3,2.35,'#5b4435',.07);
     if(b.lanterns)for(const s of[-1.15,1.15])lanternPts.push([a[0]+ux*(len/2+s)+nx*.45,b.base+2.45,a[1]+uz*(len/2+s)+nz*.45]);}
   }
   if(shop){const nb=Math.max(1,Math.floor(len/3.2)),bw=len/nb;
-   for(let n=0;n<nb;n++){const along=(n+.5)*bw;faceQuad(windowBatch,along,b.base+.42,bw-.42,2.3,n%2?'#2b2622':'#322b25',.06);
+   for(let n=0;n<nb;n++){const along=(n+.5)*bw;faceQuad(windowBatch,along,b.base+.42,bw-.42,2.3,n%2?'#2b2622':'#322b25',.06,null,false,.8);duskPts.push(a[0]+ux*along+nx*.3,b.base+1.5,a[1]+uz*along+nz*.3); // open shops glow at dusk
     if(b.lanterns&&n<4)lanternPts.push([a[0]+ux*(along-bw/2+.3)+nx*.62,b.base+2.55,a[1]+uz*(along-bw/2+.3)+nz*.62]);}
    faceQuad(trim,len/2,b.base+2.78,len-.1,.42,b.style==='oldStreet'?'#8a3226':'#6d5a45',.07);
   }
@@ -403,9 +415,35 @@ for(let bi=0;bi<G.buildings.length;bi++){
   for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];roofEdges.push(p[0],p[1]+.06,p[2],q[0],q[1]+.06,q[2]);fascia(p,q);}}
  if(ridgeEnds.length===2)ridgeCap(ridgeEnds[0],ridgeEnds[1]);
 }
+// 傍晚亮灯 for windows and shops: each quad carries how strongly it glows (the batch's per-triangle id: 0 dark, 1 a lit
+// window, .8 a shop), and the shader turns the glass warm by the shared uniform duskU.k (0 by day: exactly the day image).
+// Only the panes glow: on the painted close-up pane, the bluish texels; the far quads are glass all over.
+function duskGlow(batch,mesh){const n=mesh.geometry.attributes.position.count,a=new Float32Array(n);batch.ids.forEach((id,t)=>{a[t*3]=a[t*3+1]=a[t*3+2]=Math.max(0,id);});
+ mesh.geometry.setAttribute('duskGlow',new THREE.BufferAttribute(a,1));
+ mesh.material.onBeforeCompile=sh=>{sh.uniforms.duskK=duskU.k;sh.uniforms.duskGlowColor=duskU.glow;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float duskGlow;varying float vDuskGlow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDuskGlow=duskGlow;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float duskK;uniform vec3 duskGlowColor;varying float vDuskGlow;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{
+#ifdef USE_MAP
+float pane=smoothstep(.04,.14,sampledDiffuseColor.b-sampledDiffuseColor.r);
+#else
+float pane=1.0;
+#endif
+float lit=vDuskGlow*duskK*pane;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.26,.22),min(lit,1.0));totalEmissiveRadiance+=duskGlowColor*lit;}`);};
+ mesh.material.customProgramCacheKey=()=>'duskGlow';return mesh;}
 const wallMesh=walls.mesh(mat('#ffffff',{vertexColors:true,map:houseWallTex,side:THREE.DoubleSide}),built),roofMesh=roofs.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),built);
-pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
-{const m=nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built);m.castShadow=false;nearDetail.push(m);}
+pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(duskGlow(windowBatch,windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built)));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
+{const m=duskGlow(nearWin,nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built));m.castShadow=false;nearDetail.push(m);}
+// From beyond the distance where windows are drawn, the lit town at dusk is a sprinkle of warm dots: one Points draw
+// call, hidden by day and fading in with the evening (tick shows it where the panes are not drawn, or too small to read).
+const duskDots=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(duskPts,3));
+ const dot=paintTex(32,32,(c,w,h)=>{const r=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.55,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,w,h);});
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:DUSK.glow,map:dot,size:2.5,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));p.visible=false;
+ // each dot is drawn a few metres nearer the camera than its window (same place on screen): far off, the depth buffer
+ // cannot tell a window 30 cm proud of its wall from the wall, and the dots would flicker or vanish into it. Smaller
+ // from far off, so a whole village does not merge into one blob.
+ p.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{float l=length(mvPosition.xyz);mvPosition.xyz*=1.0-min(2.0+l*.0015,l*.5)/l;gl_Position=projectionMatrix*mvPosition;gl_PointSize*=clamp(1800.0/l,.4,1.0);}');};
+ p.frustumCulled=true;p.renderOrder=2;built.add(p);return p;})();
 {const m=roofTrim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);m.castShadow=false;midDetail.push(m);}
 if(lanternPts.length){const lm=lanternMesh=new THREE.InstancedMesh(shapes(TIERS[tier].hiShapes).lantern,StdMat({color:'#c8261c',emissive:'#8a1208',emissiveIntensity:.55,roughness:.5}),lanternPts.length),o=new THREE.Object3D();lanternPts.forEach((p,i)=>{o.position.set(...p);o.scale.set(1,1.25,1);o.updateMatrix();lm.setMatrixAt(i,o.matrix);});built.add(lm);farDetail.push(lm);}
 if(acPts.length){const am=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.55,.3),mat('#d8d8d2',{roughness:.6}),acPts.length),o=new THREE.Object3D();acPts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.updateMatrix();am.setMatrixAt(i,o.matrix);});built.add(am);}
@@ -1243,6 +1281,7 @@ if(pond){const{B,n,mitre}=pond;
  const rim=B.map((q,i)=>({p:q,n:mitre(i)})),m=n,at=(k,d)=>[rim[k].p[0]+rim[k].n[0]*d,rim[k].p[1]+rim[k].n[1]*d];
  // The water stands a metre above the lowest ground on the rim: about half the basin is cut, half built up.
  const TOP=.45,IN=-.05,MID=.33,OUT=.62,paveOut=Math.max(2.05,pondCut+.25*W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
+ pond.level=level;pond.rail=rim.map((_,k)=>[...at(k,MID),top[k]]); // for the showcase (createShowcase below): water level, and where the balustrade stands on the coping
  const stone=new Batch(),marble=new Batch(),water=new Batch(),COPING='#d2cdc0',WALL='#c0bbad',WET='#8f9d94',PAVE='#bdb7a6',PATH='#ddd7c8',POST='#f8f6f0',PANEL='#e9e5db',P=(q,y)=>[q[0],y,q[1]];
  {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n];B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#78b7ba');});}
  for(let i=0;i<m;i++){const j=(i+1)%m,cm=[(at(i,MID)[0]+at(j,MID)[0])/2,(at(i,MID)[1]+at(j,MID)[1])/2];if(inHouse(...cm))continue;
@@ -1354,11 +1393,11 @@ function setShapes(hi){const S=shapes(hi);for(const t of forestTiles){if(t.trunk
 // Everything a tier controls that can change while the map is open (MSAA and the tree count are fixed at start-up).
 function applyTier(){const T=TIERS[tier];resolution.setCeiling(resolutionCeiling(),true);syncResolution(false);labelsDirty=true;
  scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material=twinOf(o.material,T.pbr);});
- document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();streetLife?.setVisible(T.forest>0&&!emergency); // 流畅 and below: the bare map
+ document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();streetLife?.setVisible(T.forest>0&&!emergency);showcase?.setVisible(T.forest>0&&!emergency); // 流畅 and below: the bare map
  for(const t of forestTiles)if(t.bam)t.bam.visible=T.bamboo&&!emergency;labelCap=emergency?12:T.labelCap;
  const sh=shadows();if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sun.castShadow=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true;});}}
 
-const movers=[];let streetLife=null,lifeAt=0;
+const movers=[];let streetLife=null,lifeAt=0,showcase=null;
 for(const cable of G.cables){const a=cable.pts[0],b=cable.pts.at(-1),dist=Math.hypot(b[0]-a[0],b[1]-a[1]);const pts=[];
  for(let k=0;k<=90;k++){const t=k/90,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,y=Math.max(hAt(x,z)+13,hAt(...a)*(1-t)+hAt(...b)*t+23-Math.sin(t*Math.PI)*dist*.017);pts.push(new THREE.Vector3(x,y,z));}
  const curve=new THREE.CatmullRomCurve3(pts),nx=-(b[1]-a[1])/dist*2,nz=(b[0]-a[0])/dist*2;
@@ -1414,10 +1453,26 @@ for(const model of G.siteModels||[]){if(model.kind==='basketball-half-court'){co
 // People and traffic (street-life.js): tourists and monks on the footways, groups standing in the squares and by the
 // temples, shuttle buses and cars on the roads as laid above, cars in the car parks. A handful of instanced meshes.
 streetLife=createStreetLife({parent:decor,material:mat,roads:laidRoads,buildings:G.buildings,places:G.places,areas:G.areas,heightAt:hMesh,lowPower,reducedMotion:reduce});
+// The things that glow at dusk, with their daytime settings: every emissive material in the scene so far (lanterns,
+// lamps, signs, 居之林's sconces). applyDusk raises their glow; the showcase lights its own (setDusk).
+const duskLamps=(()=>{const seen=new Map();world.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)&&(m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b>0)))seen.set(m,{ei:m.emissiveIntensity,e:m.emissive.clone()});});return seen;})();
+// 精品点 (site/showcase/index.js): the 化城寺 forecourt and its 放生池 dressed like a diorama. Atmosphere, like street life.
+showcase=createShowcase({parent:decor,material:mat,heightAt:hMesh,pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,lowPower,reducedMotion:reduce});
+// 傍晚亮灯: k from 0 (day, the scene exactly as built) to 1 (early evening). Called while the switch fades it (tick).
+let duskK=0,duskFrom=0,duskTo=0,duskAt=0,sunLift=DUSK.sunLift[0];const duskC=new THREE.Color();
+const placeSun=()=>{const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+sunLift,ct.z-1300);};
+function applyDusk(k){duskK=k;duskU.k.value=k;const mix=(c,[a,b])=>c.set(a).lerp(duskC.set(b),k),num=([a,b])=>a+(b-a)*k;
+ mix(hemi.color,DUSK.hemiSky);mix(hemi.groundColor,DUSK.hemiGround);hemi.intensity=num(DUSK.hemi);
+ mix(sun.color,DUSK.sun);sun.intensity=num(DUSK.sunI);sunLift=num(DUSK.sunLift);placeSun(); // the sun sinks a little: longer shadows, more faces in shade
+ mix(scene.fog.color,DUSK.fog);document.documentElement.style.setProperty('--dusk',k); // the sky: an evening gradient over #stage's (style.css)
+ for(const[m,d]of duskLamps)for(const t of[m,m.userData.twin])if(t)t.emissiveIntensity=d.ei*(1+1.6*k);
+ duskDots.material.opacity=k;showcase?.setDusk(k);}
+function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(reduce)applyDusk(duskTo);}
 
 // Hand-built landmarks (北门, 地藏禅寺, 居之林 …) are hundreds of small meshes, and on older phones it is the draw calls
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into
-// one mesh; groups, picking and the distance culling above stay as they were. Nothing changes materials at run time.
+// one mesh; groups, picking and the distance culling above stay as they were. At run time only 傍晚亮灯 touches materials,
+// and only their emissive glow, which is the same for every mesh that shares one.
 {const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped].join('/');
  const same=m=>{const k=key(m);if(!shared.has(k))shared.set(k,m);return shared.get(k);};
  const mergeGroup=g=>{for(const c of[...g.children])if(!c.isMesh&&c.children.length)mergeGroup(c);
@@ -1848,12 +1903,24 @@ function fitTrip(){if(!trip.length)return;const cx=trip.reduce((s,p)=>s+p.x,0)/t
  if(mobile)panelFocusBack(hidePanel());clearViews();fly(pose(cx,cz,clamp(R*2.8+500,700,7500),heading(),52),1100);}
 $('#trip-open').onclick=()=>openPanel('trip');renderTrip();
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+// 精品点 notes: a cream sticker over the tapped prop (title in the serif, one line of text). It goes at the next touch
+// anywhere, when the camera pulls well away, or after 6 s. Anchored in the scene like the other labels (CSS2D).
+const tipEl=node('div','showcase-tip'),tipCard=node('div','st-card');tipCard.setAttribute('role','status');tipEl.append(tipCard);
+const noteTip=new CSS2DObject(tipEl);noteTip.center.set(.5,1);noteTip.renderOrder=11;noteTip.visible=false;scene.add(noteTip);
+let tipTimer=0,tipDist=0,tipDirty=false;
+function showTip(s){tipCard.replaceChildren(node('b','',s.title),node('span','',s.text));noteTip.position.set(s.point.x,s.point.y,s.point.z);noteTip.visible=true;
+ tipEl.classList.remove('show');void tipEl.offsetWidth;tipEl.classList.add('show');tipDist=camera.position.distanceTo(noteTip.position);clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,6000);tipDirty=true;}
+function hideTip(){clearTimeout(tipTimer);if(!noteTip.visible)return;noteTip.visible=false;tipEl.classList.remove('show');tipDirty=true;}
+addEventListener('pointerdown',hideTip,true);addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 function onMapTap(e){
  if(cameraFlight.active||!built.visible)return;
  ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(pickables,true)[0];
  const p=hit&&pickedPlace(hit.object,byId,byName);
  if(p){selectPlace(p,false);return;}
  const b=hit&&pickedBuilding(hit.object,hit.faceIndex,G.buildings,buildingById);
+ // a showcase prop, when no place was hit and no building stands in front of it: its note in a small sticker
+ const s=showcase.group.visible&&showcase.pick(ray);
+ if(s&&(!b||ray.ray.origin.distanceTo(s.point)<hit.distance+.3)){showTip(s);return;}
  if(b?.style==='temple')selectBuilding(b);else if(mobile)closeCard();
 }
 
@@ -1950,7 +2017,7 @@ $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(docume
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
 for(const b of $$('.kind')){b.setAttribute('aria-pressed',String(!hiddenKinds.has(b.dataset.kind)));b.onclick=()=>{const k=b.dataset.kind,was=hiddenKinds.has(k);if(was)hiddenKinds.delete(k);else hiddenKinds.add(k);
  b.setAttribute('aria-pressed',String(was));b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');store.set('hiddenKinds',[...hiddenKinds].join(','));labelsDirty=true;};}
-$('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;
+$('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;$('#layer-dusk').checked=false;$('#layer-dusk').onchange=e=>setDusk(e.target.checked); // 傍晚亮灯: not remembered, the map always opens by day
 $('#height').oninput=e=>{controls.dispatchEvent({type:'gesturestart'});const old=world.scale.y;EX=+e.target.value;const sc=EX/EXAG;e.target.style.setProperty('--fill',(EX-1)/.8*100+'%');world.scale.y=sc;$('#height-value').textContent=EX===1?'真实比例 ×1.0':`地形增强 ×${EX.toFixed(1)}`;const dy=hAt(controls.target.x,controls.target.z)*(sc-old);controls.target.y+=dy;camera.position.y+=dy;if(homePose){const hy=hAt(homePose.target.x,homePose.target.z)*(sc-old);homePose.target.y+=hy;homePose.pos.y+=hy;}for(const p of places)if(p.label)p.label.position.y=(p.top+5)*sc;for(const q of extraLabels)q.label.position.y=(q.top+4)*sc;};
 $('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
 // Return to the guide and its data button after closing the details, including on phones where the guide was put away.
@@ -2130,7 +2197,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
 
 // CSS2D stacks labels by distance alone; a route stop showing its name is lifted over the dots and stems around it.
 function renderLabelLayer(){
- syncLocation();labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[],locationLabel);labels.render(labelRoot,camera);
+ syncLocation();labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[],locationLabel,noteTip);labels.render(labelRoot,camera);
  let locationZ=+locationElement.style.zIndex||0;
  for(const o of routes?.labelObjects||[])if(o.element.classList.contains('named')){const z=1000+(+o.element.style.zIndex||0);o.element.style.zIndex=z;locationZ=Math.max(locationZ,z+1);}
  locationElement.style.zIndex=locationZ;labelPasses++;
@@ -2178,12 +2245,15 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  const moved=controls.update();
  const shifting=shift.x!==shiftTarget.x||shift.y!==shiftTarget.y;
  if(shifting){const k=reduce?1:1-Math.pow(.86,dt/16.7);for(const a of['x','y']){shift[a]+=(shiftTarget[a]-shift[a])*k;if(Math.abs(shift[a]-shiftTarget[a])<.4)shift[a]=shiftTarget[a];}applyViewShift();}
- const idle=lowPower&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
+ const idle=lowPower&&duskK===duskTo&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
  if(idle&&!labelsDirty&&!locationDirty&&now-lastRender<(now-lastInput>8000?98:48)){renderedLast=false;return;}
  if(renderedLast&&!idle)measure(dt,now);else if(!benchUntil){samples=[];frameN=0;}renderedLast=true;lastRender=now;syncResolution(idle,now);
  animationUpdates++;
  for(const m of movers){const t=reduce?m.phase:m.kind==='funicular'?(Math.sin(now/16000)*.5+.5)*.96+.02:((now/140000)+m.phase)%1;const p=m.curve.getPoint(t);m.g.position.copy(p);if(m.kind==='cable')m.g.position.y-=5.5;const tangent=m.curve.getTangent(t);m.g.rotation.y=Math.atan2(-tangent.z,tangent.x);}
- const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;streetLife.update(now,lifeAt?now-lifeAt:dt,distance);lifeAt=now; // by the time since it last ran: an idle phone renders every 50–100 ms
+ const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;{const lifeDt=lifeAt?now-lifeAt:dt;streetLife.update(now,lifeDt,distance);showcase.update(now,lifeDt,distance);}lifeAt=now; // by the time since it last ran: an idle phone renders every 50–100 ms
+ if(duskK!==duskTo){const t=clamp((now-duskAt)/1200,0,1),e=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;applyDusk(t>=1?duskTo:duskFrom+(duskTo-duskFrom)*e);} // eased over 1.2 s
+ duskDots.visible=duskK>0&&distance>=Math.min(TQ.detailDist,560); // where the close-up panes are not drawn
+ if(noteTip.visible&&camera.position.distanceTo(noteTip.position)>Math.max(260,tipDist*2.2))hideTip();
  for(const batch of spatialBatches)batch.update(distance);
  for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;
  if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
@@ -2195,9 +2265,9 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
   // The first pass after it stops is always run, with no cost for moving a label, so labels settle into the best layout.
   const moved=camera.position.distanceTo(labelPassPos)>Math.max(.02,camera.position.distanceTo(controls.target)*4e-4)||labelPassQuat.angleTo(camera.quaternion)>4e-4;
   labelPassPos.copy(camera.position);labelPassQuat.copy(camera.quaternion);selectionPending=updateLabels(null,moved)||moved;selectionAt=now;}
- if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
+ if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);placeSun();$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
  syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
- if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty)renderLabelLayer();labelsDirty=locationDirty=false;
+ if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty||tipDirty)renderLabelLayer();labelsDirty=locationDirty=tipDirty=false;
  labelCamera.copy(camera.matrixWorld);labelProjection.copy(camera.projectionMatrix);
  if(++frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
 }
@@ -2209,5 +2279,5 @@ started=true;applyTier();startBench(1);$('#loading').classList.add('done');
 const sharedPlace=placeFromHash();if(sharedPlace)store.set('hintSeen','1');
 setTimeout(()=>{$('#loading').hidden=true;showHint();if(sharedPlace&&!selected)selectPlace(sharedPlace,true);},700);requestAnimationFrame(tick);
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
-window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
+window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
 }

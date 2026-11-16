@@ -1,0 +1,474 @@
+// Small looping animations for the showcase spots: incense smoke, temple banners (幡), koi, pond ripples and a flock of birds.
+// House style follows street-life.js: one or two draw calls per effect, typed arrays, nothing allocated per frame, and under
+// reducedMotion every effect is built in a still pose and update() does nothing. Time-driven motion (smoke, cloth, tail
+// wag, wing flap) lives in the vertex shader and is fed by a single uniform; only the things that travel (koi, ripples,
+// birds) write their instance matrices on the CPU.
+// World space: x east, z south, y up, metres. update(now, dt) take milliseconds; setDusk(k) takes 0 (day) .. 1 (evening).
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const AMBIENCE_KINDS = ['smoke', 'flags', 'koi', 'ripples', 'birds'];
+
+// ---------- helpers ----------
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const empty = name => { const object = new THREE.Group(); object.name = name; return {object, update() {}, setDusk() {}, triangles: 0, drawCalls: 0}; };
+const fallbackMaterial = (hex, more) => new THREE.MeshLambertMaterial({color: hex, ...more});
+
+function inRing(ring, x, z) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], zi = ring[i][1], xj = ring[j][0], zj = ring[j][1];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// Distance from (x, z) to the polygon outline, with the unit vector pointing from the nearest outline point to the inside.
+// Results are left in module scratch variables so that nothing is allocated per call.
+let eD = 0, eNx = 0, eNz = 0, eIn = false;
+function edge(ring, x, z) {
+  let best = Infinity, cx = x, cz = z;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const ax = ring[j][0], az = ring[j][1], bx = ring[i][0], bz = ring[i][1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+    const t = l2 > 1e-12 ? clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0, px = ax + dx * t, pz = az + dz * t;
+    const d = (x - px) ** 2 + (z - pz) ** 2;
+    if (d < best) { best = d; cx = px; cz = pz; }
+  }
+  eIn = inRing(ring, x, z); eD = Math.sqrt(best);
+  let nx = eIn ? x - cx : cx - x, nz = eIn ? z - cz : cz - z; const l = Math.hypot(nx, nz);
+  if (l > 1e-9) { eNx = nx / l; eNz = nz / l; } else { eNx = 1; eNz = 0; }
+  return eD;
+}
+const validRing = ring => Array.isArray(ring) && ring.length >= 3 && ring.every(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+function ringInfo(ring) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const p of ring) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+  // the point deepest inside the pond: a fallback for anything that ever ends up somewhere it should not
+  let bx = (x0 + x1) / 2, bz = (z0 + z1) / 2, bd = -1;
+  for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
+    const x = x0 + (x1 - x0) * i / 24, z = z0 + (z1 - z0) * j / 24;
+    if (!inRing(ring, x, z)) continue;
+    const d = edge(ring, x, z); if (d > bd) { bd = d; bx = x; bz = z; }
+  }
+  return {x0, x1, z0, z1, safeX: bx, safeZ: bz, safeD: bd};
+}
+
+// ---------- 1. incense smoke ----------
+const SMOKE_VERT = `
+uniform float uTime;
+attribute vec4 aSeed; // phase, source scale, size variation, wobble seed
+varying vec2 vUv; varying float vA;
+void main() {
+  const float LIFE = 4.0;
+  float age = fract(uTime / LIFE + aSeed.x), sc = aSeed.y;
+  vec3 org = vec3(instanceMatrix[3]);
+  // a slow breeze shared by all puffs; each slice of the plume keeps the breeze of the moment it left the burner, so it bends
+  float tb = uTime - age * LIFE;
+  vec2 breeze = vec2(sin(tb * 0.31) * 0.55 + 0.45, cos(tb * 0.23 + 1.3) * 0.4);
+  // one shared, gently S-curved path that sways slowly: every puff sits on it, so neighbours overlap into a ribbon
+  vec2 sway = vec2(sin(age * 4.2 - uTime * 0.45) * 0.22 + sin(age * 2.1 + uTime * 0.2) * 0.18,
+                   cos(age * 3.6 - uTime * 0.38 + 1.0) * 0.14) * age * sc;
+  vec2 drift = breeze * age * age * 0.7 * sc + sway;
+  org += vec3(drift.x, age * 3.0 * sc, drift.y);
+  float size = (0.18 + 0.72 * pow(age, 0.8)) * sc * aSeed.z;
+  vec4 mv = modelViewMatrix * vec4(org, 1.0);
+  mv.xy += position.xy * size * vec2(1.0, 1.55);
+  gl_Position = projectionMatrix * mv;
+  vUv = position.xy * 2.0;
+  vA = smoothstep(0.0, 0.1, age) * pow(1.0 - age, 1.2);
+}`;
+const SMOKE_FRAG = `
+uniform vec3 uDay; uniform vec3 uDuskCol; uniform float uDusk;
+varying vec2 vUv; varying float vA;
+void main() {
+  float d = length(vUv);
+  if (d > 1.0) discard;
+  float a = exp(-d * d * 2.6) * (1.0 - smoothstep(0.7, 1.0, d)) * vA * 0.22 * (1.0 + 0.3 * uDusk);
+  gl_FragColor = vec4(mix(uDay, uDuskCol, uDusk), a);
+  #include <colorspace_fragment>
+}`;
+
+export function createSmoke(options = {}) {
+  const {sources = [], lowPower = false, reducedMotion = false, seed = 71} = options;
+  if (!sources.length) return empty('ambience-smoke');
+  const per = lowPower ? 7 : 12, n = sources.length * per, rand = rng(seed);
+  const geo = new THREE.PlaneGeometry(1, 1), seeds = new Float32Array(n * 4);
+  const mesh = new THREE.InstancedMesh(geo, null, n);
+  const m4 = new THREE.Matrix4();
+  sources.forEach((s, i) => {
+    const phase0 = rand();
+    for (let k = 0; k < per; k++) {
+      const id = i * per + k;
+      m4.makeTranslation(s.x, s.y, s.z); mesh.setMatrixAt(id, m4);
+      seeds.set([(phase0 + k / per) % 1, s.scale ?? 1, .95 + rand() * .1, rand()], id * 4);
+    }
+  });
+  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
+  const uTime = {value: 2.2}, uDusk = {value: 0};
+  mesh.material = new THREE.ShaderMaterial({
+    uniforms: {uTime, uDusk, uDay: {value: new THREE.Color('#efe9dc')}, uDuskCol: {value: new THREE.Color('#ffe2bd')}},
+    vertexShader: SMOKE_VERT, fragmentShader: SMOKE_FRAG, transparent: true, depthWrite: false, fog: false,
+  });
+  mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.renderOrder = 3; mesh.name = 'smoke';
+  const object = new THREE.Group(); object.name = 'ambience-smoke'; object.add(mesh);
+  return {
+    object, triangles: n * 2, drawCalls: 1,
+    update(now) { if (!reducedMotion) uTime.value = now / 1000; },
+    setDusk(k) { uDusk.value = clamp(+k || 0, 0, 1); },
+  };
+}
+
+// ---------- 2. temple banners ----------
+const FIVE = ['#3b7ddd', '#f5be32', '#c9412c', '#fffcf2', '#e2862b'];
+const FLAG_FN = `
+uniform float uTime;
+attribute vec4 aCloth; // s across, t down from the pinned top edge, cloth length, phase
+attribute vec3 aTan;   // world direction of s
+float flagF(float s, float t, float L, float ph) {
+  float v = clamp(t / L, 0.0, 1.0), amp = 0.42 * pow(v, 1.3);
+  float w = 0.55 * sin(v * 7.0 - uTime * 2.4 + ph) + 0.3 * sin(v * 9.0 + s * 3.0 - uTime * 3.4 + ph * 1.7);
+  float billow = 0.45 + 0.4 * sin(uTime * 0.45 + ph * 0.6);
+  return amp * (w + billow);
+}
+`;
+function polesGeometry(poles) {
+  const parts = [];
+  const add = (g, hex) => {
+    g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); g.computeVertexNormals();
+    const c = new THREE.Color(hex), n = g.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+  };
+  for (const p of poles) {
+    const H = p.height ?? 6, yaw = p.yaw ?? 0, local = [
+      add(new THREE.CylinderGeometry(.05, .08, H, 6).translate(0, H / 2, 0), '#5a3f2b'),
+      add(new THREE.BoxGeometry(.9, .05, .05).translate(.45, H - .45, 0), '#5a3f2b'),
+      add(new THREE.IcosahedronGeometry(.1, 0).translate(0, H + .06, 0), '#e0b030'),
+      add(new THREE.ConeGeometry(.04, .22, 5).translate(0, H + .26, 0), '#e0b030'),
+    ];
+    for (const g of local) { g.rotateY(yaw); g.translate(p.x, p.y, p.z); parts.push(g); }
+  }
+  return mergeGeometries(parts);
+}
+function clothGeometry(poles, lowPower) {
+  const pos = [], nor = [], col = [], cl = [], tan = [], idx = [], c = new THREE.Color();
+  poles.forEach((p, pi) => {
+    const H = p.height ?? 6, yaw = p.yaw ?? 0, L = .45 * H, bands = p.colors?.length ? p.colors : FIVE, nb = bands.length;
+    const R = lowPower ? 2 : 3, C = lowPower ? 3 : 4, W = .7, s0 = .14, notch = Math.min(.4, L * .1);
+    const Tx = Math.cos(yaw), Tz = -Math.sin(yaw); // T x D with D = (0,-1,0)
+    const nx = Tz, nz = -Tx; // N = T x D
+    const ph = pi * 2.1 + 0.7, y0 = p.y + H - .5;
+    for (let b = 0; b < nb; b++) {
+      c.set(bands[b]); const base = pos.length / 3;
+      for (let r = 0; r <= R; r++) for (let k = 0; k <= C; k++) {
+        const u = k / C, s = s0 + W * u;
+        let t = L * (b + r / R) / nb;
+        if (b === nb - 1 && r === R) t -= notch * (1 - Math.abs(2 * u - 1));
+        pos.push(p.x + Tx * s, y0 - t, p.z + Tz * s); nor.push(nx, 0, nz); col.push(c.r, c.g, c.b);
+        cl.push(s, t, L, ph); tan.push(Tx, 0, Tz);
+      }
+      for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) {
+        const a = base + r * (C + 1) + k, d = a + C + 1;
+        idx.push(a, d, a + 1, a + 1, d, d + 1);
+      }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aCloth', new THREE.Float32BufferAttribute(cl, 4));
+  g.setAttribute('aTan', new THREE.Float32BufferAttribute(tan, 3)); g.setIndex(idx);
+  return g;
+}
+
+export function createFlags(options = {}) {
+  const {poles = [], material, lowPower = false, reducedMotion = false} = options;
+  if (!poles.length) return empty('ambience-flags');
+  const make = material || fallbackMaterial;
+  const object = new THREE.Group(); object.name = 'ambience-flags';
+  const poleMesh = new THREE.Mesh(polesGeometry(poles), make('#ffffff', {vertexColors: true}));
+  poleMesh.castShadow = true; poleMesh.raycast = () => {}; poleMesh.name = 'flag-poles';
+  const cloth = clothGeometry(poles, lowPower), uTime = {value: 1.3};
+  const mat = make('#ffffff', {vertexColors: true, side: THREE.DoubleSide});
+  mat.onBeforeCompile = shader => {
+    shader.uniforms.uTime = uTime;
+    shader.vertexShader = FLAG_FN + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', `
+        float fd = flagF(aCloth.x, aCloth.y, aCloth.z, aCloth.w), e = 0.06;
+        float dS = (flagF(aCloth.x + e, aCloth.y, aCloth.z, aCloth.w) - fd) / e;
+        float dT = (flagF(aCloth.x, aCloth.y + e, aCloth.z, aCloth.w) - fd) / e;
+        vec3 objectNormal = normalize(normal - dS * aTan + vec3(0.0, dT, 0.0));`)
+      .replace('#include <begin_vertex>', `
+        vec3 transformed = position + normal * fd;
+        transformed.y -= fd * fd * 0.5 / aCloth.z;
+        transformed += aTan * 0.16 * pow(aCloth.y / aCloth.z, 1.3) * sin(uTime * 1.3 + aCloth.w + aCloth.y * 0.6);`);
+  };
+  mat.customProgramCacheKey = () => 'ambience-flag-cloth';
+  const clothMesh = new THREE.Mesh(cloth, mat);
+  clothMesh.frustumCulled = false; clothMesh.raycast = () => {}; clothMesh.name = 'flag-cloth';
+  object.add(poleMesh, clothMesh);
+  const tris = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  return {
+    object, triangles: tris(poleMesh.geometry) + tris(cloth), drawCalls: 2,
+    update(now) { if (!reducedMotion) uTime.value = now / 1000; },
+    setDusk() {},
+  };
+}
+
+// ---------- 3. koi ----------
+// Toy-map koi: drawn on the (opaque) water surface, flat and oversized (~0.8 m), unlit saturated colours, each with a darker
+// water-coloured blob under it so it reads as a fish in water. Two instanced meshes (fish, blobs).
+function koiGeometry(fins) {
+  const P = [], W = [];
+  const tri = (a, b, c, w = 0) => { P.push(...a, ...b, ...c); W.push(w, w, w); };
+  // body: stations from the nose to the tail root as (x, half width)
+  const st = [[.4, 0], [.31, .1], [.15, .165], [-.02, .15], [-.17, .085], [-.28, .035]];
+  tri([st[0][0], 0, 0], [st[1][0], 0, st[1][1]], [st[1][0], 0, -st[1][1]], 1); // head patch
+  for (let i = 1; i < st.length - 1; i++) {
+    const [x0, w0] = st[i], [x1, w1] = st[i + 1], pw = i === 1 ? 1 : 0;
+    tri([x0, 0, w0], [x1, 0, w1], [x1, 0, -w1], pw); tri([x0, 0, w0], [x1, 0, -w1], [x0, 0, -w0], pw);
+  }
+  // fan tail with a notch
+  tri([-.26, 0, .035], [-.48, 0, .17], [-.4, 0, 0]); tri([-.26, 0, -.035], [-.4, 0, 0], [-.48, 0, -.17]); tri([-.26, 0, .035], [-.4, 0, 0], [-.26, 0, -.035]);
+  if (fins) { tri([.2, 0, .105], [.08, 0, .16], [.02, 0, .27]); tri([.2, 0, -.105], [.02, 0, -.27], [.08, 0, -.16]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aPatchW', new THREE.Float32BufferAttribute(W, 1));
+  return g;
+}
+function blobGeometry() {
+  const P = [], N = 10;
+  for (let k = 0; k < N; k++) {
+    const a = k / N * Math.PI * 2, b = (k + 1) / N * Math.PI * 2;
+    P.push(-.02, 0, 0, Math.cos(a) * .52 - .02, 0, Math.sin(a) * .3, Math.cos(b) * .52 - .02, 0, Math.sin(b) * .3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g;
+}
+// [base, patch, weight]
+const KOI = [['#f58a1f', null, .28], ['#fffcf2', null, .18], ['#fffcf2', '#f58a1f', .2], ['#fffcf2', '#d9432f', .2], ['#d9432f', null, .1], ['#f5be32', null, .04]];
+
+export function createKoi(options = {}) {
+  const {ring, level = 0, lowPower = false, reducedMotion = false, seed = 5} = options;
+  const count = Math.round((options.count ?? 14) * (lowPower ? .6 : 1));
+  if (!validRing(ring) || count <= 0) return empty('ambience-koi');
+  const info = ringInfo(ring), rand = rng(seed), y = level + .03, yBlob = level + .015, MARGIN = .6;
+  const geo = koiGeometry(!lowPower), bgeo = blobGeometry();
+  const phase = new Float32Array(count), patch = new Float32Array(count * 3);
+  geo.setAttribute('aPh', new THREE.InstancedBufferAttribute(phase, 1));
+  geo.setAttribute('aPatch', new THREE.InstancedBufferAttribute(patch, 3));
+  const mat = new THREE.MeshBasicMaterial({color: '#ffffff', side: THREE.DoubleSide});
+  const uTime = {value: .3};
+  mat.onBeforeCompile = shader => {
+    shader.uniforms.uTime = uTime;
+    shader.vertexShader = 'uniform float uTime; attribute float aPh; attribute float aPatchW; attribute vec3 aPatch;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', `
+        vec3 transformed = vec3(position);
+        float wt = smoothstep(0.0, -0.48, position.x);
+        transformed.z += sin(uTime * 7.0 + aPh) * 0.12 * wt * wt + sin(uTime * 3.5 + aPh) * 0.02 * smoothstep(0.3, -0.2, position.x);`)
+      .replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb = mix(vColor.rgb, aPatch, aPatchW);');
+  };
+  mat.customProgramCacheKey = () => 'ambience-koi-basic';
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const blobMat = new THREE.MeshBasicMaterial({color: '#2f7590', transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide});
+  const blobs = new THREE.InstancedMesh(bgeo, blobMat, count);
+  for (const m of [mesh, blobs]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.raycast = () => {}; }
+  mesh.name = 'koi'; blobs.name = 'koi-blobs'; blobs.renderOrder = 1; mesh.renderOrder = 2;
+  const c = new THREE.Color(), cp = new THREE.Color();
+  const fx = new Float64Array(count), fz = new Float64Array(count), th = new Float64Array(count), sp = new Float64Array(count);
+  const leader = new Int32Array(count), off = new Float64Array(count), wph = new Float64Array(count), wph2 = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    let a = rand(), kind = KOI[0]; for (const k of KOI) { if ((a -= k[2]) < 0) { kind = k; break; } }
+    c.set(kind[0]); cp.set(kind[1] || kind[0]); mesh.setColorAt(i, c); patch.set([cp.r, cp.g, cp.b], i * 3);
+    phase[i] = rand() * 6.28; wph[i] = rand() * 6.28; wph2[i] = rand() * 6.28; sp[i] = .4 + rand() * .3;
+  }
+  // groups of 3, 2, 3, 2 ...: the first of a group leads, the rest follow it loosely
+  for (let i = 0, g = 0; i < count; g++) { const size = g % 2 ? 2 : 3; for (let j = 0; j < size && i < count; j++, i++) { leader[i] = i - j; off[i] = j ? (j % 2 ? 1 : -1) * (.5 + .12 * j) : 0; } }
+  for (let i = 0; i < count; i++) {
+    for (let t = 0; t < 80; t++) {
+      let x, z;
+      if (leader[i] === i) { x = info.x0 + rand() * (info.x1 - info.x0); z = info.z0 + rand() * (info.z1 - info.z0); }
+      else { const l = leader[i]; x = fx[l] + (rand() - .5) * 2.4; z = fz[l] + (rand() - .5) * 2.4; }
+      if (!inRing(ring, x, z) || edge(ring, x, z) < MARGIN + .8 && t < 70) continue;
+      let ok = true; for (let j = 0; j < i; j++) if ((fx[j] - x) ** 2 + (fz[j] - z) ** 2 < 1) ok = false;
+      if (!ok && t < 70) continue;
+      fx[i] = x; fz[i] = z; break;
+    }
+    if (!fx[i] && !fz[i]) { fx[i] = info.safeX; fz[i] = info.safeZ; }
+    th[i] = leader[i] === i ? rand() * 6.28 : th[leader[i]] + (rand() - .5) * .6;
+  }
+  geo.attributes.aPatch.needsUpdate = true;
+  const m4 = new THREE.Matrix4(), arr = mesh.instanceMatrix.array, barr = blobs.instanceMatrix.array;
+  const write = i => {
+    m4.makeRotationY(-th[i]); m4.setPosition(fx[i], y, fz[i]); m4.toArray(arr, i * 16);
+    m4.setPosition(fx[i] + .2, yBlob, fz[i] + .16); m4.toArray(barr, i * 16);
+  };
+  for (let i = 0; i < count; i++) write(i);
+  mesh.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = true;
+  const object = new THREE.Group(); object.name = 'ambience-koi'; object.add(blobs, mesh);
+  let simT = 0;
+
+  function step(dt) {
+    simT += dt;
+    // leaders have lower indices than their followers, so followers see this frame's leader state
+    for (let i = 0; i < count; i++) {
+      const l = leader[i];
+      if (l === i) {
+        th[i] += (Math.sin(simT * .31 + wph[i]) * .45 + Math.sin(simT * .73 + wph2[i]) * .3) * dt;
+      } else {
+        const lx = fx[l] - Math.cos(th[l]) * 1.0 - Math.sin(th[l]) * off[i], lz = fz[l] - Math.sin(th[l]) * 1.0 + Math.cos(th[l]) * off[i];
+        const dx = lx - fx[i], dz = lz - fz[i], d = Math.hypot(dx, dz);
+        th[i] += clamp(wrap(Math.atan2(dz, dx) - th[i]), -1.4, 1.4) * Math.min(1, d * .8) * 1.6 * dt + Math.sin(simT * .5 + wph[i]) * .25 * dt;
+        sp[i] = clamp(sp[l] * (d > 1.5 ? 1.5 : d < .4 ? .6 : 1), .25, .95);
+      }
+      const d0 = edge(ring, fx[i], fz[i]);
+      if (!eIn || d0 < 3) { // turn away from the bank, harder the closer it is
+        const want = Math.atan2(eNz, eNx), wgt = eIn ? Math.pow(clamp(1 - (d0 - MARGIN) / 2.4, 0, 1), 1.5) : 1;
+        th[i] += clamp(wrap(want - th[i]), -2.2, 2.2) * wgt * 2.6 * dt;
+      }
+      const v = sp[i] * (eIn && d0 < 1.4 ? .7 : 1);
+      fx[i] += Math.cos(th[i]) * v * dt; fz[i] += Math.sin(th[i]) * v * dt;
+      const d1 = edge(ring, fx[i], fz[i]);
+      if (!eIn || d1 < MARGIN) { // hard guard: never closer than the margin
+        if (eIn) { fx[i] += eNx * (MARGIN - d1); fz[i] += eNz * (MARGIN - d1); } else { fx[i] += eNx * (d1 + MARGIN); fz[i] += eNz * (d1 + MARGIN); }
+        const d2 = edge(ring, fx[i], fz[i]);
+        if (!eIn || d2 < MARGIN - 1e-6) { fx[i] = info.safeX; fz[i] = info.safeZ; }
+        th[i] += clamp(wrap(Math.atan2(eNz, eNx) - th[i]), -.5, .5);
+      }
+      write(i);
+    }
+    mesh.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = true;
+  }
+  return {
+    object, triangles: count * (geo.attributes.position.count + bgeo.attributes.position.count) / 3, drawCalls: 2,
+    update(now, dt) {
+      if (reducedMotion) return;
+      uTime.value = now / 1000; step(clamp(dt || 0, 0, 100) / 1000);
+    },
+    setDusk(k) { mat.color.setScalar(1 - .3 * clamp(+k || 0, 0, 1)); }, // stay visible, dim to ~70 %
+  };
+}
+
+// ---------- 4. ripples ----------
+const RIPPLE_LIFE = 2.5, RIPPLE_MAX = 1.2;
+function ripplesGeometry(seg) {
+  const P = [], W = [];
+  const ringAt = (r0, r1, w) => {
+    for (let k = 0; k < seg; k++) {
+      const a = k / seg * Math.PI * 2, b = (k + 1) / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      P.push(ca * r0, 0, sa * r0, ca * r1, 0, sa * r1, cb * r1, 0, sb * r1, ca * r0, 0, sa * r0, cb * r1, 0, sb * r1, cb * r0, 0, sb * r0);
+      for (let j = 0; j < 6; j++) W.push(w);
+    }
+  };
+  ringAt(.88, 1, 1); ringAt(.5, .58, .45);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aW', new THREE.Float32BufferAttribute(W, 1));
+  return g;
+}
+export function createRipples(options = {}) {
+  const {ring, level = 0, count = 5, lowPower = false, reducedMotion = false, seed = 9} = options;
+  if (!validRing(ring) || count <= 0) return empty('ambience-ripples');
+  const info = ringInfo(ring), rand = rng(seed), y = level + .02;
+  const geo = ripplesGeometry(lowPower ? 14 : 22), alpha = new Float32Array(count);
+  geo.setAttribute('aAlpha', new THREE.InstancedBufferAttribute(alpha, 1));
+  geo.attributes.aAlpha.setUsage(THREE.DynamicDrawUsage);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: 'attribute float aAlpha; attribute float aW; varying float vA;\nvoid main(){ vA = aAlpha * aW; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying float vA;\nvoid main(){ gl_FragColor = vec4(1.0, 1.0, 1.0, vA); }',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.renderOrder = 2; mesh.name = 'ripples';
+  const age = new Float64Array(count), wait = new Float64Array(count), px = new Float64Array(count), pz = new Float64Array(count);
+  const m4 = new THREE.Matrix4(), arr = mesh.instanceMatrix.array, hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const pick = i => { // somewhere the whole final ring still fits inside the pond, if the pond is big enough
+    let bx = info.safeX, bz = info.safeZ, bd = info.safeD;
+    for (let t = 0; t < 40; t++) {
+      const x = info.x0 + rand() * (info.x1 - info.x0), z = info.z0 + rand() * (info.z1 - info.z0);
+      if (!inRing(ring, x, z)) continue;
+      const d = edge(ring, x, z); if (d >= RIPPLE_MAX + .05) { bx = x; bz = z; bd = d; break; } if (d > bd) { bd = d; bx = x; bz = z; }
+    }
+    px[i] = bx; pz[i] = bz;
+  };
+  const write = i => {
+    const a = age[i];
+    if (a < 0 || a >= RIPPLE_LIFE) { hidden.toArray(arr, i * 16); alpha[i] = 0; return; }
+    const f = a / RIPPLE_LIFE, r = .1 + (RIPPLE_MAX - .1) * (1 - (1 - f) * (1 - f));
+    m4.makeScale(r, 1, r); m4.setPosition(px[i], y, pz[i]); m4.toArray(arr, i * 16);
+    alpha[i] = .5 * Math.pow(1 - f, 1.3);
+  };
+  for (let i = 0; i < count; i++) {
+    pick(i);
+    if (reducedMotion) age[i] = i < 2 ? RIPPLE_LIFE * (.3 + .3 * i) : -1; // a couple of rings caught mid-spread
+    else { age[i] = -1; wait[i] = rand() * 4; }
+    write(i);
+  }
+  mesh.instanceMatrix.needsUpdate = true; geo.attributes.aAlpha.needsUpdate = true;
+  const object = new THREE.Group(); object.name = 'ambience-ripples'; object.add(mesh);
+  return {
+    object, triangles: count * geo.attributes.position.count / 3, drawCalls: 1,
+    update(now, dt) {
+      if (reducedMotion) return;
+      dt = clamp(dt || 0, 0, 100) / 1000;
+      for (let i = 0; i < count; i++) {
+        if (age[i] < 0) { wait[i] -= dt; if (wait[i] <= 0) { age[i] = 0; pick(i); } }
+        else { age[i] += dt; if (age[i] >= RIPPLE_LIFE) { age[i] = -1; wait[i] = .6 + rand() * 4.5; } }
+        write(i);
+      }
+      mesh.instanceMatrix.needsUpdate = true; geo.attributes.aAlpha.needsUpdate = true;
+    },
+    setDusk() {},
+  };
+}
+
+// ---------- 5. birds ----------
+function birdGeometry() {
+  const P = [];
+  const tri = (...v) => P.push(...v);
+  const N = [.2, 0, 0], A = [0, .045, 0], B = [0, -.03, .045], C = [0, -.03, -.045], R = [-.14, 0, 0];
+  tri(...N, ...A, ...B, ...N, ...B, ...C, ...N, ...C, ...A, ...R, ...B, ...A, ...R, ...C, ...B, ...R, ...A, ...C);
+  tri(.07, 0, .03, -.09, 0, .03, -.1, 0, .45); tri(.07, 0, -.03, -.1, 0, -.45, -.09, 0, -.03); // wings
+  tri(-.1, 0, 0, -.3, 0, .07, -.18, 0, 0); tri(-.1, 0, 0, -.18, 0, 0, -.3, 0, -.07);            // forked tail
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+export function createBirds(options = {}) {
+  const {center = {x: 0, y: 0, z: 0}, radius = 60, count = 7, lowPower = false, reducedMotion = false, material, seed = 33} = options;
+  const n = Math.round(count * (lowPower ? .75 : 1));
+  if (n <= 0) return empty('ambience-birds');
+  const rand = rng(seed), geo = birdGeometry(), phase = new Float32Array(n);
+  for (let i = 0; i < n; i++) phase[i] = rand() * 6.28;
+  geo.setAttribute('aPh', new THREE.InstancedBufferAttribute(phase, 1));
+  const mat = (material || fallbackMaterial)('#2e2a26', {side: THREE.DoubleSide, transparent: true});
+  const uTime = {value: .8};
+  mat.onBeforeCompile = shader => {
+    shader.uniforms.uTime = uTime;
+    shader.vertexShader = 'uniform float uTime; attribute float aPh;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+      vec3 transformed = vec3(position);
+      float az = abs(position.z);
+      transformed.y += sin(uTime * 11.0 + aPh - az * 3.0) * az * 0.8;`);
+  };
+  mat.customProgramCacheKey = () => 'ambience-bird';
+  const mesh = new THREE.InstancedMesh(geo, mat, n);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.name = 'birds';
+  const off = new Float64Array(n), rad = new Float64Array(n), alt = new Float64Array(n), omega = new Float64Array(n);
+  for (let i = 0; i < n; i++) { off[i] = (rand() - .5) * 1.1; rad[i] = radius * (.92 + rand() * .16); alt[i] = 25 + rand() * 15; omega[i] = .14 * (.94 + rand() * .12); }
+  const TILT = .5, ct = Math.cos(TILT), st = Math.sin(TILT);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(1.6, 1.6, 1.6);
+  const arr = mesh.instanceMatrix.array;
+  function place(t) {
+    for (let i = 0; i < n; i++) {
+      const a = off[i] + t * omega[i], A = rad[i], B = rad[i] * .6;
+      const ex = A * Math.cos(a), ez = B * Math.sin(a), dx0 = -A * Math.sin(a), dz0 = B * Math.cos(a);
+      const x = center.x + ex * ct - ez * st, z = center.z + ex * st + ez * ct, dx = dx0 * ct - dz0 * st, dz = dx0 * st + dz0 * ct;
+      e.set(-.35 * Math.sign(omega[i]), -Math.atan2(dz, dx), 0, 'YXZ'); q.setFromEuler(e);
+      m4.compose(p3.set(x, center.y + alt[i] + Math.sin(t * .5 + off[i] * 5) * 2, z), q, s3).toArray(arr, i * 16);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+  place(reducedMotion ? 3 : 0);
+  const object = new THREE.Group(); object.name = 'ambience-birds'; object.add(mesh);
+  return {
+    object, triangles: n * geo.attributes.position.count / 3, drawCalls: 1,
+    update(now) { if (reducedMotion) return; uTime.value = now / 1000; place(now / 1000); },
+    setDusk(k) { const f = 1 - smooth(.6, .85, +k || 0); mat.opacity = f; mesh.visible = f > .01; },
+  };
+}
