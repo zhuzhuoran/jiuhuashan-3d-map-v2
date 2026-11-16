@@ -4,7 +4,8 @@
 // the footprint, +y up, the prop's front faces +x. Parts that light up in the evening (lantern bodies, flames, lamp panes)
 // come back as a separate "glow" geometry in their lit colour so the caller can draw them with an unlit material.
 //
-//   buildProp(kind, {lowPower}) -> {body, glow | null, height, radius, triangles}
+//   buildProp(kind, {lowPower, color}) -> {body, glow | null, height, radius, triangles}
+//   (color: the canopy colour of a parasol, default '#c9412c'; other kinds ignore it)
 //
 // Pure: no DOM, no randomness beyond fixed seeds, so the same call always returns the same geometry.
 import * as THREE from 'three';
@@ -141,11 +142,11 @@ function stoneLion(lo) {
     ico(.11, GR_L, .57, .71, .14, 1, lo ? 0 : 1),
     limb([-.3, .7, 0], [-.48, 1.0, 0], .08, 0, 4, GR_D),                       // upturned tail
     // head: cube skull pushed forward, broad muzzle, dark mouth, flat nose, bulging eyes under heavy brows, small ears
-    box(.5, .5, .52, GR_L, .08, 1.3, 0, true), box(.22, .2, .44, MARBLE, .44, 1.4, 0, true),
-    qx(.34, .05, MOUTH, .551, 1.43, 0),
+    box(.5, .5, .52, GR_L, .08, 1.3, 0, true), box(.12, .22, .5, MARBLE, .39, 1.45, 0, true),   // short broad muzzle, high on the face
+    qx(.38, .05, MOUTH, .451, 1.51, 0),
     qx(.04, .04, MOUTH, .394, 1.7, .15), qx(.04, .04, MOUTH, .394, 1.7, -.15),
     cyl(0, .06, .1, 4, GR_D, 0, 1.8, .2, 'none'), cyl(0, .06, .1, 4, GR_D, 0, 1.8, -.2, 'none')];
-  if (!lo) b.push(box(.06, .06, .2, GR_D, .55, 1.56, 0, true), box(.1, .07, .5, GR_D, .3, 1.76, 0, true),   // flat nose, heavy brow
+  if (!lo) b.push(box(.06, .06, .24, GR_D, .45, 1.6, 0, true), box(.1, .07, .5, GR_D, .3, 1.76, 0, true),   // flat nose, heavy brow
     part(new THREE.OctahedronGeometry(.065), MARBLE, .33, 1.7, .15), part(new THREE.OctahedronGeometry(.065), MARBLE, .33, 1.7, -.15));
   if (!lo) b.push(box(.3, .3, .16, GR_D, -.2, .6, .27, true), box(.3, .3, .16, GR_D, -.2, .6, -.27, true));
   // mane: a collar of flattened curls round the back and sides of the head and down the nape, never over the face
@@ -377,14 +378,36 @@ function stoneSteps() {
   return {body: b};
 }
 
+// a market umbrella: eight-panel canopy 2.6 m across, a small round table round the pole, two stools
+function parasol(lo, {color = RED} = {}) {
+  const b = [], R = 1.3, N = 8, yR = 2.05, yTop = 2.45, cream = '#f4efe3', dark = new THREE.Color(color).multiplyScalar(.62);
+  const rim = a => [Math.cos(a) * R, yR, Math.sin(a) * R];
+  b.push(cyl(.04, .05, yR, 6, IRON, 0, 0, 0, 'none'), cyl(.02, .03, .08, 4, GOLD, 0, yTop - .02, 0, 'none'));
+  for (let i = 0; i < N; i++) {
+    const a = i * 2 * Math.PI / N, c = (i + 1) * 2 * Math.PI / N, m = (a + c) / 2, mid = [Math.cos(m) * .45, 1, Math.sin(m) * .45];
+    b.push(flat([[0, yTop, 0], rim(a), rim(c)], mid, i % 2 ? cream : color));
+    if (!lo) {                                                                   // a short fringe under each panel
+      const lowr = p => [p[0], p[1] - .12, p[2]];
+      b.push(flat([rim(a), rim(c), lowr(rim(c)), lowr(rim(a))], [Math.cos(m), 0, Math.sin(m)], i % 2 ? color : cream));
+    }
+  }
+  b.push(flat(Array.from({length: N}, (_, i) => rim(i * 2 * Math.PI / N)), [0, -1, 0], '#' + dark.getHexString()));   // underside
+  b.push(cyl(.5, .5, .05, 8, WOOD_L, 0, .7, 0, 'top'), cyl(.07, .1, .7, 6, WOOD_D, 0, 0, 0, 'none'));
+  for (const s of [-1, 1]) {
+    b.push(lo ? box(.4, .06, .4, WOOD_L, 0, .42, s * .85, true) : cyl(.22, .22, .06, 6, WOOD_L, 0, .42, s * .85, 'top'));
+    b.push(lo ? box(.12, .42, .12, WOOD_D, 0, 0, s * .85, true) : cyl(.1, .13, .42, 4, WOOD_D, 0, 0, s * .85, 'none', Math.PI / 4));
+  }
+  return {body: b};
+}
+
 const BUILDERS = {stoneLion, censer, candleRack, stoneLantern, lanternPole, streetLamp, wishTree, bench, signpost, stall,
-  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps};
+  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol};
 export const PROP_KINDS = Object.keys(BUILDERS);
 
-export function buildProp(kind, {lowPower = false} = {}) {
+export function buildProp(kind, {lowPower = false, color} = {}) {
   const build = Object.prototype.hasOwnProperty.call(BUILDERS, kind) ? BUILDERS[kind] : null;
   if (!build) throw new Error(`Unknown prop kind "${kind}"; expected one of: ${PROP_KINDS.join(', ')}`);
-  const {body, glow} = build(!!lowPower);
+  const {body, glow} = build(!!lowPower, color ? {color} : undefined);
   const bodyGeo = mergeGeometries(body), glowGeo = glow && glow.length ? mergeGeometries(glow) : null;
   let height = 0, radius = 0;
   for (const g of glowGeo ? [bodyGeo, glowGeo] : [bodyGeo]) {

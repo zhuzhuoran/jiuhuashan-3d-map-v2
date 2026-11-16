@@ -6,8 +6,8 @@ import {PROP_KINDS, buildProp} from '../site/showcase/props.js';
 // nominal heights from the brief (metres); the built props must come out near them
 const NOMINAL = {stoneLion: 1.9, censer: 2.6, candleRack: 1.5, stoneLantern: 1.7, lanternPole: 3.2, streetLamp: 4, wishTree: 9,
   bench: .45, signpost: 2.5, stall: 2.2, busStopSign: 2.6, lotusPad: .25, stele: 2.2, trashBin: 1.05, planter: 1.1, bollard: .65,
-  incenseTable: 1.1, stoneSteps: .6};
-const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220]};
+  incenseTable: 1.1, stoneSteps: .6, parasol: 2.5};
+const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110]};
 const budget = (kind, low) => (BUDGETS[kind] || [320, 160])[low ? 1 : 0];
 
 function checkGeometry(g, label) {
@@ -27,8 +27,8 @@ function checkGeometry(g, label) {
   return g.boundingBox;
 }
 
-test('the library lists the 18 kinds', () => {
-  assert.equal(PROP_KINDS.length, 18);
+test('the library lists the 19 kinds', () => {
+  assert.equal(PROP_KINDS.length, 19);
   assert.deepEqual([...PROP_KINDS].sort(), Object.keys(NOMINAL).sort());
 });
 
@@ -97,4 +97,29 @@ test('faces are wound outwards: no prop is mostly inside out', () => {
     }
     assert.ok(good / n > .6, `${kind}: only ${(good / n * 100).toFixed(0)}% of normals point outwards (cy ${cy})`);
   }
+});
+
+test('the stone lion has a short broad muzzle (reads as a lion, not a dog)', () => {
+  const g = buildProp('stoneLion').body, p = g.attributes.position.array;
+  // the head cube ends at x = .33; the muzzle and nose stick out in front of it
+  let front = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.length; i += 3) if (p[i + 1] > 1.4 && p[i + 1] < 1.7 && p[i] > .34) {
+    front = Math.max(front, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]);
+  }
+  assert.ok(front - .33 <= .16, `muzzle sticks out ${(front - .33).toFixed(2)} m`);
+  assert.ok(z1 - z0 >= .48, `muzzle width ${(z1 - z0).toFixed(2)} m`);
+  assert.ok(y0 >= 1.44, `muzzle bottom ${y0}`);
+});
+
+test('parasol: 2.6 m canopy, takes a colour, default red', () => {
+  const p = buildProp('parasol'), box = new THREE.Box3().setFromBufferAttribute(p.body.attributes.position);
+  assert.ok(Math.abs(box.max.x - box.min.x - 2.6) < .05 && Math.abs(box.max.z - box.min.z - 2.6) < .05, 'canopy 2.6 m across');
+  const colours = g => { const c = g.attributes.color.array, set = new Set(); for (let i = 0; i < c.length; i += 3) set.add([c[i], c[i + 1], c[i + 2]].map(v => v.toFixed(3)).join()); return set; };
+  const red = colours(p.body), blue = colours(buildProp('parasol', {color: '#3b7ddd'}).body), green = colours(buildProp('parasol', {color: '#2f9e6e'}).body);
+  assert.notDeepEqual([...red].sort(), [...blue].sort());
+  assert.notDeepEqual([...blue].sort(), [...green].sort());
+  const c = new THREE.Color('#c9412c'), key = [c.r, c.g, c.b].map(v => v.toFixed(3)).join();
+  assert.ok(red.has(key), 'default canopy colour is #c9412c');
+  assert.equal(buildProp('parasol', {color: '#3b7ddd'}).triangles, p.triangles, 'colour does not change the shape');
+  assert.equal(buildProp('stoneLion', {color: '#3b7ddd'}).triangles, buildProp('stoneLion').triangles, 'other kinds ignore colour');
 });
