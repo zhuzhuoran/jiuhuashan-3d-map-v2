@@ -55,10 +55,10 @@ const finite = arr => { for (let i = 0; i < arr.length; i++) if (!Number.isFinit
 const rayAt = (from, to) => new THREE.Raycaster(new THREE.Vector3(...from), new THREE.Vector3(...to).sub(new THREE.Vector3(...from)).normalize());
 // rays aimed at a placed prop from 16 sides, 11 m away and 7 m up: how many of them does pick() answer with the given note?
 // (a prop standing in front of another one wins the tap, so not every side counts)
-const around = (sc, p, note) => {
+const around = (sc, p, note, up = .9) => {
   let hits = 0;
   for (let k = 0; k < 16; k++) {
-    const a = k * Math.PI / 8, r = sc.pick(rayAt([p.x + Math.cos(a) * 11, p.y + 7, p.z + Math.sin(a) * 11], [p.x, p.y + .9, p.z]));
+    const a = k * Math.PI / 8, r = sc.pick(rayAt([p.x + Math.cos(a) * 11, p.y + 7, p.z + Math.sin(a) * 11], [p.x, p.y + up, p.z]));
     if (r && r.title === huacheng.notes[note].title && r.text === huacheng.notes[note].text) hits++;
   }
   return hits;
@@ -66,12 +66,16 @@ const around = (sc, p, note) => {
 // one clear ray: the first side from which the prop answers
 const clearRay = (sc, p) => {
   for (let k = 0; k < 16; k++) {
-    const a = k * Math.PI / 8, ray = rayAt([p.x + Math.cos(a) * 11, p.y + 7, p.z + Math.sin(a) * 11], [p.x, p.y + .9, p.z]);
+    const a = k * Math.PI / 8, ray = rayAt([p.x + Math.cos(a) * 11, p.y + 7, p.z + Math.sin(a) * 11], [p.x, p.y + up, p.z]);
     if (sc.pick(ray)) return ray;
   }
   return null;
 };
 const placed = (sc, kind) => sc.group.userData.placed.filter(p => p.kind === kind);
+
+const ZONE = huacheng.paving.zone, EXCL = huacheng.paving.exclude[0];   // EXCL: the stone forecourt (terrace, stair, landing) built in app.js
+const distToExcl = (x, z) => (inRing(EXCL, x, z) ? -1 : 1) * distToRing(EXCL, x, z);   // negative inside
+const REMOVED = ['censer', 'incenseTable', 'candleRack', 'wishTree', 'stoneLantern', 'streetLamp', 'stall', 'bench', 'bollard', 'lotusPad', 'signpost', 'trashBin', 'stele', 'lanternPole', 'stoneLion', 'busStopSign', 'stoneSteps'];
 
 test('counts are real and inside the budget, desktop and lowPower', () => {
   for (const lowPower of [false, true]) {
@@ -83,171 +87,216 @@ test('counts are real and inside the budget, desktop and lowPower', () => {
     assert.ok(Math.abs(real - triangles) <= Math.max(8, triangles * .02), `triangles ${triangles} vs counted ${real}`);
     assert.ok(drawCalls <= 12, `${drawCalls} draw calls`);
     assert.ok(triangles <= (lowPower ? 13000 : 26000), `${triangles} triangles (lowPower ${lowPower})`);
-    assert.ok(props >= 30, `${props} props`);
+    assert.ok(props >= 15, `${props} props`);
   }
   const hi = make().counts, lo = make({lowPower: true}).counts;
   assert.ok(lo.props < hi.props && lo.props >= hi.props * .8, `lowPower drops only about a third of the fillers (${hi.props} -> ${lo.props})`);
-  assert.ok(lo.triangles < hi.triangles * .7);
+  assert.ok(lo.triangles < hi.triangles * .6);
 });
 
-test('lowPower never drops the lions, the censer, the lanterns or the lamps', () => {
+test('lowPower never drops the basins, the pigeon house, the stool, the platform, the parasols or the trees', () => {
   const hi = make(), lo = make({lowPower: true});
-  for (const kind of ['stoneLion', 'censer', 'lanternPole', 'stoneLantern', 'streetLamp', 'incenseTable', 'wishTree', 'parasol', 'stall'])
+  for (const kind of ['feedBasin', 'pigeonHouse', 'stool', 'stonePlatform', 'parasol', 'planeTree'])
     assert.equal(placed(lo, kind).length, placed(hi, kind).length, kind);
 });
 
-test('the layout: lions 2, lantern poles 2, a censer, lamps and lanterns round the pond, three coloured umbrellas', () => {
-  const sc = make();
-  const n = k => placed(sc, k).length;
-  assert.equal(n('stoneLion'), 2); assert.equal(n('lanternPole'), 2); assert.equal(n('censer'), 1); assert.equal(n('wishTree'), 1);
-  assert.ok(n('stoneLantern') >= 4 && n('stoneLantern') <= 8, 'stone lanterns');
-  assert.ok(n('streetLamp') >= 4 && n('streetLamp') <= 8, 'street lamps (round the pond and along the lawn)');
-  assert.ok(n('bench') >= 6, 'benches: round the pond and three at the tree'); assert.ok(n('planter') >= 8, 'planters: the temple wall, the lawn, the south edge'); assert.ok(n('bollard') >= 4 && n('bollard') <= 6, 'bollards'); assert.equal(n('lotusPad'), 3);
-  assert.equal(n('parasol'), 3); assert.equal(n('stall'), 2); assert.equal(n('signpost'), 1);
-  assert.equal(n('busStopSign'), 0); assert.equal(n('stele'), 1, 'one plain marker stone, beside the path to the tree');
-  assert.ok(!huacheng.props.find(p => p.kind === 'stele').note, 'the stele is atmosphere: no note');
-  assert.deepEqual(huacheng.props.filter(p => p.kind === 'parasol').map(p => p.color).sort(), ['#2f9e6e', '#3b7ddd', '#c9412c']);
-  assert.equal(huacheng.flags.length, 2); assert.equal(huacheng.smoke.length, 1);
+test('the layout: three feed basins, a pigeon house, a stool, the platform, four parasols, five planters, three plane trees; nothing from the imagined version', () => {
+  const sc = make(), n = k => placed(sc, k).length;
+  assert.equal(n('feedBasin'), 3); assert.equal(n('pigeonHouse'), 1); assert.equal(n('stool'), 1); assert.equal(n('stonePlatform'), 1);
+  assert.equal(n('parasol'), 4); assert.equal(n('planter'), 5); assert.equal(n('planeTree'), 3);
+  for (const k of REMOVED) assert.equal(n(k), 0, k + ' is not at the real place');
+  assert.equal(sc.group.userData.placed.length, 18);
+  const parasols = huacheng.props.filter(p => p.kind === 'parasol');
+  assert.deepEqual(parasols.map(p => p.color).sort(), ['#d9778a', '#d9778a', '#e2862b', '#e2862b'], 'pink and orange');
+  // two of them at the shop front east of the temple stair's outline (the stair is stone built elsewhere: they must not stand on it)
+  const byStairs = parasols.filter(p => p.x > -1345 && p.z < 140);
+  assert.equal(byStairs.length, 2); assert.deepEqual(byStairs.map(p => p.color).sort(), ['#d9778a', '#e2862b']);
+  // the basins stand south-west of the pond, a few metres apart
+  const basins = huacheng.props.filter(p => p.kind === 'feedBasin');
+  for (const b of basins) assert.ok(b.x < CENTER[0] && b.z > CENTER[1], 'south-west of the pond');
+  for (let i = 0; i < 2; i++) { const d = Math.hypot(basins[i].x - basins[i + 1].x, basins[i].z - basins[i + 1].z); assert.ok(d >= 3 && d <= 9, 'basins ' + d.toFixed(1) + ' m apart'); }
+  // the platform at the mapped 娘娘塔 point, its long side facing the pond
+  const pf = huacheng.props.find(p => p.kind === 'stonePlatform');
+  assert.ok(Math.hypot(pf.x + 1349.3, pf.z - 183.9) < 3, 'at the 娘娘塔 point'); assert.equal(pf.w, 12); assert.equal(pf.d, 7); assert.equal(pf.yaw, 90);
+  assert.equal(huacheng.flags, undefined); assert.equal(huacheng.smoke, undefined); assert.equal(huacheng.birds, undefined);
+  assert.equal(huacheng.pigeons.count, 130);
+  assert.ok(!meshes(sc.group).some(m => ['birds', 'smoke', 'flag-cloth'].includes(m.name)), 'no swallows, smoke or banners');
 });
 
-test('no prop stands in a house or in the water (lotus pads excepted), lotus pads float inside the pond', () => {
+test('no prop stands in a house, in the water or on the temple stair (0.3 m clear of its outline)', () => {
   for (const p of huacheng.props) {
+    assert.ok(distToExcl(p.x, p.z) >= .3, `${p.kind} at ${p.x}, ${p.z} is ${distToExcl(p.x, p.z).toFixed(2)} m from the stair outline`);
     for (const b of BUILDINGS) assert.ok(!inRing(b.ring, p.x, p.z), `${p.kind} at ${p.x}, ${p.z} is inside ${b.id}`);
-    if (p.kind === 'lotusPad') { assert.ok(inRing(RING, p.x, p.z), 'lotus inside the ring'); assert.ok(distToRing(RING, p.x, p.z) > 1, 'lotus away from the edge'); }
-    else assert.ok(!inRing(RING, p.x, p.z), `${p.kind} at ${p.x}, ${p.z} is in the water`);
+    assert.ok(!inRing(RING, p.x, p.z), `${p.kind} at ${p.x}, ${p.z} is in the water`);
   }
 });
 
-test('props keep 0.6 m clear of the walls and 0.9 m off the centre line of the footways and alleys', () => {
+test('props keep 0.6 m clear of the walls and 0.9 m off the centre line of the footways and alleys; the platform clear of all', () => {
   const walkable = ROADS.filter(r => ['footway', 'alley', 'steps', 'path'].includes(r.kind));
   const distTo = (pts, x, z, closed) => { let best = Infinity; for (let i = closed ? 0 : 1; i < pts.length; i++) { const a = pts[(i + pts.length - 1) % pts.length], b = pts[i]; best = Math.min(best, distToRing([a, b, a], x, z)); } return best; };
   for (const p of huacheng.props) {
     for (const b of BUILDINGS) assert.ok(distToRing(b.ring, p.x, p.z) >= .6, `${p.kind} at ${p.x}, ${p.z} is ${distToRing(b.ring, p.x, p.z).toFixed(2)} m from ${b.id}`);
-    if (p.kind !== 'lotusPad') for (const r of walkable) assert.ok(distTo(r.pts, p.x, p.z, false) >= .9, `${p.kind} at ${p.x}, ${p.z} is on a ${r.kind}`);
+    for (const r of walkable) assert.ok(distTo(r.pts, p.x, p.z, false) >= .9, `${p.kind} at ${p.x}, ${p.z} is on a ${r.kind}`);
+  }
+  // nor does a parasol's canopy (radius 1.6 m) or a tree's reach over the stair
+  for (const p of huacheng.props.filter(q => q.kind === 'parasol')) assert.ok(distToExcl(p.x, p.z) >= 1.6, 'parasol canopy over the stair');
+  // the platform's whole footprint (12 x 7 m, long side along x) is clear of houses and water
+  const pf = huacheng.props.find(p => p.kind === 'stonePlatform');
+  for (let a = -1; a <= 1; a += .25) for (let b = -1; b <= 1; b += .25) {
+    const x = pf.x + a * pf.w / 2, z = pf.z + b * pf.d / 2;
+    for (const h of BUILDINGS) assert.ok(!inRing(h.ring, x, z) && distToRing(h.ring, x, z) >= .5, 'platform footprint against a house');
+    assert.ok(!inRing(RING, x, z), 'platform footprint in the water');
   }
 });
 
 test('no two props overlap: centres at least 0.6 x the sum of their radii apart', () => {
-  const sc = make(), list = sc.group.userData.placed.map(p => ({...p, r: buildProp(p.kind).radius * p.scale}));
+  const sc = make(), list = sc.group.userData.placed.map(p => ({...p, r: buildProp(p.kind, {w: p.w, d: p.d}).radius * p.scale}));
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const a = list[i], b = list[j], d = Math.hypot(a.x - b.x, a.z - b.z);
     assert.ok(d >= .6 * (a.r + b.r), `${a.kind} and ${b.kind} are ${d.toFixed(2)} m apart, need ${(.6 * (a.r + b.r)).toFixed(2)}`);
   }
 });
 
-test('props sit on the ground, lotus pads on the water', () => {
+test('props sit on the ground or on the paving', () => {
   const sc = make();
-  for (const p of sc.group.userData.placed) {
-    if (p.kind === 'lotusPad') assert.ok(Math.abs(p.y - (LEVEL + .02)) < 1e-6);
-    else assert.ok(p.y >= GROUND - 1e-6 && p.y <= GROUND + .21, `${p.kind} at height ${p.y}`);   // on the lawn, or on the paving (0.2 m up)
-  }
+  for (const p of sc.group.userData.placed) assert.ok(p.y >= GROUND - 1e-6 && p.y <= GROUND + .21, `${p.kind} at height ${p.y}`);
   // on a slope a prop stands on its lowest foot: never higher than the ground at its centre
   const slope = createShowcase({parent: new THREE.Group(), material, heightAt: (x, z) => GROUND + (x + 1349) * .12, pond: POND, buildings: BUILDINGS, roads: ROADS});
-  for (const p of slope.group.userData.placed) if (p.kind !== 'lotusPad') assert.ok(p.y <= GROUND + (p.x + 1349) * .12 + .21 + 1e-6, `${p.kind} floats`);
+  for (const p of slope.group.userData.placed) assert.ok(p.y <= GROUND + (p.x + 1349) * .12 + .21 + 1e-6, `${p.kind} floats`);
 });
 
-test('the paving is one mesh of upward faces, clear of houses, water and the footways', () => {
+test('the paving is one mesh of upward faces, clear of houses and water, in the four weathered granite tones', () => {
   const sc = make(), pav = meshes(sc.group).filter(m => m.name === 'showcase-paving');
   assert.equal(pav.length, 1);
   const g = pav[0].geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array, col = g.attributes.color.array;
   assert.ok(finite(pos) && finite(nor) && finite(col));
-  assert.ok(pos.length / 9 > 1500, 'a real apron: ' + pos.length / 9 + ' triangles');
+  assert.ok(pos.length / 9 > 8000, 'a real plaza: ' + pos.length / 9 + ' triangles');
+  assert.ok(pos.length / 9 < 17000);
   for (let i = 0; i < nor.length; i += 3) assert.ok(nor[i + 1] > .99 || Math.abs(nor[i + 1]) < .2, 'faces point up, or are the vertical face of the kerb');
-  assert.ok(pos.length / 9 < 14000);
   const lo = meshes(make({lowPower: true}).group).find(m => m.name === 'showcase-paving');
-  assert.ok(lo.geometry.attributes.position.count / 3 < pos.length / 9 * .7, 'lowPower slabs are single polygons without joints');
-  // every slab (triangle centroid) is outside every house grown by 0.3 m, outside the pond, and off the footway's centre line
+  assert.ok(lo.geometry.attributes.position.count / 3 < pos.length / 9 * .5, 'lowPower slabs are single polygons without joints');
+  const water = new Map();
   for (let i = 0; i < pos.length; i += 9) {
     const x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
-    assert.ok(!inRing(RING, x, z), 'paving in the water');
-    for (const b of BUILDINGS) { assert.ok(!inRing(b.ring, x, z), 'paving in a house'); assert.ok(distToRing(b.ring, x, z) >= .3, 'paving against a wall'); }
+    assert.ok(!inRing(RING, x, z), 'paving in the water'); assert.ok(distToRing(RING, x, z) >= .35, 'paving over the coping');
+    assert.ok(distToExcl(x, z) >= 0, 'a slab on the temple stair at ' + x.toFixed(1) + ', ' + z.toFixed(1));
+    for (const b of BUILDINGS) { assert.ok(!inRing(b.ring, x, z), 'paving in a house'); assert.ok(distToRing(b.ring, x, z) >= .03, 'paving through a wall'); }
     const up = nor[i + 1] > .99, y = (pos[i + 1] + pos[i + 4] + pos[i + 7]) / 3;
-    if (up) assert.ok(Math.abs(y - (GROUND + .2)) < 1e-4 || Math.abs(y - (GROUND + .25)) < 1e-4, 'paving lift: slabs at 0.2 m, the kerb 0.05 m above them');
+    if (up) assert.ok(Math.abs(y - (GROUND + .2)) < 1e-4 || Math.abs(y - (GROUND + .25)) < 1e-4 || Math.abs(y - (GROUND + .188)) < 1e-4, 'paving lift: slabs at 0.2 m, joints 1.2 cm below, the kerb 0.05 m above ' + y);
+    water.set([col[i], col[i + 1], col[i + 2]].map(v => v.toFixed(2)).join(), 1);
   }
-  // slab colours: the three granite tones, an occasional darker one, and the same every time
+  // slab colours: weathered greys, darker than the white walls, seeded and the same every time
+  const lum = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+  for (let i = 0; i < col.length; i += 9) assert.ok(lum({r: col[i], g: col[i + 1], b: col[i + 2]}) < .38, 'slab lighter than weathered granite');
   const tones = new Set(); for (let i = 0; i < col.length; i += 9) tones.add([col[i], col[i + 1], col[i + 2]].map(v => v.toFixed(2)).join());
-  assert.ok(tones.size >= 6, 'slab colours vary: ' + tones.size);
+  assert.ok(tones.size >= 8, 'slab colours vary: ' + tones.size);
+  const joint = new THREE.Color('#5e5a53'); let joints = 0;
+  for (let i = 0; i < col.length; i += 9) if (Math.abs(col[i] - joint.r) < .01 && Math.abs(col[i + 1] - joint.g) < .01) joints++;
+  assert.ok(joints > 2000, 'dark joints on desktops: ' + joints);
+  const jl = lo.geometry.attributes.color.array; let lj = 0; for (let i = 0; i < jl.length; i += 9) if (Math.abs(jl[i] - joint.r) < .01 && Math.abs(jl[i + 1] - joint.g) < .01) lj++;
+  assert.equal(lj, 0, 'no joints on lowPower');
   const again = meshes(make().group).find(m => m.name === 'showcase-paving').geometry.attributes.color.array;
   assert.deepEqual(Array.from(again), Array.from(col));
 });
 
-test('the kerb: darker granite along the outer edge of the paving, 0.05 m proud, inside the one paving mesh', () => {
-  const kerb = new THREE.Color('#a39d90'), near = (r, g, b) => Math.abs(r - kerb.r) < .04 && Math.abs(g - kerb.g) < .04 && Math.abs(b - kerb.b) < .04;
-  for (const lowPower of [false, true]) {
-    const sc = make({lowPower}), pav = meshes(sc.group).find(m => m.name === 'showcase-paving'), pos = pav.geometry.attributes.position.array, col = pav.geometry.attributes.color.array, nor = pav.geometry.attributes.normal.array;
-    let tops = 0, faces = 0, slabsAbove = 0;
-    for (let i = 0; i < pos.length; i += 9) {
-      const isKerb = near(col[i], col[i + 1], col[i + 2]);
-      const y = (pos[i + 1] + pos[i + 4] + pos[i + 7]) / 3;
-      if (isKerb && nor[i + 1] > .99 && Math.abs(y - (GROUND + .25)) < 1e-4) tops++;
-      if (isKerb && Math.abs(nor[i + 1]) < .2) faces++;
-      if (nor[i + 1] > .99 && y > GROUND + .21 && Math.abs(y - (GROUND + .25)) > 1e-4) slabsAbove++;
-    }
-    assert.ok(tops >= 100, `kerb tops ${tops} (lowPower ${lowPower})`); assert.ok(faces >= 100, 'kerb faces down to the lawn');
-    assert.equal(slabsAbove, 0, 'nothing but the kerb stands above the slabs');
-    assert.equal(meshes(sc.group).filter(m => m.name === 'showcase-paving').length, 1, 'still one paving mesh');
-    // a kerb never stands against a house wall or the pond coping
-    for (let i = 0; i < pos.length; i += 9) if (nor[i + 1] > .99 && Math.abs((pos[i + 1] + pos[i + 4] + pos[i + 7]) / 3 - (GROUND + .25)) < 1e-4) {
-      const x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
+test('the plaza is paved all over: stone meets stone and stone meets wall, no lawn inside the ring of houses; nothing paved outside the zone or on the stair', () => {
+  const sc = make(), paved = sc.group.userData.paved;
+  let open = 0, covered = 0, strays = 0, onStair = 0; const holes = [];
+  for (let x = -1380; x <= -1320; x += .5) for (let z = 118; z <= 208; z += .5) {
+    const inZone = inRing(ZONE, x, z);
+    if (!inZone) { if (paved(x, z) && distToRing(ZONE, x, z) > .3) strays++; continue; }
+    if (paved(x, z) && distToExcl(x, z) < 0) onStair++;
+    if (inRing(RING, x, z) || distToRing(RING, x, z) < .9 || distToRing(ZONE, x, z) < .5 || distToExcl(x, z) < .3) continue;   // the water and its coping, the zone's rim, the stair
+    if (BUILDINGS.some(b => inRing(b.ring, x, z) || distToRing(b.ring, x, z) < .25)) continue;   // the houses and a hand's breadth beside their walls
+    open++; if (paved(x, z)) covered++; else holes.push([x, z]);
+  }
+  assert.ok(open > 2500, 'open ground ' + open);
+  assert.ok(covered / open > .99, `only ${(covered / open * 100).toFixed(2)} % of the open ground inside the ring of houses is paved; bare at ${holes.length} points: ${holes.filter((h, i) => i % 6 === 0).map(h => h.join(',')).join(' ')}`);
+  // and no bare patch of any size: no 2 x 2 m block of open ground without a slab
+  const bare = new Set(holes.map(h => h.join(',')));
+  for (const [hx, hz] of holes) {
+    let all = true; for (let i = 0; i < 4 && all; i++) for (let j = 0; j < 4 && all; j++) if (!bare.has((hx + i * .5) + ',' + (hz + j * .5))) all = false;
+    assert.ok(!all, `a bare 2 x 2 m patch at ${hx}, ${hz}`);
+  }
+  assert.equal(strays, 0, 'paving outside the zone'); assert.equal(onStair, 0, 'paving on the stair');
+});
+
+test('the slabs lie in concentric arcs round the pond: every course is a ring about the pond\'s centroid', () => {
+  const sc = make(), pav = meshes(sc.group).find(m => m.name === 'showcase-paving'), pos = pav.geometry.attributes.position.array, nor = pav.geometry.attributes.normal.array;
+  let cx = 0, cz = 0; for (const p of RING) { cx += p[0]; cz += p[1]; } cx /= RING.length; cz /= RING.length;
+  // area-centroid, as the paving uses
+  let a = 0, ax = 0, az = 0; for (let i = 0; i < RING.length; i++) { const p = RING[i], q = RING[(i + 1) % RING.length], w = p[0] * q[1] - q[0] * p[1]; a += w; ax += (p[0] + q[0]) * w; az += (p[1] + q[1]) * w; }
+  cx = ax / (3 * a); cz = az / (3 * a);
+  // slab triangles of the lowPower mesh are whole slabs: their vertices fall on a few radii (course edges every 0.5 m)
+  const low = meshes(make({lowPower: true}).group).find(m => m.name === 'showcase-paving').geometry, lp = low.attributes.position.array, ln = low.attributes.normal.array;
+  let onGrid = 0, total = 0;
+  for (let i = 0; i < lp.length; i += 9) if (ln[i + 1] > .99) for (let k = 0; k < 9; k += 3) {
+    const r = Math.hypot(lp[i + k] - cx, lp[i + k + 2] - cz), f = r / .5 - Math.round(r / .5);
+    total++; if (Math.abs(f) < .02) onGrid++;
+  }
+  assert.ok(onGrid / total > .5, `${(onGrid / total * 100).toFixed(0)} % of the slab corners lie on 0.5 m course radii`);
+  assert.ok(nor.length > 0 && pos.length > 0);
+});
+
+test('the kerb: a darker course along the plaza\'s outer edge, 0.05 m proud, never against a wall or the coping', () => {
+  const kerb = new THREE.Color('#6b665c'), near = (r, g, b) => Math.abs(r - kerb.r) < .012 && Math.abs(g - kerb.g) < .012 && Math.abs(b - kerb.b) < .012;
+  const sc = make(), pav = meshes(sc.group).find(m => m.name === 'showcase-paving'), pos = pav.geometry.attributes.position.array, col = pav.geometry.attributes.color.array, nor = pav.geometry.attributes.normal.array;
+  let tops = 0, slabsAbove = 0;
+  for (let i = 0; i < pos.length; i += 9) {
+    const y = (pos[i + 1] + pos[i + 4] + pos[i + 7]) / 3, x = (pos[i] + pos[i + 3] + pos[i + 6]) / 3, z = (pos[i + 2] + pos[i + 5] + pos[i + 8]) / 3;
+    if (nor[i + 1] > .99 && Math.abs(y - (GROUND + .25)) < 1e-4) {
+      tops++;
+      assert.ok(near(col[i], col[i + 1], col[i + 2]), 'only the kerb stands above the slabs');
       for (const b of BUILDINGS) assert.ok(distToRing(b.ring, x, z) >= .35, 'kerb against a wall');
-      assert.ok(distToRing(RING, x, z) >= .7, 'kerb against the coping ' + distToRing(RING, x, z).toFixed(2) + ' at ' + x.toFixed(1) + ',' + z.toFixed(1));
+      assert.ok(distToRing(RING, x, z) >= .7, 'kerb against the coping');
+      assert.ok(distToRing(ZONE, x, z) < .6, 'kerb along the zone edge');
     }
-    assert.ok(sc.counts.triangles >= pos.length / 9, 'the kerb is in the triangle count');
+    if (nor[i + 1] > .99 && y > GROUND + .21 && Math.abs(y - (GROUND + .25)) > 1e-4) slabsAbove++;
   }
+  assert.ok(tops >= 40, 'kerb tops ' + tops); assert.equal(slabsAbove, 0);
 });
 
-test('light pools: one draw call, one soft disc under every lamp, lantern pole, stone lantern and candle rack, evening only', () => {
+test('no lamps: no glow, halos or light pools, and everything still works in the evening', () => {
   for (const lowPower of [false, true]) {
-    const sc = make({lowPower}), pools = meshes(sc.group).filter(m => m.name === 'showcase-pools');
-    assert.equal(pools.length, 1, 'one draw call for all of them');
-    const lit = sc.group.userData.placed.filter(p => ['streetLamp', 'lanternPole', 'stoneLantern', 'candleRack'].includes(p.kind)).length;
-    assert.ok(lit >= 15, 'lit things: ' + lit);
-    assert.equal(sc.group.userData.lightPools, lit, 'one pool per lit prop');
-    const m = pools[0], N = lowPower ? 10 : 16;
-    assert.equal(m.geometry.attributes.position.count / 3, lit * 5 * N, 'triangles of the pools');
-    assert.ok(m.material.blending === THREE.AdditiveBlending && m.material.depthWrite === false && m.material.transparent);
-    assert.equal(m.visible, false, 'invisible by day'); assert.equal(m.material.opacity, 0);
-    sc.setDusk(1); assert.equal(m.visible, true); assert.equal(m.material.opacity, 1);
-    sc.setDusk(.5); assert.equal(m.material.opacity, .5);
-    sc.setDusk(0); assert.equal(m.visible, false);
-    // the rim of every disc is black (adds nothing), the colour is warm, the pool lies on the ground and above the paving
-    const pos = m.geometry.attributes.position.array, col = m.geometry.attributes.color.array;
-    assert.ok(finite(pos) && finite(col));
-    let peak = 0, minY = Infinity; for (let i = 0; i < col.length; i += 3) { peak = Math.max(peak, col[i], col[i + 1], col[i + 2]); minY = Math.min(minY, pos[i + 1]); }
-    assert.ok(peak > .2 && peak < .5, 'peak strength ' + peak); assert.ok(minY >= GROUND, 'above the ground');
-    const sizes = {}; for (const p of sc.group.userData.placed) if (['streetLamp', 'lanternPole'].includes(p.kind)) sizes[p.kind] = 1;
-    assert.ok(sizes.streetLamp && sizes.lanternPole);
+    const sc = make({lowPower});
+    assert.equal(sc.group.userData.lightPools, 0);
+    for (const name of ['showcase-glow', 'showcase-halos', 'showcase-pools']) assert.ok(!meshes(sc.group).some(m => m.name === name), name);
+    assert.doesNotThrow(() => { sc.setDusk(1); sc.update(1000, 16.7, 100); sc.setDusk(.5); sc.setDusk(0); });
   }
 });
 
-test('taps: the lions, the pond, a lantern pole and the censer answer; a bench does not', () => {
+test('taps: the water and the carp, a feed basin, the pigeon house, the platform, the temple stairs and the gate doors answer; nothing else does', () => {
   const sc = make(), N = huacheng.notes;
-  const lions = placed(sc, 'stoneLion'), poles = placed(sc, 'lanternPole'), censer = placed(sc, 'censer')[0], table = placed(sc, 'incenseTable')[0];
-  for (const p of lions) assert.ok(around(sc, p, 'temple') >= 6, 'lion answers from most sides');
-  for (const p of poles) assert.ok(around(sc, p, 'square') >= 6, 'lantern pole answers from most sides');
-  assert.ok(around(sc, censer, 'nine') >= 6, 'censer'); assert.ok(around(sc, table, 'nine') >= 6, 'incense table');
-  assert.ok(around(sc, placed(sc, 'lotusPad')[0], 'pond') >= 6, 'a lotus pad counts as the pond');
-  const r1 = sc.pick(clearRay(sc, lions[0]));
-  assert.equal(r1.title, '化城寺'); assert.equal(r1.text, '九华山的开山祖寺，寺名为朝廷所赐。');
-  assert.ok(r1.point instanceof THREE.Vector3 && finite(r1.point.toArray()) && r1.point.y > lions[0].y + 1.5, 'the point is at the top of the lion');
-  const r2 = sc.pick(rayAt([CENTER[0], LEVEL + 20, CENTER[1]], [CENTER[0], LEVEL, CENTER[1]]));
-  assert.equal(r2.title, '放生池'); assert.equal(r2.text, '寺前这座月牙形的池子，就是化城寺的放生池。'); assert.ok(Math.abs(r2.point.y - (LEVEL + 1.2)) < 1e-6, 'a point 1.2 m above the water');
-  assert.ok(Math.abs(r2.point.x - CENTER[0]) < 1e-6 && Math.abs(r2.point.z - CENTER[1]) < 1e-6, 'above the spot that was hit');
-  const r3 = sc.pick(clearRay(sc, poles[0]));
-  assert.equal(r3.title, '化城广场'); assert.equal(r3.text, '1986 版电视剧《西游记》曾在这里取景。');
-  const r4 = sc.pick(clearRay(sc, censer));
-  assert.equal(r4.title, '九龙戏珠'); assert.equal(r4.text, '大殿藻井雕着九条龙，建于清光绪十五年（1889）。');
-  assert.ok(Math.abs(r4.point.y - (censer.y + buildProp('censer').height * censer.scale)) < 1e-6, 'the point is at the top of the censer');
-  // a bench, the sky and the far shore give nothing
-  const bench = sc.group.userData.placed.find(p => p.kind === 'bench' && p.group === 'pond');
-  assert.equal(sc.pick(rayAt([bench.x, bench.y + 20, bench.z], [bench.x, bench.y + .3, bench.z])), null, 'bench');
+  const is = (r, note) => { assert.ok(r, 'a note'); assert.equal(r.title, N[note].title); assert.equal(r.text, N[note].text); };
+  for (const p of placed(sc, 'feedBasin')) assert.ok(around(sc, p, 'square', .6) >= 8, 'a basin answers from most sides');
+  assert.ok(around(sc, placed(sc, 'pigeonHouse')[0], 'square', .5) >= 6, 'the pigeon house');
+  const pf = placed(sc, 'stonePlatform')[0];
+  is(sc.pick(rayAt([pf.x + 3, pf.y + 12, pf.z + 2], [pf.x + 3, pf.y + .9, pf.z + 2])), 'square');
+  is(sc.pick(rayAt([pf.x - 5.5, pf.y + 6, pf.z + 3], [pf.x - 5.5, pf.y + .3, pf.z + 3])), 'square');
+  assert.equal(sc.pick(rayAt([pf.x + 9, pf.y + 6, pf.z], [pf.x + 9, pf.y, pf.z])), null, 'beside the platform');
+  const r1 = sc.pick(rayAt([CENTER[0], LEVEL + 20, CENTER[1]], [CENTER[0], LEVEL, CENTER[1]]));
+  is(r1, 'pond'); assert.equal(r1.title, '放生池'); assert.equal(r1.text, '寺前这座月牙形的池子，就是化城寺的放生池。');
+  assert.ok(Math.abs(r1.point.y - (LEVEL + 1.2)) < 1e-6 && Math.abs(r1.point.x - CENTER[0]) < 1e-6, 'a point 1.2 m above the water where it was hit');
+  // the temple stairs: a sphere of radius 6 m centred 3 m above the ground at (-1359.5, 129)
+  const tc = [-1359.5, GROUND + 3, 129];
+  const r2 = sc.pick(rayAt([tc[0] + 14, tc[1] + 5, tc[2] + 4], tc)); is(r2, 'temple');
+  assert.equal(r2.title, '化城寺'); assert.equal(r2.text, '九华山的开山祖寺，寺名为朝廷所赐。');
+  assert.deepEqual(r2.point.toArray(), tc, 'the point is the sphere centre');
+  assert.equal(sc.pick(rayAt([tc[0] + 20, tc[1], tc[2] + 8], [tc[0] + 20, tc[1], tc[2] + 8.1])), null);
+  assert.ok(sc.pick(rayAt([tc[0] + 11, tc[1] - 1, tc[2] + 4], [tc[0] + 5.5, tc[1], tc[2]])), 'a ray grazing inside the 6 m sphere');
+  assert.equal(sc.pick(rayAt([tc[0] + 14, GROUND + 3, tc[2] + 14], [tc[0] + 14, GROUND + 3, tc[2] + 14.1])), null);
+  // the gate doors: radius 4 m, centred 4 m above the ground at (-1362.6, 121.5)
+  const gc = [-1362.6, GROUND + 4, 121.5];
+  const r3 = sc.pick(rayAt([gc[0], gc[1], gc[2] - 12], gc)); is(r3, 'nine');
+  assert.equal(r3.title, '九龙戏珠'); assert.equal(r3.text, '大殿藻井雕着九条龙，建于清光绪十五年（1889）。'); assert.deepEqual(r3.point.toArray(), gc);
+  assert.equal(sc.pick(rayAt([gc[0] - 4.5, gc[1], gc[2] - 12], [gc[0] - 4.5, gc[1], gc[2]])), null, 'just outside the 4 m sphere');
+  // nothing else: parasols, planters, trees, the stool, the sky, the far shore
+  for (const kind of ['parasol', 'planter', 'planeTree', 'stool']) for (const p of placed(sc, kind)) assert.equal(sc.pick(rayAt([p.x, p.y + 12, p.z], [p.x, p.y + .5, p.z])), null, kind);
   assert.equal(sc.pick(rayAt([0, 2000, 0], [10, 1990, 10])), null, 'miss');
   assert.equal(sc.pick(rayAt([CENTER[0], LEVEL + 20, CENTER[1]], [CENTER[0] + 200, LEVEL + 40, CENTER[1]])), null, 'looking away from the pond');
-  // the nearest hit wins: a ray along the ground from the pond through the censer to the lion answers with the censer
-  const through = rayAt([censer.x + (censer.x - lions[0].x) * 3, censer.y + 1.2, censer.z + (censer.z - lions[0].z) * 3], [lions[0].x, lions[0].y + 1.2, lions[0].z]);
-  assert.ok(['九龙戏珠', '化城寺'].includes(sc.pick(through).title));
-  const hidden = make(); hidden.setVisible(false); assert.equal(hidden.pick(rayAt([lions[0].x, lions[0].y + 8, lions[0].z], [lions[0].x, lions[0].y + .9, lions[0].z])), null, 'a hidden group is not tappable');
-  hidden.setVisible(true); hidden.update(0, 16, 5000); assert.equal(hidden.pick(rayAt([lions[0].x, lions[0].y + 8, lions[0].z], [lions[0].x, lions[0].y + .9, lions[0].z])), null, 'nor one hidden by distance');
+  const b = placed(sc, 'feedBasin')[0], hidden = make(); hidden.setVisible(false);
+  assert.equal(hidden.pick(rayAt([b.x, b.y + 8, b.z], [b.x, b.y + .5, b.z])), null, 'a hidden group is not tappable');
+  hidden.setVisible(true); hidden.update(0, 16, 5000); assert.equal(hidden.pick(rayAt([b.x, b.y + 8, b.z], [b.x, b.y + .5, b.z])), null, 'nor one hidden by distance');
 });
 
 test('every sentence a tap shows is backed by the geodata, and nothing more than the sources say', () => {
@@ -258,7 +307,8 @@ test('every sentence a tap shows is backed by the geodata, and nothing more than
   assert.deepEqual(Object.keys(huacheng.notes).sort(), ['nine', 'pond', 'square', 'temple']);
   for (const p of huacheng.props) assert.ok(!p.note || huacheng.notes[p.note], 'known note');
   const noted = new Set(huacheng.props.filter(p => p.note).map(p => p.kind + ':' + p.note));
-  assert.deepEqual([...noted].sort(), ['censer:nine', 'incenseTable:nine', 'lanternPole:square', 'lotusPad:pond', 'stoneLion:temple']);
+  assert.deepEqual([...noted].sort(), ['feedBasin:square', 'pigeonHouse:square', 'stonePlatform:square']);
+  assert.deepEqual(huacheng.picks, [{x: -1359.5, z: 129, up: 3, r: 6, note: 'temple'}, {x: -1362.6, z: 121.5, up: 4, r: 4, note: 'nine'}]);
 });
 
 test('update, setDusk and setVisible never throw and leave no NaN, with a normal and a long frame', () => {
@@ -277,17 +327,37 @@ test('update, setDusk and setVisible never throw and leave no NaN, with a normal
   }
 });
 
-test('dusk lights the glow: 0.62 by day, full at evening, halos only in the evening', () => {
-  const sc = make(), glow = meshes(sc.group).find(m => m.name === 'showcase-glow'), halos = meshes(sc.group).find(m => m.name === 'showcase-halos');
-  assert.ok(glow && halos);
-  assert.ok(glow.material.isMeshBasicMaterial && glow.material.vertexColors);
-  assert.ok(Math.abs(glow.material.color.r - .62) < 1e-6 && halos.visible === false);
-  sc.setDusk(.5); assert.ok(Math.abs(glow.material.color.r - .81) < 1e-6 && halos.visible === true);
-  sc.setDusk(1); assert.ok(Math.abs(glow.material.color.r - 1) < 1e-6);
-  assert.ok(Math.abs(halos.material.uniforms.uK.value - 1) < 1e-6);
-  assert.equal(halos.material.blending, THREE.AdditiveBlending); assert.equal(halos.material.depthWrite, false);
-  sc.setDusk(0); assert.ok(halos.visible === false && Math.abs(glow.material.color.r - .62) < 1e-6);
-  assert.ok(halos.count >= 10, 'a halo for every lantern, lamp and candle rack: ' + halos.count);
+test('pigeons: 130 on desktops, 55 on lowPower, standing on the paving; about half roost (hidden) in the evening', () => {
+  for (const [lowPower, n] of [[false, 130], [true, 55]]) {
+    const sc = make({lowPower}), mesh = meshes(sc.group).find(m => m.name === 'pigeons');
+    assert.equal(mesh.count, n);
+    const paved = sc.group.userData.paved, arr = mesh.instanceMatrix.array;
+    for (let i = 0; i < n; i++) {
+      const x = arr[i * 16 + 12], y = arr[i * 16 + 13], z = arr[i * 16 + 14];
+      assert.ok(paved(x, z), `pigeon ${i} is off the paving at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      assert.ok(inRing(ZONE, x, z)); assert.ok(!inRing(RING, x, z));
+      for (const b of BUILDINGS) assert.ok(!inRing(b.ring, x, z) && distToRing(b.ring, x, z) >= .5, 'pigeon at a house');
+      assert.ok(Math.abs(y - (GROUND + .2)) < 1e-3, 'pigeon on the paving ' + y);
+    }
+    for (let i = 0; i < n; i++) assert.ok(distToExcl(arr[i * 16 + 12], arr[i * 16 + 14]) >= .3, 'pigeon on the stair');
+    for (let t = 0; t < 90 * 60 && !lowPower; t++) {   // 90 s of life: nobody walks onto the stair or off the paving (flying ones excepted)
+      sc.update(t * 16.7, 16.7, 100);
+      if (t % 5) continue;
+      for (let i = 0; i < n; i++) if (arr[i * 16] !== 0 && mesh.geometry.attributes.aFly.array[i] === 0) {   // on the ground (not taking off, flying or landing)
+        const x = arr[i * 16 + 12], z = arr[i * 16 + 14];
+        assert.ok(distToExcl(x, z) >= .3 && paved(x, z), `pigeon ${i} at ${x.toFixed(2)}, ${z.toFixed(2)} on the stair or off the paving (stair distance ${distToExcl(x, z).toFixed(2)}, paved ${paved(x, z)}, t ${t})`);
+      }
+    }
+    sc.setDusk(1);
+    let hidden = 0; for (let i = 0; i < n; i++) if (arr[i * 16] === 0 && arr[i * 16 + 5] === 0) hidden++;
+    assert.ok(hidden >= n * .35 && hidden <= n * .65, `${hidden} of ${n} hidden at dusk`);
+    sc.setDusk(0); hidden = 0; for (let i = 0; i < n; i++) if (arr[i * 16] === 0) hidden++;
+    assert.equal(hidden, 0, 'all back by day');
+  }
+  // the carp: mostly red and orange
+  const sc = make(), koi = meshes(sc.group).find(m => m.name === 'koi'), c = koi.instanceColor.array;
+  let warm = 0; for (let i = 0; i < koi.count; i++) if (c[i * 3] > .6 && c[i * 3 + 2] < .5) warm++;
+  assert.ok(warm >= koi.count * .6, `${warm} of ${koi.count} carp are red or orange`);
 });
 
 test('level of detail: hidden beyond 1.1 km (0.8 km on lowPower), with hysteresis; the lowest tier hides it for good', () => {
@@ -298,8 +368,8 @@ test('level of detail: hidden beyond 1.1 km (0.8 km on lowPower), with hysteresi
     sc.update(0, 16, far * 1.2); assert.equal(sc.group.visible, false);
     sc.update(0, 16, far + 20); assert.equal(sc.group.visible, false, 'stays hidden just past the threshold');
     sc.update(0, 16, far - 20); assert.equal(sc.group.visible, true);
-    // effects do not update while hidden: the instance matrices of the birds stay as they were
-    const birds = meshes(sc.group).find(m => m.name === 'birds'), before = Array.from(birds.instanceMatrix.array);
+    // effects do not update while hidden: the instance matrices of the pigeons stay as they were
+    const birds = meshes(sc.group).find(m => m.name === 'pigeons'), before = Array.from(birds.instanceMatrix.array);
     sc.update(5000, 16, far * 1.3); sc.update(9000, 16, far * 1.3);
     assert.deepEqual(Array.from(birds.instanceMatrix.array), before, 'no work while hidden');
     sc.update(9000, 16, far - 100); assert.notDeepEqual(Array.from(birds.instanceMatrix.array), before, 'moves again when near');
@@ -312,33 +382,32 @@ test('reducedMotion builds the same props and the same cost, and nothing moves',
   const a = make(), b = make({reducedMotion: true});
   assert.deepEqual(b.counts, a.counts);
   assert.deepEqual(b.group.userData.placed, a.group.userData.placed);
-  const birds = meshes(b.group).find(m => m.name === 'birds'), before = Array.from(birds.instanceMatrix.array);
+  const birds = meshes(b.group).find(m => m.name === 'pigeons'), before = Array.from(birds.instanceMatrix.array);
   b.update(4000, 16.7, 300); b.update(8000, 16.7, 300);
   assert.deepEqual(Array.from(birds.instanceMatrix.array), before);
 });
 
-test('no pond: builds without the pond items and does not throw', () => {
+test('no pond: builds without the water, the carp and the ripples and does not throw', () => {
   for (const lowPower of [false, true]) {
     const sc = make({pond: null, lowPower}), full = make({lowPower});
-    assert.ok(sc.counts.props > 0 && sc.counts.props < full.counts.props);
-    assert.equal(placed(sc, 'lotusPad').length, 0);
-    assert.ok(placed(sc, 'stoneLion').length === 2 && placed(sc, 'censer').length === 1, 'the temple end is still there');
-    assert.ok(sc.counts.drawCalls <= 12);
-    for (const name of ['koi', 'ripples', 'birds']) assert.ok(!meshes(sc.group).some(m => m.name === name), name);
+    assert.ok(sc.counts.props > 0 && sc.counts.props === full.counts.props);
+    assert.ok(sc.counts.drawCalls < full.counts.drawCalls && sc.counts.drawCalls <= 12);
+    for (const name of ['koi', 'ripples']) assert.ok(!meshes(sc.group).some(m => m.name === name), name);
+    assert.ok(meshes(sc.group).some(m => m.name === 'showcase-paving'), 'the plaza is still paved');
     sc.update(1000, 16.7, 100); sc.setDusk(1); sc.update(1100, 100, 100);
     assert.equal(sc.pick(rayAt([CENTER[0], LEVEL + 20, CENTER[1]], [CENTER[0], LEVEL, CENTER[1]])), null, 'no water to tap');
-    assert.ok(around(sc, placed(sc, 'stoneLion')[0], 'temple') >= 6, 'lions still answer');
+    assert.ok(around(sc, placed(sc, 'feedBasin')[0], 'square', .6) >= 8, 'basins still answer');
   }
   const bare = createShowcase({}); bare.update(0, 16, 10); bare.setDusk(1); assert.equal(bare.pick(rayAt([0, 10, 0], [0, 0, 0])), null);
   assert.ok(Number.isFinite(bare.counts.triangles));
 });
 
 test('the spot data is plain and complete', () => {
-  assert.ok(huacheng.props.length >= 40);
+  assert.equal(huacheng.props.length, 18);
   for (const p of huacheng.props) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.yaw), JSON.stringify(p));
-    assert.ok(typeof p.kind === 'string' && ['temple', 'pond', 'lawn'].includes(p.group || 'temple'), 'group of ' + p.kind);
+    assert.ok(typeof p.kind === 'string' && ['temple', 'pond', 'plaza'].includes(p.group || 'temple'), 'group of ' + p.kind);
   }
-  for (const f of huacheng.flags) assert.ok(Number.isFinite(f.x) && Number.isFinite(f.z) && Number.isFinite(f.yaw));
-  assert.ok(Number.isFinite(huacheng.smoke[0].x));
+  assert.equal(ZONE.length, 11); assert.equal(EXCL.length, 9); assert.equal(huacheng.paving.exclude.length, 1);
+  for (const h of huacheng.pigeons.hubs) assert.ok(Number.isFinite(h.x) && Number.isFinite(h.z) && inRing(ZONE, h.x, h.z));
 });

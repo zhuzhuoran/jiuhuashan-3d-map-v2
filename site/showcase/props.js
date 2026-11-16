@@ -1,11 +1,12 @@
-// A library of small 3D props (stone lions, incense burners, lanterns, a wish tree ...) for dressing a scenic spot like a
+// A library of small 3D props (stone lions, incense burners, lanterns, feed basins, parasols, trees ...) for dressing a scenic spot like a
 // diorama. Same house style as street-life.js: flat-shaded faceted shapes with a flat per-vertex colour, no textures, one
 // merged non-indexed geometry per prop. Everything is built at real size in metres: origin on the ground in the middle of
 // the footprint, +y up, the prop's front faces +x. Parts that light up in the evening (lantern bodies, flames, lamp panes)
 // come back as a separate "glow" geometry in their lit colour so the caller can draw them with an unlit material.
 //
-//   buildProp(kind, {lowPower, color}) -> {body, glow | null, height, radius, triangles}
-//   (color: the canopy colour of a parasol, default '#c9412c'; other kinds ignore it)
+//   buildProp(kind, {lowPower, color, w, d, h}) -> {body, glow | null, height, radius, triangles}
+//   (color: the canopy colour of a parasol, default '#c9412c'; w, d, h: length, depth and height of a stonePlatform in metres,
+//   default 12 x 7 x 0.9; other kinds ignore them)
 //
 // Pure: no DOM, no randomness beyond fixed seeds, so the same call always returns the same geometry.
 import * as THREE from 'three';
@@ -400,14 +401,109 @@ function parasol(lo, {color = RED} = {}) {
   return {body: b};
 }
 
+// ---- the plaza in front of 化城寺, drawn from the owner's photos (see huacheng.js) ----
+
+// A black round stone basin of pigeon feed on a rough pale stone base, with a shallow metal bowl on top (photo user4).
+function feedBasin(lo) {
+  const DRUM = '#2d302f', DRUM_L = '#3e4240', PALE = '#c9c4b6', PALE_D = '#aaa598', METAL = '#b9bec2', GRAIN = '#c9a96a';
+  const b = [cyl(.4, .46, .2, 6, PALE, 0, 0, 0, 'top', .3), cyl(.34, .4, .12, 5, PALE_D, 0, .2, 0, 'top', .8)];   // base: two uneven blocks
+  if (!lo) b.push(ico(.16, PALE, .34, .1, .12, .7), ico(.13, PALE_D, -.3, .09, -.2, .7), ico(.12, PALE, .02, .08, -.4, .7));
+  const seg = lo ? 8 : 10;
+  b.push(cyl(.43, .37, .12, seg, DRUM_L, 0, .32, 0, 'none'), cyl(.47, .44, .2, seg, DRUM, 0, .44, 0, 'none'),   // the drum: waist, belly, shoulder, rim
+    cyl(.4, .47, .14, seg, DRUM, 0, .64, 0, 'none'), cyl(.4, .4, .07, seg, DRUM_L, 0, .78, 0, 'top'));
+  b.push(cyl(.4, .27, .13, seg, METAL, 0, .85, 0, 'bottom'), part(new THREE.CircleGeometry(.33, seg).rotateX(-Math.PI / 2), GRAIN, 0, .97, 0));
+  return {body: b};
+}
+
+// A little wooden pigeon house on four legs with a pitched roof; the opening faces +x.
+function pigeonHouse(lo) {
+  const WOOD = '#8a6a46', y0 = .3, H = .3, D = .46, W = .62;
+  const b = [box(D, H, W, WOOD, 0, y0, 0, true), part(prismG([[-.38, 0], [.38, 0], [0, .18]], -(D / 2 + .06), D / 2 + .06, ZYX, noUnder).translate(0, y0 + H, 0), WOOD_L),
+    qx(.3, .17, SHADOW, D / 2 + .002, y0 + H / 2, 0)];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) if (!lo || sx < 0 || sz < 0) b.push(box(.05, y0, .05, WOOD_D, sx * .19, 0, sz * .26, true));
+  if (!lo) b.push(box(.1, .03, .3, WOOD_D, D / 2 + .05, y0 - .01, 0, true));   // a landing ledge
+  return {body: b};
+}
+
+// A red plastic stool with a white feed basket on it.
+function stool(lo) {
+  const RED_P = '#cf3b2e', b = [cyl(.2, .18, .04, 8, RED_P, 0, .4, 0, 'top'), box(.34, .09, .24, PANEL, 0, .44, 0, true)];
+  for (const [sx, sz] of lo ? [[-1, -1], [1, 1]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.push(limb([sx * .09, .4, sz * .09], [sx * .16, 0, sz * .16], .025, .02, 4, RED_P));
+  if (!lo) b.push(cyl(.15, .15, .02, 8, RED_P, 0, .17, 0, 'top'));
+  return {body: b};
+}
+
+// The raised stone platform (the 娘娘塔 site): rubble-stone sides in courses, a granite coping, a flagstone top, a pale inscribed
+// tablet in the front (+x) face and a flight of steps against that face at its +z end. w = length along z, d = depth along x,
+// h = height; origin in the middle of the footprint.
+function stonePlatform(lo, {w: L = 12, d: D = 7, h: H = .9} = {}) {
+  const ROCK = ['#6b625a', '#756b61', '#5f5851', '#7a7066'], COP = '#b3ad9f', FLAG = ['#9d978c', '#a6a095', '#948e83'], JOINT = '#6f6a60', rnd = seeded(5), b = [];
+  const courses = lo ? 2 : 3, ch = (H - .12) / courses, cell = lo ? 2.6 : 1.3;
+  const wall = (ax, az, bx, bz, nx, nz) => {
+    const len = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round(len / cell));
+    for (let c = 0; c < courses; c++) {
+      const cuts = [0];
+      for (let k = 0; k < n; k++) { const t = (k + (c % 2 ? .5 : 1)) / n; if (t > .02 && t < .98) cuts.push(t); }
+      cuts.push(1);
+      for (let k = 0; k + 1 < cuts.length; k++) {
+        const t0 = cuts[k], t1 = cuts[k + 1], P = (t, y) => [ax + (bx - ax) * t, y, az + (bz - az) * t], y0 = c * ch, y1 = y0 + ch;
+        b.push(flat([P(t0, y0), P(t1, y0), P(t1, y1), P(t0, y1)], [nx, 0, nz], ROCK[Math.floor(rnd() * ROCK.length)]));
+      }
+    }
+  };
+  const x = D / 2, z = L / 2;
+  wall(x, z, x, -z, 1, 0); wall(-x, -z, -x, z, -1, 0); wall(-x, z, x, z, 0, 1); wall(x, -z, -x, -z, 0, -1);
+  b.push(box(.34, .12, L + .12, COP, x - .12, H - .12, 0, true), box(.34, .12, L + .12, COP, -x + .12, H - .12, 0, true),   // coping along the long sides
+    box(D - .5, .12, .34, COP, 0, H - .12, z - .12, true), box(D - .5, .12, .34, COP, 0, H - .12, -z + .12, true));
+  // the top: flagstones in running bond, slightly lighter than the plaza's, on a dark joint underlay (a thin gap between them)
+  const iw = D - .56, il = L - .56, fy = H - .02;
+  if (lo) b.push(qy(iw, il, FLAG[1], 0, fy, 0));
+  else {
+    b.push(qy(iw, il, JOINT, 0, fy - .012, 0));
+    const fl = 1.6, fw = .8, rows = Math.round(iw / fw), rw = iw / rows;
+    for (let r = 0; r < rows; r++) {
+      const xc = -iw / 2 + (r + .5) * rw, off = (r % 2) * fl / 2, cuts = [];
+      for (let t = -il / 2 - off; t < il / 2; t += fl) cuts.push(Math.max(-il / 2, t), Math.min(il / 2, t + fl));
+      for (let k = 0; k < cuts.length; k += 2) {
+        const z0 = cuts[k] + .015, z1 = cuts[k + 1] - .015;
+        if (z1 - z0 > .1) b.push(flat([[xc - rw / 2 + .015, fy, z0], [xc + rw / 2 - .015, fy, z0], [xc + rw / 2 - .015, fy, z1], [xc - rw / 2 + .015, fy, z1]], [0, 1, 0], FLAG[(r * 3 + k / 2) % 3]));
+      }
+    }
+  }
+  // a pale stone tablet let into the front face, in a dark frame (the inscription is not drawn)
+  const tz = -L / 2 + 3.4, ty = H * .5;
+  b.push(qx(1.5, .5, '#5f5851', x + .006, ty, tz), qx(1.3, .36, '#ddd8c9', x + .012, ty, tz));
+  for (let i = 0; i < 3; i++) b.push(qx(.05, .2, '#7a756a', x + .016, ty, tz - .35 + i * .35));
+  for (let k = 0; k < 3; k++) b.push(box(.34, .225 * (k + 1), 2.4, k % 2 ? GR_D : GR, x + .16 + .34 * (2 - k), 0, z - 1.8));   // steps, lowest furthest out
+  return {body: b};
+}
+
+// A plane tree (法国梧桐): a tall pale mottled trunk bare to about 5 m, then a broad, open crown of five flattened masses with
+// gaps between them, in the map's greens; about 10 m.
+function planeTree(lo) {
+  const PALE_T = ['#d6d0c0', '#b4b79f', '#cfc9b8', '#b9b2a1', '#d2cdbd'], seg = lo ? 5 : 6;
+  const b = [];
+  for (let k = 0; k < 5; k++) b.push(limb([.04 * k, k * 1.05 + (k ? 0 : .04), 0], [.04 * (k + 1), (k + 1) * 1.05, 0], .25 - .02 * k, .23 - .02 * k, seg, PALE_T[k]));
+  const crown = [[-2.8, 6.6, 1.1, 1.9, .42, 1], [2.7, 7, -.7, 2, .42, 2], [.2, 8.5, .1, 1.7, .42, 3], [.6, 6.6, -3, 1.6, .42, 1], [-.4, 6.9, 3, 1.5, .42, 2]];
+  // limbs from the top of the trunk out under each mass of leaves
+  for (const [x, y, z] of crown) b.push(limb([.18, 4.9, 0], [x * .8, y - .5, z * .8], .13, .07, 5, PALE_T[3]));
+  crown.forEach(([x, y, z, r, sy, c], i) => b.push(ico(r, FOREST[c], x, y, z, sy, !lo && i < 3 ? 1 : 0)));
+  return {body: b};
+}
+
 const BUILDERS = {stoneLion, censer, candleRack, stoneLantern, lanternPole, streetLamp, wishTree, bench, signpost, stall,
-  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol};
+  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol, feedBasin, pigeonHouse, stool, stonePlatform, planeTree};
 export const PROP_KINDS = Object.keys(BUILDERS);
 
-export function buildProp(kind, {lowPower = false, color} = {}) {
+export function buildProp(kind, {lowPower = false, color, w, d, h} = {}) {
   const build = Object.prototype.hasOwnProperty.call(BUILDERS, kind) ? BUILDERS[kind] : null;
   if (!build) throw new Error(`Unknown prop kind "${kind}"; expected one of: ${PROP_KINDS.join(', ')}`);
-  const {body, glow} = build(!!lowPower, color ? {color} : undefined);
+  const opts = {};
+  if (color) opts.color = color;
+  if (Number.isFinite(w)) opts.w = w;
+  if (Number.isFinite(d)) opts.d = d;
+  if (Number.isFinite(h)) opts.h = h;
+  const {body, glow} = build(!!lowPower, opts);
   const bodyGeo = mergeGeometries(body), glowGeo = glow && glow.length ? mergeGeometries(glow) : null;
   let height = 0, radius = 0;
   for (const g of glowGeo ? [bodyGeo, glowGeo] : [bodyGeo]) {

@@ -6,7 +6,7 @@
 </head><body><div id="hud"></div>
 <script type="module">
 import * as THREE from 'three';
-import {createSmoke, createFlags, createKoi, createRipples, createBirds} from '/site/showcase/ambience.js';
+import {createSmoke, createFlags, createKoi, createRipples, createBirds, createPigeons} from '/site/showcase/ambience.js';
 const q = new URLSearchParams(location.search), low = q.has('low') && q.get('low') !== '0', still = q.get('still') === '1',
   dusk = q.get('dusk') === '1', frozen = q.has('t') ? +q.get('t') : null, view = q.get('view') || 'all';
 const renderer = new THREE.WebGLRenderer({antialias: true});
@@ -40,9 +40,10 @@ const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Flo
 mesh(wg, '#cfc9b8', {side: THREE.DoubleSide});
 // opaque flat water, like the map
 const water = mesh(new THREE.ShapeGeometry(rim).rotateX(-Math.PI / 2).translate(0, LEVEL, 0), '#74c0d6', {});
-// censer, person
+// a paved plaza for the pigeons (x 24..50, z -14..14) with a 4 x 4 m block in it, and an incense-smoke source on a stand
+mesh(new THREE.PlaneGeometry(26, 28).rotateX(-Math.PI / 2).translate(37, .02, 0), '#7f7a6f');
+mesh(new THREE.BoxGeometry(4, 1.2, 4).translate(42, .6, 4), '#6b625a');
 mesh(new THREE.BoxGeometry(1.4, 1.1, 1.4).translate(22, .55, 6), '#3b2f2a');
-mesh(new THREE.BoxGeometry(.5, 1.7, .4).translate(25, .85, 6), '#9a9a9a');
 
 const fx = {
   smoke: createSmoke({sources: [{x: 22, y: 1.2, z: 6}], lowPower: low, reducedMotion: still}),
@@ -50,6 +51,9 @@ const fx = {
     material, lowPower: low, reducedMotion: still}),
   koi: createKoi({ring: RING, level: LEVEL, count: 14, lowPower: low, reducedMotion: still}),
   ripples: createRipples({ring: RING, level: LEVEL, count: 5, lowPower: low, reducedMotion: still}),
+  pigeons: createPigeons({area: [[24, -14], [50, -14], [50, 14], [24, 14]], groundY: () => .02, material, lowPower: low, reducedMotion: still,
+    ok: (x, z) => x > 24.5 && x < 49.5 && z > -13.5 && z < 13.5 && !(x > 39.5 && x < 44.5 && z > 1.5 && z < 6.5),
+    hubs: [{x: 31, z: -4, s: 3.5}, {x: 36, z: 5, s: 3}, {x: 46, z: -7, s: 3, w: .5}]}),
   birds: createBirds({center: {x: 0, y: 0, z: 0}, radius: 60, count: 7, lowPower: low, reducedMotion: still, material}),
 };
 for (const f of Object.values(fx)) { scene.add(f.object); f.setDusk(dusk ? 1 : 0); }
@@ -59,7 +63,7 @@ hud.textContent = Object.entries(fx).map(([k, f]) => `${k.padEnd(8)} ${String(f.
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 2000);
 const VIEWS = {
   pond: [[0, 24, 22], [0, -.5, 0]], censer: [[19, 3.2, 12], [22, 2.2, 5]], flags: [[30, 4, 9], [23, 3.6, -1]],
-  koi: [[-4, 11, 9], [-4, -.4, 1]], birds: [[0, 10, 160], [0, 32, 0]], birdsnear: [[0, 20, 85], [0, 32, 20]], all: [[10, 36, 46], [6, 3, 0]],
+  koi: [[-4, 11, 9], [-4, -.4, 1]], pigeons: [[37, 8, 24], [37, 0, 0]], pigeonsnear: [[31, 2.2, 6], [34, .4, -3]], birds: [[0, 10, 160], [0, 32, 0]], birdsnear: [[0, 20, 85], [0, 32, 20]], all: [[10, 36, 46], [6, 3, 0]],
 };
 const [cp, ct] = VIEWS[view] || VIEWS.all; camera.position.set(...cp); camera.lookAt(...ct);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
