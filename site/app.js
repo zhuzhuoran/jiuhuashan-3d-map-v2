@@ -126,7 +126,7 @@ const color=c=>new THREE.Color(c);
 // image) to early evening (k = 1): a low warm sun at about half strength, a cooler bluer sky light so shaded walls go
 // blue-grey, violet mist, a blue-violet sky over a peach horizon (CSS behind the canvas), and lit windows, shops and
 // lanterns. No new lights or passes: only light colours and intensities, the fog colour, uniforms and emissive values.
-const DUSK={hemiSky:['#dfeaff','#93a3ea'],hemiGround:['#d8d5c2','#98a0bf'],hemi:[2.2,1],sun:['#fff0d2','#ffb070'],sunI:[1.15,.85],sunLift:[2100,900],fog:['#f1e7d2','#8d8fb5'],glow:'#ffd98a'};
+const DUSK={hemiSky:['#dfeaff','#93a3ea'],hemiGround:['#d8d5c2','#98a0bf'],hemi:[2.2,1],sun:['#fff0d2','#ffb070'],sunI:[1.15,.85],sunLift:[2100,900],fog:['#f1e7d2','#8d8fb5'],band:['#ffffff','#9c9bb8'],glow:'#ffd98a'};
 const duskU={k:{value:0},glow:{value:color(DUSK.glow).multiplyScalar(1.1)}};
 // Phones and tablets shade with Lambert (diffuse only): the scene is matte almost everywhere, so it looks nearly the same at
 // a fraction of the per-pixel cost. Gloss-only parameters are dropped there.
@@ -1261,7 +1261,7 @@ for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P
 const pondCut=.1+.15*W/RMASK;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
 roadMask.needsUpdate=true;
 for(const w of G.water)band(w.pts,w.kind==='river'?5:1.8,waterL,w.kind==='river'?'#63b6d2':'#74c0d6',w.kind==='river'?'#a9dde6':null,{lift:.1,step:5,level:false}); // clear mountain water, paler in the shallows along the banks
-const bandMat=(units)=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});
+const bandMats=[],bandMat=(units)=>{const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});bandMats.push(m);return m;}; // unlit, so 傍晚亮灯 dims them by hand (applyDusk)
 const skirtMat=new THREE.MeshBasicMaterial({map:texture,color:'#d9d9d9',side:THREE.DoubleSide});
 roadL.skirt.mesh(skirtMat,world);trailL.skirt.mesh(skirtMat,trailGroup);
 roadL.edge.mesh(bandMat(-2),world);trailL.edge.mesh(bandMat(-2),trailGroup);waterL.edge.mesh(bandMat(-2),world);
@@ -1466,6 +1466,7 @@ function applyDusk(k){duskK=k;duskU.k.value=k;const mix=(c,[a,b])=>c.set(a).lerp
  mix(sun.color,DUSK.sun);sun.intensity=num(DUSK.sunI);sunLift=num(DUSK.sunLift);placeSun(); // the sun sinks a little: longer shadows, more faces in shade
  mix(scene.fog.color,DUSK.fog);document.documentElement.style.setProperty('--dusk',k); // the sky: an evening gradient over #stage's (style.css)
  for(const[m,d]of duskLamps)for(const t of[m,m.userData.twin])if(t)t.emissiveIntensity=d.ei*(1+1.6*k);
+ for(const m of bandMats)mix(m.color,DUSK.band); // roads, paths and streams are painted unlit: without this they would stay at their daytime brightness
  duskDots.material.opacity=k;showcase?.setDusk(k);}
 function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(reduce)applyDusk(duskTo);}
 
