@@ -1457,7 +1457,7 @@ streetLife=createStreetLife({parent:decor,material:mat,roads:laidRoads,buildings
 // lamps, signs, 居之林's sconces). applyDusk raises their glow; the showcase lights its own (setDusk).
 const duskLamps=(()=>{const seen=new Map();world.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)&&(m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b>0)))seen.set(m,{ei:m.emissiveIntensity,e:m.emissive.clone()});});return seen;})();
 // 精品点 (site/showcase/index.js): the 化城寺 forecourt and its 放生池 dressed like a diorama. Atmosphere, like street life.
-showcase=createShowcase({parent:decor,material:mat,heightAt:hMesh,pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,lowPower,reducedMotion:reduce});
+showcase=createShowcase({parent:decor,material:mat,heightAt:hMesh,pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
 // 傍晚亮灯: k from 0 (day, the scene exactly as built) to 1 (early evening). Called while the switch fades it (tick).
 let duskK=0,duskFrom=0,duskTo=0,duskAt=0,sunLift=DUSK.sunLift[0];const duskC=new THREE.Color();
 const placeSun=()=>{const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+sunLift,ct.z-1300);};

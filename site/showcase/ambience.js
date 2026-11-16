@@ -85,7 +85,7 @@ varying vec2 vUv; varying float vA;
 void main() {
   float d = length(vUv);
   if (d > 1.0) discard;
-  float a = exp(-d * d * 2.6) * (1.0 - smoothstep(0.7, 1.0, d)) * vA * 0.22 * (1.0 + 0.3 * uDusk);
+  float a = exp(-d * d * 2.6) * (1.0 - smoothstep(0.7, 1.0, d)) * vA * 0.42 * (1.0 + 0.3 * uDusk);
   gl_FragColor = vec4(mix(uDay, uDuskCol, uDusk), a);
   #include <colorspace_fragment>
 }`;
@@ -93,7 +93,7 @@ void main() {
 export function createSmoke(options = {}) {
   const {sources = [], lowPower = false, reducedMotion = false, seed = 71} = options;
   if (!sources.length) return empty('ambience-smoke');
-  const per = lowPower ? 7 : 12, n = sources.length * per, rand = rng(seed);
+  const per = lowPower ? 11 : 20, n = sources.length * per, rand = rng(seed);
   const geo = new THREE.PlaneGeometry(1, 1), seeds = new Float32Array(n * 4);
   const mesh = new THREE.InstancedMesh(geo, null, n);
   const m4 = new THREE.Matrix4();
@@ -108,7 +108,7 @@ export function createSmoke(options = {}) {
   geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
   const uTime = {value: 2.2}, uDusk = {value: 0};
   mesh.material = new THREE.ShaderMaterial({
-    uniforms: {uTime, uDusk, uDay: {value: new THREE.Color('#efe9dc')}, uDuskCol: {value: new THREE.Color('#ffe2bd')}},
+    uniforms: {uTime, uDusk, uDay: {value: new THREE.Color('#c9cdd2')}, uDuskCol: {value: new THREE.Color('#ffe2bd')}},
     vertexShader: SMOKE_VERT, fragmentShader: SMOKE_FRAG, transparent: true, depthWrite: false, fog: false,
   });
   mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.renderOrder = 3; mesh.name = 'smoke';
