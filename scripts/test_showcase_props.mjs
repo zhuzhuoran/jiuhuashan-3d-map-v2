@@ -6,8 +6,8 @@ import {PROP_KINDS, buildProp} from '../site/showcase/props.js';
 // nominal heights from the brief (metres); the built props must come out near them
 const NOMINAL = {stoneLion: 1.9, censer: 2.6, candleRack: 1.5, stoneLantern: 1.7, lanternPole: 3.2, streetLamp: 4, wishTree: 9,
   bench: .45, signpost: 2.5, stall: 2.2, busStopSign: 2.6, lotusPad: .25, stele: 2.2, trashBin: 1.05, planter: 1.1, bollard: .65,
-  incenseTable: 1.1, stoneSteps: .6, parasol: 2.5};
-const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110]};
+  incenseTable: 1.1, stoneSteps: .6, parasol: 2.5, feedBasin: 1, pigeonHouse: .8, stool: .55, stonePlatform: .9, planeTree: 10};
+const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110], planeTree: [440, 220], stonePlatform: [440, 230], feedBasin: [320, 220]};
 const budget = (kind, low) => (BUDGETS[kind] || [320, 160])[low ? 1 : 0];
 
 function checkGeometry(g, label) {
@@ -27,8 +27,8 @@ function checkGeometry(g, label) {
   return g.boundingBox;
 }
 
-test('the library lists the 19 kinds', () => {
-  assert.equal(PROP_KINDS.length, 19);
+test('the library lists the 24 kinds', () => {
+  assert.equal(PROP_KINDS.length, 24);
   assert.deepEqual([...PROP_KINDS].sort(), Object.keys(NOMINAL).sort());
 });
 
@@ -51,7 +51,7 @@ for (const kind of PROP_KINDS) for (const lowPower of [false, true]) {
     assert.ok(all.min.y >= -.01, `${label}: below ground (${all.min.y})`);
     assert.ok(Math.abs(all.max.y - p.height) <= .05 * p.height, `${label}: height ${p.height} vs bbox ${all.max.y}`);
     assert.ok(Math.abs(p.height - NOMINAL[kind]) <= .15 * NOMINAL[kind], `${label}: height ${p.height} far from brief ${NOMINAL[kind]}`);
-    assert.ok(p.radius > .1 && p.radius < 6, `${label}: radius ${p.radius}`);
+    assert.ok(p.radius > .1 && p.radius < (kind === 'stonePlatform' ? 8 : 6), `${label}: radius ${p.radius}`);   // the 12 x 7 m platform is the one big prop
     assert.equal(p.triangles, tris, `${label}: triangle count field`);
     assert.ok(p.triangles <= budget(kind, lowPower), `${label}: ${p.triangles} triangles over budget ${budget(kind, lowPower)}`);
   });
@@ -122,4 +122,55 @@ test('parasol: 2.6 m canopy, takes a colour, default red', () => {
   assert.ok(red.has(key), 'default canopy colour is #c9412c');
   assert.equal(buildProp('parasol', {color: '#3b7ddd'}).triangles, p.triangles, 'colour does not change the shape');
   assert.equal(buildProp('stoneLion', {color: '#3b7ddd'}).triangles, buildProp('stoneLion').triangles, 'other kinds ignore colour');
+});
+
+test('feed basin: a black drum about 0.9 m across and 0.55 m high on a pale stone base, with a bowl on top', () => {
+  const g = buildProp('feedBasin').body, p = g.attributes.position.array, c = g.attributes.color.array;
+  let drumMax = 0, drumLo = Infinity, drumHi = -Infinity, dark = 0;
+  for (let i = 0; i < p.length; i += 3) {
+    const lum = (c[i] + c[i + 1] + c[i + 2]) / 3;
+    if (lum < .06) { dark++; drumMax = Math.max(drumMax, Math.hypot(p[i], p[i + 2])); drumLo = Math.min(drumLo, p[i + 1]); drumHi = Math.max(drumHi, p[i + 1]); }
+  }
+  assert.ok(dark > 30, 'black stone: ' + dark);
+  assert.ok(drumMax * 2 >= .85 && drumMax * 2 <= 1, 'drum ' + (drumMax * 2).toFixed(2) + ' m across');
+  assert.ok(drumHi - drumLo >= .5 && drumHi - drumLo <= .62, 'drum ' + (drumHi - drumLo).toFixed(2) + ' m high');
+  assert.ok(drumLo >= .25, 'the drum stands on a base');
+});
+
+test('pigeon house about 0.8 m with a pitched roof; stool is red; plane tree is pale-trunked, bare to about 5 m, with an open green crown', () => {
+  const rgb = (g, f) => { const c = g.attributes.color.array, p = g.attributes.position.array; let n = 0; for (let i = 0; i < c.length; i += 3) if (f(c[i], c[i + 1], c[i + 2], p[i + 1])) n++; return n; };
+  assert.ok(rgb(buildProp('stool').body, (r, g, b) => r > .5 && g < .2 && b < .2) > 20, 'red plastic');
+  const tree = buildProp('planeTree').body;
+  assert.ok(rgb(tree, (r, g, b, y) => y < 4.5 && r > .5 && g > .5 && b > .4) > 20, 'a pale trunk');
+  assert.equal(rgb(tree, (r, g, b, y) => y < 5.2 && g > r * 1.15 && g > b * 1.3), 0, 'no leaves below about 5 m');
+  assert.ok(rgb(tree, (r, g, b, y) => y > 5 && g > r && g > b) > 100, 'a green crown');
+  const bb = new THREE.Box3().setFromBufferAttribute(tree.attributes.position);
+  assert.ok(bb.max.x - bb.min.x > 5 && bb.max.x - bb.min.x < 10.5, 'a broad crown: ' + (bb.max.x - bb.min.x).toFixed(1) + ' m');
+  const house = new THREE.Box3().setFromBufferAttribute(buildProp('pigeonHouse').body.attributes.position);
+  assert.ok(house.max.y - house.min.y >= .7 && house.max.y - house.min.y <= .9);
+});
+
+test('stone platform: 12 x 7 x 0.9 m by default, any size on request, rubble sides, a coping and a flight of steps', () => {
+  const size = g => { const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position); return [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z]; };
+  const [dx, dy, dz] = size(buildProp('stonePlatform').body);
+  assert.ok(dx >= 7 && dx <= 8.2 && dz >= 12 && dz <= 12.2, `footprint ${dx.toFixed(2)} x ${dz.toFixed(2)} (the steps add to the front)`);
+  assert.ok(Math.abs(dy - .9) < .02, 'height ' + dy);
+  const [ex, ey, ez] = size(buildProp('stonePlatform', {w: 10, d: 5, h: 1.2}).body);
+  assert.ok(ez >= 10 && ez <= 10.2 && ex >= 5 && ex <= 6.2 && Math.abs(ey - 1.2) < .02, `custom ${ex} ${ey} ${ez}`);
+  const g = buildProp('stonePlatform').body, c = g.attributes.color.array, cols = new Set();
+  for (let i = 0; i < c.length; i += 9) cols.add([c[i], c[i + 1], c[i + 2]].map(v => v.toFixed(3)).join());
+  assert.ok(cols.size >= 6, 'rubble blocks vary in colour: ' + cols.size);
+  assert.ok(buildProp('stonePlatform', {lowPower: true}).triangles < buildProp('stonePlatform').triangles);
+  // the top is flagstones in a lighter tone than the plaza's, on dark joints, inside a coping; a pale tablet in the front face
+  const p = g.attributes.position.array, nr = g.attributes.normal.array;
+  const topCols = new Set(); let tablet = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const y = (p[i + 1] + p[i + 4] + p[i + 7]) / 3, x = (p[i] + p[i + 3] + p[i + 6]) / 3;
+    if (nr[i + 1] > .99 && y > .85 && Math.abs(x) < 3) topCols.add([c[i], c[i + 1], c[i + 2]].map(v => v.toFixed(3)).join());
+    if (nr[i] > .99 && Math.abs(x - 3.5) < .03 && c[i] > .6) tablet++;
+  }
+  assert.ok(topCols.size >= 4, 'flagstone tones and joint on top: ' + topCols.size);
+  assert.ok(tablet >= 2, 'a pale tablet on the front face');
+  const lum = k => { const [r, gg, bb] = k.split(',').map(Number); return (r + gg + bb) / 3; };
+  assert.ok([...topCols].filter(k => lum(k) > .3).length >= 3, 'flagstones in a lighter tone than the paving');
 });

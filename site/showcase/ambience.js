@@ -1,4 +1,5 @@
-// Small looping animations for the showcase spots: incense smoke, temple banners (幡), koi, pond ripples and a flock of birds.
+// Small looping animations for the showcase spots: incense smoke, temple banners (幡), koi, pond ripples, a flock of birds and
+// the plaza's pigeons.
 // House style follows street-life.js: one or two draw calls per effect, typed arrays, nothing allocated per frame, and under
 // reducedMotion every effect is built in a still pose and update() does nothing. Time-driven motion (smoke, cloth, tail
 // wag, wing flap) lives in the vertex shader and is fed by a single uniform; only the things that travel (koi, ripples,
@@ -7,7 +8,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const AMBIENCE_KINDS = ['smoke', 'flags', 'koi', 'ripples', 'birds'];
+export const AMBIENCE_KINDS = ['smoke', 'flags', 'koi', 'ripples', 'birds', 'pigeons'];
 
 // ---------- helpers ----------
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -244,8 +245,8 @@ function blobGeometry() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g;
 }
-// [base, patch, weight]
-const KOI = [['#f58a1f', null, .28], ['#fffcf2', null, .18], ['#fffcf2', '#f58a1f', .2], ['#fffcf2', '#d9432f', .2], ['#d9432f', null, .1], ['#f5be32', null, .04]];
+// [base, patch, weight]: mostly red and orange, a few white (the scenic area's photo of the pond)
+const KOI = [['#e0381f', null, .34], ['#f2701c', null, .26], ['#d9432f', null, .12], ['#f58a1f', null, .08], ['#fffcf2', '#e0381f', .08], ['#fffcf2', null, .07], ['#f5be32', null, .05]];
 
 export function createKoi(options = {}) {
   const {ring, level = 0, lowPower = false, reducedMotion = false, seed = 5} = options;
@@ -470,5 +471,220 @@ export function createBirds(options = {}) {
     object, triangles: n * geo.attributes.position.count / 3, drawCalls: 1,
     update(now) { if (reducedMotion) return; uTime.value = now / 1000; place(now / 1000); },
     setDusk(k) { const f = 1 - smooth(.6, .85, +k || 0); mat.opacity = f; mesh.visible = f > .01; },
+  };
+}
+
+// ---------- 6. pigeons ----------
+// The plaza in front of 化城寺 is known for its pigeons. A pigeon is a small plump faceted shape (body, head, short tail, two
+// wings; 0.3 m long) drawn 2.4 times larger so that it reads from the usual viewing height. Two instanced meshes, both with
+// the same instance matrices: the body (one colour per bird) and the marks (head, a wing bar: a second colour per bird, the
+// same as the body on a white or black bird). The wings fold flat on the ground and open and flap in flight in the vertex
+// shader. Most birds stand and peck (a quick dip of the head about every second or two, each on its own phase) and now and
+// then walk a few steps or turn. Every 20-40 s a group of 15-25 lifts off together, circles low over the plaza once or
+// twice and lands back where it started. At dusk (k > 0.7) nobody flies and half of them are hidden (roosting). Under
+// reducedMotion they stand still.
+//   createPigeons({area, ok, groundY, hubs, count, lowPower, reducedMotion, material, seed})
+//     area      [[x, z], …] the paved ground (only used for its bounds)
+//     ok        (x, z) => true where a pigeon may stand (paved, clear of houses, the pond and the props)
+//     groundY   (x, z) => height of the paving there
+//     hubs      [{x, z, s, w}] where the crowd gathers: centre, spread in metres, weight
+//     count     birds on desktops (lowPower: 42 % of that, 130 -> 55)
+const PIGEON_SCALE = 2.4, PIGEON_SPOTS = 3;
+const PIGEON_MIX = [   // share, body colour, mark colour
+  [.45, '#f4f2ec', '#f4f2ec'], [.35, '#9aa1a8', '#4b525a'], [.15, '#2b2c30', '#2b2c30'], [.05, '#f1eee6', '#7b4b33']];
+function pigeonGeometry(lo) {
+  const tri = (P, a, b, c, open) => { P.p.push(...a, ...b, ...c); P.o.push(...(open || [0, 0, 0]), ...(open || [0, 0, 0]), ...(open || [0, 0, 0])); };
+  const fromIco = (g, P) => { g = g.toNonIndexed(); const a = g.attributes.position.array; for (let i = 0; i < a.length; i += 9) tri(P, [a[i], a[i + 1], a[i + 2]], [a[i + 3], a[i + 4], a[i + 5]], [a[i + 6], a[i + 7], a[i + 8]]); };
+  const make = P => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P.p, 3)); g.setAttribute('aOpen', new THREE.Float32BufferAttribute(P.o, 3));
+    g.computeVertexNormals(); return g;
+  };
+  const body = {p: [], o: []}, marks = {p: [], o: []};
+  fromIco(new THREE.IcosahedronGeometry(1, 0).scale(.115, .09, .08).translate(0, .12, 0), body);
+  tri(body, [-.08, .13, -.035], [-.08, .13, .035], [-.2, .1, .05]); tri(body, [-.08, .13, -.035], [-.2, .1, .05], [-.2, .1, -.05]);   // tail
+  for (const s of [-1, 1]) {   // wings, folded along the flanks; `open` is where the outer vertices go in flight
+    const rf = [.06, .16, s * .075], rb = [-.1, .15, s * .07], tip = [-.13, .13, s * .08], lead = [.08, .15, s * .078];
+    tri(body, rf, rb, tip, [0, .03, s * .29]); tri(body, rf, tip, lead, [.01, .02, s * .2]);
+  }
+  fromIco(new THREE.OctahedronGeometry(1, 0).scale(.045, .04, .04).translate(.105, .205, 0), marks);   // head
+  if (!lo) {   // a wing bar across the back, hugging the shoulders
+    for (const [x, hw] of [[-.02, .012]]) {
+      const c = (z, y, dx) => [x + dx, y, z];
+      tri(marks, c(-.062, .185, -hw), c(0, .214, -hw), c(0, .214, hw)); tri(marks, c(-.062, .185, -hw), c(0, .214, hw), c(-.062, .185, hw));
+      tri(marks, c(0, .214, -hw), c(.062, .185, -hw), c(.062, .185, hw)); tri(marks, c(0, .214, -hw), c(.062, .185, hw), c(0, .214, hw));
+    }
+  }
+  return {body: make(body), marks: make(marks)};
+}
+export function createPigeons(options = {}) {
+  const {area, ok, groundY = () => 0, hubs = [], lowPower = false, reducedMotion = false, material, seed = 17} = options;
+  const n = Math.round((options.count ?? 130) * (lowPower ? 55 / 130 : 1));
+  if (!validRing(area) || typeof ok !== 'function' || n <= 0) return empty('ambience-pigeons');
+  const rand = rng(seed), K = PIGEON_SPOTS + 1;   // spot 0 is the bird's own place, 1..3 are nearby spots it walks to and back from
+  let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
+  for (const p of area) { bx0 = Math.min(bx0, p[0]); bx1 = Math.max(bx1, p[0]); bz0 = Math.min(bz0, p[1]); bz1 = Math.max(bz1, p[1]); }
+  const gauss = () => { let t = 0; for (let k = 0; k < 4; k++) t += rand(); return (t - 2) * 1.73; };
+  // where they stand: a loose crowd round the hubs, thinning outwards, plus a few strays over the rest of the plaza
+  const hubTotal = hubs.reduce((t, h) => t + (h.w ?? 1), 0);
+  const sx = new Float64Array(n * K), sz = new Float64Array(n * K), sy = new Float64Array(n * K);
+  for (let i = 0; i < n; i++) {
+    let placed = false;
+    for (let t = 0; t < 400 && !placed; t++) {
+      let x, z;
+      if (hubTotal > 0 && rand() < .72) { let a = rand() * hubTotal, h = hubs[0]; for (const q of hubs) { if ((a -= q.w ?? 1) < 0) { h = q; break; } } x = h.x + gauss() * (h.s ?? 4.5); z = h.z + gauss() * (h.s ?? 4.5); }
+      else { x = bx0 + rand() * (bx1 - bx0); z = bz0 + rand() * (bz1 - bz0); }
+      if (!ok(x, z)) continue;
+      let crowded = false; for (let j = 0; j < i; j++) if ((sx[j * K] - x) ** 2 + (sz[j * K] - z) ** 2 < .5 * .5) { crowded = true; break; }
+      if (crowded && t < 380) continue;
+      sx[i * K] = x; sz[i * K] = z; placed = true;
+    }
+    if (!placed) { let x = 0, z = 0; for (let t = 0; t < 4000; t++) { x = bx0 + rand() * (bx1 - bx0); z = bz0 + rand() * (bz1 - bz0); if (ok(x, z)) break; } sx[i * K] = x; sz[i * K] = z; }
+    sy[i * K] = groundY(sx[i * K], sz[i * K]);
+    // the walk spots: 0.9-1.9 m from home, the spot and the way to it both on the paving
+    for (let s = 1; s < K; s++) {
+      let x = sx[i * K], z = sz[i * K];
+      for (let t = 0; t < 30; t++) {
+        const a = rand() * Math.PI * 2, d = .9 + rand() * 1, qx = sx[i * K] + Math.cos(a) * d, qz = sz[i * K] + Math.sin(a) * d;
+        let way = ok(qx, qz);
+        for (let k = 1; k < 24 && way; k++) way = ok(sx[i * K] + (qx - sx[i * K]) * k / 24, sz[i * K] + (qz - sz[i * K]) * k / 24);   // the whole way there stays on the paving
+        if (way) { x = qx; z = qz; break; }
+      }
+      sx[i * K + s] = x; sz[i * K + s] = z; sy[i * K + s] = groundY(x, z);
+    }
+  }
+  // varieties, in the stated shares, dealt out at random
+  const variety = new Uint8Array(n); { let k = 0; PIGEON_MIX.forEach((m, v) => { const c = v === PIGEON_MIX.length - 1 ? n - k : Math.round(m[0] * n); for (let j = 0; j < c && k < n; j++) variety[k++] = v; }); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)), t = variety[i]; variety[i] = variety[j]; variety[j] = t; } }
+  const geos = pigeonGeometry(lowPower), phase = new Float32Array(n), fly = new Float32Array(n);
+  for (let i = 0; i < n; i++) phase[i] = rand() * 6.28;
+  const aPh = new THREE.InstancedBufferAttribute(phase, 1), aFly = new THREE.InstancedBufferAttribute(fly, 1); aFly.setUsage(THREE.DynamicDrawUsage);
+  geos.body.setAttribute('aPh', aPh); geos.body.setAttribute('aFly', aFly);
+  const make = material || fallbackMaterial, uTime = {value: .5};
+  const bodyMat = make('#ffffff', {side: THREE.DoubleSide}), markMat = make('#ffffff', {side: THREE.DoubleSide});
+  bodyMat.onBeforeCompile = shader => {
+    shader.uniforms.uTime = uTime;
+    shader.vertexShader = 'uniform float uTime; attribute float aFly; attribute float aPh; attribute vec3 aOpen;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+      vec3 transformed = vec3(position) + aOpen * aFly;
+      transformed.y += aFly * sin(uTime * 17.0 + aPh) * abs(aOpen.z) * 1.1;`);
+  };
+  bodyMat.customProgramCacheKey = () => 'ambience-pigeon-body';
+  const bodyMesh = new THREE.InstancedMesh(geos.body, bodyMat, n), markMesh = new THREE.InstancedMesh(geos.marks, markMat, n);
+  const ca = new THREE.Color(), cb = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const m = PIGEON_MIX[variety[i]], j = 1 + (rand() - .5) * .12;
+    ca.set(m[1]).multiplyScalar(j); cb.set(m[2]).multiplyScalar(j); bodyMesh.setColorAt(i, ca); markMesh.setColorAt(i, cb);
+  }
+  for (const m of [bodyMesh, markMesh]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.raycast = () => {}; }
+  bodyMesh.name = 'pigeons'; markMesh.name = 'pigeon-marks';
+  // ---- state ----
+  const x = new Float64Array(n), y = new Float64Array(n), z = new Float64Array(n), yaw = new Float64Array(n), yawT = new Float64Array(n);
+  const mode = new Uint8Array(n);                       // 0 standing, 1 walking, 2 flying
+  const wait = new Float64Array(n), spot = new Uint8Array(n), goal = new Uint8Array(n), rate = new Float64Array(n);
+  const ft = new Float64Array(n), fT = new Float64Array(n), fcx = new Float64Array(n), fcz = new Float64Array(n), fR = new Float64Array(n), fA = new Float64Array(n), fW = new Float64Array(n), fT0 = new Float64Array(n);
+  const roost = new Uint8Array(n), hidden = new Uint8Array(n), dist = new Float64Array(n), picked = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    x[i] = sx[i * K]; z[i] = sz[i * K]; y[i] = sy[i * K]; yaw[i] = yawT[i] = rand() * Math.PI * 2; rate[i] = 1 / (1 + rand() * 1.3);
+    wait[i] = rand() * 4; roost[i] = rand() < .5 ? 1 : 0;
+  }
+  const arr = bodyMesh.instanceMatrix.array, arr2 = markMesh.instanceMatrix.array;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YZX'), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(PIGEON_SCALE, PIGEON_SCALE, PIGEON_SCALE), s0 = new THREE.Vector3(0, 0, 0);
+  const put = (i, px, py, pz, yw, pitch, roll) => {
+    e.set(roll, yw, pitch, 'YZX'); q.setFromEuler(e); m4.compose(p3.set(px, py, pz), q, hidden[i] ? s0 : s3).toArray(arr, i * 16);
+    for (let k = 0; k < 16; k++) arr2[i * 16 + k] = arr[i * 16 + k];
+  };
+  const peckPitch = (i, t) => { const u = ((t * rate[i] + phase[i] / 6.28) % 1 + 1) % 1; return u < .2 ? -.75 * Math.sin(Math.PI * u / .2) : 0; };
+  const smoothS = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  // the flight path: from home out to a circle round the flock's centre and back, climbing and descending with it
+  let fxp = 0, fyp = 0, fzp = 0;
+  const flightAt = (i, t) => {
+    const u = clamp(t / fT[i], 0, 1), env = smoothS(0, .22, u) * (1 - smoothS(.78, 1, u)), th = fT0[i] + fW[i] * t;
+    fxp = x[i] + (fcx[i] + Math.cos(th) * fR[i] - x[i]) * env; fzp = z[i] + (fcz[i] + Math.sin(th) * fR[i] - z[i]) * env;
+    fyp = y[i] + env * fA[i] * (.9 + .1 * Math.sin(t * 1.3 + phase[i]));
+    return env;
+  };
+  let simT = 0, nextFlock = 6 + rand() * 8, dusk = 0, flying = 0, flightsOn = true;
+  const layout = still => {
+    for (let i = 0; i < n; i++) {
+      if (mode[i] === 2) continue;
+      put(i, x[i], y[i], z[i], yaw[i], still && i % 3 === 0 ? -.5 : 0, 0);
+    }
+    bodyMesh.instanceMatrix.needsUpdate = markMesh.instanceMatrix.needsUpdate = true;
+  };
+  layout(true);
+  function lift() {   // a group of 15-25 birds rises together
+    let c = -1; for (let t = 0; t < 40 && c < 0; t++) { const i = Math.floor(rand() * n); if (mode[i] !== 2 && !hidden[i]) c = i; }
+    if (c < 0) return;
+    const want = Math.min(n, lowPower ? 8 + Math.floor(rand() * 7) : 15 + Math.floor(rand() * 11));
+    for (let i = 0; i < n; i++) { dist[i] = (x[i] - x[c]) ** 2 + (z[i] - z[c]) ** 2 + (mode[i] === 2 || hidden[i] ? 1e9 : 0); picked[i] = 0; }
+    let mx = 0, mz = 0, got = 0;
+    for (let k = 0; k < want; k++) { let b = -1, bd = 1e8; for (let i = 0; i < n; i++) if (!picked[i] && dist[i] < bd) { bd = dist[i]; b = i; } if (b < 0) break; picked[b] = 1; mx += x[b]; mz += z[b]; got++; }
+    if (!got) return;
+    mx /= got; mz /= got;
+    const T = 9 + rand() * 4, laps = 1 + rand(), dir = rand() < .5 ? -1 : 1;
+    for (let i = 0; i < n; i++) if (picked[i]) {
+      if (mode[i] === 1) { x[i] = sx[i * K + spot[i]]; z[i] = sz[i * K + spot[i]]; y[i] = sy[i * K + spot[i]]; }   // a bird caught mid-walk takes off from the spot it left
+      mode[i] = 2; ft[i] = -rand() * .7; fT[i] = T + (rand() - .5) * 1.4; fcx[i] = mx; fcz[i] = mz; fR[i] = 6 + rand() * 6; fA[i] = 6 + rand() * 6;
+      fW[i] = dir * 2 * Math.PI * laps / fT[i]; fT0[i] = Math.atan2(z[i] - mz, x[i] - mx); fly[i] = 1; flying++;
+    }
+    aFly.needsUpdate = true;
+  }
+  function idle(i) {
+    const r = rand();
+    if (r < .24 && K > 1) { goal[i] = spot[i] ? 0 : 1 + Math.floor(rand() * PIGEON_SPOTS); mode[i] = 1; yawT[i] = Math.atan2(-(sz[i * K + goal[i]] - z[i]), sx[i * K + goal[i]] - x[i]); wait[i] = 0; }
+    else if (r < .4) { yawT[i] = yaw[i] + (rand() < .5 ? -1 : 1) * (.8 + rand() * 2); wait[i] = 1 + rand() * 2.5; }
+    else wait[i] = 1.5 + rand() * 5;
+  }
+  const angDiff = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+  function step(dt) {
+    simT += dt;
+    if (flightsOn && dusk <= .7 && (nextFlock -= dt) <= 0) { lift(); nextFlock = 20 + rand() * 20; }
+    for (let i = 0; i < n; i++) {
+      if (mode[i] === 2) {
+        ft[i] += dt;
+        if (ft[i] < 0) { put(i, x[i], y[i], z[i], yaw[i], peckPitch(i, simT), 0); continue; }
+        if (ft[i] >= fT[i]) { mode[i] = 0; fly[i] = 0; flying--; aFly.needsUpdate = true; hidden[i] = dusk > .7 && roost[i] ? 1 : 0; wait[i] = 1 + rand() * 3; put(i, x[i], y[i], z[i], yaw[i], 0, 0); continue; }
+        const env = flightAt(i, ft[i]), px = fxp, pz = fzp, py = fyp;
+        flightAt(i, Math.min(fT[i], ft[i] + .08));
+        const vx = fxp - px, vz = fzp - pz;
+        if (vx * vx + vz * vz > 1e-8) yawT[i] = Math.atan2(-vz, vx);
+        yaw[i] += clamp(angDiff(yawT[i] - yaw[i]), -.25, .25);
+        put(i, px, py, pz, yaw[i], .12 * env, -Math.sign(fW[i]) * .35 * env);
+        continue;
+      }
+      let pitch = 0, py = y[i];
+      if (mode[i] === 0) {
+        yaw[i] += clamp(angDiff(yawT[i] - yaw[i]), -2.2 * dt, 2.2 * dt);
+        pitch = peckPitch(i, simT);
+        if ((wait[i] -= dt) <= 0) idle(i);
+      } else {
+        const gx = sx[i * K + goal[i]], gz = sz[i * K + goal[i]], dx = gx - x[i], dz = gz - z[i], d = Math.hypot(dx, dz);
+        yaw[i] += clamp(angDiff(yawT[i] - yaw[i]), -4 * dt, 4 * dt);
+        if (d < .06) { x[i] = gx; z[i] = gz; y[i] = sy[i * K + goal[i]]; spot[i] = goal[i]; mode[i] = 0; wait[i] = .4 + rand() * 2.5; }
+        else {
+          const v = Math.min(d, .55 * dt); x[i] += dx / d * v; z[i] += dz / d * v;
+          const f = 1 - d / Math.max(.01, Math.hypot(gx - sx[i * K + spot[i]], gz - sz[i * K + spot[i]])); y[i] = sy[i * K + spot[i]] + (sy[i * K + goal[i]] - sy[i * K + spot[i]]) * clamp(f, 0, 1);
+          pitch = .12 * Math.sin(simT * 9 + phase[i]); py = y[i] + Math.abs(Math.sin(simT * 9 + phase[i])) * .01;
+        }
+      }
+      put(i, x[i], py, z[i], yaw[i], pitch, 0);
+    }
+    bodyMesh.instanceMatrix.needsUpdate = markMesh.instanceMatrix.needsUpdate = true;
+  }
+  const object = new THREE.Group(); object.name = 'ambience-pigeons'; object.add(bodyMesh, markMesh);
+  return {
+    object, drawCalls: 2, count: n,
+    triangles: n * (geos.body.attributes.position.count + geos.marks.attributes.position.count) / 3,
+    flying: () => flying,
+    update(now, dt) {
+      if (reducedMotion) return;
+      uTime.value = now / 1000; step(clamp(dt || 0, 0, 100) / 1000);
+    },
+    setDusk(k) {
+      dusk = clamp(+k || 0, 0, 1);
+      const night = dusk > .7;
+      for (let i = 0; i < n; i++) if (mode[i] !== 2) hidden[i] = night && roost[i] ? 1 : 0;
+      if (reducedMotion) layout(true);
+      else { for (let i = 0; i < n; i++) if (mode[i] !== 2) put(i, x[i], y[i], z[i], yaw[i], 0, 0); bodyMesh.instanceMatrix.needsUpdate = markMesh.instanceMatrix.needsUpdate = true; }
+    },
   };
 }
