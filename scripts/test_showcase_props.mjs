@@ -232,3 +232,24 @@ test('fence segments tile: each kind is drawn along z for exactly its length w, 
     assert.ok(Math.abs(half() - .5) < .15, `${kind}: lopsided along z`);
   }
 });
+
+test('the censers are black-bronze by default (owner_1 / owner_2 of 肉身宝殿), with a faint warm edge; verdigris only on request', () => {
+  const lum = c => (c.r + c.g + c.b) / 3, stats = g => {
+    const a = g.attributes.color.array; let dark = 0, n = 0, green = 0, warm = 0;
+    for (let i = 0; i < a.length; i += 3) { const r = a[i], gg = a[i + 1], b = a[i + 2]; if (r > .5 && gg > .4 && b < .3) continue; /* the gilding */ n++; if (lum({r, g: gg, b}) < .13) dark++; if (gg > r * 1.12 && gg > b * 1.04) green++; if (r > b * 1.15 && r > gg) warm++; }
+    return {dark: dark / n, green: green / n, warm: warm / n};
+  };
+  for (const [kind, opt] of [['pagodaCenser', {}], ['pagodaCenser', {variant: 'bells', n: 4}], ['tripodCenser', {}], ['tripodCenser', {variant: 'drum'}]]) {
+    const st = stats(buildProp(kind, opt).body);
+    // everything but the stone slab / plinth is black-bronze: not green, and the raised edges carry a little warm brown
+    assert.ok(st.green < .08, `${kind} ${JSON.stringify(opt)}: ${(st.green * 100).toFixed(0)} % green`);
+    assert.ok(st.warm > .02 && st.warm < .6, `${kind}: a faint warm edge (${(st.warm * 100).toFixed(0)} %)`);
+  }
+  const verd = stats(buildProp('pagodaCenser', {color: '#434d47'}).body);
+  assert.ok(verd.green > .3, 'color: verdigris gives the green back (' + (verd.green * 100).toFixed(0) + ' %)');
+  assert.ok(stats(buildProp('tripodCenser', {color: '#434d47'}).body).green > .3);
+  for (const kind of ['pagodaCenser', 'tripodCenser', 'kioskCenser']) assert.equal(buildProp(kind, {color: '#434d47'}).triangles, buildProp(kind).triangles, kind + ': colour does not change the shape');
+  // the tripod censer: a wide belly on three legs, four columns, two round roofs and a tall flat-topped finial; about 3.2 m, 2.3 m across
+  const t = buildProp('tripodCenser'), b = new THREE.Box3().setFromBufferAttribute(t.body.attributes.position);
+  assert.ok(t.height > 3 && t.height < 3.5 && b.max.x - b.min.x > 2.1 && b.max.x - b.min.x < 2.5, `${t.height} x ${b.max.x - b.min.x}`);
+});

@@ -90,17 +90,21 @@ function makeKit(o = {}) { const near = [], mid = [], cuts = [];
 const finiteGroup = g => { let ok = true, n = 0; g.traverse(m => { if (!m.isMesh) return; const a = m.geometry.attributes.position.array; n += a.length; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) ok = false; const uv = m.geometry.attributes.uv?.array; if (uv) for (let i = 0; i < uv.length; i++) if (!Number.isFinite(uv[i])) ok = false; }); return ok && n > 0; };
 // [builder, parameters, triangle bound (desktop)]. The bounds are the ones the contract in index.js states.
 const CASES = [
- ['hall', {at: [0, 0]}, 1200], ['hall', {at: [0, 0], width: 40, depth: 30, eaves: 2, porch: 'gallery', plaques: [{text: '大雄寶殿'}, {text: '東南第一山', y: 3}], lanterns: 6, finial: 'spike', upperLattice: '#3a2a20', roofEdge: 'yellowGlaze', windows: {shape: 'round', count: 4, front: 2}}, 3200],
+ ['hall', {at: [0, 0]}, 1200], ['hall', {at: [0, 0], width: 40, depth: 30, eaves: 2, porch: 'gallery', plaques: [{text: '大雄寶殿'}, {text: '東南第一山', y: 3}], lanterns: 6, finial: 'spike', upperLattice: '#3a2a20', roofEdge: 'yellowGlaze', windows: {shape: 'round', count: 4, front: 2}}, 3600],
  ['hall', {at: [0, 0], width: 6, depth: 4, porch: 'none', roof: 'gable', columns: false, doors: {count: 1, shape: 'arch'}, podium: 3}, 600], ['hall', {at: [0, 0], width: 20, depth: 14, eaves: 2, roof: 'hip', porch: 'front', windows: {shape: 'arch'}}, 2000],
- ['gateTower', {at: [0, 0]}, 1100], ['gateTower', {at: [0, 0], width: 30, depth: 12, storeys: 5, roofs: 3, doors: 3, plaque: {text: '祇園禪寺'}}, 1700], ['gateTower', {at: [0, 0], width: 4, depth: 3, storeys: 1, roofs: 1, towerWidth: 4}, 700],
- ['pavilion', {at: [0, 0]}, 500], ['pavilion', {at: [0, 0], plan: 'hex', tiers: 2, size: 8, deck: {height: 6}, plaque: {text: '東崖禪寺'}}, 1100], ['pavilion', {at: [0, 0], plan: 'round', size: 2}, 800], ['pavilion', {at: [0, 0], plan: 'oct', tiers: 2}, 900],
+ ['gateTower', {at: [0, 0]}, 1500], ['gateTower', {at: [0, 0], width: 30, depth: 12, storeys: 5, roofs: 3, doors: 3, plaque: {text: '祇園禪寺'}}, 2000], ['gateTower', {at: [0, 0], width: 4, depth: 3, storeys: 1, roofs: 1, towerWidth: 4}, 800],
+ ['pavilion', {at: [0, 0]}, 500], ['pavilion', {at: [0, 0], plan: 'hex', tiers: 2, size: 8, deck: {height: 6}, plaque: {text: '東崖禪寺'}}, 1400], ['pavilion', {at: [0, 0], plan: 'round', size: 2}, 800], ['pavilion', {at: [0, 0], plan: 'oct', tiers: 2}, 1300],
  ['stair', {top: [0, 0], foot: [0, 12]}, 900], ['stair', {top: [0, 0], foot: [0, 40], topY: 112, width: 14, flights: 3, ramp: 1.2, landings: 4, lions: 'both', cheeks: 'balustrade', railEdge: '#b8332a', topLanding: 3, footLanding: 2}, 4000],
  ['stair', {top: [0, 0], foot: [3, 4], topY: 99, footY: 99.5, width: 1.2, cheeks: 'none'}, 200],
  ['wall', {path: [[0, 0], [12, 0]]}, 200], ['wall', {path: [[0, 0], [30, 0], [30, 30], [0, 30]], closed: true, kind: 'stone', pattern: 'rubble', tiers: [{height: 3}, {height: 3, setback: 1}, {height: 2}], balustrade: {edge: '#b8332a'}, gates: [{at: 15, width: 3.4, height: 4, plaque: {text: '中天世界'}}]}, 4200],
  ['wall', {path: [[0, 0], [40, 0]], height: 4.5, windows: {every: 4}, gates: [{at: 10, width: 2.6, height: 3.4, plaque: {text: '甘露寺'}}, {at: 30}]}, 900],
  ['terrace', {polygon: [[0, 0], [10, 0], [10, 8], [0, 8]]}, 300], ['terrace', {polygon: [[0, 0], [30, 0], [30, 20], [15, 20], [15, 30], [0, 30]], height: 2, balustrade: {edge: '#b8332a'}, openEdges: [0]}, 2600],
  ['plaque', {at: [0, 0], text: '天台禅寺'}, 20], ['plaque', {at: [0, 0], text: '東南第一山', vertical: true, width: .8}, 20], ['plaque', {at: [0, 0], text: '金', shape: 'round', width: 1, height: 1}, 20],
- ['couplets', {at: [0, 0], texts: ['地獄未空誓不成佛', '眾生度盡方證菩提']}, 10], ['lanterns', {at: [0, 0], count: 8}, 1200], ['flagpole', {at: [0, 0]}, 120], ['flagpole', {at: [0, 0], pennant: true, height: 20}, 120],
+ ['couplets', {at: [0, 0], texts: ['地獄未空誓不成佛', '眾生度盡方證菩提']}, 10], ['lanterns', {at: [0, 0], count: 8}, 1300], ['flagpole', {at: [0, 0]}, 120], ['flagpole', {at: [0, 0], pennant: true, height: 20}, 120],
+ ['court', {polygon: [[0, 0], [20, 0], [20, 14], [0, 14]], balustrade: {}, gaps: [{at: [10, 0], width: 4}]}, 900], ['court', {polygon: [[0, 0], [8, 0], [8, 6], [0, 6]], y: 110}, 200],
+ ['pool', {at: [0, 0], radius: 5, balustrade: {}}, 900], ['pool', {polygon: [[0, 0], [8, 0], [8, 5], [0, 5]], level: 95}, 120],
+ ['block', {at: [0, 0]}, 700], ['block', {at: [0, 0], width: 70, depth: 12, storeys: [5, 5, 4], drive: 0}, 1700],
+ ['wall', {path: [[0, 0], [16, 0]], kind: 'stone', height: 7, gates: [{at: 8, width: 3.4, height: 3.2, base: 2.5}]}, 300],
  ['rock', {at: [0, 0]}, 100], ['rock', {at: [0, 0], kind: 'slab', size: [12, 3, 6], inscription: {text: '非人间'}}, 100], ['lion', {at: [0, 0]}, 140]];
 
 test('every builder runs with defaults and extremes: finite geometry, within its triangle bound, small parts in the near list', () => {
@@ -145,4 +149,31 @@ test('app.js knows only site/temples/index.js and applies the corrections before
  assert.ok(at('temples.rebase(rawHeight)') < at('const EXAG=1.6'), 'rebase in true elevation, before the exaggeration');
  assert.ok(at('temples.plan(kit)') < at('function roadAt(') && at('temples.build(kit)') > at('laidRoads=[]'));
  assert.ok(!app.includes('overture-d74ded60'), 'the 化城寺 corrections live in site/temples/huacheng.js');
+});
+
+test('v2 roofs: a full roof near (mid group), the v1 roof far (far group, hidden until the map shows it, not counted)', () => {
+ const far = [], mid = [], kit = makeKit({far, mid}), T = kit.scope('t');
+ for (const [b, o] of [['hall', {at: [0, 0], eaves: 2}], ['hall', {at: [0, 0]}], ['gateTower', {at: [0, 0]}], ['pavilion', {at: [0, 0], tiers: 2}]]) { const r = T[b](o);
+  const m = r.group.children.find(c => c.userData.lod === 'mid'), f = r.group.children.find(c => c.userData.lod === 'far');
+  assert.ok(m && f && mid.includes(m) && far.includes(f) && !f.visible, b);
+  let nf = 0; f.traverse(q => { if (q.isMesh) nf += q.geometry.attributes.position.count / 3; }); let all = 0; r.group.traverse(q => { if (q.isMesh) all += q.geometry.attributes.position.count / 3; });
+  assert.equal(r.triangles, all - nf, `${b}: the far stand-in is not counted`); }
+ // the double-eave hall's upper roof is clearly smaller than the lower and a band of wall shows between them
+ const h = T.hall({at: [0, 0], width: 20, depth: 16, eaves: 2, height: 9}), box = new THREE.Box3();
+ assert.ok(h.eave - h.group.position.y >= 9 && h.ridge > h.eave, 'upper eave raised to leave a band of wall above the lower roof');
+});
+
+test('court: level inside, builders and levelAt see it; data courts are known before anything is built', () => {
+ const kit = makeKit({courts: [{id: 'c1', polygon: [[100, 100], [120, 100], [120, 120], [100, 120]], y: 105}]});
+ assert.equal(kit.heightAt(110, 110), 105); assert.equal(kit.levelAt(110, 110), 105); assert.notEqual(kit.heightAt(90, 90), 105);
+ const T = kit.scope('t'), c = T.court({polygon: [[0, 0], [20, 0], [20, 14], [0, 14]], height: 1}); assert.ok(Math.abs(kit.heightAt(10, 7) - c.y) < 1e-9 && kit._cuts.length === 1);
+ const hl = T.hall({at: [10, 7], width: 8, depth: 6}); assert.ok(Math.abs(hl.group.position.y - c.y) < 1e-9, 'a hall on a court stands on its level');
+ const p = T.pool({at: [50, 50], radius: 4}); assert.ok(p.level < Math.min(...p.ring.map(q => tilted(...q))));
+});
+
+test('ground and courts corrections are validated and handed to app.js', () => {
+ const G = loadG(), m = {name: 'g', corrections: {ground: [{polygon: [[0, 0], [10, 0], [10, 10]], kind: 'rock', why: 'testing the rock paint'}, {polygon: [[0, 0], [10, 0], [10, 10]], kind: 'lava', why: 'not a kind'}],
+  courts: [{id: 'cx', polygon: [[0, 0], [10, 0], [10, 10], [0, 10]], why: 'testing a court'}]}};
+ const P = validateModule(m, G); assert.ok(P.some(p => /lava/.test(p)) && P.length === 1, P.join(' | '));
+ const t = createTemples(G, [m]); assert.equal(t.ground.length, 1); const c = t.resolveCourts(() => 50); assert.equal(c.list[0].y, 50); assert.equal(c.levelAt(5, 5), 50); assert.equal(c.levelAt(50, 50), null);
 });

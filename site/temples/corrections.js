@@ -12,7 +12,8 @@ export const LANDMARKS = {
 // Building fields the renderers read (app.js, street-life.js, minimap.js); restyle may set only these.
 export const STYLE_FIELDS = ['wallColor', 'roofColor', 'levels', 'wallHeight', 'roofRise', 'hip', 'horseHead', 'eave', 'pentEave', 'shopfront', 'balcony', 'lattice', 'lanterns',
  'style', 'kind', 'name', 'precinct', 'templeGuess', 'front', 'frontDist', 'partyGable', 'partyEave', 'partyEdges', 'styleRule', 'styleCertainty', 'rooftopRoom', 'eaveRoom'];
-const PLACE_KEYS = ['dropBuildings', 'moveBuildings', 'restyle', 'addBuildings', 'claims', 'movePlaces', 'dropPlaces', 'moveHalls', 'dropHalls', 'dropLandmarks', 'modelNotes'];
+const PLACE_KEYS = ['dropBuildings', 'moveBuildings', 'restyle', 'addBuildings', 'claims', 'movePlaces', 'dropPlaces', 'moveHalls', 'dropHalls', 'dropLandmarks', 'modelNotes', 'ground', 'courts'];
+export const GROUND_KINDS = ['rock', 'forest', 'paved', 'grass'];
 
 // ---- polygon helpers ----
 export const signedArea = r => { let s = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1]; }); return s / 2; };
@@ -89,6 +90,8 @@ export function validateModule(m, G) {
  const hall = (pn, hn) => G.places.find(p => p.n === pn)?.halls?.some(h => h.n === hn);
  for (const e of entries(C.moveHalls)) { if (!hall(e?.place, e?.name)) P.push(tag('moveHalls: no hall label', `${e?.place} / ${e?.name}`)); if (!why(e)) P.push(tag('moveHalls: needs a why for', e?.name)); if (!(e?.to?.length === 2 && e.to.every(Number.isFinite))) P.push(tag('moveHalls: to must be [x, z] for', e?.name)); }
  for (const e of entries(C.dropHalls)) { if (!hall(e?.place, e?.name)) P.push(tag('dropHalls: no hall label', `${e?.place} / ${e?.name}`)); if (!why(e)) P.push(tag('dropHalls: needs a why for', e?.name)); }
+ entries(C.ground).forEach((e, i) => { const r = ringProblem(e?.polygon); if (r) P.push(tag(`ground: #${i} polygon`, r)); if (!GROUND_KINDS.includes(e?.kind)) P.push(tag(`ground: #${i} kind must be ${GROUND_KINDS.join(' | ')}, not`, e?.kind)); if (!why(e)) P.push(tag(`ground: #${i} needs a why`, '')); });
+ for (const e of entries(C.courts)) { const r = ringProblem(e?.polygon); if (r) P.push(tag(`courts: polygon of ${e?.id}`, r)); if (!e?.id) P.push(tag('courts: needs an id', '')); if (!why(e)) P.push(tag('courts: needs a why for', e?.id)); if (e?.y != null && !Number.isFinite(e.y)) P.push(tag('courts: y is a number for', e?.id)); }
  for (const [n, text] of mapEntries(C.modelNotes)) { if (!place(n)) P.push(tag('modelNotes: no place', n)); if (typeof text !== 'string' || text.length < 8) P.push(tag('modelNotes: a sentence in Chinese for', n)); }
  for (const e of entries(C.dropLandmarks)) { if (!(e?.key in LANDMARKS)) P.push(tag('dropLandmarks: unknown key', `${e?.key} (known: ${Object.keys(LANDMARKS).join(', ')})`)); if (!why(e)) P.push(tag('dropLandmarks: needs a why for', e?.key)); }
  return P; }
@@ -99,7 +102,7 @@ const lonLat = (G, x, z) => { const g = G.geo; return g?.origin ? [g.origin.lon 
 // Applies every module's corrections in order (a module's entries that fail validation are skipped with a warning, so
 // one bad entry cannot stop the map from loading). Returns what app.js needs afterwards.
 export function applyCorrections(G, modules, {warn = (...a) => console.warn(...a)} = {}) {
- const claims = new Set(), skip = new Set(), applied = [], problems = [];
+ const claims = new Set(), skip = new Set(), applied = [], problems = [], ground = [], courts = [];
  for (const m of modules) { const C = m.corrections || {}, bad = validateModule(m, G); for (const p of bad) { problems.push(p); warn('[temples]', p); }
   const ok = (k, x) => !bad.some(p => p.startsWith(`${m.name}: ${k}`) && p.includes(String(x))), log = (k, x, e) => applied.push({temple: m.name, kind: k, target: x, why: e.why});
   for (const e of entries(C.dropBuildings)) if (ok('dropBuildings', e.id)) { G.buildings = G.buildings.filter(b => b.id !== e.id); log('dropBuildings', e.id, e); }
@@ -116,8 +119,10 @@ export function applyCorrections(G, modules, {warn = (...a) => console.warn(...a
   for (const e of entries(C.moveHalls)) { const p = G.places.find(p => p.n === e.place), h = p?.halls?.find(h => h.n === e.name); if (h && ok('moveHalls', e.name)) { h.x = e.to[0]; h.z = e.to[1]; log('moveHalls', e.name, e); } }
   for (const e of entries(C.dropHalls)) { const p = G.places.find(p => p.n === e.place); if (p?.halls && ok('dropHalls', e.name)) { p.halls = p.halls.filter(h => h.n !== e.name); log('dropHalls', e.name, e); } }
   for (const e of entries(C.dropLandmarks)) if (ok('dropLandmarks', e.key)) { skip.add(e.key); log('dropLandmarks', e.key, e); }
+  entries(C.ground).forEach((e, i) => { if (ok('ground', `#${i} `) && !ringProblem(e.polygon) && GROUND_KINDS.includes(e.kind)) { ground.push({...e, temple: m.name}); log('ground', e.kind, e); } });
+  for (const e of entries(C.courts)) if (ok('courts', e.id) && !ringProblem(e.polygon)) { courts.push({...e, temple: m.name}); log('courts', e.id, e); }
   for (const [n, text] of mapEntries(C.modelNotes)) { const p = G.places.find(p => p.n === n); if (p && ok('modelNotes', n)) { p.modelNote = text; applied.push({temple: m.name, kind: 'modelNotes', target: n}); } } }
- return {claims, skip, applied, problems}; }
+ return {claims, skip, applied, problems, ground, courts}; }
 
 // Moved and added buildings stand on the ground where they now are: the 70th percentile of the ground at the ring's
 // points, the rule the map data uses. height(x, z): the terrain's true elevation (app.js: before the relief exaggeration).

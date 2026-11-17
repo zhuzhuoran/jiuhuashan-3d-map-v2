@@ -4,6 +4,32 @@
 // edit this file, kit.js, corrections.js or app.js (if the kit lacks something, say so in your report).
 // =====================================================================================================================
 //
+// WHAT CHANGED IN KIT v2 (2026-11-17). Your module keeps working unchanged; these are the differences you will see:
+//  - ROOFS (hall, gateTower, pavilion) are rebuilt: deep eaves with a visible thickness (fascia) and a dark underside
+//    (soffit), a concave sweep from the ridge down to the eave, corners that rise AND push out (飞檐翘角) with upturned horns
+//    on the corner ridges, a main ridge with end ornaments; 歇山 shows its triangular 山花 gable over the lower slope. Your
+//    `lift` is now the corner rise in metres (`upturn` is the same thing; 0 = straight corners); new: `project` (how far the
+//    corners push out; default upturn × .55), `overhang` (eave beyond the walls; default .09 × (width + depth)/2 + .6,
+//    1.4–3 m), `ridge: false` (no ridge bar), `ridgeColor`, `soffit` (underside colour). Beyond 1.9 km the map shows the
+//    v1 roof instead (same cost as before); budgets count the near roof.
+//  - 重檐 halls: the upper storey is sized from the hall, not the porch (upperWidth / upperDepth, default 75 % × 68 %), and
+//    always shows at least 1.6 m of wall between the lower roof and the upper eave (height is raised if needed). New:
+//    `upperWall` (a colour, or 'lattice' for a dark timber lattice storey), `band` (a coloured band where the upper storey
+//    meets the lower roof), `skirtRise`. hall `podiumFace: 'stone'` gives a coursed-stone podium instead of plain stone.
+//  - pavilion: two-tier drums are a short dark lattice band with red posts (`drumHeight` 1.1, `drumColor`).
+//  - NEW court() + corrections.courts: level stone ground cut into the slope (retaining wall / cut bank / balustrade with
+//    gaps); inside it kit.heightAt / groundAt return its level, so halls, stairs, the showcase's props and paving, street life
+//    and the MAPPED buildings standing in it (corrections.courts only) all sit on it, no grey plinth skirts.
+//  - NEW pool(): a sunken pool cut into the ground (level water, wall, coping, balustrade).   NEW block(): plain multi-storey
+//    blocks with a grid of hooded windows that light up at dusk (甘露寺's range).
+//  - NEW corrections.ground: paint bare granite, forest, paving or grass into the ground texture (and remove the pale pads).
+//  - wall gates take `base` (the opening's sill above the ground: a tunnel gate high in a podium wall). gateTower and block
+//    windows glow in 傍晚亮灯.
+//  - kit.levelAt(x, z): the level of a court or terrace at a point (else null) — read heights from it (or from a builder's
+//    result: terrace.y, court.y, pool.level, hall.floor) instead of hard-coding y for props.
+//  - cheaper: generic stairs merge side-by-side flights under their ramps and sample their cheek walls every 2.2 m (3.3 m on
+//    phones); phones drop pavilion rails and gateTower stepped gables.
+//
 // 1. A MODULE
 //   export const name = '肉身宝殿';            // the temple's place name in the map data (already set in the stubs)
 //   export const corrections = {…};            // data fixes, section 3 (plain data, applied before anything is drawn)
@@ -70,6 +96,15 @@
 //   moveHalls: [{place, name, to: [x, z], why}], dropHalls: [{place, name, why}]
 //                                              the small hall labels (a place's `halls` list) shown near a temple.
 //   modelNotes: {placeName: '中文…'}          the card's "how this was modelled" text; say what is approximate.
+//   ground: [{polygon, kind: 'rock' | 'forest' | 'paved' | 'grass', why}]
+//                                              painted into the ground texture over everything but the footprints' own
+//                                              pads: 'rock' bare granite with cracks (summits, cliffs), 'forest' canopy
+//                                              (and trees may grow there), 'paved' stone, 'grass'. Paint only; no 3D change.
+//   courts: [{id, polygon, y?, height?, balustrade?, gaps?, openEdges?, paving?, wallColor?, pattern?, why}]
+//                                              level courts known BEFORE the map's buildings are drawn: mapped footprints whose
+//                                              centre lies in one stand on its level (no plinth skirt). The kit builds them
+//                                              (court(), section 4) before your build() runs. y default: mean ground at the
+//                                              corners + height.
 //   dropLandmarks: [{key, why}]                switch off a hand-built landmark app.js draws inline, to rebuild it:
 //     'roushen-hall'       肉身宝殿 main hall (red 重檐) on overture-6eed6b02…, ~50 m SE of the real hall (its roofprint stays claimed
 //                          only while the landmark is on: drop or claim it yourself)
@@ -95,6 +130,8 @@
 //   Triangles quoted below: desktop / phone, for the parameter sets shown in scripts/temples-preview (?b=…).
 //
 //   hall({…}) a temple hall: stone podium with front steps, columns, walls, doors, 歇山 / 庑殿 / 悬山 roof, one or two eaves.
+//     v2 roof options: upturn (= lift) · project · overhang · ridge · ridgeColor · soffit · upperWall · band · upperWidth ·
+//     upperDepth · skirtRise · podiumFace 'stone' (see WHAT CHANGED above; defaults there)
 //     width 14, depth 10 (across the front / front to back, m; footprint: its rectangle) · eaves 1 | 2 (重檐)
 //     height: eave height above the podium foot (default eaves 2 ? 11 : 7.5; the lower eave of 重檐 at 0.56 of it, a
 //       single eave's column tops at 0.86) · wallHeight: a minimum for height (the palace halls pass the footprint's)
@@ -113,8 +150,7 @@
 //     plaque / plaques: {text, x 0, y (m above the podium; default centred over the doors, or on the upper storey of
 //       重檐), width ≤ 4.2, height width × .32, …the plaque() styling} · lanterns: n (in the middle column bays)
 //     returns frame {at(lx, lz) → [x, z], local(x, z) → [lx, lz], y(ly) → absolute y, rot, facing, centre, width, depth},
-//       floor (absolute podium top), eave, ridge (absolute). Defaults 616 / 464; 18 × 14 重檐 with a plaque and lanterns
-//       about 1,140 / 750; 25 × 17 重檐 about 1,200 / 860; 40 × 30 with every option ≤ 3,200.
+//       floor (absolute podium top), eave, ridge (absolute). Defaults (v2) 872 / 468; 20 × 14 重檐 庑殿 1,450 / 650; 40 × 30 with every option ≤ 3,600 (v1: 616, 1,200, 3,000).
 //   gateTower({…}) a storeyed gate block (祇园寺's 山门): a plain walled block with a pitched roof and stepped gable walls;
 //     on its front a gate bay with an arched door and 1–3 stacked eave roofs, each 12 % narrower and higher, the top one on
 //     a short tower above the block's roof.
@@ -124,16 +160,16 @@
 //     doorFrame #c9bfa8 · windowColor #2b2622 · windowSize .7 (square windows on the upper floors of the block)
 //     beam #5a3a2a (bracket band under each tier) · lift · rise (top roof) · ornaments · gableColor · plinthColor #b9b4a6
 //     plaque {…} under the top tier (black field, gold characters by default) · returns frame, ridge, front (local z of
-//     the bay's face). Defaults 794 / 740; 6 × 4 single-roof gate about 450 / 410; 30 × 12 five storeys ≤ 1,700.
+//     the bay's face). Defaults (v2) 1,302 / 532; 4 × 3 single-roof gate 708 / 234; 30 × 12 five storeys ≤ 2,000.
 //   pavilion({…}) an open pavilion (亭, 钟楼, 鼓楼) on columns with an upturned concave roof and a finial.
 //     plan 'square' | 'hex' | 'oct' | 'round' · size 4 (square: side; others: across the corners) · height 3.2 (columns)
 //     tiers 1 | 2 (a lower skirt eave and a short drum under the top roof) · roofColor #5f5a55 · columns #b8332a
-//     beam #2f6f6c · drumColor (tier 2; default the column colour) · lift .9 (round: 0) · rise · rail true (a bench rail
+//     beam #2f6f6c · drumColor #3a2a22 and drumHeight 1.1 (tier 2: a dark lattice band with red posts) · lift = upturn
+//     (corner rise; default .45 × radius, .7–1.5; round: 0) · project · rise · rail true (a bench rail
 //     between the columns, open at the front) · podiumColor #bdb7a8 · floorColor #cfc9b8 · finial true
 //     deck: {height (m), columns #3f7f5a, color #b8b3a6, floor #c9c3b2, rail #d9d4c7, railEdge, opening true (front open)}
 //       a raised platform on tall columns with a balustrade (东崖禅寺's pavilion on its green dragon columns)
-//     plaque {…} under the front eave · returns frame, floor, ridge. Square 318 / 190; two tiers 338 / 210; on a deck
-//     560 / 360; hex 464 / 272; round 8 columns ≤ 800.
+//     plaque {…} under the front eave · returns frame, floor, ridge. Square (v2) 370 / 204; two-tier oct ≤ 1,300; on a deck 1,212 / 700 (hex 8 m); round ≤ 800.
 //   stair({…}) a stone stair from a foot point up to a top point (it faces the foot), cutting the terrain under it.
 //     top [x, z], foot [x, z] (centres of its top and bottom edges) · topY, footY (absolute; default the ground there)
 //     width 4 · flights 1 (side by side) · ramp (width of the smooth ramp 礓磋 between flights; 1.2 when flights > 1)
@@ -157,7 +193,8 @@
 //     windows {every 6, size .9, y (m above the ground; default mid-height of the top tier), shape 'round' | 'square',
 //       color #3a3430, frame #d9d0bb}
 //     gates [{at (metres along the path from its first point; the opening must lie on one straight piece), width 2.4,
-//       height 3 (keep it ≥ .3 m under the wall, or the lowest tier, it goes through), plaque {…} (side 'back' for the
+//       height 3 (keep it ≥ .3 m under the wall, or the lowest tier, it goes through), base 0 (the sill above the
+//       ground: the wall continues under the opening), plaque {…} (side 'back' for the
 //       other face)}] · balustrade {color, edge, height 1, every 1.9} on the top · step 2 (sampling)
 //     returns length. 10 m plain 54; with round windows 134 / 102; stone with a balustrade 184 / 144.
 //   terrace({…}) a flat stone platform: paving on top, retaining walls down to the ground (and up to it where the
@@ -168,6 +205,21 @@
 //     cut (default: when the ground rises above the top) · returns y, covers, surface. 10 × 10 m 34; with a
 //     balustrade 346 / 274. On a slope give y (e.g. a hall's floor, or kit.heightAt at its door): with the default
 //     height the top is level with the HIGHEST ground under it and the downhill side becomes a tall wall.
+//   court({…}) level stone ground: polygon (simple, open), y (absolute) or height (added to the mean ground at the
+//     corners), paving #b8b1a2, wallColor #a39d90, pattern 'coursed' | 'rubble', wallThickness .5, balustrade {color, edge,
+//     height, always} (by default only along edges standing ≥ .5 m above the ground outside), gaps [{at: [x, z], width 3}]
+//     (no balustrade there: where stairs arrive), openEdges [i, …], cut true (hide the terrain inside), id (a corrections
+//     court's id: built once). Returns y, covers, surface. 20 × 14 m with a balustrade 362 / 238.
+//   pool({…}) a sunken pool: polygon or at + radius 5 (24-gon, 14 on phones), level (water; default .7 m under the rim's
+//     lowest ground), freeboard .7, rim .45 (coping width), pattern 'rubble' | 'dressed' (wall), wallColor #8d887c, coping
+//     #c9c3b4, water #4f5d3c, balustrade {color, height .9, edge}, gaps [{at, width 2}]. Returns level, ring, rimTop.
+//     r 5 with a balustrade 800 / 358, without 18 + 4 per side. (The showcase does not know pools: its pond options are
+//     化城寺's only.)
+//   block({…}) a plain multi-storey block: at/footprint, facing, width 30 (along the front), depth 10, storeys 3 or a
+//     list [5, 5, 4] (sections along the front, each on its own ground, stepping up a slope), storeyHeight 3.1, wallColor
+//     #E8A92A, roofColor #5F5A55, footing #8f8a7e, stepGables true, windows {every 3.4, hood true, back true, color
+//     #3d342f} (lit at dusk), drive (a section index with a 3-bay drive-through), label. Returns frame, front (local z of
+//     the front face), sectionX(i), sectionY(i). 30 × 10 × 3 storeys 268 / 66; 70 m [5, 5, 4] 906 / 226.
 //   plaque({…}) a gilt board standing alone (on a wall, a gate, a rock): at, facing, y (absolute bottom; default ground
 //     + 3), width 2.4, height (width × .32; vertical width × 3.2), text (written in reading order), rtl true (horizontal
 //     boards are drawn right to left, as old plaques read; false for modern left-to-right text), vertical false,
@@ -190,7 +242,8 @@
 //     kit.material(hex, {vertexColors: true, map: kit.textures.wall | roof | houseRoof | granite | coursed | rubble}),
 //     kit.count('what', group) (adds its triangles to your budget), kit.lanternAt, kit.lionAt, kit.signSheet,
 //     kit.stairPlan (the full stair engine 化城寺 uses: see huacheng.js). kit.stats → {triangles, structures}.
-//   Also on kit: name, heightAt(x, z), groundAt(x, z), lowPower, COLORS, SERIF, roadAt(x, z, r) → [x, z, y, w, id] | null
+//   Also on kit: name, levelAt(x, z) (court / terrace level or null), heightAt(x, z), groundAt(x, z) (both return a court's
+//     level inside one), lowPower, COLORS, SERIF, roadAt(x, z, r) → [x, z, y, w, id] | null
 //     (the nearest laid road point within r m), landmark(name) (frames app.js publishes; only '化城寺' so far).
 //
 // 5. plan(kit): kit.reserve(id, {covers(x, z) → bool, under?(x, z)}) keeps road shoulders off ground your stonework will
@@ -249,7 +302,7 @@ import * as baisui from './baisui.js';
 import * as dongya from './dongya.js';
 import * as tiantai from './tiantai.js';
 import * as ganlu from './ganlu.js';
-import {applyCorrections, rebaseBuildings} from './corrections.js';
+import {applyCorrections, rebaseBuildings, pointIn} from './corrections.js';
 export {createKit, Batch, slab, paintTex, speckle, paintTileTexture, paintHouseRoof, COLORS, SERIF} from './kit.js';
 export {LANDMARKS, STYLE_FIELDS, validateModule, ringProblem, ringsOverlap, makeBuilding, applyCorrections} from './corrections.js';
 
@@ -261,7 +314,11 @@ export const BUDGET = {desktop: 4000, phone: 2000, nearDistance: 560};
 // after them. A module that throws is reported in the console and skipped; the map still loads.
 export function createTemples(G, modules = TEMPLES) {
  const state = applyCorrections(G, modules), run = (m, phase, kit) => { try { m[phase](kit.scope(m.name)); } catch (e) { console.error(`[temples] ${m.name}.${phase}() failed:`, e); } };
- return {claims: state.claims, applied: state.applied, problems: state.problems, skip: key => state.skip.has(key), rebase: height => rebaseBuildings(G, height),
+ return {claims: state.claims, applied: state.applied, problems: state.problems, ground: state.ground, skip: key => state.skip.has(key), rebase: height => rebaseBuildings(G, height),
+  // the courts' levels (absolute scene y): given, or the mean ground at their corners plus `height`; levelAt(x, z) → y | null
+  resolveCourts(groundAt) { const list = state.courts.map(c => { const ys = c.polygon.map(p => groundAt(...p)); return {...c, y: c.y ?? ys.reduce((a, b) => a + b, 0) / ys.length + (c.height ?? 0)}; });
+   return {list, levelAt: (x, z) => { for (const c of list) if (pointIn(c.polygon, x, z)) return c.y; return null; }}; },
   plan(kit) { for (const m of modules) if (m.plan) run(m, 'plan', kit); },
-  build(kit) { for (const m of modules) { if (!m.build) continue; run(m, 'build', kit); const t = kit.scope(m.name).stats.triangles, cap = kit.lowPower ? BUDGET.phone : BUDGET.desktop;
+  build(kit) { for (const c of kit.dataCourts) { try { kit.scope(c.temple).court(c); } catch (e) { console.error(`[temples] court ${c.id} failed:`, e); } }
+   for (const m of modules) { if (!m.build) continue; run(m, 'build', kit); const t = kit.scope(m.name).stats.triangles, cap = kit.lowPower ? BUDGET.phone : BUDGET.desktop;
    if (t > cap && m.name !== '化城寺') console.warn(`[temples] ${m.name} uses ${t} triangles, over the ${cap} budget`); } }}; }

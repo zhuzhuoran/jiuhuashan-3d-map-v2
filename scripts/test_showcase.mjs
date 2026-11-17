@@ -5,6 +5,15 @@ import * as THREE from 'three';
 import {createShowcase} from '../site/showcase/index.js';
 import {huacheng} from '../site/showcase/huacheng.js';
 import {buildProp} from '../site/showcase/props.js';
+// the buildings as the map has them: the geodata with every temple module's corrections applied (dropped, moved and added footprints)
+import {applyCorrections} from '../site/temples/corrections.js';
+import * as tHuacheng from '../site/temples/huacheng.js';
+import * as tRoushen from '../site/temples/roushen.js';
+import * as tQiyuan from '../site/temples/qiyuan.js';
+import * as tBaisui from '../site/temples/baisui.js';
+import * as tDongya from '../site/temples/dongya.js';
+import * as tTiantai from '../site/temples/tiantai.js';
+import * as tGanlu from '../site/temples/ganlu.js';
 
 // (run from the repository root, as test_showcase.sh does)
 // ---- the world around 化城寺放生池: the real buildings and roads from geodata.json, the pond ring as app.js passes it ----
@@ -12,7 +21,10 @@ const GEO = JSON.parse(fs.readFileSync('site/data/geodata.json', 'utf8'));
 const CENTER = [-1349, 152];
 const near = pts => pts.some(p => Math.hypot(p[0] - CENTER[0], p[1] - CENTER[1]) < 90);
 // as app.js does, without the roofprint that was really the 娘娘塔 platform and its trees (the owner, 2026-11-17)
-const BUILDINGS = GEO.buildings.filter(b => b.id !== 'overture-d74ded60-e71b-455c-8780-4703e39030ff' && near(b.ring)).map(b => ({id: b.id, ring: b.ring}));
+const CORRECTED = {buildings: structuredClone(GEO.buildings), places: structuredClone(GEO.places), geo: GEO.geo};
+const CORRECTIONS = applyCorrections(CORRECTED, [tHuacheng, tRoushen, tQiyuan, tBaisui, tDongya, tTiantai, tGanlu], {warn: () => {}});
+const ALL_BUILDINGS = CORRECTED.buildings.map(b => ({id: b.id, ring: b.ring}));   // what app.js draws round every spot (the 娘娘塔 roofprint is dropped by 化城寺's own corrections)
+const BUILDINGS = ALL_BUILDINGS.filter(b => near(b.ring));
 const ROADS = GEO.roads.filter(r => !r.bridge && near(r.pts)).map(r => ({kind: r.kind, width: r.width, bridge: false, pts: r.pts}));
 const LEVEL = 880.77, GROUND = 880;
 const RING = [
@@ -31,7 +43,8 @@ const RING = [
 const POND = {ring: RING, level: LEVEL, rail: RING.map(p => [p[0], p[1], LEVEL + .45])};
 const material = (hex, more) => new THREE.MeshToonMaterial({color: hex, ...more});
 const flat = () => GROUND;
-const make = (o = {}) => createShowcase({parent: new THREE.Group(), material, heightAt: flat, pond: POND, buildings: BUILDINGS, roads: ROADS, lowPower: false, reducedMotion: false, ...o});
+// make(): the 化城寺 spot alone (its tests are about it); makeAll(): the whole registry
+const make = (o = {}) => createShowcase({parent: new THREE.Group(), material, heightAt: flat, pond: POND, buildings: BUILDINGS, roads: ROADS, lowPower: false, reducedMotion: false, spots: [huacheng], ...o});
 
 function inRing(ring, x, z) {
   let inside = false;
@@ -158,7 +171,7 @@ test('props sit on the ground or on the paving', () => {
   const sc = make();
   for (const p of sc.group.userData.placed) assert.ok(p.y >= GROUND - 1e-6 && p.y <= GROUND + .21, `${p.kind} at height ${p.y}`);
   // on a slope a prop stands on its lowest foot: never higher than the ground at its centre
-  const slope = createShowcase({parent: new THREE.Group(), material, heightAt: (x, z) => GROUND + (x + 1349) * .12, pond: POND, buildings: BUILDINGS, roads: ROADS});
+  const slope = createShowcase({parent: new THREE.Group(), material, heightAt: (x, z) => GROUND + (x + 1349) * .12, pond: POND, buildings: BUILDINGS, roads: ROADS, spots: [huacheng]});
   for (const p of slope.group.userData.placed) assert.ok(p.y <= GROUND + (p.x + 1349) * .12 + .21 + 1e-6, `${p.kind} floats`);
 });
 
@@ -411,6 +424,7 @@ test('the spot data is plain and complete', () => {
 import {SPOTS} from '../site/showcase/spots.js';
 
 const DEG = Math.PI / 180;
+const makeAll = (o = {}) => createShowcase({parent: new THREE.Group(), material, heightAt: flat, pond: POND, buildings: ALL_BUILDINGS, roads: [], lowPower: false, reducedMotion: false, ...o});
 const makeS = (spots, o = {}) => createShowcase({parent: new THREE.Group(), material, heightAt: () => 0, spots, buildings: [], roads: [], ...o});
 const rect = (cx, cz, len, wid, dirDeg) => {   // a rectangle len x wid whose long side runs along `dirDeg` (the yaw convention: 0 = east, 90 = north)
   const u = [Math.cos(dirDeg * DEG), -Math.sin(dirDeg * DEG)], v = [-u[1], u[0]];
@@ -420,22 +434,41 @@ const lamp = (x, z, extra = {}) => ({kind: 'stoneLantern', x, z, yaw: 0, ...extr
 const spotAt = (id, cx, cz, more = {}) => ({id, centre: [cx, cz], notes: {}, picks: [], paving: [], props: [lamp(cx, cz), lamp(cx + 4, cz)], ...more});
 const smokeMesh = sc => { let m = null; sc.group.traverse(o => { if (o.name === 'smoke') m = o; }); return m; };
 
-test('the registry lists 化城寺 and six temple spots; the six are empty, build nothing and cost nothing', () => {
+test('the registry lists 化城寺 and the six temples, each with an id and a centre; the spots that hold nothing build nothing', () => {
   assert.deepEqual(SPOTS.map(s => s.id), ['huacheng', 'roushen', 'qiyuan', 'baisui', 'dongya', 'tiantai', 'ganlu']);
   assert.equal(new Set(SPOTS.map(s => s.id)).size, SPOTS.length);
-  for (const s of SPOTS.slice(1)) {
-    assert.ok(s.centre.length === 2 && s.centre.every(Number.isFinite), s.id + ' centre');
-    for (const k of ['paving', 'props', 'fences']) assert.deepEqual(s[k], [], `${s.id}.${k}`);
-    assert.deepEqual(s.picks, []); assert.deepEqual(s.notes, {}); assert.deepEqual(s.effects, {});
-  }
+  for (const s of SPOTS) assert.ok(Array.isArray(s.centre) && s.centre.length === 2 && s.centre.every(Number.isFinite), s.id + ' centre');
   for (const lowPower of [false, true]) {
-    const sc = make({lowPower}), alone = make({lowPower, spots: [huacheng]});
-    assert.deepEqual({...sc.counts, spots: 0}, {...alone.counts, spots: 0}, 'the stubs add nothing to the totals');
+    const sc = makeAll({lowPower});
     assert.deepEqual(Object.keys(sc.counts.spots), SPOTS.map(s => s.id));
-    for (const s of SPOTS.slice(1)) assert.deepEqual(sc.counts.spots[s.id], {props: 0, triangles: 0, drawCalls: 0}, s.id);
-    assert.deepEqual(sc.counts.spots.huacheng, {props: sc.counts.props, triangles: sc.counts.triangles, drawCalls: sc.counts.drawCalls});
-    assert.equal(sc.group.children.length, 1, 'only 化城寺 is in the scene');
+    let sum = {props: 0, triangles: 0, drawCalls: 0};
+    for (const s of SPOTS) for (const k of Object.keys(sum)) sum[k] += sc.counts.spots[s.id][k];
+    assert.deepEqual({props: sc.counts.props, triangles: sc.counts.triangles, drawCalls: sc.counts.drawCalls}, sum, 'the totals are the spots added up');
+    assert.deepEqual(sc.counts.spots.huacheng, make({lowPower}).counts.spots.huacheng, '化城寺 costs the same with the others beside it');
     assert.equal(meshes(sc.group).length, sc.counts.drawCalls);
+    assert.equal(sc.group.children.length, SPOTS.filter(s => sc.counts.spots[s.id].drawCalls > 0).length, 'a spot with nothing in it is not in the scene');
+  }
+});
+
+test('an empty synthetic spot builds nothing and costs nothing: no mesh, no group, no update', () => {
+  const sc = makeS([{id: 'void', centre: [0, 0], notes: {}, picks: [], paving: [], props: [], fences: [], effects: {}}]);
+  assert.deepEqual({props: sc.counts.props, triangles: sc.counts.triangles, drawCalls: sc.counts.drawCalls}, {props: 0, triangles: 0, drawCalls: 0});
+  assert.deepEqual(sc.counts.spots.void, {props: 0, triangles: 0, drawCalls: 0});
+  assert.equal(sc.group.children.length, 0);
+  const alone = makeS([spotAt('a', 0, 0)]), beside = makeS([spotAt('a', 0, 0), {id: 'void', centre: [2000, 0]}]);
+  assert.deepEqual({...alone.counts, spots: 0}, {...beside.counts, spots: 0}, 'an empty spot beside a full one adds nothing');
+  assert.equal(beside.group.children.length, 1);
+});
+
+test('every spot stays within 8 draw calls and the triangle budget, desktop and lowPower (化城寺 keeps its own tighter numbers)', () => {
+  for (const spot of SPOTS) for (const lowPower of [false, true]) {
+    const sc = makeS([spot], {lowPower, buildings: ALL_BUILDINGS, heightAt: flat, pond: POND}), c = sc.counts.spots[spot.id];
+    assert.equal(c.drawCalls, meshes(sc.group).length, `${spot.id}: counted draw calls`);
+    assert.ok(c.drawCalls <= 8, `${spot.id}${lowPower ? ' (lowPower)' : ''}: ${c.drawCalls} draw calls`);
+    assert.ok(c.triangles <= (lowPower ? 13000 : 26000), `${spot.id}${lowPower ? ' (lowPower)' : ''}: ${c.triangles} triangles`);
+    const real = meshes(sc.group).reduce((t, m) => t + trianglesOf(m), 0);
+    assert.ok(Math.abs(real - c.triangles) <= Math.max(8, c.triangles * .02), `${spot.id}: ${c.triangles} triangles vs counted ${real}`);
+    if (spot.id === 'huacheng') assert.ok(c.drawCalls <= 7 && c.triangles <= (lowPower ? 13000 : 25000), 'its own numbers');
   }
 });
 
@@ -654,4 +687,66 @@ test('the spot data of a temple is plain: finite numbers, known kinds, notes tha
     const names = new Set((sp.props || []).map(p => p.name).filter(Boolean));
     for (const s of (sp.effects || {}).smoke || []) assert.ok(s.prop === undefined || names.has(s.prop), sp.id + ' smoke prop ' + s.prop);
   }
+});
+
+// =====================================================================================================================
+// Rules every spot of the registry must obey (化城寺 and the six temples). Each test collects ALL violations, so one run lists them all.
+// The buildings are the map's own, after the temple modules' corrections (CORRECTED above). A prop centre inside a footprint is a violation
+// for a claimed or moved footprint too (the hall is drawn there); a temple that legitimately stands things inside a hall footprint (a prop on
+// the hall's own terrace) says so with `y` and would have to be exempted by name: none is.
+// =====================================================================================================================
+const PLACE_OF = {huacheng: '化城寺', roushen: '肉身宝殿', qiyuan: '祇园寺', baisui: '百岁宫', dongya: '东崖禅寺', tiantai: '天台禅寺', ganlu: '甘露寺'};
+const entryOf = (spot, p) => p.fence ? null : (spot.props || []).find(e => e.kind === p.kind && e.x === p.x && e.z === p.z);
+const fenceOf = (spot, p) => (spot.fences || []).find(f => (f.id || f.kind) === p.fence);
+const label = (spot, p) => `${spot.id}: ${p.fence ? 'fence ' + p.fence + ' segment' : p.kind} at (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`;
+const storySentences = text => String(text).replace(/\s+/g, '').split(/[。！？!?]/).filter(Boolean);
+export function findViolations(rule, lowPower = false) {
+  const out = [], all = makeAll({lowPower}), per = all.group.userData.spots;
+  const fmt = (spot, p, what) => out.push(`${label(spot, p)}: ${what}`);
+  for (const spot of SPOTS) {
+    const placedHere = per[spot.id].placed;
+    if (rule === 'footprint') for (const p of placedHere) for (const b of ALL_BUILDINGS) if (inRing(b.ring, p.x, p.z)) fmt(spot, p, `centre inside the footprint ${b.id}${CORRECTIONS.claims.has(b.id) ? ' (claimed by a temple module)' : ''}`);
+    if (rule === 'water') for (const p of placedHere) if (inRing(RING, p.x, p.z) && !(spot.id === 'huacheng' && p.kind === 'lotusPad')) fmt(spot, p, 'in 化城寺\'s pond (only carp belong there)');
+    if (rule === 'overlap') {
+      const list = placedHere.filter(p => !p.fence).map(p => { const e = entryOf(spot, p) || {}; return {...p, e, r: buildProp(p.kind, {w: e.w, d: e.d, h: e.h, variant: e.variant, n: e.n, color: e.color, mirror: e.mirror}).radius * p.scale}; });
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j], d = Math.hypot(a.x - b.x, a.z - b.z);
+        const marked = (u, v) => u.e.on !== undefined && (u.e.on === v.kind || u.e.on === v.e.name);   // `on` names the prop it stands on
+        if (marked(a, b) || marked(b, a)) continue;
+        if (a.kind === 'planeTree' && b.kind === 'planeTree') { if (d < 3.5) fmt(spot, a, `plane trees ${d.toFixed(1)} m apart`); continue; }
+        if (d < .6 * (a.r + b.r)) fmt(spot, a, `overlaps ${b.kind} at (${b.x.toFixed(1)}, ${b.z.toFixed(1)}): ${d.toFixed(2)} m apart, needs ${(.6 * (a.r + b.r)).toFixed(2)}`);
+      }
+    }
+    if (rule === 'ground') {
+      const lift = Math.max(.2, ...(Array.isArray(spot.paving) ? spot.paving : []).map(a => a.lift ?? .2));
+      for (const p of placedHere) {
+        const explicit = p.fence ? Number.isFinite(fenceOf(spot, p)?.y) : Number.isFinite(entryOf(spot, p)?.y);
+        if (explicit) continue;
+        if (p.y < GROUND - 1e-6 || p.y > GROUND + lift + .01) fmt(spot, p, `stands at ${p.y.toFixed(2)} m, not on the ground (${GROUND}) or its paving`);
+      }
+    }
+    if (rule === 'notes' && spot.id !== 'huacheng') {   // (化城寺's notes are checked sentence by sentence in its own test)
+      const place = CORRECTED.places.find(q => q.n === PLACE_OF[spot.id]);
+      const story = storySentences((place?.story || []).map(s => s.text).join('。'));
+      if (!place) out.push(`${spot.id}: no place ${PLACE_OF[spot.id]} in the geodata`);
+      const used = new Set([...(spot.props || []).map(p => p.note), ...(spot.picks || []).map(k => k.note)].filter(Boolean));
+      for (const [key, n] of Object.entries(spot.notes || {})) {
+        if (!used.has(key)) out.push(`${spot.id}: note ${key} is never used`);
+        const flat = story.join('。');
+        for (const sentence of storySentences(n.text)) if (!flat.includes(sentence)) out.push(`${spot.id}: note ${key} (${n.title}): "${sentence}" is not in the story of ${PLACE_OF[spot.id]}`);
+      }
+      for (const p of spot.props || []) if (p.note && !spot.notes[p.note]) out.push(`${spot.id}: ${p.kind} names an unknown note ${p.note}`);
+      for (const k of spot.picks || []) if (!spot.notes[k.note]) out.push(`${spot.id}: a pick names an unknown note ${k.note}`);
+    }
+  }
+  return out;
+}
+for (const [rule, title] of [['footprint', 'no prop or fence segment of any spot has its centre inside a mapped building footprint (corrected by the temple modules)'],
+  ['water', 'nothing of any spot stands in 化城寺\'s pond'], ['overlap', 'no two props of a spot overlap (centres 0.6 x the sum of their radii apart), except a pair where one is marked `on` the other; fence segments are exempt'],
+  ['ground', 'props of every spot sit on the ground or its paving; props and fences with an explicit y are exempt'], ['notes', 'every tap note of a temple spot is backed by a sentence of that place\'s story in geodata.json, and none is unused or unknown']])
+  test(title, () => { const v = findViolations(rule); assert.deepEqual(v, [], `${v.length} violation(s):\n  ` + v.join('\n  ')); });
+
+test('lowPower: the generic rules hold for the spots at the phone level too (the fillers dropped, nothing moved)', () => {
+  const hi = makeAll(), lo = makeAll({lowPower: true});
+  for (const spot of SPOTS) assert.ok(lo.group.userData.spots[spot.id].placed.length <= hi.group.userData.spots[spot.id].placed.length, spot.id);
 });
