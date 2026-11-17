@@ -73,6 +73,8 @@ svg{display:block}
 /* Focus inside a moving sheet must not scroll the fixed map shell; lists scroll inside their own panes. */
 #app{overflow:clip}
 #stage{z-index:0;touch-action:none;background:linear-gradient(180deg,#6cb2e8 0%,#b5dbf4 46%,#f1ecd9 80%,#f3dfbd 100%)}
+/* 傍晚亮灯: the early-evening sky laid over the day's, as strong as app.js's --dusk (0 by day: not painted) */
+#stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#2b3a67 0%,#6b6fa3 46%,#d9a39a 72%,#f2b383 86%,#f2b383 100%);opacity:var(--dusk,0)}
 canvas{display:block}
 /* Touch: pinches on the UI must not zoom the page; long presses on controls should not select text. Card text stays selectable. */
 .viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
