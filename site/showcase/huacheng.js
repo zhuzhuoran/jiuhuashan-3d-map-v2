@@ -16,10 +16,14 @@
 //   parasols        pink and orange at the shop front east of the temple stair (the owner's photo user2 and the 2019 Wikimedia Commons
 //                   photo: they stand beside the stair's foot; the stair itself is stone built in app.js, so they stand east of its outline),
 //                   and one at the shop fronts on each of the other sides; the pots are potted plants along the shop fronts.
-//   (no stone platform: one was built at the mapped 娘娘塔 point from photo user1 and taken out the same day — the owner,
-//                   2026-11-17, circling it on a screenshot: there is no such thing on the plaza.)
-//   plane trees     user1: tall pale-trunked trees by the shop fronts at the plaza's south-west edge (so that from the usual
-//                   south-east view they do not hide the pigeons). Their positions are approximate.
+//   娘娘塔          user1 and the owner (2026-11-17): an open-air low stone platform, no roof — a coursed-stone base with a granite
+//                   coping, a tablet on its plaza face and steps at its south end, plane trees growing from it. It stands at the
+//                   plaza's east edge where the map data had a small roofed house (an ML roofprint of the platform and its trees,
+//                   now dropped in app.js): the owner circled that house and said 娘娘塔 has no roof. A first platform put at the
+//                   listing's 娘娘塔 point in mid-plaza was wrong and is gone. Size (11 x 6 x 0.9 m) is read off the photo and the
+//                   satellite image, not measured.
+//   plane trees     user1 and the satellite image: tall pale-trunked trees growing from the 娘娘塔 platform along its back (east)
+//                   side. Their exact positions are approximate.
 //   carp            the scenic area's official photo: mostly red and orange, a few white.
 // Not here on purpose: the temple stair, the gate front and the pond's wall, balustrade and water are built in app.js; the stair's
 // outline is `paving.exclude` below.
@@ -69,13 +73,15 @@ export const huacheng = {
     // potted plants along the shop fronts
     {kind: 'planter', x: -1327.4, z: 151.5, yaw: 4, group: 'plaza', filler: true},
     {kind: 'planter', x: -1327.5, z: 162, yaw: -3, group: 'plaza'},
-    {kind: 'planter', x: -1328.3, z: 176.4, yaw: 3, group: 'plaza', filler: true},
+    {kind: 'planter', x: -1332.2, z: 182.6, yaw: 3, group: 'plaza', filler: true},
     {kind: 'planter', x: -1370.5, z: 186, yaw: -4, group: 'plaza'},
     {kind: 'planter', x: -1362.2, z: 190.2, yaw: 3, group: 'plaza', filler: true},
-    // plane trees at the shop fronts on the south side
-    {kind: 'planeTree', x: -1358.5, z: 191.5, yaw: 0, group: 'plaza'},
-    {kind: 'planeTree', x: -1353.5, z: 198, yaw: 90, group: 'plaza'},
-    {kind: 'planeTree', x: -1361.5, z: 183, yaw: 200, group: 'plaza'},
+    // 娘娘塔: the open-air stone platform at the plaza's east edge, its long face to the plaza (west-south-west), tablet towards the
+    // north end and steps at the south end as in photo user1; three plane trees grow from it along its back
+    {kind: 'stonePlatform', x: -1326.3, z: 173.2, yaw: -160.6, w: 11, d: 6, h: 0.9, mirror: true, group: 'plaza'},
+    {kind: 'planeTree', x: -1326.7, z: 169.1, yaw: 0, group: 'plaza', on: 'stonePlatform'},
+    {kind: 'planeTree', x: -1325.4, z: 172.9, yaw: 90, group: 'plaza', on: 'stonePlatform'},
+    {kind: 'planeTree', x: -1324.0, z: 176.6, yaw: 200, group: 'plaza', on: 'stonePlatform'},
   ],
   // extra gathering places for the pigeons besides the basins (centre, spread in metres, weight): the open middle of the plaza
   pigeons: {count: 130, spread: 4.5, hubs: [{x: -1346, z: 175, s: 8, w: 1.4}, {x: -1337, z: 176, s: 6, w: 0.7}]},

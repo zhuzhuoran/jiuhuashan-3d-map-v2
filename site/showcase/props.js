@@ -436,7 +436,8 @@ function stool(lo) {
 // The raised stone platform (the 娘娘塔 site): rubble-stone sides in courses, a granite coping, a flagstone top, a pale inscribed
 // tablet in the front (+x) face and a flight of steps against that face at its +z end. w = length along z, d = depth along x,
 // h = height; origin in the middle of the footprint.
-function stonePlatform(lo, {w: L = 12, d: D = 7, h: H = .9} = {}) {
+function stonePlatform(lo, {w: L = 12, d: D = 7, h: H = .9, mirror = false} = {}) {
+  const M = mirror ? -1 : 1;   // mirror: the tablet at the +z end of the front face and the steps at the -z end
   const ROCK = ['#6b625a', '#756b61', '#5f5851', '#7a7066'], COP = '#b3ad9f', FLAG = ['#9d978c', '#a6a095', '#948e83'], JOINT = '#6f6a60', rnd = seeded(5), b = [];
   const courses = lo ? 2 : 3, ch = (H - .12) / courses, cell = lo ? 2.6 : 1.3;
   const wall = (ax, az, bx, bz, nx, nz) => {
@@ -471,10 +472,10 @@ function stonePlatform(lo, {w: L = 12, d: D = 7, h: H = .9} = {}) {
     }
   }
   // a pale stone tablet let into the front face, in a dark frame (the inscription is not drawn)
-  const tz = -L / 2 + 3.4, ty = H * .5;
+  const tz = M * (-L / 2 + 3.4), ty = H * .5;
   b.push(qx(1.5, .5, '#5f5851', x + .006, ty, tz), qx(1.3, .36, '#ddd8c9', x + .012, ty, tz));
   for (let i = 0; i < 3; i++) b.push(qx(.05, .2, '#7a756a', x + .016, ty, tz - .35 + i * .35));
-  for (let k = 0; k < 3; k++) b.push(box(.34, .225 * (k + 1), 2.4, k % 2 ? GR_D : GR, x + .16 + .34 * (2 - k), 0, z - 1.8));   // steps, lowest furthest out
+  for (let k = 0; k < 3; k++) b.push(box(.34, .225 * (k + 1), 2.4, k % 2 ? GR_D : GR, x + .16 + .34 * (2 - k), 0, M * (z - 1.8)));   // steps, lowest furthest out
   return {body: b};
 }
 
@@ -495,7 +496,7 @@ const BUILDERS = {stoneLion, censer, candleRack, stoneLantern, lanternPole, stre
   busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol, feedBasin, pigeonHouse, stool, stonePlatform, planeTree};
 export const PROP_KINDS = Object.keys(BUILDERS);
 
-export function buildProp(kind, {lowPower = false, color, w, d, h} = {}) {
+export function buildProp(kind, {lowPower = false, color, w, d, h, mirror} = {}) {
   const build = Object.prototype.hasOwnProperty.call(BUILDERS, kind) ? BUILDERS[kind] : null;
   if (!build) throw new Error(`Unknown prop kind "${kind}"; expected one of: ${PROP_KINDS.join(', ')}`);
   const opts = {};
@@ -503,6 +504,7 @@ export function buildProp(kind, {lowPower = false, color, w, d, h} = {}) {
   if (Number.isFinite(w)) opts.w = w;
   if (Number.isFinite(d)) opts.d = d;
   if (Number.isFinite(h)) opts.h = h;
+  if (mirror) opts.mirror = true;
   const {body, glow} = build(!!lowPower, opts);
   const bodyGeo = mergeGeometries(body), glowGeo = glow && glow.length ? mergeGeometries(glow) : null;
   let height = 0, radius = 0;
