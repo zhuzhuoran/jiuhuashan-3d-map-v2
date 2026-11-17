@@ -24,6 +24,8 @@ import {amapUrl} from './amap.js';
 import {renderToday, transitStatus} from './today.js';
 import {openBasicGuide} from './basic-guide.js';
 import {createStreetLife} from './street-life.js';
+import {createShowcase} from './showcase/index.js';
+import {createTemples,createKit,Batch,slab,paintTex,speckle,paintTileTexture,paintHouseRoof} from './temples/index.js';
 
 const interactionGuide=setupInteractionGuide();
 
@@ -63,6 +65,10 @@ const DATA_FILES=['data/terrain.json?v=20261005-public-places','data/geodata.jso
 const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
 basicGuideData=G;
 unstall();
+// Temple corrections (site/temples/: one module per temple): wrong or missing footprints, restyled halls, re-seated
+// place pins. Applied once, here, before anything is built or painted from the data (e.g. 化城寺's: the roofprint house on
+// 化城广场 that was really 娘娘塔's open stone platform is dropped, and the 娘娘塔 label moves onto the platform).
+const temples=createTemples(G);
 // Lane from 芙蓉路 past the public toilet to 娘娘塔 and the 化城寺 forecourt, a shortcut the user drew on a screenshot
 // (2026-10-01; on no published map). Traced between the mapped footprints, about 1.2 m wide.
 // The town stream, from the houses west of 放生池 through 放生池 to 迎仙桥, runs underground (the owner, 2026-10-01):
@@ -83,6 +89,7 @@ G.roads.push({id:'lane-police',name:'',kind:'alley',width:2,pts:[[-1408.5,-146.8
 G.roads.push({id:'lane-huacheng',name:'',kind:'alley',width:1.2,pts:[[-1330.4,238.6],[-1330.4,226.5],[-1330.6,224.6],[-1334.5,222.3],[-1341.5,219.6],[-1344.6,211],[-1347.6,205.6],[-1348.4,201]]}); // ends stop at the kerb of 芙蓉路 and the edge of the 化城路 footway // west of the small hip-roofed house, between the two post-office blocks and the diamond-shaped house
 const {W,D,N}=M, bytes=Uint8Array.from(atob(M.h),c=>c.charCodeAt(0)),dv=new DataView(bytes.buffer),H=new Float32Array(N*N);
 for(let i=0;i<H.length;i++)H[i]=dv.getUint16(i*2,true)/4;
+temples.rebase(rawHeight); // moved and added temple footprints stand on the ground where they now are (true elevation, before the exaggeration below)
 // Relief exaggeration (the owner, 2026-10-01: ×1.6 reads closer to the real mountain). It is baked into the height grid,
 // measured up from the lowest point, and every building's base is moved by the same rule, so houses ride the taller
 // slopes without being stretched themselves. realH() turns a scene height back into true elevation (altitude readouts,
@@ -92,6 +99,10 @@ const realH=h=>hMin+(h-hMin)/EXAG;for(const b of G.buildings)b.base=hMin+(b.base
 function rawHeight(x,z){const u=clamp((x+W/2)/W*(N-1),0,N-1.001),v=clamp((z+D/2)/D*(N-1),0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j;return(H[j*N+i]*(1-a)+H[j*N+i+1]*a)*(1-b)+(H[(j+1)*N+i]*(1-a)+H[(j+1)*N+i+1]*a)*b;}
 const checkpoint=G.places.find(p=>p.model?.kind==='entrance-checkpoint'),checkpointSite=createCheckpointSite(checkpoint,rawHeight);
 function hAt(x,z){const h=rawHeight(x,z);return checkpointSite?checkpointSite.height(x,z,h):h;}
+// Courts (site/temples, corrections.courts): level stone ground cut into the slope. Their level is fixed here, before the
+// houses are drawn, so mapped buildings standing in one sit on it with no plinth skirt; the kit builds their paving and walls.
+const courts=temples.resolveCourts(hAt),courtLevel=courts.levelAt;
+for(const b of G.buildings){const y=courtLevel(...b.rectCenter);if(y!=null)b.base=y;}
 // No preserveDrawingBuffer: the capture button renders and copies in the same task, and keeping the buffer costs phones a copy per frame.
 // Low-power devices with dense screens skip MSAA: it doubles memory traffic on older mobile GPUs and the pixels are small.
 const renderer=new THREE.WebGLRenderer({antialias:!(lowPower&&devicePixelRatio>=2),alpha:true,powerPreference:'high-performance'});
@@ -119,8 +130,14 @@ const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=createMap
 controls.enableDamping=true;controls.dampingFactor=.075;
 // Balanced for no tone mapping, and bright on purpose (a picture-book noon): a sunlit white wall lands just under full
 // white, the same wall turned from the sun keeps about 80 % and one in cast shadow about 60 %, both tinted by the sky.
-scene.add(new THREE.HemisphereLight('#dfeaff','#d8d5c2',2.2));const sun=new THREE.DirectionalLight('#fff0d2',1.15);sun.position.set(-2600,1900,-1500);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight('#dfeaff','#d8d5c2',2.2);scene.add(hemi);const sun=new THREE.DirectionalLight('#fff0d2',1.15);sun.position.set(-2600,1900,-1500);sun.castShadow=shadows();sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-850,right:850,top:850,bottom:-850,near:10,far:6500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.7;scene.add(sun,sun.target);
 const color=c=>new THREE.Color(c);
+// 傍晚亮灯 (evening mode, the switch under 图层): the same lights, fog and sky eased from day (k = 0, exactly the day
+// image) to early evening (k = 1): a low warm sun at about half strength, a cooler bluer sky light so shaded walls go
+// blue-grey, violet mist, a blue-violet sky over a peach horizon (CSS behind the canvas), and lit windows, shops and
+// lanterns. No new lights or passes: only light colours and intensities, the fog colour, uniforms and emissive values.
+const DUSK={hemiSky:['#dfeaff','#93a3ea'],hemiGround:['#d8d5c2','#98a0bf'],hemi:[2.2,1],sun:['#fff0d2','#ffb070'],sunI:[1.15,.85],sunLift:[2100,900],fog:['#f1e7d2','#8d8fb5'],band:['#ffffff','#9c9bb8'],glow:'#ffd98a'};
+const duskU={k:{value:0},glow:{value:color(DUSK.glow).multiplyScalar(1.1)}};
 // Phones and tablets shade with Lambert (diffuse only): the scene is matte almost everywhere, so it looks nearly the same at
 // a fraction of the per-pixel cost. Gloss-only parameters are dropped there.
 const PBR_ONLY=['roughness','metalness','roughnessMap','metalnessMap','envMapIntensity'];
@@ -153,13 +170,7 @@ const lineBatches=new Map();
 function line(parent,points,c='#777865'){let b=lineBatches.get(parent);if(!b){b={p:[],c:[]};lineBatches.set(parent,b);}const col=color(c);for(let i=1;i<points.length;i++){b.p.push(...points[i-1],...points[i]);b.c.push(col.r,col.g,col.b,col.r,col.g,col.b);}}
 // Batches colour hundreds of thousands of triangles from a few dozen hex strings: parse each string once (read-only use).
 const batchColors=new Map(),batchColor=co=>{if(typeof co!=='string')return color(co);let c=batchColors.get(co);if(!c)batchColors.set(co,c=color(co));return c;};
-class Batch{
- constructor(){this.p=[];this.c=[];this.uv=[];this.ids=[];}
- tri(a,b,c,co='#ffffff',uvs=null,id=-1){this.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);const col=batchColor(co),r=col.r,g=col.g,v=col.b;this.c.push(r,g,v,r,g,v,r,g,v);
-  if(uvs)this.uv.push(uvs[0][0],uvs[0][1],uvs[1][0],uvs[1][1],uvs[2][0],uvs[2][1]);else this.uv.push(a[0]/8,a[2]/8,b[0]/8,b[2]/8,c[0]/8,c[2]/8);this.ids.push(id);} // plain pushes: no spread or temporary arrays per triangle
- quad(a,b,c,d,co,uvs=null,id=-1){this.tri(a,b,c,co,uvs?[uvs[0],uvs[1],uvs[2]]:null,id);this.tri(a,c,d,co,uvs?[uvs[0],uvs[2],uvs[3]]:null,id);}
- mesh(material,parent){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;m.userData.triangleIds=this.ids;parent.add(m);return m;}
-}
+// Batch, slab, paintTex: shared with the temple kit (site/temples/kit.js).
 const smoothstep01=t=>t*t*(3-2*t);
 // Woods (2026-10-02): the forest grows in groves with clearings between them, like the patches on a hand-drawn map.
 // groveN is a smooth 0–1 field (three octaves of value noise, ~400 m / 160 m / 60 m); the canopy of each grove is
@@ -200,6 +211,15 @@ ctx.putImageData(im,0,0);
 // Plazas are paved open ground (traced on imagery): stone colour, and no trees or bamboo on them.
 // 放生池 (538484361) is built as a basin with its own water (see `pond`): under it the ground is painted as paving, so no blue shows round its rim.
 for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#c9c4a6',religious:'#d3cbb0',parking:'#a3a8a1',water:'#62b4cc',grass:'#93b872',meadow:'#a0bf78',plaza:'#d2cbb6',site:'#c6c1b0'})[a.kind];if(a.id===538484361)ctx.fillStyle='#b5b09f';ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
+// Ground the temple modules paint (corrections.ground): bare granite with cracks, forest canopy over the pale pads, paving,
+// grass; and the courts' paving. Forest, grass and rock let trees and bamboo grow again (they are taken out of the mask).
+{const R=rng(2718),clip=ring=>{ctx.save();drawPath(ctx,ring,px,true);ctx.clip();},k=TEX/2048;
+ for(const g of [...temples.ground,...courts.list.map(c=>({polygon:c.polygon,kind:'paved'}))]){clip(g.polygon);const xs=g.polygon.map(q=>px(...q)),u0=Math.min(...xs.map(q=>q[0]))-4,u1=Math.max(...xs.map(q=>q[0]))+4,v0=Math.min(...xs.map(q=>q[1]))-4,v1=Math.max(...xs.map(q=>q[1]))+4,n=Math.ceil((u1-u0)*(v1-v0)/(28*k*k));
+  if(g.kind==='rock'){ctx.fillStyle='rgba(196,188,170,.94)';ctx.fillRect(u0,v0,u1-u0,v1-v0);for(let q=0;q<n*3;q++){ctx.fillStyle=`rgba(${R()<.5?'230,224,208':'120,114,102'},${.18+R()*.2})`;ctx.fillRect(u0+R()*(u1-u0),v0+R()*(v1-v0),1+R()*3*k,1+R()*2*k);}
+   ctx.strokeStyle='rgba(78,72,64,.55)';ctx.lineWidth=Math.max(.7,.9*k);for(let q=0;q<n/2;q++){let u=u0+R()*(u1-u0),v=v0+R()*(v1-v0),a=R()*6.3;ctx.beginPath();ctx.moveTo(u,v);for(let s=0;s<3+R()*4;s++){a+=(R()-.5)*1.2;u+=Math.cos(a)*(2+R()*4)*k;v+=Math.sin(a)*(2+R()*4)*k;ctx.lineTo(u,v);}ctx.stroke();}}
+  else if(g.kind==='forest'){ctx.fillStyle='rgb(66,128,86)';ctx.fillRect(u0,v0,u1-u0,v1-v0);for(let q=0;q<n*2;q++){const u=u0+R()*(u1-u0),v=v0+R()*(v1-v0),r=(1.05+R()*1.25)*k;ctx.fillStyle='rgba(18,58,44,.35)';ctx.beginPath();ctx.arc(u+r*.6,v+r*.62,r*1.05,0,6.3);ctx.fill();ctx.fillStyle=R()<.5?'rgba(132,186,108,.5)':'rgba(98,162,98,.5)';ctx.beginPath();ctx.arc(u-r*.28,v-r*.32,r*.82,0,6.3);ctx.fill();}}
+  else{ctx.fillStyle=g.kind==='grass'?'#93b872':'#cfc8b3';ctx.fillRect(u0,v0,u1-u0,v1-v0);}
+  ctx.restore();mc.save();if(g.kind!=='paved')mc.globalCompositeOperation='destination-out';drawPath(mc,g.polygon,mx,true);mc.fill();mc.restore();}}
 // Roofprint footprints and actual road lines determine the settlement, never random houses.
 // Where houses stand close together (three or more neighbours within about 24 m) each gets a rim of stone paving, and
 // the rims run together into streets and yards. A house with room round it stands on the grass: at 2.7 m a pixel a rim
@@ -247,23 +267,17 @@ for(let i=1;i<sides.length;i++){const [a,b]=sides[i-1],[c,d]=sides[i],x=-W/2+a*W
 $('#load-text').textContent='按真实轮廓重建屋顶、窗户和沿街立面';
 await afterPaint();
 
-function textureTile(mode){const c=document.createElement('canvas');c.width=c.height=256;const ct=c.getContext('2d');ct.fillStyle=mode==='roof'?'#e4e2da':'#e6e3d9';ct.fillRect(0,0,256,256);const r=rng(mode==='roof'?44:98);for(let i=0;i<3500;i++){ct.fillStyle=`rgba(${r()>.5?'255,255,255':'50,55,44'},${r()*.07})`;ct.fillRect(r()*256,r()*256,1+r()*3,1+r()*2);}if(mode==='roof'){for(let x=0;x<256;x+=12){ct.fillStyle='#e3dfd540';ct.fillRect(x,0,3,256);ct.fillStyle='#222c2c2c';ct.fillRect(x+8,0,2,256);}for(let y=0;y<256;y+=20){ct.fillStyle='#23333122';ct.fillRect(0,y,256,1);}}const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;}
 // Art grading of the surveyed colours (research/r3): same hues, toned to sit with the ink-green hills.
 // 2026-11 redesign, a Huizhou hill town in miniature: lime-white walls on a grey stone plinth under blue-charcoal tiles
 // (黛瓦); the brown-red and clay roofs of the newer houses are toned to terracotta so they warm the town without
 // shouting at the green hills; temples keep their apricot-yellow walls and glazed gold. Painted for the screen.
 const ROOF_TONE={'#6A6F72':'#61748a','#8A4B35':'#b55c45','#B4623F':'#cc7a50','#D9A93A':'#efba36','#7A2E26':'#a93c2e','#8C6A3E':'#b98a45','#3D4141':'#55626f','#C0582E':'#d3663c'},
  WALL_TONE={'#F0EEE8':'#fdf9ef','#D8D6CF':'#ede6d6','#EAEAE6':'#f7f2e7','#D8A035':'#edb54a','#E4D9C4':'#f2e5c8'},PLINTH='#aaa79b',TILE_COPING='#4b5663';
-const roofTex=textureTile('roof'),wallTex=textureTile('wall');const walls=new Batch(),roofs=new Batch(),foundation=new Batch(),windowBatch=new Batch(),trim=new Batch();
+const roofTex=paintTileTexture('roof'),wallTex=paintTileTexture('wall');const walls=new Batch(),roofs=new Batch(),foundation=new Batch(),windowBatch=new Batch(),trim=new Batch();
 // Mapped houses (2026-11 refinement). Painted, so they cost no triangles and mipmaps blend them away from afar:
 // roofs show rows of tiles running down the slope (0.75 m apart, 6 m per repeat), and walls under an eave carry a band
 // of shade (the top 0.6 m of a 16 m repeat; wall UVs measure down from the wall top, gable ends stay clear of it).
-const speckle=(ct,w,h,seed,n)=>{const r=rng(seed);for(let i=0;i<n;i++){ct.fillStyle=`rgba(${r()>.5?'255,255,255':'50,55,44'},${r()*.07})`;ct.fillRect(r()*w,r()*h,1+r()*3,1+r()*2);}};
-const houseRoofTex=paintTex(256,256,(ct,w,h)=>{ct.fillStyle='#f3f0e8';ct.fillRect(0,0,w,h);speckle(ct,w,h,44,2200);
- // a gutter line, the lit shoulder of the tile row beside it, and a soft hollow between rows
- for(let x=0;x<w;x+=32){ct.fillStyle='rgba(22,30,44,.3)';ct.fillRect(x,0,5,h);ct.fillStyle='rgba(255,255,255,.34)';ct.fillRect(x+5,0,5,h);ct.fillStyle='rgba(22,30,44,.07)';ct.fillRect(x+19,0,9,h);}
- // tile courses across the slope, each casting a hairline of shade on the one below
- for(let y=0;y<h;y+=32){ct.fillStyle='rgba(22,30,44,.13)';ct.fillRect(0,y,w,3);ct.fillStyle='rgba(255,255,255,.1)';ct.fillRect(0,y+3,w,2);}},{repeat:true});
+const houseRoofTex=paintHouseRoof();
 const houseWallTex=paintTex(256,512,(ct,w,h)=>{ct.fillStyle='#f6f4ee';ct.fillRect(0,0,w,h);speckle(ct,w,h,98,4200);
  const g=ct.createLinearGradient(0,0,0,22);g.addColorStop(0,'rgba(50,58,82,.4)');g.addColorStop(.5,'rgba(50,58,82,.2)');g.addColorStop(1,'rgba(50,58,82,0)');ct.fillStyle=g;ct.fillRect(0,0,w,22);},{repeat:true});
 const PLAIN_UV=[[0,.3],[.6,.3],[.6,.62],[0,.62]]; // a stretch of wall texture with no eave shade in it
@@ -278,13 +292,17 @@ const roofEdges=[];const detailedGroups=[];const pickables=[];
 // Details a phone cannot resolve from afar (windows ~1 m wide, lanterns 0.5 m): tiers below 高清 hide them beyond a
 // distance, where they would only shimmer (no MSAA on phones) and cost triangles. See tick().
 const farDetail=[];// Footprints drawn by hand-built landmarks below (化城寺, 万佛塔, 肉身宝殿 main hall, 北门, 地藏禅寺 hall) are not also extruded.
-const ROUSHEN_ID='overture-6eed6b02-0a6b-40b7-9326-5247a9383063';const replaced=new Set([609757872,609561169,G.buildings.find(b=>b.id===ROUSHEN_ID)?.osmId,609909704,609909706]); // + 肉身宝殿北门 and the 地藏禅寺 hall behind it
+const ROUSHEN_ID='overture-6eed6b02-0a6b-40b7-9326-5247a9383063';const replaced=new Set([609757872,609561169,temples.skip('roushen-hall')?null:G.buildings.find(b=>b.id===ROUSHEN_ID)?.osmId,temples.skip('roushen-north-gate')?null:609909704,temples.skip('dizang-hall')?null:609909706]); // + 肉身宝殿北门 and the 地藏禅寺 hall behind it
+for(const id of temples.claims)replaced.add(G.buildings.find(b=>b.id===id)?.osmId); // footprints a temple module builds by hand (site/temples/)
 for(const a of G.areas)for(const id of a.frame?.replaces||[])replaced.add(G.buildings.find(b=>b.id===id)?.osmId); // footprints inside hand-built sites (居之林)
-// Palace-style halls (宫殿式, glazed-tile roofs) are rebuilt by templeHall() further down.
-const GLAZED=['#D9A93A','#7A2E26','#C0582E'],palaceHalls=G.buildings.filter(b=>b.style==='temple'&&b.area>=240&&(GLAZED.includes(b.roofColor)||b.osmId===609990009));
+// Palace-style halls (宫殿式, glazed-tile roofs) are rebuilt by kit.hall() further down.
+const GLAZED=['#D9A93A','#7A2E26','#C0582E'],palaceHalls=G.buildings.filter(b=>b.style==='temple'&&b.area>=240&&(GLAZED.includes(b.roofColor)||b.osmId===609990009)&&!temples.claims.has(b.id));
 for(const b of palaceHalls)replaced.add(b.osmId);
 // Public toilets drawn as themselves (below), by place name → footprint.
 const TOILETS=TOILET_MODELS,TOILET_IDS=new Set(Object.values(TOILETS));for(const id of TOILET_IDS)replaced.add(id);
+// Lit windows at dusk (applyDusk): a per-window hash, so the lit ones are scattered and stay the same each visit.
+const litWindow=(bi,i,l,n)=>{let h=Math.imul(bi+1,0x9e3779b1)^Math.imul(i+1,0x85ebca6b)^Math.imul(l+9,0xc2b2ae35)^Math.imul(n+1,0x27d4eb2f);h=Math.imul(h^h>>>15,0x2c1b3c6d);h^=h>>>12;return(h>>>0)%3!==0;};
+const duskPts=[]; // one point at each lit window and shop, the warm dots of the town seen from afar at dusk
 const lanternPts=[],acPts=[];const shade=(hex,k)=>{const c=new THREE.Color(hex);c.offsetHSL(0,0,k);return'#'+c.getHexString();};
 for(let bi=0;bi<G.buildings.length;bi++){
  const b=G.buildings[bi];if(replaced.has(b.osmId))continue;
@@ -301,7 +319,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   // Stone footing (≤1.2 m) along the ground, wall above it: the two used to overlap and z-fight. Where the ground
   // falls away downhill a house's wall runs down to the footing and gets lower storeys (see windows below); temple
   // halls stand on a stone terrace (台基) instead.
-  const ya=Math.min(b.base,hAt(...a)-.12),yd=Math.min(b.base,hAt(...d)-.12),fa=temple?b.base+.5:Math.min(b.base+.5,ya+1.2),fdn=temple?b.base+.5:Math.min(b.base+.5,yd+1.2);
+  const ya=Math.min(b.base,(courtLevel(...a)??hAt(...a))-.12),yd=Math.min(b.base,(courtLevel(...d)??hAt(...d))-.12), /* on a court: its level */ fa=temple?b.base+.5:Math.min(b.base+.5,ya+1.2),fdn=temple?b.base+.5:Math.min(b.base+.5,yd+1.2);
   // A wall that ends in a gable has no eave above it: its texture starts below the band of eave shade (v0).
   const va0=vOf(a),vd0=vOf(d),gableEnd=!hipped&&(va0*vd0<0||Math.min(Math.abs(va0),Math.abs(vd0))<Math.max(.8,b.depth/2)-.9),v0=gableEnd?-.1:0;
   walls.quad([a[0],fa,a[1]],[d[0],fdn,d[1]],[d[0],top,d[1]],[a[0],top,a[1]],wallCol,[[0,v0+Math.max(-.84,(fa-top)/16)],[len/8,v0+Math.max(-.84,(fdn-top)/16)],[len/8,v0],[0,v0]],bi); // never wraps round to the band again, however tall the wall
@@ -314,7 +332,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   // Grey stone plinth (勒脚), a hand proud of the wall: it sits the white house on its slope. Under a metre high, so it
   // is one of the details the wide views hide (roofTrim / midDetail).
   if(!temple){const ph=Math.min(.8,top-Math.max(fa,fdn)-1.2),ox=nx*.04,oz=nz*.04;if(ph>.3)roofTrim.quad([a[0]+ox,fa-.06,a[1]+oz],[d[0]+ox,fdn-.06,d[1]+oz],[d[0]+ox,fdn+ph,d[1]+oz],[a[0]+ox,fa+ph,a[1]+oz],PLINTH);}
-  function faceQuad(batch,mid,y,width,height,co,offset=.035,uvs=null,right=false){const cx=a[0]+ux*mid+nx*offset,cz=a[1]+uz*mid+nz*offset,ww=width/2,sx=right?rx:ux,sz=right?rz:uz;batch.quad([cx-sx*ww,y,cz-sz*ww],[cx+sx*ww,y,cz+sz*ww],[cx+sx*ww,y+height,cz+sz*ww],[cx-sx*ww,y+height,cz-sz*ww],co,uvs);}
+  function faceQuad(batch,mid,y,width,height,co,offset=.035,uvs=null,right=false,id=-1){const cx=a[0]+ux*mid+nx*offset,cz=a[1]+uz*mid+nz*offset,ww=width/2,sx=right?rx:ux,sz=right?rz:uz;batch.quad([cx-sx*ww,y,cz-sz*ww],[cx+sx*ww,y,cz+sz*ww],[cx+sx*ww,y+height,cz+sz*ww],[cx-sx*ww,y+height,cz-sz*ww],co,uvs,id);}
   const isFront=i===b.front&&b.frontDist!=null&&b.frontDist<14,shop=b.shopfront&&isFront&&len>2.4;
   if(len>2.4){const num=Math.max(1,Math.floor(len/(temple?3.1:3.3))),lmin=temple?0:-Math.floor((b.base+.35-Math.min(fa,fdn))/floorH);
    for(let l=lmin;l<levels;l++){if(l===0&&shop)continue;
@@ -323,14 +341,16 @@ for(let bi=0;bi<G.buildings.length;bi++){
      const along=(n+.5)*len/num,y=b.base+.35+l*floorH+(l===0?.95:.8),wh=Math.min(1.75,floorH*.54),ww=temple?1.3:lattice?1.1:1.4;
      if(l<0&&y<fa+(fdn-fa)*along/len+.35)continue; // lower storeys only where the wall stands clear of the footing
      if(!main&&i===b.front&&l===0&&!temple&&Math.abs(along-len/2)<1.7)continue; // the front door stands here
-     if(main)faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055);
-     faceQuad(nearWin,along,y-.2,ww+.3,wh+.32,lattice?((n+l)%3?'#b9a48e':'#cdb9a2'):(n+l)%3?'#ffffff':'#e9eeee',.075,WIN_UV);
+     // 傍晚亮灯: about two windows in three are lit, the same ones close up and from afar (a stable choice per window)
+     const glow=litWindow(bi,i,l,n)?1:0;if(glow)duskPts.push(a[0]+ux*along+nx*.3,y+wh/2,a[1]+uz*along+nz*.3);
+     if(main)faceQuad(windowBatch,along,y,ww,wh,(n+l)%3?glassA:glassB,.055,null,false,glow);
+     faceQuad(nearWin,along,y-.2,ww+.3,wh+.32,lattice?((n+l)%3?'#b9a48e':'#cdb9a2'):(n+l)%3?'#ffffff':'#e9eeee',.075,WIN_UV,false,glow);
     }}
    if(i===b.front&&!shop&&!temple&&len>3){faceQuad(windowBatch,len/2,b.base+.33,1.3,2.35,'#5b4435',.07);
     if(b.lanterns)for(const s of[-1.15,1.15])lanternPts.push([a[0]+ux*(len/2+s)+nx*.45,b.base+2.45,a[1]+uz*(len/2+s)+nz*.45]);}
   }
   if(shop){const nb=Math.max(1,Math.floor(len/3.2)),bw=len/nb;
-   for(let n=0;n<nb;n++){const along=(n+.5)*bw;faceQuad(windowBatch,along,b.base+.42,bw-.42,2.3,n%2?'#2b2622':'#322b25',.06);
+   for(let n=0;n<nb;n++){const along=(n+.5)*bw;faceQuad(windowBatch,along,b.base+.42,bw-.42,2.3,n%2?'#2b2622':'#322b25',.06,null,false,.8);duskPts.push(a[0]+ux*along+nx*.3,b.base+1.5,a[1]+uz*along+nz*.3); // open shops glow at dusk
     if(b.lanterns&&n<4)lanternPts.push([a[0]+ux*(along-bw/2+.3)+nx*.62,b.base+2.55,a[1]+uz*(along-bw/2+.3)+nz*.62]);}
    faceQuad(trim,len/2,b.base+2.78,len-.1,.42,b.style==='oldStreet'?'#8a3226':'#6d5a45',.07);
   }
@@ -355,7 +375,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   }
  }
  const [ux,uz]=b.axis,[cx,cz]=b.rectCenter,half=Math.max(.8,b.depth/2),rise=b.roofRise;
- const specialRoof=[541482372,538484526,538484527,538484528,609990014,609990009].includes(b.osmId);
+ const specialRoof=[temples.skip('baisui-block')?0:541482372,538484526,538484527,538484528,609990014,609990009].includes(b.osmId);
  if(specialRoof)continue;
  const toUV=(pu,pv)=>[pu/6,pv/6];
  const rectFit=b.area/Math.max(1,b.width*b.depth);
@@ -403,9 +423,35 @@ for(let bi=0;bi<G.buildings.length;bi++){
   for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];roofEdges.push(p[0],p[1]+.06,p[2],q[0],q[1]+.06,q[2]);fascia(p,q);}}
  if(ridgeEnds.length===2)ridgeCap(ridgeEnds[0],ridgeEnds[1]);
 }
+// 傍晚亮灯 for windows and shops: each quad carries how strongly it glows (the batch's per-triangle id: 0 dark, 1 a lit
+// window, .8 a shop), and the shader turns the glass warm by the shared uniform duskU.k (0 by day: exactly the day image).
+// Only the panes glow: on the painted close-up pane, the bluish texels; the far quads are glass all over.
+function duskGlow(batch,mesh){const n=mesh.geometry.attributes.position.count,a=new Float32Array(n);batch.ids.forEach((id,t)=>{a[t*3]=a[t*3+1]=a[t*3+2]=Math.max(0,id);});
+ mesh.geometry.setAttribute('duskGlow',new THREE.BufferAttribute(a,1));
+ mesh.material.onBeforeCompile=sh=>{sh.uniforms.duskK=duskU.k;sh.uniforms.duskGlowColor=duskU.glow;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float duskGlow;varying float vDuskGlow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDuskGlow=duskGlow;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float duskK;uniform vec3 duskGlowColor;varying float vDuskGlow;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{
+#ifdef USE_MAP
+float pane=smoothstep(.04,.14,sampledDiffuseColor.b-sampledDiffuseColor.r);
+#else
+float pane=1.0;
+#endif
+float lit=vDuskGlow*duskK*pane;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.26,.22),min(lit,1.0));totalEmissiveRadiance+=duskGlowColor*lit;}`);};
+ mesh.material.customProgramCacheKey=()=>'duskGlow';return mesh;}
 const wallMesh=walls.mesh(mat('#ffffff',{vertexColors:true,map:houseWallTex,side:THREE.DoubleSide}),built),roofMesh=roofs.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),built);
-pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
-{const m=nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built);m.castShadow=false;nearDetail.push(m);}
+pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(duskGlow(windowBatch,windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built)));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
+{const m=duskGlow(nearWin,nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built));m.castShadow=false;nearDetail.push(m);}
+// From beyond the distance where windows are drawn, the lit town at dusk is a sprinkle of warm dots: one Points draw
+// call, hidden by day and fading in with the evening (tick shows it where the panes are not drawn, or too small to read).
+const duskDots=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(duskPts,3));
+ const dot=paintTex(32,32,(c,w,h)=>{const r=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.55,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,w,h);});
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:DUSK.glow,map:dot,size:2.5,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));p.visible=false;
+ // each dot is drawn a few metres nearer the camera than its window (same place on screen): far off, the depth buffer
+ // cannot tell a window 30 cm proud of its wall from the wall, and the dots would flicker or vanish into it. Smaller
+ // from far off, so a whole village does not merge into one blob.
+ p.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{float l=length(mvPosition.xyz);mvPosition.xyz*=1.0-min(2.0+l*.0015,l*.5)/l;gl_Position=projectionMatrix*mvPosition;gl_PointSize*=clamp(1800.0/l,.4,1.0);}');};
+ p.frustumCulled=true;p.renderOrder=2;built.add(p);return p;})();
 {const m=roofTrim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);m.castShadow=false;midDetail.push(m);}
 if(lanternPts.length){const lm=lanternMesh=new THREE.InstancedMesh(shapes(TIERS[tier].hiShapes).lantern,StdMat({color:'#c8261c',emissive:'#8a1208',emissiveIntensity:.55,roughness:.5}),lanternPts.length),o=new THREE.Object3D();lanternPts.forEach((p,i)=>{o.position.set(...p);o.scale.set(1,1.25,1);o.updateMatrix();lm.setMatrixAt(i,o.matrix);});built.add(lm);farDetail.push(lm);}
 if(acPts.length){const am=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.55,.3),mat('#d8d8d2',{roughness:.6}),acPts.length),o=new THREE.Object3D();acPts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.updateMatrix();am.setMatrixAt(i,o.matrix);});built.add(am);}
@@ -422,13 +468,15 @@ function roof(parent,cx,y,cz,w,d,rise,material=roofDark,{hip=false,upturn=false}
  if(upturn){for(const [xx,zz,sx,sz]of[[cx-half,cz-deep,-1,-1],[cx+half,cz-deep,1,-1],[cx-half,cz+deep,-1,1],[cx+half,cz+deep,1,1]])line(parent,[[xx-sx*3,y+.03,zz-sz*1.8],[xx,y+.6,zz],[xx+sx*.65,y+1.05,zz+sz*.5]],'#71694c');}
 }
 function localGroup(x,z,name){const g=new THREE.Group();g.position.set(x,hAt(x,z),z);g.userData.landmark=name;g.userData.placeId=placeId(name);built.add(g);detailedGroups.push(g);return g;}
+// The temple kit (site/temples/kit.js): parametric halls, gates, pavilions, stairs, walls, terraces and signs in this
+// scene's own style, for the temple modules (site/temples/) and for the palace halls and 化城寺 below.
+const farOnly=[]; // shown only beyond 1.9 km, where midDetail hides: the cheap stand-ins of the kit's roofs (tick)
+const kit=createKit({material:mat,rawMaterial:StdMat,heightAt:hMesh,groundAt:hAt,group:localGroup,near:nearDetail,mid:midDetail,far:farOnly,courts:courts.list,duskGlow:(b,m)=>duskGlow(b,m),buildings:G.buildings,lowPower,
+ textures:{wall:wallTex,roof:roofTex,houseRoof:houseRoofTex},cutInset:.1+.15*W/RMASK,setTop:(n,y)=>landmarkTop.set(n,Math.max(landmarkTop.get(n)??-1e9,y)),
+ cutGround:ring=>{roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();ring.forEach(([x,z],i)=>{const u=(x+W/2)/W*RMASK,v=(z+D/2)/D*RMASK;i?roadMaskCtx.lineTo(u,v):roadMaskCtx.moveTo(u,v);});roadMaskCtx.closePath();roadMaskCtx.fill();roadMask.needsUpdate=true;},
+ roadAt:(...a)=>roadAt(...a)});
 // Landmarks rotated onto their mapped footprint: local +z is the facade direction, local x runs across it.
 function footprintFrame(cx,cz,fx,fz){const rot=Math.atan2(fx,fz),c=Math.cos(rot),s=Math.sin(rot);return{rot,wp:(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c]};}
-// Axis-aligned block in a group's local frame, added to a Batch with wall-texture UVs.
-function slab(bt,x0,x1,y0,y1,z0,z1,co){const u=(a,b,h)=>[[0,0],[a/8,0],[a/8,h/8],[0,h/8]],h=y1-y0,dx=x1-x0,dz=z1-z0;
- bt.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],co,u(dx,0,h));bt.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],co,u(dx,0,h));
- bt.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],co,u(dz,0,h));bt.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],co,u(dz,0,h));
- bt.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],co,[[x0/8,z1/8],[x1/8,z1/8],[x1/8,z0/8],[x0/8,z0/8]]);}
 const landmarkTop=new Map();
 // 化城寺: 四进院落 fitted inside the mapped OSM footprint (58.8 × 19.9 m), axis NNW→SSE facing 放生池.
 // Range depths follow the official plan (灵官殿 16.5, 天王殿 20.5, 大雄宝殿 20.5, 藏经楼 14 m, fitted to the
@@ -436,19 +484,25 @@ const landmarkTop=new Map();
 // 3.7 / 1.5 / (inferred 1.2) / 2.7 m from the plaza and never sit below the DEM under each range. Hard gables with
 // 马头墙 on the side walls; nothing leaves the footprint except eaves (0.8 m) and the front stair.
 {const b=G.buildings.find(b=>b.name==='化城寺');if(b){
+ let gateFine=null;
  const [cx,cz]=b.rectCenter,{rot,wp}=footprintFrame(cx,cz,-b.axis[0],-b.axis[1]),hw=b.depth/2,hl=b.width/2,k=b.width/58.75;
  const g=localGroup(cx,cz,'化城寺');g.rotation.y=rot;const y0=g.position.y;
- const wallC=WALL_TONE[b.wallColor]||b.wallColor||'#fbf4e6',roofC=ROOF_TONE[b.roofColor]||b.roofColor||'#7b8da2',capC='#3e4144',ridgeC='#4a4f50';
+ const wallC=WALL_TONE[b.wallColor]||b.wallColor||'#fbf4e6',roofC='#7a6c60',capC='#3e4144',ridgeC='#4a4f50'; // dark grey-brown tiles (owner's photos, 2026-11), not the town's blue-grey
  const wallB=new Batch(),roofB=new Batch(),trimB=new Batch();
  const ground=(z0,z1,f)=>{let m=f===Math.max?-1e9:1e9;for(let i=0;i<=4;i++)for(let j=-2;j<=2;j++)m=f(m,hAt(...wp(j*hw/2,z0+(z1-z0)*i/4)));return m-y0;};
  const R=[{name:'灵官殿',hall:8,court:3.75,doc:3.7,h:6,rise:2.4,wing:2.6},{name:'天王殿',hall:9.5,court:4.5,doc:5.2,h:6.4,rise:2.85,wing:2.6},
   {name:'大雄宝殿',hall:11.5,court:7.5,doc:6.4,h:8,rise:3.45,wing:3},{name:'藏经楼',hall:14,court:0,doc:9.1,h:10.5,rise:4.2}];
  const plaza=hAt(...wp(0,hl+6))-y0;let zf=hl,lvl=-1e9;
  for(const r of R){r.front=zf;r.hallBack=zf-r.hall*k;r.back=r.hallBack-r.court*k;zf=r.back;r.y=Math.max(plaza+r.doc,ground(r.back,r.front,Math.max)+.3,lvl);lvl=r.y;
-  const lo=ground(r.back,r.front,Math.min)-1.2;slab(trimB,-hw,hw,lo,r.y,r.back,r.front,'#b9b7a4');}
+  // The gate hall (灵官殿) stands at the ground by its doors, as on the photos (about 5 m above the pond walkway), and is
+  // let into the slope behind it; its back court keeps the terrace level, so the court steps up behind the hall.
+  r.yh=r===R[0]?Math.min(r.y,hMesh(...wp(0,hl))-y0+.35):r.y;
+  const lo=ground(r.back,r.front,Math.min)-1.2;if(r.back<r.hallBack)slab(trimB,-hw,hw,lo,r.y,r.back,r.hallBack,'#b9b7a4');slab(trimB,-hw,hw,lo-(r.y-r.yh),r.yh,r.hallBack,r.front,'#b9b7a4');}
  const ov=.8;
- for(const[i,r]of R.entries()){const zb=r.hallBack,zfr=r.front,zm=(zb+zfr)/2,half=(zfr-zb)/2,yt=r.y+r.h,yr=yt+r.rise,ye=yt-r.rise*ov/half,sl=Math.hypot(half+ov,yr-ye);
-  slab(wallB,-hw,hw,r.y,yt,zb,zfr,wallC);
+ for(const[i,r]of R.entries()){const zb=r.hallBack,zfr=r.front,zm=(zb+zfr)/2,half=(zfr-zb)/2,yt=r.yh+r.h,yr=yt+r.rise,ye=yt-r.rise*ov/half,sl=Math.hypot(half+ov,yr-ye);
+  if(i===0){const P=1.5,zp=zfr-P;slab(wallB,-hw,hw,r.yh,yt,zb,zp,wallC);for(const s of[-1,1])slab(wallB,Math.min(s*5.9,s*hw),Math.max(s*5.9,s*hw),r.yh,yt,zp,zfr,wallC); // open porch between the outer columns
+   slab(wallB,-5.9,5.9,r.yh+4.15,yt,zp,zfr,wallC);wallB.quad([-5.9,r.yh+4.15,zp],[5.9,r.yh+4.15,zp],[5.9,r.yh+4.15,zfr],[-5.9,r.yh+4.15,zfr],'#d9d2c4');}
+  else slab(wallB,-hw,hw,r.y,yt,zb,zfr,wallC);
   for(const s of[-1,1])wallB.tri([s*hw,yt,zb],[s*hw,yt,zfr],[s*hw,yr,zm],wallC,[[0,0],[half/4,0],[half/8,r.rise/8]]);
   roofB.quad([-hw,ye,zfr+ov],[hw,ye,zfr+ov],[hw,yr,zm],[-hw,yr,zm],roofC,[[-hw/6,0],[hw/6,0],[hw/6,sl/6],[-hw/6,sl/6]]);
   roofB.quad([hw,ye,zb-ov],[-hw,ye,zb-ov],[-hw,yr,zm],[hw,yr,zm],roofC,[[hw/6,0],[-hw/6,0],[-hw/6,sl/6],[hw/6,sl/6]]);
@@ -459,8 +513,29 @@ const landmarkTop=new Map();
    const xa=s*hw-s*.36,xb=s*hw+s*.06,ca=s*hw-s*.48,cb=s*hw+s*.18;slab(wallB,Math.min(xa,xb),Math.max(xa,xb),yt,tp,z0,z1,wallC);slab(trimB,Math.min(ca,cb),Math.max(ca,cb),tp,tp+.2,z0-.06,z1+.06,capC);}
   // Facade toward the approach (+z).
   const fz=zfr+.06;
-  if(i===0){for(const off of[-hw*.46,0,hw*.46]){const ww=off?2.6:3.3,hh=off?3.7:4.5,arch=new THREE.Shape();arch.moveTo(-ww/2,0);arch.lineTo(ww/2,0);arch.lineTo(ww/2,hh-ww/2);arch.absarc(0,hh-ww/2,ww/2,0,Math.PI,false);arch.lineTo(-ww/2,0);const m=new THREE.Mesh(new THREE.ShapeGeometry(arch,14),wood);m.position.set(off,r.y+.02,fz);g.add(m);}
-   slab(trimB,-2.2,2.2,r.y+4.9,r.y+5.7,fz,fz+.12,'#2b2622');for(const off of[-hw*.7,-hw*.23,hw*.23,hw*.7]){const l=new THREE.Mesh(new THREE.SphereGeometry(.42,10,7),red);l.position.set(off,yt-.75,zfr+.55);l.scale.y=1.22;g.add(l);}}
+  if(i===0){const y=r.yh,zp=zfr-1.5,fine=gateFine=new THREE.Group(),fineB=new Batch();g.add(fine);nearDetail.push(fine);
+   // 灵官殿 gate front as on the owner's photos (2026-11): white lime walls; an open porch on four pale granite columns
+   // (red couplet strips on the inner two); a dark beam and a green bracket frieze under the eave; three plaques, blue
+   // 化城寺 between red 芬陀普教 (left) and 九華聖境 (right), all read right to left; four big red lanterns between the
+   // columns; three arched dark-red doors at the back of the porch and a small arched window in each end bay.
+   const arch=(x,yb,z,w,h,m)=>{const a=new THREE.Shape();a.moveTo(-w/2,0);a.lineTo(w/2,0);a.lineTo(w/2,h-w/2);a.absarc(0,h-w/2,w/2,0,Math.PI,false);a.lineTo(-w/2,0);const o=new THREE.Mesh(new THREE.ShapeGeometry(a,10),m);o.position.set(x,yb,z);g.add(o);};
+   const doorM=mat('#7c2a22'),frameM=mat('#cdc6b6'),winM=mat('#3d3833');
+   for(const[x,w,h]of[[0,1.8,3],[-4.05,1.45,2.6],[4.05,1.45,2.6]]){arch(x,y-.02,zp+.02,w+.32,h+.18,frameM);arch(x,y,zp+.04,w,h,doorM);}
+   for(const s of[-1,1]){arch(s*7.9,y+1.85,zfr+.02,1.05,1.55,frameM);arch(s*7.9,y+1.95,zfr+.04,.75,1.3,winM);
+    slab(trimB,Math.min(s*5.9,s*hw),Math.max(s*5.9,s*hw),y+3.75,y+4.2,zfr,zfr+.04,'#8b3b2e');} // red band at the top of each end bay
+   slab(trimB,-6.1,6.1,y+3.85,y+4.2,zfr-.1,zfr+.2,'#3b2a22'); // beam over the columns
+   slab(trimB,-hw,hw,y+4.2,y+4.32,zfr,zfr+.14,'#8b3b2e');slab(trimB,-hw,hw,y+4.32,y+5.98,zfr,zfr+.1,'#3f7566'); // bracket frieze
+   for(let q=0;q<22;q++){const x=-hw+.45+q*(2*hw-.9)/21;slab(fineB,x-.12,x+.12,y+4.45,y+5.8,zfr+.1,zfr+.24,'#2b5a4e');}
+   for(const x of[-5.7,-2.4,2.4,5.7]){slab(trimB,x-.18,x+.18,y,y+3.85,zfr-.3,zfr+.06,'#d3cbba');slab(trimB,x-.26,x+.26,y,y+.3,zfr-.38,zfr+.14,'#a69f90');slab(trimB,x-.22,x+.22,y+3.55,y+3.85,zfr-.34,zfr+.1,'#8b3b2e');}
+   // the plaques and couplet strips share one painted sheet (kit.signSheet): gilt boards read right to left, the strips
+   // (red, and pale on the outer columns) carry brush marks standing for the characters, not real text
+   const sheet=kit.signSheet(512,512),R919=rng(919);
+   sheet.board([0,0,400,130],{text:'化城寺',field:'#1e3c86'});sheet.board([0,140,400,252],{text:'芬陀普教',field:'#a3271d'});sheet.board([0,262,400,374],{text:'九華聖境',field:'#a3271d'});
+   sheet.strip([410,0,450,400],{field:'#b02a20',ink:'#2a1a14',rand:R919});sheet.strip([460,0,500,400],{field:'#ddd6c4',ink:'#3a3330',rand:R919});
+   sheet.place(fine,[0,0,400,130],0,y+4.38,zfr+.27,3.3,1.07);sheet.place(fine,[0,140,400,252],-4.05,y+4.48,zfr+.27,2.75,.77);sheet.place(fine,[0,262,400,374],4.05,y+4.48,zfr+.27,2.75,.77);
+   for(const x of[-5.7,-2.4,2.4,5.7]){const o=Math.abs(x)>3?460:410;sheet.place(fine,[o,0,o+40,400],x,y+.75,zfr+.07,.26,2.6);}
+   const lanG=new THREE.SphereGeometry(.38,10,7);for(const x of[-4.05,-1.2,1.2,4.05])kit.lanternAt(fine,fineB,x,y+3.3,zfr-.05,{geometry:lanG});
+   fineB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),fine);}
   else if(i===1){slab(trimB,-1.8,1.8,r.y,r.y+3.4,fz-.02,fz+.06,'#3a2a1f');for(const s of[-1,1])slab(trimB,s*5.2-1.1,s*5.2+1.1,r.y+1.4,r.y+3.2,fz-.02,fz+.05,'#3a3029');}
   else if(i===2){const n=5;for(let c=0;c<=n;c++){const x=-hw+1.2+c*(2*hw-2.4)/n;cylinder(g,x,r.y,zfr+.42,.2,r.h-.1,red);}
    for(let c=0;c<n;c++){const x=-hw+1.2+(c+.5)*(2*hw-2.4)/n,w2=(2*hw-2.4)/n-.5;slab(trimB,x-w2/2,x+w2/2,r.y+.2,r.y+r.h*.72,fz-.02,fz+.05,'#8a3a2a');for(let q=1;q<4;q++)slab(trimB,x-w2/2,x+w2/2,r.y+.2+q*r.h*.18-.04,r.y+.2+q*r.h*.18+.04,fz,fz+.08,'#4a2a20');}
@@ -478,18 +553,16 @@ const landmarkTop=new Map();
    // Steps up to the next terrace, set against its front.
    const nx=R[i+1],dh=nx.y-r.y,n=Math.max(1,Math.ceil(dh/.18)),td=Math.min(.32,(z1-z0)*.7/n);
    for(let q=0;q<n;q++)slab(trimB,-3,3,r.y-.05,nx.y-q*dh/n,z0+q*td,z0+(q+1)*td,'#c2bfb0');}}
- // Front stair from the plaza up to the first terrace, flanked by stone lions (observed).
- {const r=R[0],gy=hAt(...wp(0,hl+3))-y0,dh=r.y-gy;if(dh>.25){const n=Math.ceil(dh/.17),td=.33;
-  for(let q=0;q<n;q++)slab(trimB,-4.5,4.5,Math.min(gy,plaza)-1,r.y-(q+1)*dh/n,hl+q*td,hl+(q+1)*td,'#c2bfb0');
-  for(const s of[-1,1]){slab(trimB,s*5.4-.5,s*5.4+.5,gy,gy+.7,hl+n*td-1.1,hl+n*td-.1,'#9f9d92');slab(trimB,s*5.4-.35,s*5.4+.35,gy+.7,gy+1.8,hl+n*td-.95,hl+n*td-.25,'#9f9d92');}}}
+ // The forecourt stair and terrace in front of the gate are site/temples/huacheng.js (kit.stairPlan), built after the roads.
  wallB.mesh(mat('#ffffff',{vertexColors:true,map:wallTex,side:THREE.DoubleSide}),g);roofB.mesh(mat('#ffffff',{vertexColors:true,map:roofTex,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);
  landmarkTop.set('化城寺',y0+R[2].y+R[2].h+R[2].rise);
- const p=G.places.find(p=>p.n==='化城寺');if(p)p.modelNote='模型按 OpenStreetMap 实测占地（约 59 × 20 米，轴线朝向放生池）复原四进院落：灵官殿、天王殿、大雄宝殿、藏经楼，进深按官方规划比例缩放，台基逐进升高 3.7 / 1.5 / 约 1.2 / 2.7 米；第三、四进之间为碑廊院。单体立面与细部为近似。';
+ kit.publish('化城寺',{group:g,fine:gateFine,cx,cz,rot,wp,y0,hw,hl,gateFloor:R[0].yh}); // the gate's frame, for site/temples/huacheng.js
+ const p=G.places.find(p=>p.n==='化城寺');if(p)p.modelNote='模型按 OpenStreetMap 实测占地（约 59 × 20 米，轴线朝向放生池）复原四进院落：灵官殿、天王殿、大雄宝殿、藏经楼，进深按官方规划比例缩放，台基逐进升高 3.7 / 1.5 / 约 1.2 / 2.7 米；第三、四进之间为碑廊院。山门（灵官殿）按业主照片复原：白墙门廊、四根石柱、蓝底“化城寺”与两块红匾、四盏红灯笼、三道拱门；门前一道约 12 米宽的花岗岩石阶分三路、夹两道礓磋，礓磋半腰各蹲一只石狮，下接平台和放生池边步道。其余立面与细部为近似。';
 }}
 // 肉身宝殿: north-facing red hall, dark iron-tile 重檐歇山 and 20 stone columns in a surrounding gallery, set on the
 // imagery roofprint at the mapped point (Overture/Esri; the earlier fixed spot was the open terrace north of it and
 // cut through the yellow side halls). Height ≈15 m per the official plan.
-{const b=G.buildings.find(b=>b.id===ROUSHEN_ID),p=G.places.find(p=>p.n==='肉身宝殿');if(b&&p){
+{const b=G.buildings.find(b=>b.id===ROUSHEN_ID),p=G.places.find(p=>p.n==='肉身宝殿');if(b&&p&&!temples.skip('roushen-hall')){ // a temple module can switch these inline landmarks off (dropLandmarks)
  const [cx,cz]=b.rectCenter,{rot,wp}=footprintFrame(cx,cz,-b.axis[0],-b.axis[1]),fw=b.depth,fd=b.width;
  const g=localGroup(cx,cz,'肉身宝殿');g.rotation.y=rot;const y0=g.position.y,iron=mat('#55606a',{roughness:.7,metalness:.25});
  let hi=-1e9,lo=1e9;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const h=hAt(...wp(i*fw/4,j*fd/4));hi=Math.max(hi,h);lo=Math.min(lo,h);}
@@ -504,7 +577,6 @@ const landmarkTop=new Map();
  p.modelNote='按官方描述复原北向入口、红墙、深色铁瓦重檐歇山、约 15 米殿高与 20 根外围石柱；主殿落在地图点位处的影像识别轮廓上，两侧黄墙配殿按各自轮廓建模。殿体比例与台阶为近似。';
 }}
 // Canvas helpers for painted details (plaques, couplets, 彩画 bands); textures stay small and are drawn once.
-function paintTex(w,h,draw,{repeat=false}={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 function facePlane(parent,x,y,z,w,h,tex,{back=false,emissive=0}={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),StdMat({map:tex,roughness:.6,emissive:emissive?'#ffffff':'#000000',emissiveMap:emissive?tex:null,emissiveIntensity:emissive}));m.position.set(x,y+h/2,z);if(back)m.rotation.y=Math.PI;parent.add(m);return m;}
 const SERIF='"Songti SC","STSong","Noto Serif SC","PingFang SC",serif';
 // Draped ground mesh (paving, lawn, paths) that follows the terrain surface as rendered: the terrain mesh is planar per
@@ -560,14 +632,14 @@ function kerb(batch,ring,{h=.3,w=.35,co='#a39e91'}={}){const sgn=ringInward(ring
     cap=new THREE.InstancedMesh(new THREE.ConeGeometry(.42,.34,4),mat('#2f3333'),lamps.length);
    lamps.forEach((p,i)=>{o.rotation.set(0,Math.PI/4,0);o.position.set(p[0],p[1]+2.1,p[2]);o.updateMatrix();pole.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.45,p[2]);o.updateMatrix();head.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.93,p[2]);o.updateMatrix();cap.setMatrixAt(i,o.matrix);});
    for(const m of[pole,head,cap]){m.castShadow=true;decor.add(m);}}
-  const p=G.places.find(p=>p.n==='神光岭广场');if(p){landmarkTop.set(p.n,hAt(p.x,p.z)+3);p.modelNote='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
+  const p=G.places.find(p=>p.n==='神光岭广场');if(p){landmarkTop.set(p.n,hAt(p.x,p.z)+3);p.modelNote??='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
  }}
 
 // 三角洲车站台阶 (user, 2026-09-28): steps from 莲花大道 down to 神光岭广场, about 12 m lower (corrections.py lowers the
 // square's ground to match). 15 cm risers are laid on that slope and each tread runs on until the ground ahead has dropped
 // below the next riser, so the long treads by the road read as its landing; granite cheek walls with a coping on both
 // sides. Width and step size are estimates. Picking the steps opens the stop.
-for(const r of G.roads){if(r.model!=='stair')continue;
+for(const r of G.roads){if(r.model!=='stair'||temples.skip('sanjiaozhou-stair'))continue; // a temple module may rebuild it (dropLandmarks)
  const [a,b]=r.pts,len=Math.hypot(b[0]-a[0],b[1]-a[1]),half=r.width/2,WALL=.4,inner=half-WALL;
  const {rot,wp}=footprintFrame(a[0],a[1],(b[0]-a[0])/len,(b[1]-a[1])/len),g=localGroup(a[0],a[1],'三角洲车站');g.rotation.y=rot;const y0=g.position.y;
  const ground=(lx,lz)=>{const [x,z]=wp(lx,lz);return Math.max(hAt(x,z),hMesh(x,z));};
@@ -587,7 +659,7 @@ for(const r of G.roads){if(r.model!=='stair')continue;
 // 肉身宝殿北门 (identified by the user from photos; OSM way 609909704): a red three-arch 牌楼 with gold couplets on the
 // piers, painted 彩画 beams, the plaque 行願無盡 and a 山門 tablet, five tiled roofs with dragons on the top ridge, black
 // iron-studded doors behind the arches, stone lions on marble plinths, and a balustraded stair down to the stream bridges.
-{const b=G.buildings.find(b=>b.osmId===609909704),p=G.places.find(p=>p.n==='肉身宝殿北门');if(b){
+{const b=G.buildings.find(b=>b.osmId===609909704),p=G.places.find(p=>p.n==='肉身宝殿北门');if(b&&!temples.skip('roushen-north-gate')){
  const [cx,cz]=b.rectCenter;let fx=-b.axis[1],fz=b.axis[0];if(hAt(cx+fx*6,cz+fz*6)>hAt(cx-fx*6,cz-fz*6)){fx=-fx;fz=-fz;} // faces downhill, to the bridges
  const {rot,wp}=footprintFrame(cx,cz,fx,fz),g=localGroup(cx,cz,p?p.n:'肉身宝殿北门');g.rotation.y=rot;const y0=g.position.y,Wd=b.width,Dp=b.depth;
  let back=-1e9,lo=1e9;for(let i=-3;i<=3;i++){back=Math.max(back,hAt(...wp(i*Wd/6,-Dp/2)),hAt(...wp(i*Wd/6,0)));for(const zz of[-Dp/2,0,Dp/2,Dp/2+4])lo=Math.min(lo,hAt(...wp(i*Wd/6,zz)));}
@@ -649,7 +721,7 @@ for(const r of G.roads){if(r.model!=='stair')continue;
 // 地藏禅寺 main hall behind 北门 (the user: a temple hall, not a house; OSM way 609909706): stone terrace facing the gate,
 // red columns round a gallery with lattice doors, yellow side walls, a dark timber upper storey and double 歇山 roofs;
 // plus the square pavilion in the forecourt (dark roof on imagery, visible through the gate in the user's photo).
-{const b=G.buildings.find(b=>b.osmId===609909706),gt=G.buildings.find(b=>b.osmId===609909704),p=G.places.find(p=>p.n==='肉身宝殿-地藏禅寺');if(b){
+{const b=G.buildings.find(b=>b.osmId===609909706),gt=G.buildings.find(b=>b.osmId===609909704),p=G.places.find(p=>p.n==='肉身宝殿-地藏禅寺');if(b&&!temples.skip('dizang-hall')){
  const [cx,cz]=b.rectCenter;let fx=-b.axis[0],fz=-b.axis[1];if(gt&&(gt.center[0]-cx)*fx+(gt.center[1]-cz)*fz<0){fx=-fx;fz=-fz;}
  const {rot,wp}=footprintFrame(cx,cz,fx,fz),c=Math.cos(rot),s=Math.sin(rot),loc=([x,z])=>[(x-cx)*c-(z-cz)*s,(x-cx)*s+(z-cz)*c];
  const L=b.ring.map(loc),xs=L.map(q=>q[0]),hw=(Math.max(...xs)-Math.min(...xs))/2,xm=(Math.max(...xs)+Math.min(...xs))/2;
@@ -683,7 +755,7 @@ for(const r of G.roads){if(r.model!=='stair')continue;
  landmarkTop.set(p?p.n:'地藏禅寺',Math.max(landmarkTop.get(p?.n)??0,y0+top+ih+uh+5));
  if(p)p.modelNote='北门后的大殿按用户指认（OSM way 609909706）做成重檐歇山殿堂：石台基、红柱回廊、木格门、黄墙、上层木构。殿名与尺寸未见公开资料，形制为示意；院中方亭按卫星影像与实景照片补出。';
  // forecourt pavilion (香亭): the dark square roof between 北门 and the hall on imagery
- {const [px0,pz0]=[-1807,82],g2=localGroup(px0,pz0,p?p.n:'地藏禅寺');g2.rotation.y=rot;
+ if(!temples.skip('dizang-pavilion')){const [px0,pz0]=[-1807,82],g2=localGroup(px0,pz0,p?p.n:'地藏禅寺');g2.rotation.y=rot;
   box(g2,0,-1.2,0,7.6,1.6,7.6,stone);for(const sx of[-1,1])for(const sz of[-1,1])cylinder(g2,sx*2.9,.4,sz*2.9,.22,3.6,red);
   box(g2,0,3.6,0,6.4,.45,6.4,mat('#2a6184',{roughness:.7}));roof(g2,0,4.05,0,8.6,8.6,2.8,tile,{hip:true,upturn:true});const f=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),gold);f.position.set(0,7.2,0);g2.add(f);cylinder(g2,0,6.8,0,.08,.4,gold);
   const bronze=mat('#6a5534',{roughness:.45,metalness:.55});cylinder(g2,0,.4,0,.7,1.1,bronze);roof(g2,0,1.5,0,1.7,1.7,.7,bronze,{hip:true,upturn:true});}
@@ -986,7 +1058,7 @@ let featuredPin=null;
  place.modelNote='三维模型按业主提供的实拍照片和航拍图建造：一层白色转角房、五间带石墙小院的客房、灯光直梯与玻璃门大堂；东头茶室临路一面为石材勒脚、木饰面和木框大窗，入户石阶沿茶室向西上到前院，外侧是大块花岗岩挡墙和小石僧像；茶室东山墙白墙深蓝勒脚，挂“居之林”竖匾，面朝停车场；停车场朝南，一排车位垂直于北侧两级毛石挡墙，车头朝南，充电桩挂在挡墙上、正上方是发光招牌“居之林”和“173 5664 8281　隐于山林 归于自然”；挡墙上方是有桌椅的平台，由二层木平台经弧形灯光楼梯上去，再沿石墙直梯上到三层，挂满灯笼的大松树长在三层；二层红陶瓦坡顶客房和平顶白色楼，前有罗汉松、白色花池、砾石汀步与木平台；三层屋顶露台有瓦屋面上的木质阶梯座、水景池和木格栅挡墙壁灯。尺寸按照片比例估计。';
 }}
 // Baisui is a unified multi-storey cliff compound, not a pagoda.
-{const b=G.buildings.find(b=>b.osmId===541482372);if(b){const g=localGroup(...b.rectCenter,'百岁宫');g.position.y=b.base;g.rotation.y=Math.atan2(-b.axis[1],b.axis[0]);const w=b.width,d=b.depth;
+{const b=G.buildings.find(b=>b.osmId===541482372);if(b&&!temples.skip('baisui-block')){const g=localGroup(...b.rectCenter,'百岁宫');g.position.y=b.base;g.rotation.y=Math.atan2(-b.axis[1],b.axis[0]);const w=b.width,d=b.depth;
  const roofB=new Batch(),outer=[[-w/2-1,-d/2-1],[w/2+1,-d/2-1],[w/2+1,d/2+1],[-w/2-1,d/2+1]],inner=[[-w*.14,-d*.20],[w*.14,-d*.20],[w*.14,d*.20],[-w*.14,d*.20]],mid=outer.map((p,i)=>[(p[0]+inner[i][0])*.5,(p[1]+inner[i][1])*.5]);
  const v=(p,h)=>[p[0],h,p[1]],eave=b.wallHeight+.4,ridge=eave+3.1;
  for(let i=0;i<4;i++){const j=(i+1)%4;roofB.quad(v(outer[i],eave),v(outer[j],eave),v(mid[j],ridge),v(mid[i],ridge));roofB.quad(v(mid[i],ridge),v(mid[j],ridge),v(inner[j],eave),v(inner[i],eave));
@@ -1003,55 +1075,7 @@ let featuredPin=null;
 // a blue-green painted beam band (额枋彩画), lattice doors on the front, and a 歇山 roof with corners swept up (翼角起翘),
 // a ridge with 鸱吻 at both ends; the biggest halls get a second, lower eave (重檐). Proportions follow the mapped
 // footprint and the documented roof types (旃檀禅林 琉璃瓦重檐歇山, 祇园寺 金黄琉璃瓦), not a survey.
-function templeHall(b,{double=false,roofCol='#f0b52e',wallCol='#f2b33a'}={}){
- const g=localGroup(...b.rectCenter,b.name||b.precinct||b.templeGuess||'寺院');g.userData.buildingId=b.id;g.position.y=b.base;g.rotation.y=Math.atan2(-b.axis[1],b.axis[0]);
- const c=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y),wp=(x,z)=>[b.rectCenter[0]+x*c+z*sn,b.rectCenter[1]-x*sn+z*c];
- const W=b.width/2,D=b.depth/2,H=Math.max(b.wallHeight,double?11:7.5),stone=new Batch(),body=new Batch(),rf=new Batch(),trimB=new Batch();
- let low=0;for(const[x,z]of[[-W,-D],[W,-D],[W,D],[-W,D],[0,D],[0,-D]])low=Math.min(low,hAt(...wp(x*1.1,z*1.1))-b.base);
- const T=.9;slab(stone,-W-.6,W+.6,low-.5,T,-D-.6,D+.6,'#d8d0bc');slab(stone,-W-.75,W+.75,T-.12,T+.05,-D-.75,D+.75,'#c4bba5');
- // front steps down the long side facing +z
- for(let q=0;q<4;q++)slab(stone,-3.2,3.2,low-.5,T-q*.22,D+.6+q*.38,D+.98+q*.38,'#d2cab5');
- const gal=1.9,ix=W-gal,iz=D-gal,Hc=double?H*.56:H*.86; // gallery depth; column-top height
- slab(body,-ix,ix,T,Hc,-iz,iz,wallCol);                                     // hall body behind the gallery
- const red='#b8332a',post=(x,z,y0,y1)=>slab(body,x-.28,x+.28,y0,y1,z-.28,z+.28,red);
- const nx=Math.max(2,Math.round(2*W/3.4)),nz=Math.max(2,Math.round(2*D/3.4));
- for(let k=0;k<=nx;k++){const x=-W+.5+k*(2*W-1)/nx;post(x,-D+.5,T,Hc);post(x,D-.5,T,Hc);}
- for(let k=1;k<nz;k++){const z=-D+.5+k*(2*D-1)/nz;post(-W+.5,z,T,Hc);post(W-.5,z,T,Hc);}
- // painted beam band (额枋) on the column tops, gold line under it
- const band=(x0,x1,z0,z1,y)=>{slab(trimB,x0,x1,y-.75,y,z0,z1,'#2f6f6c');slab(trimB,x0-.01,x1+.01,y-.85,y-.75,z0-.01,z1+.01,'#e2b64a');};
- band(-W+.2,W-.2,-D+.2,-D+.75,Hc);band(-W+.2,W-.2,D-.75,D-.2,Hc);band(-W+.2,-W+.75,-D+.2,D-.2,Hc);band(W-.75,W-.2,-D+.2,D-.2,Hc);
- // lattice doors on the front wall (+z), red panels with gold grid
- const nd=Math.max(3,Math.min(7,Math.round(2*ix/3.4)|1)),dw=2*ix/nd;
- for(let k=0;k<nd;k++){const x0=-ix+k*dw+.25,x1=-ix+(k+1)*dw-.25;slab(trimB,x0,x1,T+.1,Math.min(Hc-1,T+4.2),iz,iz+.08,'#8e2a20');
-  for(let q=1;q<4;q++){const y=T+.1+q*(Math.min(Hc-1,T+4.2)-T-.1)/4;slab(trimB,x0,x1,y-.04,y+.04,iz+.08,iz+.12,'#d9ad4c');}
-  slab(trimB,(x0+x1)/2-.04,(x0+x1)/2+.04,T+.1,Math.min(Hc-1,T+4.2),iz+.08,iz+.12,'#d9ad4c');}
- // 歇山 roof with swept-up corners: eave rectangle (ex,ez) at height ye, skirt up to the gable step, then the gable.
- function xieshan(ex,ez,ye,rise,col,lift=1.5){const ys=ye+rise*.48,yr=ye+rise,gx=Math.max(1,ex-ez*.62),gz=ez*.5,N=10;
-  const up=t=>lift*Math.pow(t,3); // corner sweep
-  const eaveL=(x,z)=>[x,ye+up(Math.max(Math.abs(x)/ex,Math.abs(z)/ez)),z];
-  // long sides: strips between eave edge (z=±ez) and step edge (z=±gz, |x|<=gx)
-  for(const sz of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;
-   rf.quad(eaveL(t0*ex,sz*ez),eaveL(t1*ex,sz*ez),[t1*gx,ys,sz*gz],[t0*gx,ys,sz*gz],col);}
-  for(const sx of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;
-   rf.quad(eaveL(sx*ex,t0*ez),eaveL(sx*ex,t1*ez),[sx*gx,ys,t1*gz],[sx*gx,ys,t0*gz],col,[[t0*ez/8,ex/8],[t1*ez/8,ex/8],[t1*gz/8,gx/8],[t0*gz/8,gx/8]]);} // tile rows run down this slope too
-  for(const sz of[-1,1])rf.quad([-gx,ys,sz*gz],[gx,ys,sz*gz],[gx+.15,yr,0],[-gx-.15,yr,0],col);           // upper gable slopes
-  for(const sx of[-1,1])body.tri([sx*gx,ys,-gz],[sx*gx,ys,gz],[sx*gx,yr,0],red);                          // 山花 gable triangles
-  slab(trimB,-gx-.4,gx+.4,yr-.15,yr+.55,-.32,.32,shade(col,-.18));                                          // ridge
-  for(const sx of[-1,1]){slab(trimB,sx*(gx+.1)-.35,sx*(gx+.1)+.35,yr,yr+1.7,-.3,.3,'#c9952e');slab(trimB,sx*(gx+.1)-(sx>0?.9:-.5),sx*(gx+.1)+(sx>0?-.5:.9),yr+1.2,yr+1.7,-.26,.26,'#c9952e');} // 鸱吻
-  for(const[sx,sz]of[[-1,-1],[1,-1],[1,1],[-1,1]])slab(trimB,sx*ex-.18,sx*ex+.18,ye+lift-.05,ye+lift+.45,sz*ez-.18,sz*ez+.18,shade(col,-.22)); // corner tips
- }
- const roofC=roofCol,rise=Math.max(b.roofRise||0,D*.55,3.5);
- if(double){const uix=ix-.2,uiz=iz-.2;slab(body,-uix,uix,Hc,H,-uiz,uiz,wallCol);
-  for(let k=0;k<=nx;k++){const x=-uix+k*2*uix/nx;slab(body,x-.22,x+.22,Hc+1.4,H,uiz,uiz+.06,red);slab(body,x-.22,x+.22,Hc+1.4,H,-uiz-.06,-uiz,red);}
-  // lower eave: a skirt from the gallery edge up to the upper walls
-  const ex=W+1.3,ez=D+1.3,yl=Hc+.2,top=yl+1.9,N=10,up=t=>1.1*Math.pow(t,3),E=(x,z)=>[x,yl+up(Math.max(Math.abs(x)/ex,Math.abs(z)/ez)),z];
-  for(const sz of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;rf.quad(E(t0*ex,sz*ez),E(t1*ex,sz*ez),[t1*uix,top,sz*uiz],[t0*uix,top,sz*uiz],roofC);}
-  for(const sx of[-1,1])for(let k=0;k<N;k++){const t0=-1+2*k/N,t1=-1+2*(k+1)/N;rf.quad(E(sx*ex,t0*ez),E(sx*ex,t1*ez),[sx*uix,top,t1*uiz],[sx*uix,top,t0*uiz],roofC,[[t0*ez/8,ex/8],[t1*ez/8,ex/8],[t1*uiz/8,uix/8],[t0*uiz/8,uix/8]]);}
-  band(-uix,uix,uiz,uiz+.1,H);band(-uix,uix,-uiz-.1,-uiz,H);
-  xieshan(uix+1.6,uiz+1.6,H,rise,roofC,1.6);}
- else xieshan(W+1.4,D+1.4,Hc+.15,rise,roofC,1.5);
- stone.mesh(mat('#ffffff',{vertexColors:true}),g);body.mesh(mat('#ffffff',{vertexColors:true,map:wallTex,side:THREE.DoubleSide}),g);
- rf.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);}
+// (kit.hall in site/temples/kit.js; the palace halls are drawn with it below, exactly as templeHall() drew them.)
 // 公厕 the way most Chinese public toilets look: one storey of white tiles over a grey tiled dado, a flat roof with a
 // grey coping, a blue sign band 公共厕所 / WC over the front, and two entrances, 男 (blue plate) and 女 (red plate).
 for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_ID);if(b){
@@ -1091,9 +1115,10 @@ for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_
  const cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');c.fillStyle='#2a62c9';c.fillRect(0,0,512,96);c.fillStyle='#fff';c.font='bold 64px "PingFang SC","Noto Sans SC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('售 票 处',256,52);
  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(W2*2-.4,.62),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));sign.position.set(0,H2-.52,D2+.1);g.add(sign);}
 for(const b of palaceHalls){const big=b.area>=600,rc=b.osmId===609990009?'#D9A93A':b.roofColor;
- templeHall(b,{double:big,roofCol:ROOF_TONE[rc]||rc,wallCol:WALL_TONE[b.wallColor]||b.wallColor||'#f2b33a'});}
+ kit.hall({footprint:b.id,place:b.name||b.precinct||b.templeGuess||'寺院',eaves:big?2:1,roofColor:ROOF_TONE[rc]||rc,wallColor:WALL_TONE[b.wallColor]||b.wallColor||'#f2b33a',wallHeight:b.wallHeight,roofRise:b.roofRise||0,lite:false});}
 // 万佛塔: seven octagonal levels and bronze material; height 33m from official inventory.
-{const b=G.buildings.find(b=>b.name==='万佛塔');if(b){const g=localGroup(...b.center,'万佛塔');g.position.y=b.base;for(let i=0;i<7;i++){const r=6.2-i*.51;cylinder(g,0,i*4.3,0,r,3.5,gold);const rg=new THREE.ConeGeometry(r+1.4,1.4,8),o=new THREE.Mesh(rg,gold);o.position.y=i*4.3+4;g.add(o);}cylinder(g,0,30,0,.36,3,gold);}}
+{const b=temples.skip('wanfo-pagoda')?null:G.buildings.find(b=>b.name==='万佛塔');if(b){const g=localGroup(...b.center,'万佛塔');g.position.y=b.base;for(let i=0;i<7;i++){const r=6.2-i*.51;cylinder(g,0,i*4.3,0,r,3.5,gold);const rg=new THREE.ConeGeometry(r+1.4,1.4,8),o=new THREE.Mesh(rg,gold);o.position.y=i*4.3+4;g.add(o);}cylinder(g,0,30,0,.36,3,gold);}}
+temples.plan(kit); // temple modules declare the ground their stonework will cover (kit.reserve), before the roads are laid
 
 // Roads, paths, steps and streams are drawn as hand-drawn-map bands: a smoothed centreline (Chaikin), one continuous
 // strip with mitred joints (no wedge gaps at bends), a pale fill with darker casing along both edges, and every vertex
@@ -1205,6 +1230,8 @@ for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P
  // a shoulder corner that lands inside another road is tucked 15 cm under that road's surface instead of rising through it
  const tuck=v=>{const q=roadAt(v[0],v[2],12,id);if(q)v[1]=Math.min(v[1],q[2]-.15);return v;};
  const face=(a,b,c,d)=>{if(pond&&[a,b,c,d].some(v=>pond.within(v[0],v[2],-.05)))return; // no shoulder may hang into the pond's basin: its wall and coping stand there
+  if(kit.reserved.length){const inF=[a,b,c,d].map(v=>kit.covers(v[0],v[2]));if(inF.every(Boolean))return; // nor rise through hand-built stonework (化城寺's stair and terrace, kit.reserve):
+   const y=Math.min(a[1],b[1])-.15;[a,b,c,d].forEach((v,k)=>{if(inF[k])v[1]=Math.min(v[1],y);});} // one reaching in only slopes down under its edge
   L.skirt.quad(...[a,b,c,d].map(tuck),'#ffffff',[a,b,c,d].map(v=>terrainUV(v[0],v[2])));};
  for(const sd of[-1,1])for(let i=1;i<n;i++)face(P(i-1,sd*w,h[i-1]+lift-.06),P(i,sd*w,h[i]+lift-.06),P(i,sd*(w+shoulder)),P(i-1,sd*(w+shoulder)));
  // Where another road runs close by (ways converging on a junction, a path beside a road), the strip of ground left
@@ -1223,18 +1250,32 @@ for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P
 const pondCut=.1+.15*W/RMASK;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
 roadMask.needsUpdate=true;
 for(const w of G.water)band(w.pts,w.kind==='river'?5:1.8,waterL,w.kind==='river'?'#63b6d2':'#74c0d6',w.kind==='river'?'#a9dde6':null,{lift:.1,step:5,level:false}); // clear mountain water, paler in the shallows along the banks
-const bandMat=(units)=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});
+const bandMats=[],bandMat=(units)=>{const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});bandMats.push(m);return m;}; // unlit, so 傍晚亮灯 dims them by hand (applyDusk)
 const skirtMat=new THREE.MeshBasicMaterial({map:texture,color:'#d9d9d9',side:THREE.DoubleSide});
 roadL.skirt.mesh(skirtMat,world);trailL.skirt.mesh(skirtMat,trailGroup);
+// 化城寺's forecourt and the paved square round its pond are one stone plaza (2026-11), so the paths mapped across it (化城路
+// along the pond, the lane down the stair) are not drawn as separate pale bands: inside the forecourt the stair's stone
+// covers them and their triangles are left out; in the square they take the paving's colour, so the ground cut under
+// them stays covered. The road data, routes and street life are untouched.
+{const SQ=[[-1375,141.3],[-1337.9,129],[-1325.6,135.1],[-1322.5,163.8],[-1323.5,184.4],[-1337.9,198.7],[-1358.5,204.9],[-1370.9,200.8],[-1379.1,163.8]];
+ const inSq=(x,z)=>{let c=false;for(let i=0,j=SQ.length-1;i<SQ.length;j=i++){const a=SQ[i],b=SQ[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;},fc=(x,z)=>kit.covers(x,z),under=(x,z)=>kit.under(x,z);
+ for(const[bt,co]of[[trailL.fill,'#8c867a'],[trailL.edge,'#75706a']]){const col=batchColor(co),P=[],C=[],U=[],I=[];
+  for(let t=0;t<bt.ids.length;t++){const o=t*9,v=k=>[bt.p[o+k*3],bt.p[o+k*3+2]],a=v(0),b=v(1),c=v(2);if(under(...a)&&under(...b)&&under(...c))continue;
+   const mx=(a[0]+b[0]+c[0])/3,mz=(a[1]+b[1]+c[1])/3,stone=inSq(mx,mz)||fc(mx,mz);for(let k=0;k<9;k++){P.push(bt.p[o+k]);C.push(stone?[col.r,col.g,col.b][k%3]:bt.c[o+k]);}
+   for(let k=0;k<6;k++)U.push(bt.uv[t*6+k]);I.push(bt.ids[t]);}
+  bt.p=P;bt.c=C;bt.uv=U;bt.ids=I;}}
 roadL.edge.mesh(bandMat(-2),world);trailL.edge.mesh(bandMat(-2),trailGroup);waterL.edge.mesh(bandMat(-2),world);
 waterL.fill.mesh(bandMat(-4),world);trailL.fill.mesh(bandMat(-4),trailGroup);roadL.fill.mesh(bandMat(-6),world);markB.mesh(bandMat(-8),world);
 for(const a of G.areas.filter(a=>a.kind==='water'&&!(pond&&a.id===538484361))){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#78b7ba');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world);}
-// 化城寺放生池, built (see `pond` above for its outline). The water is level. Where the ground stands above it (the
-// temple side) the basin is cut into the slope and shows a stone wall; where the ground falls below it (the far side of
-// the curve) the wall is built up to stand a hand above the water. On the wall a cut-stone coping, and on the coping a
-// white marble balustrade: a post (望柱) with a lotus-bud cap at every vertex of the outline (about 1.9 m apart),
-// between posts a panel (栏板) and above it the hand rail (寻杖) on a small block. Outside, a strip of paving; along the footway the strip is the path
-// widened to the coping. Sizes are typical, not surveyed.
+// 化城寺放生池, built (see `pond` above for its outline). The water is level, dark green and still. Where the ground stands
+// above it (the temple side) the basin is cut into the slope and shows its wall; where the ground falls below it (the far
+// side of the curve) the wall is built up to stand a hand above the water. As on the owner's photos (2026-11): the wall is
+// dark dry-laid fieldstone rubble; the coping and the paving round it weathered granite; on the coping a plain weathered
+// granite balustrade, a square post with a shallow cap at every vertex of the outline (about 1.9 m apart), a solid slab
+// panel between each pair and a slim top rail, about a metre high (the owner asked for a "marble balustrade" on 2026-11-14;
+// his own photos then showed this plain stone one, so it was restyled, not removed). In the middle of the straight side,
+// facing the water, a pale tablet set in the wall reads 放生池 (right to left). Outside, a strip of paving; along the
+// footway the strip is the path widened to the coping. Sizes are typical, not surveyed.
 if(pond){const{B,n,mitre}=pond;
  const near=G.buildings.filter(b=>Math.hypot(b.rectCenter[0]-B[0][0],b.rectCenter[1]-B[0][1])<90);
  const inHouse=(x,z)=>near.some(b=>{let c=false;const r=b.ring;for(let i=0,j=r.length-1;i<r.length;j=i++){const p=r[i],q=r[j];if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])c=!c;}return c;});
@@ -1242,47 +1283,63 @@ if(pond){const{B,n,mitre}=pond;
  // One point to each vertex of the outline, with the way out from the pond there (mitred at the corners). at(k,d): point k moved out by d.
  const rim=B.map((q,i)=>({p:q,n:mitre(i)})),m=n,at=(k,d)=>[rim[k].p[0]+rim[k].n[0]*d,rim[k].p[1]+rim[k].n[1]*d];
  // The water stands a metre above the lowest ground on the rim: about half the basin is cut, half built up.
- const TOP=.45,IN=-.05,MID=.33,OUT=.62,paveOut=Math.max(2.05,pondCut+.25*W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
- const stone=new Batch(),marble=new Batch(),water=new Batch(),COPING='#d2cdc0',WALL='#c0bbad',WET='#8f9d94',PAVE='#bdb7a6',PATH='#ddd7c8',POST='#f8f6f0',PANEL='#e9e5db',P=(q,y)=>[q[0],y,q[1]];
- {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n];B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#78b7ba');});}
+ const TOP=.45,IN=-.05,MID=.33,OUT=.62,RAIL=1.04,paveOut=Math.max(2.05,pondCut+.25*W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
+ pond.level=level;pond.rail=rim.map((_,k)=>[...at(k,MID),top[k]]); // for the showcase (createShowcase below): water level, and where the balustrade stands on the coping
+ const stone=new Batch(),rubble=new Batch(),rail=new Batch(),water=new Batch(),GRANITE='#a39b8c',POST='#b3aa98',PANEL='#a69d8b',SHADE='#8f887a',P=(q,y)=>[q[0],y,q[1]];
+ // water: deep green, a shade lighter along the edge (lit like the rest of the scene, so it darkens and cools at dusk)
+ {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n],edge=batchColor('#5d7f68');B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#4b6b56');const k=water.c.length;for(const o of[k-6,k-3]){water.c[o]=edge.r;water.c[o+1]=edge.g;water.c[o+2]=edge.b;}});}
+ // rubble texture runs along the wall: u is the distance round the outline, v the height (a 2.4 m tile)
+ const T=2.4,run=[0];for(let i=1;i<=m;i++){const a=at(i-1,0),b=at(i%m,0);run.push(run[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+ const rq=(a,b,ya0,yb0,ya1,yb1,s0,s1,co)=>rubble.quad(P(a,ya0),P(b,yb0),P(b,yb1),P(a,ya1),co,[[s0/T,ya0/T],[s1/T,yb0/T],[s1/T,yb1/T],[s0/T,ya1/T]]);
  for(let i=0;i<m;i++){const j=(i+1)%m,cm=[(at(i,MID)[0]+at(j,MID)[0])/2,(at(i,MID)[1]+at(j,MID)[1])/2];if(inHouse(...cm))continue;
-  const w0=at(i,0),w1=at(j,0),l0=at(i,IN),l1=at(j,IN),o0=at(i,OUT),o1=at(j,OUT),ya=top[i],yb=top[j];
-  // basin wall: stone, with a darker band where it is wet
-  stone.quad(P(w0,level-.4),P(w1,level-.4),P(w1,level+.22),P(w0,level+.22),WET);stone.quad(P(w0,level+.22),P(w1,level+.22),P(w1,yb-.04),P(w0,ya-.04),WALL);
-  // coping: a lip over the water, the top, and the outer face down into the ground
-  stone.quad(P(l0,ya-.2),P(l1,yb-.2),P(l1,yb),P(l0,ya),COPING);stone.quad(P(l0,ya),P(l1,yb),P(o1,yb),P(o0,ya),COPING);
-  stone.quad(P(o0,ya),P(o1,yb),P(o1,Math.min(g[j],hMesh(...o1))-.6),P(o0,Math.min(g[i],hMesh(...o0))-.6),COPING);
+  const w0=at(i,0),w1=at(j,0),l0=at(i,IN),l1=at(j,IN),o0=at(i,OUT),o1=at(j,OUT),ya=top[i],yb=top[j],s0=run[i],s1=run[i+1];
+  // basin wall: fieldstone, darker where it is wet
+  rq(w0,w1,level-.4,level-.4,level+.22,level+.22,s0,s1,'#8a9086');rq(w0,w1,level+.22,level+.22,ya-.04,yb-.04,s0,s1,'#ffffff');
+  // coping: a lip over the water, the top, and the outer face (granite, then fieldstone down into the ground)
+  stone.quad(P(l0,ya-.2),P(l1,yb-.2),P(l1,yb),P(l0,ya),GRANITE);stone.quad(P(l0,ya),P(l1,yb),P(o1,yb),P(o0,ya),GRANITE);
+  stone.quad(P(o0,ya),P(o1,yb),P(o1,yb-.18),P(o0,ya-.18),GRANITE);rq(o0,o1,Math.min(g[i],hMesh(...o0))-.6,Math.min(g[j],hMesh(...o1))-.6,ya-.18,yb-.18,s0,s1,'#ffffff');
   // paving outside: beside the footway it is the path, widened to the coping (set a finger under the path's own surface)
   const px=(o0[0]+o1[0])/2+(rim[i].n[0]+rim[j].n[0])*.4,pz=(o0[1]+o1[1])/2+(rim[i].n[1]+rim[j].n[1])*.4,onPath=!!pathAt(px,pz),far0=at(i,onPath?OUT+1.6:paveOut),far1=at(j,onPath?OUT+1.6:paveOut);
   const lay=q=>{const r=onPath&&pathAt(q[0],q[1]);return r?r[2]+.12:hMesh(q[0],q[1])+.14;};
-  stone.quad(P(o0,lay(o0)),P(o1,lay(o1)),P(far1,lay(far1)),P(far0,lay(far0)),onPath?PATH:PAVE);}
+  stone.quad(P(o0,lay(o0)),P(o1,lay(o1)),P(far1,lay(far1)),P(far0,lay(far0)),GRANITE);}
  // balustrade along the middle of the coping
  {const line=rim.map((_,k)=>at(k,MID)),y=top,dir=line.map((q,i)=>{const a=line[(i+m-1)%m],b=line[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];});
   // a bar from post to post: two faces and a top, from height lo to hi above the coping at either end, w thick
   const bar=(a,b,ya,yb,lo,hi,w,co)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2,Q=(q,s,h)=>[q[0]+nx*s,h,q[1]+nz*s];
-   for(const s of[-1,1])marble.quad(Q(a,s,ya+lo),Q(b,s,yb+lo),Q(b,s,yb+hi),Q(a,s,ya+hi),co);marble.quad(Q(a,-1,ya+hi),Q(b,-1,yb+hi),Q(b,1,yb+hi),Q(a,1,ya+hi),co);};
+   for(const s of[-1,1])rail.quad(Q(a,s,ya+lo),Q(b,s,yb+lo),Q(b,s,yb+hi),Q(a,s,ya+hi),co);rail.quad(Q(a,-1,ya+hi),Q(b,-1,yb+hi),Q(b,1,yb+hi),Q(a,1,ya+hi),co);};
   // an upright square block round a point, turned to the line, from y0 to y1; cap: also closed on top
   const block=(q,d,y0,y1,hw,co,cap=true)=>{const c=(sx,sz,h)=>[q[0]+d[0]*hw*sx-d[1]*hw*sz,h,q[1]+d[1]*hw*sx+d[0]*hw*sz],K=[[-1,-1],[1,-1],[1,1],[-1,1]];
-   K.forEach((k,i)=>{const k2=K[(i+1)%4];marble.quad(c(...k,y0),c(...k2,y0),c(...k2,y1),c(...k,y1),co);});if(cap)marble.quad(...K.map(k=>c(...k,y1)),co);};
+   K.forEach((k,i)=>{const k2=K[(i+1)%4];rail.quad(c(...k,y0),c(...k2,y0),c(...k2,y1),c(...k,y1),co);});if(cap)rail.quad(...K.map(k=>c(...k,y1)),co);};
   for(let i=0;i<m;i++){const j=(i+1)%m,h=(i+m-1)%m,a=line[i],b=line[j],free=!inHouse((a[0]+b[0])/2,(a[1]+b[1])/2);
-   if(free||!inHouse((a[0]+line[h][0])/2,(a[1]+line[h][1])/2)){
-    block(a,dir[i],y[i],y[i]+1.08,.11,POST,false);block(a,dir[i],y[i]+1.08,y[i]+1.14,.15,POST); // post and collar
-    const c=(sx,sz,hh)=>[a[0]+(dir[i][0]*sx-dir[i][1]*sz)*.12,hh,a[1]+(dir[i][1]*sx+dir[i][0]*sz)*.12],eq=[[1,0],[0,1],[-1,0],[0,-1]],apex=[a[0],y[i]+1.42,a[1]],foot=[a[0],y[i]+1.14,a[1]];
-    eq.forEach((e,k)=>{const f=eq[(k+1)%4];marble.tri(c(...e,y[i]+1.25),c(...f,y[i]+1.25),apex,POST);marble.tri(c(...f,y[i]+1.25),c(...e,y[i]+1.25),foot,POST);});} // lotus bud
+   if(free||!inHouse((a[0]+line[h][0])/2,(a[1]+line[h][1])/2)){block(a,dir[i],y[i],y[i]+RAIL-.07,.11,POST,false);block(a,dir[i],y[i]+RAIL-.07,y[i]+RAIL,.145,POST);} // post and its shallow cap
    if(!free)continue;
-   bar(a,b,y[i],y[j],0,.68,.08,PANEL);bar(a,b,y[i],y[j],.9,1.02,.13,POST);
-   block([(a[0]+b[0])/2,(a[1]+b[1])/2],dir[i],(y[i]+y[j])/2+.68,(y[i]+y[j])/2+.9,.07,POST,false);}}
+   bar(a,b,y[i],y[j],0,.1,.17,SHADE);bar(a,b,y[i],y[j],.1,.7,.12,PANEL);bar(a,b,y[i],y[j],.7,.84,.15,POST);}} // footing, slab panel, top rail
+ // the 放生池 tablet: in the wall of the straight side, where the temple's axis meets it, facing the water
+ {const hb=G.buildings.find(b=>b.name==='化城寺');if(hb){const f=[-hb.axis[0],-hb.axis[1]],c=hb.rectCenter;let best=-1,bd=1e9;
+  rim.forEach((r,k)=>{const l=Math.hypot(...r.n)||1;if((r.n[0]*-f[0]+r.n[1]*-f[1])/l<.8)return;const d=Math.abs(f[0]*(r.p[1]-c[1])-f[1]*(r.p[0]-c[0]));if(d<bd){bd=d;best=k;}});
+  if(best>=0&&bd<12){const r=rim[best],l=Math.hypot(...r.n),nx=r.n[0]/l,nz=r.n[1]/l,h=.56,yc=level+.25+(top[best]-.25-level-.25)*.5;
+   const tex=paintTex(256,96,(cx,w,hh)=>{cx.fillStyle='#b9b2a1';cx.fillRect(0,0,w,hh);cx.fillStyle='#ddd7c7';cx.fillRect(6,6,w-12,hh-12);cx.fillStyle='#2f2b27';cx.font=`700 62px "Songti SC","STSong","Noto Serif SC","PingFang SC",serif`;cx.textAlign='center';cx.textBaseline='middle';[...'池生放'].forEach((ch,j)=>cx.fillText(ch,w*(j+.5)/3,hh/2+3));});
+   const o=new THREE.Mesh(new THREE.PlaneGeometry(h*256/96,h),StdMat({map:tex,roughness:.85}));o.position.set(r.p[0]-nx*.04,yc,r.p[1]-nz*.04);o.rotation.y=Math.atan2(-nx,-nz);built.add(o);nearDetail.push(o);}}}
  // A sheet of ground a hand under the surface, 4 m out all round: where the pond's cut in the terrain and a path's meet,
  // the mask takes a little more than either shape (their edges share pixels), and this shows there instead of the sky.
  {const under=new Batch(),low=q=>{const r=roadAt(q[0],q[1],4.2,-1,true);return[q[0],Math.min(hMesh(q[0],q[1])-.06,r?r[2]-.05:1e9),q[1]];};
   // in rings 1.4 m apart, held at the footway's level within 4.2 m of it, so it never rises over the path, its end or the slope cut above it
   for(let i=0;i<m;i++){const j=(i+1)%m;for(let d=0;d<4;d+=1.4){const qs=[at(i,d),at(j,d),at(j,d+1.4),at(i,d+1.4)];under.quad(...qs.map(low),'#ffffff',qs.map(q=>terrainUV(q[0],q[1])));}}
   under.mesh(skirtMat,world).castShadow=false;}
- water.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world).castShadow=false;
+ // dry-laid fieldstone: irregular stones in four greys and browns with dark joints, a 2.4 m tile that repeats both ways
+ const rubbleTex=paintTex(256,256,(c,w,h)=>{const R=rng(1170),cols=['#6f6a60','#7d776b','#5f5b52','#8a8377'];c.fillStyle='#3e3a34';c.fillRect(0,0,w,h);
+  for(let y=0;y<h;){const rh=Math.min(h-y,18+R()*26|0),last=h-y-rh<16?h-y:rh;for(let x=-R()*40;x<w;){const sw=26+R()*58;
+    const col=new THREE.Color(cols[R()*4|0]).offsetHSL(0,0,(R()-.5)*.06),j=()=>(R()-.5)*4;c.fillStyle='#'+col.getHexString();
+    for(const dx of[0,-w])if(x+dx+sw>0&&x+dx<w){c.beginPath();c.moveTo(x+dx+2+j(),y+2+j());c.lineTo(x+dx+sw*.55+j(),y+1.5+j());c.lineTo(x+dx+sw-2+j(),y+2.5+j());c.lineTo(x+dx+sw-1.5+j(),y+last*.6+j());c.lineTo(x+dx+sw-2.5+j(),y+last-2+j());c.lineTo(x+dx+sw*.4+j(),y+last-1.5+j());c.lineTo(x+dx+2+j(),y+last-2.5+j());c.closePath();c.fill();
+     c.fillStyle='rgba(255,250,235,.09)';c.fillRect(x+dx+4,y+3,sw-8,2);c.fillStyle='#'+col.getHexString();}
+    x+=sw;}y+=last;}},{repeat:true});
+ water.mesh(mat('#ffffff',{vertexColors:true,roughness:.2,side:THREE.DoubleSide}),world).castShadow=false;
  const sm=stone.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world);sm.castShadow=false;
- midDetail.push(marble.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built)); // posts under a quarter of a metre: hidden in the wide views
- const p=G.places.find(p=>p.n==='放生池');if(p)p.modelNote='月牙形水面按地图轮廓，水面取平：靠寺一侧挖进坡里露出石壁，另一侧砌高；直边让出旁边步道的宽度（最多约 1.8 米）。池沿石和一圈汉白玉样式栏杆（望柱、栏板、扶手）按业主说明补上，柱距约 1.9 米、栏高约 1.2 米为示意，未实测。';
+ rubble.mesh(mat('#ffffff',{vertexColors:true,map:rubbleTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world).castShadow=false;
+ midDetail.push(rail.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built)); // posts under a quarter of a metre: hidden in the wide views
+ const p=G.places.find(p=>p.n==='放生池');if(p)p.modelNote='月牙形水面按地图轮廓，水面取平：靠寺一侧挖进坡里露出池壁，另一侧砌高；直边让出旁边步道的宽度（最多约 1.8 米）。按业主照片：池壁为深色毛石干砌，池沿和池边铺地为风化花岗岩，池沿上一圈素面石栏杆（方望柱带浅帽、整块栏板、细扶手，高约 1 米、柱距约 1.9 米），直边正中池壁嵌“放生池”石刻；尺寸为示意，未实测。';
 }
+temples.build(kit); // hand-built temple structures (site/temples/; 化城寺's stair and terrace among them): after the roads, so they can sit on the walkways
 
 $('#load-text').textContent='铺设山林、缆车与地点标记';await afterPaint();
 // Bamboo groves (竹海): the official 闵园 guide describes bamboo seas along 龙溪; groves are also common on mid slopes
@@ -1354,11 +1411,11 @@ function setShapes(hi){const S=shapes(hi);for(const t of forestTiles){if(t.trunk
 // Everything a tier controls that can change while the map is open (MSAA and the tree count are fixed at start-up).
 function applyTier(){const T=TIERS[tier];resolution.setCeiling(resolutionCeiling(),true);syncResolution(false);labelsDirty=true;
  scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material=twinOf(o.material,T.pbr);});
- document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();streetLife?.setVisible(T.forest>0&&!emergency); // 流畅 and below: the bare map
+ document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();streetLife?.setVisible(T.forest>0&&!emergency);showcase?.setVisible(T.forest>0&&!emergency); // 流畅 and below: the bare map
  for(const t of forestTiles)if(t.bam)t.bam.visible=T.bamboo&&!emergency;labelCap=emergency?12:T.labelCap;
  const sh=shadows();if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sun.castShadow=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true;});}}
 
-const movers=[];let streetLife=null,lifeAt=0;
+const movers=[];let streetLife=null,lifeAt=0,showcase=null;
 for(const cable of G.cables){const a=cable.pts[0],b=cable.pts.at(-1),dist=Math.hypot(b[0]-a[0],b[1]-a[1]);const pts=[];
  for(let k=0;k<=90;k++){const t=k/90,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,y=Math.max(hAt(x,z)+13,hAt(...a)*(1-t)+hAt(...b)*t+23-Math.sin(t*Math.PI)*dist*.017);pts.push(new THREE.Vector3(x,y,z));}
  const curve=new THREE.CatmullRomCurve3(pts),nx=-(b[1]-a[1])/dist*2,nz=(b[0]-a[0])/dist*2;
@@ -1413,12 +1470,41 @@ if(checkpointSite){const g=buildEntranceCheckpoint(checkpointSite,mat);built.add
 for(const model of G.siteModels||[]){if(model.kind==='basketball-half-court'){const g=buildBasketballHalfCourt(model,hMesh,mat);built.add(g);detailedGroups.push(g);}}
 // People and traffic (street-life.js): tourists and monks on the footways, groups standing in the squares and by the
 // temples, shuttle buses and cars on the roads as laid above, cars in the car parks. A handful of instanced meshes.
-streetLife=createStreetLife({parent:decor,material:mat,roads:laidRoads,buildings:G.buildings,places:G.places,areas:G.areas,heightAt:hMesh,lowPower,reducedMotion:reduce});
+// Street life walks the laid roads at their own heights; where a way crosses a hand-built stair (kit.walkways: 化城寺's
+// forecourt and any stair a temple module builds) it walks on the stone instead (up and down the stair, sampled about every
+// metre there), and on the flight it keeps to the stair's walking lane (化城寺: the middle flight, clear of the ramp and its
+// lion). A copy for the walkers only: the road data and routes are unchanged.
+const WK=kit.walkways,onStair=(x,z)=>WK.find(F=>F.covers(x,z));
+const lifeRoads=laidRoads.map(r=>{if(!WK.length||!r.h||!r.pts.some((q,i)=>i&&(onStair(...q)||onStair((q[0]+r.pts[i-1][0])/2,(q[1]+r.pts[i-1][1])/2))))return r;
+ const pts=[],h=[];
+ for(let i=0;i<r.pts.length;i++){const a=r.pts[i];if(!i){pts.push(a);h.push(r.h[0]);continue;}const b=r.pts[i-1],on=onStair(...a)||onStair(...b)||onStair((a[0]+b[0])/2,(a[1]+b[1])/2),m=on?Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/1.1)):1; // only the stretch on the stone is resampled, and coarsely: street life seeds walkers per sample, so a finely resampled way would draw a crowd
+  for(let k=1;k<=m;k++){const t=k/m;let x=b[0]+(a[0]-b[0])*t,z=b[1]+(a[1]-b[1])*t;const y0=r.h[i-1]+(r.h[i]-r.h[i-1])*t,F=onStair(x,z);
+   if(F){const[zT,zF]=F.flight,[lx,lz]=F.local(x,z),w=clamp(Math.min(lz-(zT-3),zF+2-lz)/2,0,1),nx=lx+(clamp(lx,F.lane[0],F.lane[1])-lx)*w*w*(3-2*w);[x,z]=F.world(nx,lz);}
+   const s=kit.surface(x,z);pts.push([x,z]);h.push(s??y0);}}
+ return{...r,pts,h};});
+streetLife=createStreetLife({parent:decor,material:mat,roads:lifeRoads,buildings:G.buildings,places:G.places,areas:G.areas,heightAt:(x,z)=>kit.surface(x,z)??hMesh(x,z),lowPower,reducedMotion:reduce});
+// The things that glow at dusk, with their daytime settings: every emissive material in the scene so far (lanterns,
+// lamps, signs, 居之林's sconces). applyDusk raises their glow; the showcase lights its own (setDusk).
+const duskLamps=(()=>{const seen=new Map();world.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)&&(m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b>0)))seen.set(m,{ei:m.emissiveIntensity,e:m.emissive.clone()});});return seen;})();
+// 精品点 (site/showcase/index.js): the 化城寺 forecourt and its 放生池 dressed like a diorama. Atmosphere, like street life.
+showcase=createShowcase({parent:decor,material:mat,heightAt:(x,z)=>kit.levelAt(x,z)??hMesh(x,z), /* on a temple's court or terrace: its level */ pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
+// 傍晚亮灯: k from 0 (day, the scene exactly as built) to 1 (early evening). Called while the switch fades it (tick).
+let duskK=0,duskFrom=0,duskTo=0,duskAt=0,sunLift=DUSK.sunLift[0];const duskC=new THREE.Color();
+const placeSun=()=>{const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+sunLift,ct.z-1300);};
+function applyDusk(k){duskK=k;duskU.k.value=k;const mix=(c,[a,b])=>c.set(a).lerp(duskC.set(b),k),num=([a,b])=>a+(b-a)*k;
+ mix(hemi.color,DUSK.hemiSky);mix(hemi.groundColor,DUSK.hemiGround);hemi.intensity=num(DUSK.hemi);
+ mix(sun.color,DUSK.sun);sun.intensity=num(DUSK.sunI);sunLift=num(DUSK.sunLift);placeSun(); // the sun sinks a little: longer shadows, more faces in shade
+ mix(scene.fog.color,DUSK.fog);document.documentElement.style.setProperty('--dusk',k); // the sky: an evening gradient over #stage's (style.css)
+ for(const[m,d]of duskLamps)for(const t of[m,m.userData.twin])if(t)t.emissiveIntensity=d.ei*(1+1.6*k);
+ for(const m of bandMats)mix(m.color,DUSK.band); // roads, paths and streams are painted unlit: without this they would stay at their daytime brightness
+ duskDots.material.opacity=k;showcase?.setDusk(k);}
+function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(reduce)applyDusk(duskTo);}
 
 // Hand-built landmarks (北门, 地藏禅寺, 居之林 …) are hundreds of small meshes, and on older phones it is the draw calls
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into
-// one mesh; groups, picking and the distance culling above stay as they were. Nothing changes materials at run time.
-{const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped].join('/');
+// one mesh; groups, picking and the distance culling above stay as they were. At run time only 傍晚亮灯 touches materials,
+// and only their emissive glow, which is the same for every mesh that shares one.
+{const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped,m.customProgramCacheKey()].join('/'); // the program key too: a material with its own shader (duskGlow's lit windows) must not be swapped for a plain look-alike
  const same=m=>{const k=key(m);if(!shared.has(k))shared.set(k,m);return shared.get(k);};
  const mergeGroup=g=>{for(const c of[...g.children])if(!c.isMesh&&c.children.length)mergeGroup(c);
   const buckets=new Map();
@@ -1490,7 +1576,7 @@ for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.sear
 const extraLabels=[];
 for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.top=hAt(h.x,h.z)+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
 {const best=new Map();for(const r of G.roads){if(!r.name||r.pts.length<2)continue;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best.has(r.name)||best.get(r.name).len<len)best.set(r.name,{r,len});}
- for(const[name,{r}]of best){const m=r.pts[Math.floor(r.pts.length/2)];const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
+ for(const[name,{r}]of best){const m=r.model==='stair'?r.pts[0].map((v,i)=>(v+r.pts.at(-1)[i])/2):r.pts[Math.floor(r.pts.length/2)]; /* a modelled stair: halfway down it */const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
 const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
 // Kinds of place the map labels, switched in the layer sheet and remembered on this device. 居之林 and road names always
 // show, a temple hall follows its temple, and the chosen place stays labelled whatever its kind.
@@ -1848,12 +1934,24 @@ function fitTrip(){if(!trip.length)return;const cx=trip.reduce((s,p)=>s+p.x,0)/t
  if(mobile)panelFocusBack(hidePanel());clearViews();fly(pose(cx,cz,clamp(R*2.8+500,700,7500),heading(),52),1100);}
 $('#trip-open').onclick=()=>openPanel('trip');renderTrip();
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+// 精品点 notes: a cream sticker over the tapped prop (title in the serif, one line of text). It goes at the next touch
+// anywhere, when the camera pulls well away, or after 6 s. Anchored in the scene like the other labels (CSS2D).
+const tipEl=node('div','showcase-tip'),tipCard=node('div','st-card');tipCard.setAttribute('role','status');tipEl.append(tipCard);
+const noteTip=new CSS2DObject(tipEl);noteTip.center.set(.5,1);noteTip.renderOrder=11;noteTip.visible=false;scene.add(noteTip);
+let tipTimer=0,tipDist=0,tipDirty=false;
+function showTip(s){tipCard.replaceChildren(node('b','',s.title),node('span','',s.text));noteTip.position.set(s.point.x,s.point.y,s.point.z);noteTip.visible=true;
+ tipEl.classList.remove('show');void tipEl.offsetWidth;tipEl.classList.add('show');tipDist=camera.position.distanceTo(noteTip.position);clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,6000);tipDirty=true;}
+function hideTip(){clearTimeout(tipTimer);if(!noteTip.visible)return;noteTip.visible=false;tipEl.classList.remove('show');tipDirty=true;}
+addEventListener('pointerdown',hideTip,true);addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 function onMapTap(e){
  if(cameraFlight.active||!built.visible)return;
  ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(pickables,true)[0];
  const p=hit&&pickedPlace(hit.object,byId,byName);
  if(p){selectPlace(p,false);return;}
  const b=hit&&pickedBuilding(hit.object,hit.faceIndex,G.buildings,buildingById);
+ // a showcase prop, when no place was hit and no building stands in front of it: its note in a small sticker
+ const s=showcase.group.visible&&showcase.pick(ray);
+ if(s&&(!b||ray.ray.origin.distanceTo(s.point)<hit.distance+.3)){showTip(s);return;}
  if(b?.style==='temple')selectBuilding(b);else if(mobile)closeCard();
 }
 
@@ -1950,7 +2048,7 @@ $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(docume
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
 for(const b of $$('.kind')){b.setAttribute('aria-pressed',String(!hiddenKinds.has(b.dataset.kind)));b.onclick=()=>{const k=b.dataset.kind,was=hiddenKinds.has(k);if(was)hiddenKinds.delete(k);else hiddenKinds.add(k);
  b.setAttribute('aria-pressed',String(was));b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');store.set('hiddenKinds',[...hiddenKinds].join(','));labelsDirty=true;};}
-$('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;
+$('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;$('#layer-dusk').checked=false;$('#layer-dusk').onchange=e=>setDusk(e.target.checked); // 傍晚亮灯: not remembered, the map always opens by day
 $('#height').oninput=e=>{controls.dispatchEvent({type:'gesturestart'});const old=world.scale.y;EX=+e.target.value;const sc=EX/EXAG;e.target.style.setProperty('--fill',(EX-1)/.8*100+'%');world.scale.y=sc;$('#height-value').textContent=EX===1?'真实比例 ×1.0':`地形增强 ×${EX.toFixed(1)}`;const dy=hAt(controls.target.x,controls.target.z)*(sc-old);controls.target.y+=dy;camera.position.y+=dy;if(homePose){const hy=hAt(homePose.target.x,homePose.target.z)*(sc-old);homePose.target.y+=hy;homePose.pos.y+=hy;}for(const p of places)if(p.label)p.label.position.y=(p.top+5)*sc;for(const q of extraLabels)q.label.position.y=(q.top+4)*sc;};
 $('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
 // Return to the guide and its data button after closing the details, including on phones where the guide was put away.
@@ -2130,7 +2228,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
 
 // CSS2D stacks labels by distance alone; a route stop showing its name is lifted over the dots and stems around it.
 function renderLabelLayer(){
- syncLocation();labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[],locationLabel);labels.render(labelRoot,camera);
+ syncLocation();labelRoot.children=attachedLabels.filter(o=>o.parent).concat(routes?.labelObjects||[],locationLabel,noteTip);labels.render(labelRoot,camera);
  let locationZ=+locationElement.style.zIndex||0;
  for(const o of routes?.labelObjects||[])if(o.element.classList.contains('named')){const z=1000+(+o.element.style.zIndex||0);o.element.style.zIndex=z;locationZ=Math.max(locationZ,z+1);}
  locationElement.style.zIndex=locationZ;labelPasses++;
@@ -2178,14 +2276,17 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  const moved=controls.update();
  const shifting=shift.x!==shiftTarget.x||shift.y!==shiftTarget.y;
  if(shifting){const k=reduce?1:1-Math.pow(.86,dt/16.7);for(const a of['x','y']){shift[a]+=(shiftTarget[a]-shift[a])*k;if(Math.abs(shift[a]-shiftTarget[a])<.4)shift[a]=shiftTarget[a];}applyViewShift();}
- const idle=lowPower&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
+ const idle=lowPower&&duskK===duskTo&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
  if(idle&&!labelsDirty&&!locationDirty&&now-lastRender<(now-lastInput>8000?98:48)){renderedLast=false;return;}
  if(renderedLast&&!idle)measure(dt,now);else if(!benchUntil){samples=[];frameN=0;}renderedLast=true;lastRender=now;syncResolution(idle,now);
  animationUpdates++;
  for(const m of movers){const t=reduce?m.phase:m.kind==='funicular'?(Math.sin(now/16000)*.5+.5)*.96+.02:((now/140000)+m.phase)%1;const p=m.curve.getPoint(t);m.g.position.copy(p);if(m.kind==='cable')m.g.position.y-=5.5;const tangent=m.curve.getTangent(t);m.g.rotation.y=Math.atan2(-tangent.z,tangent.x);}
- const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;streetLife.update(now,lifeAt?now-lifeAt:dt,distance);lifeAt=now; // by the time since it last ran: an idle phone renders every 50–100 ms
+ const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;{const lifeDt=lifeAt?now-lifeAt:dt;streetLife.update(now,lifeDt,distance);showcase.update(now,lifeDt,distance);}lifeAt=now; // by the time since it last ran: an idle phone renders every 50–100 ms
+ if(duskK!==duskTo){const t=clamp((now-duskAt)/1200,0,1),e=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;applyDusk(t>=1?duskTo:duskFrom+(duskTo-duskFrom)*e);} // eased over 1.2 s
+ duskDots.visible=duskK>0&&distance>=Math.min(TQ.detailDist,560); // where the close-up panes are not drawn
+ if(noteTip.visible&&camera.position.distanceTo(noteTip.position)>Math.max(260,tipDist*2.2))hideTip();
  for(const batch of spatialBatches)batch.update(distance);
- for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;
+ for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;for(const m of farOnly)m.visible=distance>=1900;
  if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
  camera.updateMatrixWorld();const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;
@@ -2195,9 +2296,9 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
   // The first pass after it stops is always run, with no cost for moving a label, so labels settle into the best layout.
   const moved=camera.position.distanceTo(labelPassPos)>Math.max(.02,camera.position.distanceTo(controls.target)*4e-4)||labelPassQuat.angleTo(camera.quaternion)>4e-4;
   labelPassPos.copy(camera.position);labelPassQuat.copy(camera.quaternion);selectionPending=updateLabels(null,moved)||moved;selectionAt=now;}
- if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+2100,ct.z-1300);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
+ if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);placeSun();$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
  syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
- if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty)renderLabelLayer();labelsDirty=locationDirty=false;
+ if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty||tipDirty)renderLabelLayer();labelsDirty=locationDirty=tipDirty=false;
  labelCamera.copy(camera.matrixWorld);labelProjection.copy(camera.projectionMatrix);
  if(++frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
 }
@@ -2209,5 +2310,5 @@ started=true;applyTier();startBench(1);$('#loading').classList.add('done');
 const sharedPlace=placeFromHash();if(sharedPlace)store.set('hintSeen','1');
 setTimeout(()=>{$('#loading').hidden=true;showHint();if(sharedPlace&&!selected)selectPlace(sharedPlace,true);},700);requestAnimationFrame(tick);
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
-window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
+window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,temples:kit.report(),get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
 }
