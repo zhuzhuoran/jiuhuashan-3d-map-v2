@@ -1,12 +1,16 @@
-// 香山茅蓬: a showcase spot, empty so far. The evidence is in build/showcase/ref/xiangshan/dossier.md.
-// Fill in the fields below as described at the top of spots.js; an empty spot builds nothing and costs nothing. Do not edit
-// spots.js, index.js, props.js or ambience.js to add a spot: this file is the whole of it.
+// 香山茅蓬: no dressing (the photos show no placeable object); two tap notes on the courtyard roofs, quoting the place's story.
 export const xiangshan = {
   id: 'xiangshan',
-  place: '香山茅蓬',   // the geodata place whose story the tap notes must quote
-  centre: [-418, 1488],   // the middle of the spot, map metres; the distance cut-off is measured from here (placeholder until the spot is dressed)
-  notes: {},
-  picks: [],
+  place: '香山茅蓬',
+  centre: [-418, 1488],
+  notes: {
+    hall: {title: '香山茅蓬', text: '民房三开间，殿内供释迦牟尼玉佛。'},
+    layout: {title: '香山茅蓬', text: '规划记载庵堂采用民居式布局，正面三开间，两侧设楼。'},
+  },
+  picks: [
+    {x: -417, z: 1490, up: 5, r: 6, note: 'hall'},
+    {x: -417, z: 1477, up: 5, r: 6, note: 'layout'},
+  ],
   paving: [],
   props: [],
   fences: [],
