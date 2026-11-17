@@ -10,10 +10,13 @@ const NOMINAL = {stoneLion: 1.9, censer: 2.6, candleRack: 1.5, stoneLantern: 1.7
   incenseTable: 1.1, stoneSteps: .6, parasol: 2.5, feedBasin: 1, pigeonHouse: .8, stool: .55, stonePlatform: .9, planeTree: 10,
   // the kinds drawn from the temple dossiers
   pagodaCenser: 4.2, tripodCenser: 3.2, blackCenser: 4, kioskCenser: 1.5, dragonPillar: 6, flagpole: 10, reliefWall: 2.6, yellowWall: 2.5, bonsai: 1.5, redStele: 2.4,
-  whiteBalustrade: 1, redClothFence: 1.05, chainRail: 1.05, conifer: 12, mountainPine: 5.6, boulder: 1.4, lotusSculpture: 1.35, lanternWire: 1.2, glazedJar: 1.2};
+  whiteBalustrade: 1, redClothFence: 1.05, chainRail: 1.05, conifer: 12, mountainPine: 5.6, boulder: 1.4, lotusSculpture: 1.35, lanternWire: 1.2, glazedJar: 1.2,
+  // the kinds drawn from the owner's photos of the Shenguang plaza
+  lanternTower: 12, ringSculpture: 10.5, heartSculpture: 2, eventStage: 4.5, containerStall: 3.8, timberKiosk: 3.5};
 const NEW_KINDS = ['pagodaCenser', 'tripodCenser', 'blackCenser', 'kioskCenser', 'dragonPillar', 'flagpole', 'reliefWall', 'yellowWall', 'bonsai', 'redStele', 'whiteBalustrade',
   'redClothFence', 'chainRail', 'conifer', 'mountainPine', 'boulder', 'lotusSculpture', 'lanternWire', 'glazedJar'];
-const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110], planeTree: [440, 220], stonePlatform: [440, 230], feedBasin: [320, 220], dragonPillar: [320, 200]};   // the 6 m dragon pillar is a big object
+const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110], planeTree: [440, 220], stonePlatform: [440, 230], feedBasin: [320, 220], dragonPillar: [320, 200],
+  lanternTower: [700, 350], ringSculpture: [450, 220], heartSculpture: [160, 90], eventStage: [300, 170], containerStall: [260, 150], timberKiosk: [200, 120]};   // the 6 m dragon pillar is a big object
 const budget = (kind, low) => (BUDGETS[kind] || [320, 160])[low ? 1 : 0];
 
 function checkGeometry(g, label) {
@@ -33,8 +36,8 @@ function checkGeometry(g, label) {
   return g.boundingBox;
 }
 
-test('the library lists the 43 kinds (24 from before and 19 drawn from the temple dossiers)', () => {
-  assert.equal(PROP_KINDS.length, 43);
+test('the library lists the 49 kinds (24 from before, 19 drawn from the temple dossiers and 6 from the Shenguang plaza photos)', () => {
+  assert.equal(PROP_KINDS.length, 49);
   assert.deepEqual([...PROP_KINDS].sort(), Object.keys(NOMINAL).sort());
 });
 
@@ -57,7 +60,7 @@ for (const kind of PROP_KINDS) for (const lowPower of [false, true]) {
     assert.ok(all.min.y >= -.01, `${label}: below ground (${all.min.y})`);
     assert.ok(Math.abs(all.max.y - p.height) <= .05 * p.height, `${label}: height ${p.height} vs bbox ${all.max.y}`);
     assert.ok(Math.abs(p.height - NOMINAL[kind]) <= .15 * NOMINAL[kind], `${label}: height ${p.height} far from brief ${NOMINAL[kind]}`);
-    assert.ok(p.radius > .1 && p.radius < (kind === 'stonePlatform' ? 8 : 6), `${label}: radius ${p.radius}`);   // the 12 x 7 m platform is the one big prop
+    assert.ok(p.radius > .1 && p.radius < (kind === 'stonePlatform' ? 8 : kind === 'eventStage' ? 7.5 : 6), `${label}: radius ${p.radius}`);   // the 12 x 7 m platform is the one big prop
     assert.equal(p.triangles, tris, `${label}: triangle count field`);
     assert.ok(p.triangles <= budget(kind, lowPower), `${label}: ${p.triangles} triangles over budget ${budget(kind, lowPower)}`);
   });
@@ -72,7 +75,7 @@ test('lowPower props keep the silhouette height of the normal ones', () => {
 });
 
 test('props with lights return glow in the lit colours, the rest null', () => {
-  const glowing = new Set(['candleRack', 'stoneLantern', 'lanternPole', 'streetLamp', 'blackCenser', 'dragonPillar', 'yellowWall', 'lanternWire']);
+  const glowing = new Set(['candleRack', 'stoneLantern', 'lanternPole', 'streetLamp', 'blackCenser', 'dragonPillar', 'yellowWall', 'lanternWire', 'lanternTower']);
   for (const kind of PROP_KINDS) for (const lowPower of [false, true]) {
     const p = buildProp(kind, {lowPower});
     assert.equal(p.glow !== null, glowing.has(kind), `${kind}: glow presence`);

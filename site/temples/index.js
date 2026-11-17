@@ -105,14 +105,19 @@
 //                                              centre lies in one stand on its level (no plinth skirt). The kit builds them
 //                                              (court(), section 4) before your build() runs. y default: mean ground at the
 //                                              corners + height.
-//   dropLandmarks: [{key, why}]                switch off a hand-built landmark app.js draws inline, to rebuild it:
+//   areas: {areaId: {ring: [[x, z], …] | drop: true, why}}   reshape or delete a map area (G.areas: plaza, grass, …; e.g.
+//                                              'r4-plaza-xianglushi'): its outline drives the ground paint, the tree mask,
+//                                              street life's standing groups and app.js's plaza paving.
+//   dropLandmarks: [{key, why}]               switch off a hand-built landmark app.js draws inline, to rebuild it:
 //     'roushen-hall'       肉身宝殿 main hall (red 重檐) on overture-6eed6b02…, ~50 m SE of the real hall (its roofprint stays claimed
 //                          only while the landmark is on: drop or claim it yourself)
 //     'roushen-north-gate' 肉身宝殿北门 牌楼 on osm-way-609909704;  'dizang-hall' the 重檐 hall on osm-way-609909706 (also
 //                          drops its pavilion);  'dizang-pavilion' the square 香亭 at (-1807, 82);
 //     'baisui-block'       百岁宫 osm-way-541482372's ring roof and floor bands (its walls are then drawn with a normal roof)
-//   Other hand-built things near the six temples, not switchable: 神光岭广场's paving and lamps (a plaza area), the stair
-//   from 三角洲车站 down to it; palace halls (rule above) on 祇园寺 osm-way-609990014 / 609990009 and 古拜经台 541481979.
+//     'sanjiaozhou-stair'  the stair app.js draws for road r5-sanjiaozhou-steps (model 'stair'); the road stays in the data
+//     'wanfo-pagoda'       万佛塔's seven gold cylinders on osm-way-609561169 (the footprint is never extruded either way)
+//   Other hand-built things near the six temples, not switchable: the paving and lamps of the plaza areas (reshape one
+//   with `areas`); palace halls (rule above) on 祇园寺 osm-way-609990014 / 609990009 and 古拜经台 541481979.
 //
 // 4. THE KIT (build(kit)). Every builder takes one options object and returns {group, triangles, …}. Units: metres,
 //   degrees, hex colours or a COLORS name. Common options: at [x, z] (centre of the footprint) or footprint: id (sit on a
@@ -170,6 +175,28 @@
 //     deck: {height (m), columns #3f7f5a, color #b8b3a6, floor #c9c3b2, rail #d9d4c7, railEdge, opening true (front open)}
 //       a raised platform on tall columns with a balustrade (东崖禅寺's pavilion on its green dragon columns)
 //     plaque {…} under the front eave · returns frame, floor, ridge. Square (v2) 370 / 204; two-tier oct ≤ 1,300; on a deck 1,212 / 700 (hex 8 m); round ≤ 800.
+//   pagoda({…}) a storeyed pagoda (塔): k sides, storeys narrowing upward, each a body with an opening on its faces, a
+//     bracket band and an upturned eave (the pavilion's roof language, cut off under the next storey; the top one a full
+//     roof); a railed balcony (平座) on every storey above the first; an optional ground veranda (副阶); a finial (塔刹).
+//     sides 8 · storeys 7 · height 33 (ground to finial tip) · radius 4.8 (the lowest storey's body, to its corners) ·
+//     taper .75 (top storey ÷ lowest) · overhang .38 × radius (1.2–2.4) · upturn (= lift; corner rise, default .22 × (radius
+//     + overhang), .6–1.6) · rise (top roof, default (top radius + overhang) × .62) · bodyColor #7a6642 · eaveColor #5a564c
+//     (the tiles) · trimColor (bracket bands, balcony slabs; default bodyColor darker) · railColor (default bodyColor lighter)
+//     · ridgeColor · windowColor #2a2520 · doors 'all' | 'front' | false (a dark opening on every face, or the front only;
+//     phones: the front only) · balcony true | false | {depth .9, railHeight 1} · podium (m; 1.2 with a veranda, else .6) ·
+//     podiumRadius · podiumColor #77736b · stairColor #9a8f84 · stairWidth 2.4 (front steps down from the podium)
+//     veranda: true | {radius 7.6 (the column ring, to its corners; 2 × sides columns), height 4.2 (columns), eave (skirt
+//       roof's corner radius; default radius + .9 × overhang), rise (skirt), columns (colour; default bodyColor), porch true
+//       (a gable roof over the front stair, its gable to the front), rail true (a balustrade round the podium, open at the
+//       stair)} — the ground storey stands inside it; the other storeys share what is left: 62 % wall, 38 % eave rise
+//     finial true | false | {height 12 % of height, color} (drum, three rings on a mast, a gourd, a spike)
+//     lit false: true when a photo shows it lit at night — walls glow faintly and the openings fully at dusk (傍晚亮灯)
+//     skyline false: true for a landmark seen across the mountain — the far silhouette (shown beyond 1.9 km, where the near
+//       form hides) is hung beside the structure's group, not in it, so the landmark distance (2.6 / 4 km) does not hide
+//       it; it stays drawn in the whole-mountain view (+228 triangles, 1 draw call, not counted in the budget)
+//     Near detail: everything in the mid group (hidden beyond 1.9 km), rails and balustrades in the near group (560 m).
+//     returns frame, floor, eaves [absolute y, lowest first], top (finial tip), far (the far group), farTriangles.
+//     万佛塔 (8 × 7, 33 m, veranda, lit) 3,694 / 1,650, far 228; without a veranda ≈ 3,100 / 1,350.
 //   stair({…}) a stone stair from a foot point up to a top point (it faces the foot), cutting the terrain under it.
 //     top [x, z], foot [x, z] (centres of its top and bottom edges) · topY, footY (absolute; default the ground there)
 //     width 4 · flights 1 (side by side) · ramp (width of the smooth ramp 礓磋 between flights; 1.2 when flights > 1)
@@ -315,6 +342,7 @@ import * as xitian from './xitian.js';
 import * as longchi from './longchi.js';
 import * as huixiangge from './huixiangge.js';
 import * as wanfota from './wanfota.js';
+import * as shenguang from './shenguang.js';
 import * as fuhu from './fuhu.js';
 import * as laohudong from './laohudong.js';
 import * as lianshe from './lianshe.js';
@@ -340,7 +368,7 @@ export {LANDMARKS, STYLE_FIELDS, validateModule, ringProblem, ringsOverlap, make
 
 export const TEMPLES = [huacheng, roushen, qiyuan, baisui, dongya, tiantai, ganlu,
  // second batch (2026-11): smaller temples, a lighter treatment, each from its own dossier
- zhantan, changsheng, shangchantang, xiaotiantai, tonghui, fahua, taibai, julong, huatian, xitian, longchi, huixiangge, wanfota, fuhu, laohudong, lianshe, chaoyin, shengman, jieyin, lianhua, jiulian, xiangshan, minyuan, haihui, dajue, huiju, huayandong, jixiang, cuiyun, zhenru, zhaoyin, wenshudong];
+ zhantan, changsheng, shangchantang, xiaotiantai, tonghui, fahua, taibai, julong, huatian, xitian, longchi, huixiangge, wanfota, shenguang, fuhu, laohudong, lianshe, chaoyin, shengman, jieyin, lianhua, jiulian, xiangshan, minyuan, haihui, dajue, huiju, huayandong, jixiang, cuiyun, zhenru, zhaoyin, wenshudong];
 export const BUDGET = {desktop: 4000, phone: 2000, nearDistance: 560};
 
 // app.js: const temples = createTemples(G) right after the data is loaded (applies every module's corrections), then

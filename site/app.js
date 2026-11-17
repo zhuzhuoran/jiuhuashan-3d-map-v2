@@ -632,14 +632,14 @@ function kerb(batch,ring,{h=.3,w=.35,co='#a39e91'}={}){const sgn=ringInward(ring
     cap=new THREE.InstancedMesh(new THREE.ConeGeometry(.42,.34,4),mat('#2f3333'),lamps.length);
    lamps.forEach((p,i)=>{o.rotation.set(0,Math.PI/4,0);o.position.set(p[0],p[1]+2.1,p[2]);o.updateMatrix();pole.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.45,p[2]);o.updateMatrix();head.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.93,p[2]);o.updateMatrix();cap.setMatrixAt(i,o.matrix);});
    for(const m of[pole,head,cap]){m.castShadow=true;decor.add(m);}}
-  const p=G.places.find(p=>p.n==='神光岭广场');if(p){landmarkTop.set(p.n,hAt(p.x,p.z)+3);p.modelNote='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
+  const p=G.places.find(p=>p.n==='神光岭广场');if(p){landmarkTop.set(p.n,hAt(p.x,p.z)+3);p.modelNote??='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
  }}
 
 // 三角洲车站台阶 (user, 2026-09-28): steps from 莲花大道 down to 神光岭广场, about 12 m lower (corrections.py lowers the
 // square's ground to match). 15 cm risers are laid on that slope and each tread runs on until the ground ahead has dropped
 // below the next riser, so the long treads by the road read as its landing; granite cheek walls with a coping on both
 // sides. Width and step size are estimates. Picking the steps opens the stop.
-for(const r of G.roads){if(r.model!=='stair')continue;
+for(const r of G.roads){if(r.model!=='stair'||temples.skip('sanjiaozhou-stair'))continue; // a temple module may rebuild it (dropLandmarks)
  const [a,b]=r.pts,len=Math.hypot(b[0]-a[0],b[1]-a[1]),half=r.width/2,WALL=.4,inner=half-WALL;
  const {rot,wp}=footprintFrame(a[0],a[1],(b[0]-a[0])/len,(b[1]-a[1])/len),g=localGroup(a[0],a[1],'三角洲车站');g.rotation.y=rot;const y0=g.position.y;
  const ground=(lx,lz)=>{const [x,z]=wp(lx,lz);return Math.max(hAt(x,z),hMesh(x,z));};
@@ -1117,7 +1117,7 @@ for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_
 for(const b of palaceHalls){const big=b.area>=600,rc=b.osmId===609990009?'#D9A93A':b.roofColor;
  kit.hall({footprint:b.id,place:b.name||b.precinct||b.templeGuess||'寺院',eaves:big?2:1,roofColor:ROOF_TONE[rc]||rc,wallColor:WALL_TONE[b.wallColor]||b.wallColor||'#f2b33a',wallHeight:b.wallHeight,roofRise:b.roofRise||0,lite:false});}
 // 万佛塔: seven octagonal levels and bronze material; height 33m from official inventory.
-{const b=G.buildings.find(b=>b.name==='万佛塔');if(b){const g=localGroup(...b.center,'万佛塔');g.position.y=b.base;for(let i=0;i<7;i++){const r=6.2-i*.51;cylinder(g,0,i*4.3,0,r,3.5,gold);const rg=new THREE.ConeGeometry(r+1.4,1.4,8),o=new THREE.Mesh(rg,gold);o.position.y=i*4.3+4;g.add(o);}cylinder(g,0,30,0,.36,3,gold);}}
+{const b=temples.skip('wanfo-pagoda')?null:G.buildings.find(b=>b.name==='万佛塔');if(b){const g=localGroup(...b.center,'万佛塔');g.position.y=b.base;for(let i=0;i<7;i++){const r=6.2-i*.51;cylinder(g,0,i*4.3,0,r,3.5,gold);const rg=new THREE.ConeGeometry(r+1.4,1.4,8),o=new THREE.Mesh(rg,gold);o.position.y=i*4.3+4;g.add(o);}cylinder(g,0,30,0,.36,3,gold);}}
 temples.plan(kit); // temple modules declare the ground their stonework will cover (kit.reserve), before the roads are laid
 
 // Roads, paths, steps and streams are drawn as hand-drawn-map bands: a smoothed centreline (Chaikin), one continuous
@@ -1576,7 +1576,7 @@ for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.sear
 const extraLabels=[];
 for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.top=hAt(h.x,h.z)+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
 {const best=new Map();for(const r of G.roads){if(!r.name||r.pts.length<2)continue;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best.has(r.name)||best.get(r.name).len<len)best.set(r.name,{r,len});}
- for(const[name,{r}]of best){const m=r.pts[Math.floor(r.pts.length/2)];const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
+ for(const[name,{r}]of best){const m=r.model==='stair'?r.pts[0].map((v,i)=>(v+r.pts.at(-1)[i])/2):r.pts[Math.floor(r.pts.length/2)]; /* a modelled stair: halfway down it */const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
 const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
 // Kinds of place the map labels, switched in the layer sheet and remembered on this device. 居之林 and road names always
 // show, a temple hall follows its temple, and the chosen place stays labelled whatever its kind.

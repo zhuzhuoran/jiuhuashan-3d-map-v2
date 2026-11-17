@@ -107,6 +107,7 @@ import {xitian} from './xitian.js';
 import {longchi} from './longchi.js';
 import {huixiangge} from './huixiangge.js';
 import {wanfota} from './wanfota.js';
+import {shenguang} from './shenguang.js';
 import {fuhu} from './fuhu.js';
 import {laohudong} from './laohudong.js';
 import {lianshe} from './lianshe.js';
@@ -128,4 +129,4 @@ import {zhaoyin} from './zhaoyin.js';
 import {wenshudong} from './wenshudong.js';
 
 export const SPOTS = [huacheng, roushen, qiyuan, baisui, dongya, tiantai, ganlu,
-  zhantan, changsheng, shangchantang, xiaotiantai, tonghui, fahua, taibai, julong, huatian, xitian, longchi, huixiangge, wanfota, fuhu, laohudong, lianshe, chaoyin, shengman, jieyin, lianhua, jiulian, xiangshan, minyuan, haihui, dajue, huiju, huayandong, jixiang, cuiyun, zhenru, zhaoyin, wenshudong];
+  zhantan, changsheng, shangchantang, xiaotiantai, tonghui, fahua, taibai, julong, huatian, xitian, longchi, huixiangge, wanfota, shenguang, fuhu, laohudong, lianshe, chaoyin, shengman, jieyin, lianhua, jiulian, xiangshan, minyuan, haihui, dajue, huiju, huayandong, jixiang, cuiyun, zhenru, zhaoyin, wenshudong];

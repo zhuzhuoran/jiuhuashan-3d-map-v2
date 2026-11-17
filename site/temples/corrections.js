@@ -8,11 +8,13 @@ export const LANDMARKS = {
  'roushen-north-gate': '肉身宝殿北门 牌楼 on osm-way-609909704 (red three-arch gate, plaque 行願無盡, couplets, lions)',
  'dizang-hall': 'the 重檐 hall behind 北门 on osm-way-609909706 (place 肉身宝殿-地藏禅寺; 弥陀殿 in the 肉身宝殿 dossier)',
  'dizang-pavilion': 'the square 香亭 pavilion at (-1807, 82) in front of that hall',
- 'baisui-block': '百岁宫 main block osm-way-541482372: its ring-shaped roof and floor bands (its walls are the generic house walls)'};
+ 'sanjiaozhou-stair': 'the stair drawn for road r5-sanjiaozhou-steps (model: stair) from 三角洲车站 down to 神光岭广场 (the road and its routes stay)',
+ 'baisui-block': '百岁宫 main block osm-way-541482372: its ring-shaped roof and floor bands (its walls are the generic house walls)',
+ 'wanfo-pagoda': '万佛塔 on osm-way-609561169: seven gold cylinders with cone brims and a rod (the footprint stays unextruded either way)'};
 // Building fields the renderers read (app.js, street-life.js, minimap.js); restyle may set only these.
 export const STYLE_FIELDS = ['wallColor', 'roofColor', 'levels', 'wallHeight', 'roofRise', 'hip', 'horseHead', 'eave', 'pentEave', 'shopfront', 'balcony', 'lattice', 'lanterns',
  'style', 'kind', 'name', 'precinct', 'templeGuess', 'front', 'frontDist', 'partyGable', 'partyEave', 'partyEdges', 'styleRule', 'styleCertainty', 'rooftopRoom', 'eaveRoom'];
-const PLACE_KEYS = ['dropBuildings', 'moveBuildings', 'restyle', 'addBuildings', 'claims', 'movePlaces', 'dropPlaces', 'moveHalls', 'dropHalls', 'dropLandmarks', 'modelNotes', 'ground', 'courts'];
+const PLACE_KEYS = ['dropBuildings', 'moveBuildings', 'restyle', 'addBuildings', 'claims', 'movePlaces', 'dropPlaces', 'moveHalls', 'dropHalls', 'dropLandmarks', 'modelNotes', 'ground', 'courts', 'areas'];
 export const GROUND_KINDS = ['rock', 'forest', 'paved', 'grass'];
 
 // ---- polygon helpers ----
@@ -94,6 +96,8 @@ export function validateModule(m, G) {
  for (const e of entries(C.courts)) { const r = ringProblem(e?.polygon); if (r) P.push(tag(`courts: polygon of ${e?.id}`, r)); if (!e?.id) P.push(tag('courts: needs an id', '')); if (!why(e)) P.push(tag('courts: needs a why for', e?.id)); if (e?.y != null && !Number.isFinite(e.y)) P.push(tag('courts: y is a number for', e?.id)); }
  for (const [n, text] of mapEntries(C.modelNotes)) { if (!place(n)) P.push(tag('modelNotes: no place', n)); if (typeof text !== 'string' || text.length < 8) P.push(tag('modelNotes: a sentence in Chinese for', n)); }
  for (const e of entries(C.dropLandmarks)) { if (!(e?.key in LANDMARKS)) P.push(tag('dropLandmarks: unknown key', `${e?.key} (known: ${Object.keys(LANDMARKS).join(', ')})`)); if (!why(e)) P.push(tag('dropLandmarks: needs a why for', e?.key)); }
+ for (const [id, e] of mapEntries(C.areas)) { if (!G.areas?.some(a => a.id === id)) P.push(tag('areas: no area', id)); if (!why(e)) P.push(tag('areas: needs a why for', id));
+  if ((e?.ring != null) === (e?.drop === true)) P.push(tag('areas: give exactly one of ring / drop: true for', id)); if (e?.ring) { const r = ringProblem(e.ring); if (r) P.push(tag(`areas: ring of ${id}`, r)); } }
  return P; }
 
 function shiftBuilding(b, dx, dz) { const s = p => [r2(p[0] + dx), r2(p[1] + dz)]; b.ring = b.ring.map(s); b.holes = (b.holes || []).map(h => h.map(s)); b.roofTriangles = (b.roofTriangles || []).map(t => t.map(s)); b.center = s(b.center); b.rectCenter = s(b.rectCenter); }
@@ -119,6 +123,8 @@ export function applyCorrections(G, modules, {warn = (...a) => console.warn(...a
   for (const e of entries(C.moveHalls)) { const p = G.places.find(p => p.n === e.place), h = p?.halls?.find(h => h.n === e.name); if (h && ok('moveHalls', e.name)) { h.x = e.to[0]; h.z = e.to[1]; log('moveHalls', e.name, e); } }
   for (const e of entries(C.dropHalls)) { const p = G.places.find(p => p.n === e.place); if (p?.halls && ok('dropHalls', e.name)) { p.halls = p.halls.filter(h => h.n !== e.name); log('dropHalls', e.name, e); } }
   for (const e of entries(C.dropLandmarks)) if (ok('dropLandmarks', e.key)) { skip.add(e.key); log('dropLandmarks', e.key, e); }
+  for (const [id, e] of mapEntries(C.areas)) { const a = G.areas?.find(a => a.id === id); if (!a || !ok('areas', id)) continue; if (e.drop) G.areas = G.areas.filter(q => q !== a);
+   else { a.ring = e.ring.map(p => [r2(p[0]), r2(p[1])]); if (a.triangles?.length) a.triangles = THREE.ShapeUtils.triangulateShape(a.ring.map(p => new THREE.Vector2(...p)), []).map(t => t.map(i => a.ring[i])); a.source = e.why; } log('areas', id, e); }
   entries(C.ground).forEach((e, i) => { if (ok('ground', `#${i} `) && !ringProblem(e.polygon) && GROUND_KINDS.includes(e.kind)) { ground.push({...e, temple: m.name}); log('ground', e.kind, e); } });
   for (const e of entries(C.courts)) if (ok('courts', e.id) && !ringProblem(e.polygon)) { courts.push({...e, temple: m.name}); log('courts', e.id, e); }
   for (const [n, text] of mapEntries(C.modelNotes)) { const p = G.places.find(p => p.n === n); if (p && ok('modelNotes', n)) { p.modelNote = text; applied.push({temple: m.name, kind: 'modelNotes', target: n}); } } }
