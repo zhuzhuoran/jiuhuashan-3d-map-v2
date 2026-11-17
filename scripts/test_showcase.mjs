@@ -74,7 +74,7 @@ const clearRay = (sc, p) => {
 };
 const placed = (sc, kind) => sc.group.userData.placed.filter(p => p.kind === kind);
 
-const ZONE = huacheng.paving.zone, EXCL = huacheng.paving.exclude[0];   // EXCL: the stone forecourt (terrace, stair, landing) built in app.js
+const ZONE = huacheng.paving[0].polygon, EXCL = huacheng.paving[0].exclude[0];   // EXCL: the stone forecourt (terrace, stair, landing) built in app.js
 const distToExcl = (x, z) => (inRing(EXCL, x, z) ? -1 : 1) * distToRing(EXCL, x, z);   // negative inside
 const REMOVED = ['censer', 'incenseTable', 'candleRack', 'wishTree', 'stoneLantern', 'streetLamp', 'stall', 'bench', 'bollard', 'lotusPad', 'signpost', 'trashBin', 'stele', 'lanternPole', 'stoneLion', 'busStopSign', 'stoneSteps'];
 
@@ -120,8 +120,8 @@ test('the layout: three feed basins, a pigeon house, a stool, four parasols, fiv
   const basins = huacheng.props.filter(p => p.kind === 'feedBasin');
   for (const b of basins) assert.ok(b.x < CENTER[0] && b.z > CENTER[1], 'south-west of the pond');
   for (let i = 0; i < 2; i++) { const d = Math.hypot(basins[i].x - basins[i + 1].x, basins[i].z - basins[i + 1].z); assert.ok(d >= 3 && d <= 9, 'basins ' + d.toFixed(1) + ' m apart'); }
-  assert.equal(huacheng.flags, undefined); assert.equal(huacheng.smoke, undefined); assert.equal(huacheng.birds, undefined);
-  assert.equal(huacheng.pigeons.count, 130);
+  assert.equal(huacheng.effects.flags, undefined); assert.equal(huacheng.effects.smoke, undefined); assert.equal(huacheng.effects.birds, undefined);
+  assert.equal(huacheng.effects.pigeons.count, 130);
   assert.ok(!meshes(sc.group).some(m => ['birds', 'smoke', 'flag-cloth'].includes(m.name)), 'no swallows, smoke or banners');
 });
 
@@ -401,6 +401,257 @@ test('the spot data is plain and complete', () => {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.yaw), JSON.stringify(p));
     assert.ok(typeof p.kind === 'string' && ['temple', 'pond', 'plaza'].includes(p.group || 'temple'), 'group of ' + p.kind);
   }
-  assert.equal(ZONE.length, 11); assert.equal(EXCL.length, 9); assert.equal(huacheng.paving.exclude.length, 1);
-  for (const h of huacheng.pigeons.hubs) assert.ok(Number.isFinite(h.x) && Number.isFinite(h.z) && inRing(ZONE, h.x, h.z));
+  assert.equal(ZONE.length, 11); assert.equal(EXCL.length, 9); assert.equal(huacheng.paving[0].exclude.length, 1);
+  for (const h of huacheng.effects.pigeons.hubs) assert.ok(Number.isFinite(h.x) && Number.isFinite(h.z) && inRing(ZONE, h.x, h.z));
+});
+
+// =====================================================================================================================
+// Several spots: the registry, the empty stubs, the per-spot cut-off, the paving patterns, props on a given height, the fence helper, smoke on a censer
+// =====================================================================================================================
+import {SPOTS} from '../site/showcase/spots.js';
+
+const DEG = Math.PI / 180;
+const makeS = (spots, o = {}) => createShowcase({parent: new THREE.Group(), material, heightAt: () => 0, spots, buildings: [], roads: [], ...o});
+const rect = (cx, cz, len, wid, dirDeg) => {   // a rectangle len x wid whose long side runs along `dirDeg` (the yaw convention: 0 = east, 90 = north)
+  const u = [Math.cos(dirDeg * DEG), -Math.sin(dirDeg * DEG)], v = [-u[1], u[0]];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + u[0] * a * len / 2 + v[0] * b * wid / 2, cz + u[1] * a * len / 2 + v[1] * b * wid / 2]);
+};
+const lamp = (x, z, extra = {}) => ({kind: 'stoneLantern', x, z, yaw: 0, ...extra});
+const spotAt = (id, cx, cz, more = {}) => ({id, centre: [cx, cz], notes: {}, picks: [], paving: [], props: [lamp(cx, cz), lamp(cx + 4, cz)], ...more});
+const smokeMesh = sc => { let m = null; sc.group.traverse(o => { if (o.name === 'smoke') m = o; }); return m; };
+
+test('the registry lists 化城寺 and six temple spots; the six are empty, build nothing and cost nothing', () => {
+  assert.deepEqual(SPOTS.map(s => s.id), ['huacheng', 'roushen', 'qiyuan', 'baisui', 'dongya', 'tiantai', 'ganlu']);
+  assert.equal(new Set(SPOTS.map(s => s.id)).size, SPOTS.length);
+  for (const s of SPOTS.slice(1)) {
+    assert.ok(s.centre.length === 2 && s.centre.every(Number.isFinite), s.id + ' centre');
+    for (const k of ['paving', 'props', 'fences']) assert.deepEqual(s[k], [], `${s.id}.${k}`);
+    assert.deepEqual(s.picks, []); assert.deepEqual(s.notes, {}); assert.deepEqual(s.effects, {});
+  }
+  for (const lowPower of [false, true]) {
+    const sc = make({lowPower}), alone = make({lowPower, spots: [huacheng]});
+    assert.deepEqual({...sc.counts, spots: 0}, {...alone.counts, spots: 0}, 'the stubs add nothing to the totals');
+    assert.deepEqual(Object.keys(sc.counts.spots), SPOTS.map(s => s.id));
+    for (const s of SPOTS.slice(1)) assert.deepEqual(sc.counts.spots[s.id], {props: 0, triangles: 0, drawCalls: 0}, s.id);
+    assert.deepEqual(sc.counts.spots.huacheng, {props: sc.counts.props, triangles: sc.counts.triangles, drawCalls: sc.counts.drawCalls});
+    assert.equal(sc.group.children.length, 1, 'only 化城寺 is in the scene');
+    assert.equal(meshes(sc.group).length, sc.counts.drawCalls);
+  }
+});
+
+test('an empty spot (or one with nothing usable in it) builds nothing and never throws', () => {
+  const junk = [{id: 'a'}, {id: 'b', centre: [5, 5]}, {id: 'c', paving: [], props: [], fences: [], effects: {}}, {id: 'd', paving: [{polygon: [[0, 0]]}], props: [{kind: 'bench', x: NaN, z: 0}], fences: [{kind: 'nope', path: [[0, 0], [5, 0]]}, {kind: 'whiteBalustrade', path: [[0, 0]]}], effects: {smoke: [{prop: 'nobody'}], pigeons: {count: 10}}}];
+  const sc = makeS(junk);
+  assert.deepEqual({props: sc.counts.props, triangles: sc.counts.triangles, drawCalls: sc.counts.drawCalls}, {props: 0, triangles: 0, drawCalls: 0});
+  assert.equal(sc.group.children.length, 0);
+  sc.update(0, 16, 100, {x: 0, z: 0}); sc.setDusk(1); sc.setVisible(true);
+  assert.equal(sc.pick(rayAt([0, 10, 0], [0, 0, 0])), null);
+  assert.equal(makeS([]).group.children.length, 0);
+  assert.deepEqual(Object.keys(makeS(undefined).counts.spots), SPOTS.map(s => s.id), 'no spots option: the registry');
+});
+
+test('each spot has its own cut-off from its own centre: hidden beyond 1,100 m (800 m on phones) with hysteresis; two far-apart spots never show together', () => {
+  for (const lowPower of [false, true]) {
+    const FAR = lowPower ? 800 : 1100, sc = makeS([spotAt('a', 0, 0, {effects: {smoke: [{x: 0, z: 0}]}}), spotAt('b', 3000, 0, {effects: {smoke: [{x: 3000, z: 0}]}})], {lowPower});
+    const [A, B] = ['showcase-a', 'showcase-b'].map(n => sc.group.children.find(c => c.name === n));
+    const state = x => { sc.update(0, 16, 50, {x, z: 0}); return [A.visible, B.visible]; };
+    assert.deepEqual(state(0), [true, false]); assert.deepEqual(state(3000), [false, true]);
+    // walk the focus from A to B and back: never both; each hides only past FAR * 1.06 and returns inside FAR
+    let both = 0;
+    for (let x = 0; x <= 3000; x += 10) { const [a, b] = state(x); if (a && b) both++; }
+    for (let x = 3000; x >= 0; x -= 10) { const [a, b] = state(x); if (a && b) both++; }
+    assert.equal(both, 0, 'never two together');
+    state(0);
+    assert.deepEqual(state(FAR * 1.06 - 1), [true, false]);   // not yet hidden (hysteresis) ...
+    assert.deepEqual(state(FAR * 1.06 + 1), [false, false]);  // ... hidden ...
+    assert.deepEqual(state(FAR + 1), [false, false]);         // ... and it stays hidden until back inside FAR
+    assert.deepEqual(state(FAR - 1), [true, false]);
+    assert.equal(sc.group.visible, true);
+    state(1500); assert.equal(sc.group.visible, false, 'the group hides when every spot is far');
+    // the effects of a hidden spot do not update; the near one's do
+    for (const n of ['a', 'b']) smokeMesh({group: sc.group.children.find(c => c.name === 'showcase-' + n)}).material.uniforms.uTime.value = 2.2;
+    sc.update(7000, 16, 50, {x: 3000, z: 0});
+    const t = n => smokeMesh({group: sc.group.children.find(c => c.name === 'showcase-' + n)}).material.uniforms.uTime.value;
+    assert.equal(t('b'), 7); assert.equal(t('a'), 2.2, 'a hidden spot is not updated');
+  }
+});
+
+test('with no focus given the scalar distance decides, as before; with several spots and a rendering camera the target is camera + view direction x distance', () => {
+  const parent = new THREE.Group(), sc = createShowcase({parent, material, heightAt: () => 0, spots: [spotAt('a', 0, 0), spotAt('b', 3000, 0)]});
+  const marker = parent.children.find(c => c.name === 'showcase-camera-marker');
+  assert.ok(marker, 'a draw-less marker remembers the camera');
+  assert.equal(marker.material.colorWrite, false);
+  sc.update(0, 16, 2000); assert.equal(sc.group.visible, false, 'before any frame: the scalar distance');
+  sc.update(0, 16, 50); assert.equal(sc.group.visible, true);
+  const cam = new THREE.PerspectiveCamera(); cam.position.set(100, 80, 0); cam.lookAt(10000, 80, 0); cam.updateMatrixWorld(true);
+  marker.onBeforeRender(null, null, cam);                      // the frame renders: the target is 2900 m east, on spot b
+  sc.update(0, 16, 2900);
+  assert.deepEqual(sc.group.children.map(c => c.visible), [false, true]);
+  assert.ok(parent.children.length === 2, 'the marker is not in the showcase group, so it never hides');
+  // a single live spot needs no marker
+  const p2 = new THREE.Group(); createShowcase({parent: p2, material, heightAt: () => 0, spots: [spotAt('a', 0, 0), {id: 'e', centre: [9, 9]}]});
+  assert.equal(p2.children.some(c => c.name === 'showcase-camera-marker'), false);
+});
+
+test('setDusk, setVisible, pick and counts cover every spot', () => {
+  const notes = {n: {title: 'T', text: 'x'}};
+  const sc = makeS([spotAt('a', 0, 0, {notes, props: [lamp(0, 0, {note: 'n'})], effects: {smoke: [{x: 0, z: 0}]}}), spotAt('b', 3000, 0, {notes, props: [lamp(3000, 0, {note: 'n'})], effects: {smoke: [{x: 3000, z: 0}]}})]);
+  sc.setDusk(1);
+  for (const c of sc.group.children) assert.equal(smokeMesh({group: c}).material.uniforms.uDusk.value, 1, 'dusk reaches a spot that is far too');
+  sc.update(0, 16, 10, {x: 0, z: 0});
+  assert.ok(sc.pick(rayAt([6, 8, 0], [0, 1, 0])), 'a near spot answers');
+  assert.equal(sc.pick(rayAt([3006, 8, 0], [3000, 1, 0])), null, 'a hidden spot does not');
+  sc.update(0, 16, 10, {x: 3000, z: 0}); assert.ok(sc.pick(rayAt([3006, 8, 0], [3000, 1, 0])));
+  sc.setVisible(false); assert.equal(sc.group.visible, false); sc.update(0, 16, 10, {x: 3000, z: 0}); assert.equal(sc.group.visible, false);
+  sc.setVisible(true); sc.update(0, 16, 10, {x: 3000, z: 0}); assert.equal(sc.group.visible, true);
+  assert.equal(sc.counts.props, 2); assert.equal(sc.counts.spots.a.props, 1); assert.equal(sc.counts.spots.b.props, 1);
+  assert.equal(sc.counts.triangles, sc.counts.spots.a.triangles + sc.counts.spots.b.triangles);
+  assert.equal(sc.counts.drawCalls, sc.counts.spots.a.drawCalls + sc.counts.spots.b.drawCalls);
+  assert.equal(sc.group.userData.placed.length, 2); assert.equal(sc.group.userData.spots.b.placed.length, 1);
+});
+
+test('draw calls: a spot holding every kind of thing stays within 8, so two spots at once are at most 16', () => {
+  const full = id => spotAt(id, 0, 0, {
+    paving: [{polygon: rect(0, 0, 30, 20, 0), pattern: 'bond'}],
+    props: [lamp(0, 0), lamp(5, 0), {kind: 'pagodaCenser', x: -5, z: 0, name: 'c'}, {kind: 'flagpole', x: 8, z: 3}],
+    fences: [{kind: 'lanternWire', path: [[-8, 6], [8, 6]], y: 3}],
+    effects: {smoke: [{prop: 'c'}], flags: [{x: -9, z: -6}]},
+  });
+  for (const lowPower of [false, true]) {
+    const sc = makeS([full('f')], {lowPower}), c = sc.counts.spots.f;
+    assert.ok(c.drawCalls <= 8, `${c.drawCalls} draw calls`);
+    assert.equal(c.drawCalls, meshes(sc.group).length);
+    assert.equal(c.drawCalls, 8, 'paving, props, glow, halos, light pools, smoke, flag poles, flag cloth');
+  }
+  const sc = make();
+  assert.ok(sc.counts.spots.huacheng.drawCalls <= 8, '化城寺: ' + sc.counts.spots.huacheng.drawCalls);
+});
+
+test('paving patterns: bond = running bond along a direction, flags = square flagstones; every slab, kerb and joint lies along that direction', () => {
+  for (const [pattern, dir, slab] of [['bond', 30, {depth: .6, lenMin: 1.2, lenMax: 1.6}], ['bond', 90, undefined], ['flags', 30, {size: 1.2}], ['flags', 0, undefined]]) {
+    const poly = rect(10, -5, 40, 24, dir), u = [Math.cos(dir * DEG), -Math.sin(dir * DEG)];
+    const sc = makeS([{id: 'p', centre: [10, -5], paving: [{polygon: poly, pattern, direction: dir, centre: [10, -5], slab}]}], {lowPower: true});
+    assert.equal(sc.counts.spots.p.drawCalls, 1, pattern);
+    const g = meshes(sc.group)[0].geometry, p = g.attributes.position.array, nr = g.attributes.normal.array;
+    // every triangle (rectangles cut along the rectangle's own edges stay rectangles) has two edges along u or across it
+    let bad = 0, tris = p.length / 9;
+    const aligned = (a, b) => { const dx = p[b] - p[a], dz = p[b + 2] - p[a + 2], l = Math.hypot(dx, dz); if (l < 1e-6) return true; const c = Math.abs(dx * u[1] - dz * u[0]) / l, d = Math.abs(dx * u[0] + dz * u[1]) / l; return c < .01 || d < .01; };
+    for (let t = 0; t < tris; t++) { const i = t * 9; let n = 0; for (const [a, b] of [[i, i + 3], [i + 3, i + 6], [i + 6, i]]) if (aligned(a, b)) n++; if (n < 2) bad++; }
+    assert.ok(bad <= tris * .005, `${pattern} ${dir}: ${bad} of ${tris} triangles are not rectangles along the direction`);   // (a slab with an extra point on one side fans into a skew triangle or two)
+    // coverage: no gaps inside the outline, none outside it
+    const paved = sc.group.userData.paved; let inside = 0, bare = 0, stray = 0;
+    for (let x = -22; x <= 42; x += .37) for (let z = -30; z <= 20; z += .37) {
+      const inP = inRing(poly, x, z), edge = distToRing(poly, x, z);
+      if (inP && edge > .1) { inside++; if (!paved(x, z)) bare++; } else if (!inP && edge > .1 && paved(x, z)) stray++;
+    }
+    assert.ok(inside > 1000); assert.equal(bare, 0, `${pattern}: bare ground inside`); assert.equal(stray, 0, `${pattern}: paving outside`);
+    // the slabs (fans of the up-facing tone-coloured faces): their size along and across the rows
+    const slabs = []; let cur = null;
+    for (let t = 0; t < tris; t++) {
+      const i = t * 9; if (nr[i * 1 + 1] < .99 || Math.abs(p[i + 1] - .2) > 1e-6 || Math.abs(p[i + 4] - .2) > 1e-6) { cur = null; continue; }
+      const key = p[i] + ',' + p[i + 2];
+      if (cur && cur.key === key) { cur.pts.push([p[i + 3], p[i + 5]], [p[i + 6], p[i + 8]]); } else { cur = {key, pts: [[p[i], p[i + 2]], [p[i + 3], p[i + 5]], [p[i + 6], p[i + 8]]]}; slabs.push(cur); }
+    }
+    const ext = s => { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, z] of s.pts) { const a = (x - 10) * u[0] + (z + 5) * u[1], b = -(x - 10) * u[1] + (z + 5) * u[0]; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); } return {a0, a1, b0, b1}; };
+    const whole = slabs.map(ext).filter(e => Math.abs(e.a0) < 17 && Math.abs(e.a1) < 17 && Math.abs(e.b0) < 9.5 && Math.abs(e.b1) < 9.5);
+    assert.ok(whole.length > 100, `${pattern}: ${whole.length} whole slabs`);
+    if (pattern === 'flags') {
+      for (const e of whole) { assert.ok(Math.abs(e.a1 - e.a0 - 1.2) < .01 && Math.abs(e.b1 - e.b0 - 1.2) < .01, `flagstone ${(e.a1 - e.a0).toFixed(2)} x ${(e.b1 - e.b0).toFixed(2)}`); }
+      const cuts = new Set(whole.map(e => e.a0.toFixed(2))); assert.ok(cuts.size <= 40, 'the joints line up from row to row: ' + cuts.size);
+    } else {
+      const depth = slab ? .6 : .6;
+      for (const e of whole) { assert.ok(Math.abs(e.b1 - e.b0 - depth) < .01, 'row depth ' + (e.b1 - e.b0)); const l = e.a1 - e.a0; assert.ok(l >= 1.2 - .05 && l <= 1.6 + .05, 'slab length ' + l); }
+      const lens = new Set(whole.map(e => (e.a1 - e.a0).toFixed(2))); assert.ok(lens.size > 20, 'slab lengths vary: ' + lens.size);
+      const byRow = new Map(); for (const e of whole) { const k = Math.round(e.b0 / .6); (byRow.get(k) || byRow.set(k, []).get(k)).push(e.a0); }
+      const rows = [...byRow.keys()].sort((a, b) => a - b); let same = 0, tot = 0;
+      for (let r = 0; r + 1 < rows.length; r++) for (const a of byRow.get(rows[r])) { tot++; if (byRow.get(rows[r + 1]).some(b => Math.abs(a - b) < .02)) same++; }
+      assert.ok(same / tot < .15, `the joints are staggered from row to row (${same} of ${tot} line up)`);
+    }
+  }
+  assert.throws(() => makeS([{id: 'x', paving: [{polygon: rect(0, 0, 10, 10, 0), pattern: 'herringbone'}]}]), /Unknown paving pattern/);
+});
+
+test('several paved areas in one spot: one mesh, each cut round the houses and its own exclusions; slabs ride at their own lift', () => {
+  const a = {polygon: rect(0, 0, 20, 12, 0), pattern: 'flags', exclude: [rect(0, 0, 4, 4, 0)]}, b = {polygon: rect(60, 0, 20, 12, 0), pattern: 'bond', direction: 90, lift: .3};
+  const sc = makeS([{id: 'two', centre: [30, 0], paving: [a, b], props: [{kind: 'bench', x: 5, z: 3, yaw: 0}, {kind: 'bench', x: 55, z: 3, yaw: 0}, {kind: 'bench', x: 30, z: 0, yaw: 0}]}]);
+  assert.equal(meshes(sc.group).filter(m => m.name === 'showcase-paving').length, 1);
+  const paved = sc.group.userData.paved;
+  assert.ok(paved(5, 3) && paved(55, 3) && !paved(30, 0) && !paved(0, 0), 'the second area, and not the exclusion or the gap');
+  const ys = sc.group.userData.placed.map(p => +p.y.toFixed(3));
+  assert.deepEqual(ys, [.2, .3, 0], 'a bench on the first area is lifted .2, on the second .3, on bare ground 0');
+  // the houses of the world cut every area
+  const house = rect(0, 0, 6, 6, 0), sc2 = makeS([{id: 'h', paving: [a]}], {buildings: [{ring: house}]});
+  assert.ok(!sc2.group.userData.paved(0, 0) && sc2.group.userData.paved(5, 4));
+});
+
+test('a prop can stand on a given height (a terrace or stair landing the terrain does not know): y is absolute', () => {
+  const sc = makeS([{id: 'y', centre: [0, 0], paving: [{polygon: rect(0, 0, 20, 20, 0), pattern: 'flags'}], props: [
+    {kind: 'bench', x: 0, z: 0, yaw: 0}, {kind: 'bench', x: 4, z: 0, yaw: 0, y: 12.5}, {kind: 'bench', x: 8, z: 0, yaw: 0, y: 0}, {kind: 'bench', x: 30, z: 0, yaw: 0}], fences: [{kind: 'whiteBalustrade', path: [[0, 5], [3.6, 5]], y: 7}]}], {heightAt: (x, z) => 100 + x * .1});
+  const pl = sc.group.userData.placed;
+  assert.ok(Math.abs(pl[0].y - (100 + .2 + (-1) * 0)) < 1.5 && pl[0].y > 99, 'without y: the ground (and the lift on the paving)');
+  assert.equal(pl[1].y, 12.5); assert.equal(pl[2].y, 0, 'y: 0 is a height too');
+  assert.ok(pl[3].y > 102, 'off the paving: the ground');
+  const fences = pl.filter(p => p.fence); assert.equal(fences.length, 2); for (const f of fences) assert.equal(f.y, 7);
+  const body = meshes(sc.group).find(m => m.name === 'showcase-props'), pos = body.geometry.attributes.position.array;
+  let lowest = Infinity; for (let i = 1; i < pos.length; i += 3) if (pos[i] > 6.9 && pos[i] < 8.1) lowest = Math.min(lowest, pos[i]);
+  assert.ok(Math.abs(lowest - 7) < .01, 'the fence segments are built at the given height: ' + lowest);
+  assert.ok(Math.abs(Math.min(...[...pos].filter((v, i) => i % 3 === 1 && v > 12 && v < 13.5)) - 12.5) < 1e-3, 'the bench at 12.5 starts there');
+});
+
+test('the fence helper lays a segment kind along a polyline: whole segments that tile, along the path, facing the left of travel (or the right)', () => {
+  const path = [[0, 0], [10, 0], [10, -7]];   // east 10 m, then north 7 m
+  const sc = makeS([{id: 'f', centre: [5, 0], fences: [{kind: 'whiteBalustrade', path, id: 'rail'}, {kind: 'reliefWall', path: [[20, 0], [20, 6]], face: 'right'}, {kind: 'yellowWall', path: rect(40, 0, 6, 6, 0), closed: true}]}]);
+  const pl = sc.group.userData.placed, rail = pl.filter(p => p.fence === 'rail');
+  assert.equal(rail.length, 6 + 4, 'round(10 / 1.8) + round(7 / 1.8)');
+  const east = rail.slice(0, 6), north = rail.slice(6);
+  const w1 = east[0].w, w2 = north[0].w;
+  assert.ok(Math.abs(w1 * 6 - 10) < .05 && Math.abs(w2 * 4 - 7) < .05, `the segments add up to the path: ${w1} ${w2}`);
+  east.forEach((p, k) => { assert.ok(Math.abs(p.x - (10 / 6 * (k + .5))) < 1e-6 && Math.abs(p.z) < 1e-6, 'centres evenly along the edge'); assert.ok(Math.abs(p.w - w1) < 1e-9); assert.equal(p.scale, 1, 'true size: segments must meet'); });
+  north.forEach((p, k) => assert.ok(Math.abs(p.x - 10) < 1e-6 && Math.abs(p.z - (-7 / 4 * (k + .5))) < 1e-6));
+  // the segment's z axis runs along the edge: rotateY(yaw) turns +z into (sin yaw, cos yaw); the front (+x) into (cos yaw, -sin yaw)
+  const zAxis = p => [Math.sin(p.yaw), Math.cos(p.yaw)], front = p => [Math.cos(p.yaw), -Math.sin(p.yaw)];
+  assert.ok(Math.abs(zAxis(east[0])[0] - 1) < 1e-9 && Math.abs(zAxis(north[0])[1] + 1) < 1e-9);
+  assert.ok(Math.abs(front(east[0])[1] + 1) < 1e-9, 'travelling east the front looks north (the left on the map)');
+  const wall = pl.filter(p => p.kind === 'reliefWall'); assert.equal(wall.length, 2);
+  assert.ok(Math.abs(front(wall[0])[0] + 1) < 1e-9, 'travelling south with face: right, the front looks west (the default, the left, is east)');
+  assert.ok(Math.abs(front(pl.filter(p => p.kind === 'yellowWall')[0])[1] + 1) < 1e-9, 'a closed run, first edge east: the front looks north');
+  assert.equal(pl.filter(p => p.kind === 'yellowWall').length, 4 * 2, 'closed: four sides of 6 m, two 3 m walls each');
+  // one more mesh for none of it: the fence segments are merged into the props mesh
+  assert.equal(sc.counts.spots.f.drawCalls, meshes(sc.group).length); assert.deepEqual(meshes(sc.group).map(m => m.name), ['showcase-props', 'showcase-glow', 'showcase-halos'], 'props (the fence segments among them), the wall lanterns\' glow and their halos');
+  assert.equal(pl.length, sc.counts.props);
+  for (const n of ['whiteBalustrade', 'redClothFence', 'chainRail', 'reliefWall', 'yellowWall', 'lanternWire']) makeS([{id: 'k', fences: [{kind: n, path: [[0, 0], [9, 4], [9, 12]], scale: 1.5}]}]);
+  assert.equal(makeS([{id: 's', fences: [{kind: 'whiteBalustrade', path: [[0, 0], [9, 0]], scale: 2}]}]).counts.props, 3, 'scale 2: bigger and fewer segments');
+});
+
+test('smoke attaches to a censer prop by name, out of its top; an unknown name or a prop with no smoke is skipped', () => {
+  const sc = makeS([{id: 'c', centre: [0, 0], props: [{kind: 'pagodaCenser', x: 3, z: 4, yaw: 0, name: 'a', scale: 2}, {kind: 'tripodCenser', x: -6, z: 2, name: 'b', y: 5}, {kind: 'bench', x: 9, z: 9, name: 'nope'}],
+    effects: {smoke: [{prop: 'a'}, {prop: 'b', scale: 1.3, dy: .5}, {prop: 'ghost'}, {prop: 'nope'}, {x: 20, z: 20, y: 2}]}}]);
+  const m = smokeMesh(sc), per = m.count / 3;
+  assert.equal(m.count % 3, 0); assert.equal(m.count, 3 * 20, 'three sources of 20 puffs');
+  const at = i => [m.instanceMatrix.array[i * per * 16 + 12], m.instanceMatrix.array[i * per * 16 + 13], m.instanceMatrix.array[i * per * 16 + 14]];
+  const pa = buildProp('pagodaCenser').anchors.smoke, pb = buildProp('tripodCenser').anchors.smoke;
+  assert.deepEqual(at(0).map(v => +v.toFixed(3)), [3, +(2.5 * 0 + 0 + pa * 1.25 * 2).toFixed(3), 4], 'out of the top of the censer: the anchor, in the prop\'s scale (the map\'s 1.25 and the spot\'s 2)');
+  assert.deepEqual(at(1).map(v => +v.toFixed(3)), [-6, +(5 + (pb + .5) * 1.25).toFixed(3), 2], 'on a prop with y: from its height');
+  assert.deepEqual(at(2).map(v => +v.toFixed(3)), [20, 2, 20]);
+  const seeds = m.geometry.attributes.aSeed.array; assert.ok(Math.abs(seeds[per * 4 + 1] - 1.3) < 1e-6, 'the source scale');
+  assert.equal(sc.counts.spots.c.drawCalls, 2, 'props + smoke');
+  assert.equal(smokeMesh(makeS([{id: 'z', props: [{kind: 'bench', x: 0, z: 0, name: 'n'}], effects: {smoke: [{prop: 'n'}]}}])), null);
+});
+
+test('the pond belongs to the one spot that declares it; a spot without one builds no water, carp or ripples', () => {
+  const sc = make({spots: [huacheng, spotAt('x', -1300, 150, {pond: false}), spotAt('y', -1400, 150, {pond: true})]});
+  assert.equal(meshes(sc.group.children.find(c => c.name === 'showcase-huacheng')).filter(m => m.name === 'koi').length > 0, true);
+  for (const n of ['showcase-x', 'showcase-y']) assert.equal(meshes(sc.group.children.find(c => c.name === n)).filter(m => ['koi', 'ripples'].includes(m.name)).length, 0, n);
+  assert.ok(sc.pick(rayAt([-1344, 10, 154], [-1344, 880.8, 154])), 'the water answers a tap');
+  const noPond = make({pond: null}); assert.equal(meshes(noPond.group).filter(m => m.name === 'koi').length, 0);
+});
+
+test('the spot data of a temple is plain: finite numbers, known kinds, notes that exist, props with a name that smoke refers to', () => {
+  for (const sp of SPOTS) {
+    assert.ok(typeof sp.id === 'string' && sp.centre.length === 2, sp.id);
+    for (const p of sp.props || []) { assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z), sp.id + ' prop ' + p.kind); assert.ok(!p.note || sp.notes[p.note], sp.id + ' note ' + p.note); assert.ok(p.y === undefined || Number.isFinite(p.y)); }
+    for (const k of sp.picks || []) assert.ok(sp.notes[k.note], sp.id + ' pick note');
+    const names = new Set((sp.props || []).map(p => p.name).filter(Boolean));
+    for (const s of (sp.effects || {}).smoke || []) assert.ok(s.prop === undefined || names.has(s.prop), sp.id + ' smoke prop ' + s.prop);
+  }
 });

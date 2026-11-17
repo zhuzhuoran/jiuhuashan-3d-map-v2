@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>temple kit preview</title>
+<!-- The temple kit (site/temples/kit.js) on its own, without the map. Serve the repo root
+     (python3 -m http.server 8793 --bind 127.0.0.1) and open /scripts/temples-preview/index.html
+     ?b=hall        one builder, several parameter sets side by side (hall, gateTower, pavilion, stair, wall, terrace,
+                    signs = plaque + couplets + lanterns + flagpole, rock, lion); no ?b: one tile per builder, defaults
+     ?dusk=1        傍晚亮灯: the map's evening light, lanterns and plaques glowing
+     ?low=1         phone shapes (lowPower)        ?az=-35&el=28  camera azimuth / elevation in degrees (drag to orbit)
+     ?v=2           only that parameter set (0-based) of the builder, framed close
+     Each tile has a 1.7 m figure (dark grey) beside it; its label gives the parameters and the triangle count.
+     window.__stats lists every variant's triangles; window.__ready is true once the first frame is drawn. -->
+<style>
+ html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(#7fb0e6, #cfe3f2 60%, #f1e7d2); font: 12px/1.35 system-ui, sans-serif; }
+ body.dusk { background: linear-gradient(#3b3f78, #8d8fb5 60%, #f0b48a); }
+ canvas { display: block; }
+ .lbl { position: absolute; font-size: 11px; color: #10202a; background: rgba(255, 255, 255, .8); padding: 2px 6px; border-radius: 4px; white-space: pre; pointer-events: none; transform: translate(-50%, 0); max-width: 300px; }
+ .dusk .lbl { color: #eeeaff; background: rgba(20, 22, 50, .72); }
+ #info { position: absolute; left: 8px; top: 6px; font-weight: 600; color: #10202a; background: rgba(255, 255, 255, .8); padding: 3px 8px; border-radius: 4px; }
+</style>
+<script type="importmap">
+{"imports": {"three": "/site/vendor/build/three.module.js", "three/addons/": "/site/vendor/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createKit} from '/site/temples/kit.js';
+
+const q = new URLSearchParams(location.search), B = q.get('b') || 'all', dusk = q.get('dusk') === '1', low = q.get('low') === '1', only = q.has('v') ? +q.get('v') : null;
+if (dusk) document.body.classList.add('dusk');
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; document.body.appendChild(renderer.domElement);
+
+// the map's light and materials (app.js): hemisphere sky light + a warm sun from the north-west, three-step toon shading
+const scene = new THREE.Scene(), world = new THREE.Group(); scene.add(world);
+const hemi = new THREE.HemisphereLight(dusk ? '#93a3ea' : '#dfeaff', dusk ? '#98a0bf' : '#d8d5c2', dusk ? 1 : 2.2), sun = new THREE.DirectionalLight(dusk ? '#ffb070' : '#fff0d2', dusk ? .85 : 1.15);
+sun.position.set(-2600, dusk ? 900 : 1900, -1500); scene.add(hemi, sun);
+const RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255, 199, 199, 199, 255, 255, 255, 255, 255]), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const toon = p => { const o = {...p}; for (const k of ['roughness', 'metalness']) delete o[k]; const m = new THREE.MeshToonMaterial({...o, gradientMap: RAMP}); if (dusk && m.emissiveIntensity > 0 && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.emissiveIntensity *= 2.6; return m; }; // app.js raises emissive glow ×(1 + 1.6k) at dusk
+const mat = (c, more = {}) => toon({color: c, roughness: .9, metalness: 0, ...more});
+
+// ground: a sloping or flat field matching heightAt, with the kit's ground cuts left open (as the map's terrain does)
+const SLOPES = {stair: (x, z) => -.36 * z + .05 * Math.sin(x / 3), wall: (x, z) => .08 * x + .6 * Math.sin(z / 7), terrace: (x, z) => .12 * x - .06 * z, all: (x, z) => .03 * x};
+const heightAt = SLOPES[B] || ((x, z) => .025 * x + .015 * z), cuts = [];
+const kit = createKit({material: mat, rawMaterial: p => toon(p), heightAt, groundAt: heightAt, parent: world, lowPower: low, cutGround: r => cuts.push(r), cutInset: .13});
+const T = kit.scope('preview');
+
+// parameter sets per builder: [label, () => build]. x: where along the row it stands (metres)
+const V = {
+ hall: [
+  ['defaults (templeHall): gallery of red columns,\n歇山 yellow glaze, 1 eave', (x, z0) => T.hall({at: [x, z0], facing: 180, width: 16, depth: 12})],
+  ['eaves 2, porch front, roof darkTile, wall pinkMauve,\nplaque 護國月身寶塔 + 東南第一山, lanterns 2, finial spike', (x, z0) => T.hall({at: [x, z0], facing: 180, width: 18, depth: 14, eaves: 2, porch: 'front', roofColor: 'darkTile', wallColor: 'pinkMauve', finial: 'spike', lanterns: 2, upperLattice: '#3a2a20',
+    plaques: [{text: '護國月身寶塔', field: '#1a1715', width: 4.6}, {text: '東南第一山', field: '#5a3a22', width: 3.2, y: 3.6}], doors: [{x: 0, w: 2.6, h: 3.2}, {x: -4.6, w: 1.6, h: 2.8, shape: 'arch', color: '#e3a53a'}, {x: 4.6, w: 1.6, h: 2.8, shape: 'arch', color: '#e3a53a'}]})],
+  ['eaves 2, porch none, wall templeRed, windows arch,\nroof greenYellowGlaze, roofEdge yellowGlaze', (x, z0) => T.hall({at: [x, z0], facing: 180, width: 20, depth: 16, eaves: 2, porch: 'none', wallColor: 'templeRed', roofColor: 'greenYellowGlaze', roofEdge: 'yellowGlaze', windows: {shape: 'arch', count: 3, size: 1.1, front: 1}, doors: {count: 3, shape: 'arch', color: '#6b2a20'}})],
+  ['porch front, wall white, windows round, doors arch,\nroof orangeGlaze 2 eaves, roof hip; podium 1.6', (x, z0) => T.hall({at: [x, z0], facing: 180, width: 18, depth: 11, eaves: 2, porch: 'front', wallColor: 'white', roofColor: 'orangeGlaze', roof: 'hip', podium: 1.6, windows: {shape: 'round', count: 2, front: 1}, doors: {count: 3, shape: 'arch'}, lanterns: 4})],
+  ['roof gable (悬山), 1 eave, wall ochre, columns false,\nporch none, roofColor greyBrown', (x, z0) => T.hall({at: [x, z0], facing: 180, width: 12, depth: 8, porch: 'none', columns: false, roof: 'gable', wallColor: 'ochre', roofColor: 'greyBrown', windows: {shape: 'rect', count: 2, size: .8}})]],
+ gateTower: [
+  ['defaults: storeys 3, roofs 3 yellowGlaze, wall ochre,\nwings with stepped gables, plaque 祇園禪寺', (x, z0) => T.gateTower({at: [x, z0], facing: 180, width: 15, depth: 7, plaque: {text: '祇園禪寺'}})],
+  ['roofs 2, storeys 2, towerWidth 6, wingRoofColor darkTile', (x, z0) => T.gateTower({at: [x, z0], facing: 180, width: 12, depth: 6, storeys: 2, roofs: 2, towerWidth: 6, wingRoofColor: 'darkTile', plaque: {text: '山門', field: '#a3271d'}})],
+  ['roofs 1, storeys 1, width = towerWidth (no wings),\nroof redTile, doors 1, wall white', (x, z0) => T.gateTower({at: [x, z0], facing: 180, width: 6, depth: 4, storeys: 1, storeyHeight: 4.2, roofs: 1, towerWidth: 6, wallColor: 'white', roofColor: 'redTile', plaque: {text: '古拜經臺', field: '#a3271d', width: 2.4}})],
+  ['doors 3, storeys 2, roofs 3, wall mustard', (x, z0) => T.gateTower({at: [x, z0], facing: 180, width: 16, depth: 8, storeys: 2, roofs: 3, doors: 3, wallColor: 'mustard'})]],
+ pavilion: [
+  ['defaults: square 4 m, 1 tier, red columns, darkTile', (x, z0) => T.pavilion({at: [x, z0], facing: 180})],
+  ['square, tiers 2 (钟楼/鼓楼), size 5, rail', (x, z0) => T.pavilion({at: [x, z0], facing: 180, size: 5, tiers: 2, height: 3.4})],
+  ['square, deck 3.2 m on greenColumn, roof redTile, tiers 2,\nplaque 東崖禪寺, deck rail with red edge', (x, z0) => T.pavilion({at: [x, z0], facing: 180, size: 4.6, tiers: 2, roofColor: 'redTile', deck: {height: 3.2, columns: 'greenColumn', railEdge: '#b8332a'}, plaque: {text: '東崖禪寺'}})],
+  ['hex, size 4.4, roof yellowGlaze', (x, z0) => T.pavilion({at: [x, z0], facing: 180, plan: 'hex', size: 4.4, roofColor: 'yellowGlaze'})],
+  ['round, size 3.6, oct finial', (x, z0) => T.pavilion({at: [x, z0], facing: 180, plan: 'round', size: 3.6, roofColor: 'greyBrown'})]],
+ stair: [
+  ['width 12.4, flights 3, ramp 1.2, lions ramps,\ncheeks wall (化城寺-like), topLanding 2', (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 12], width: 12.4, flights: 3, ramp: 1.2, lions: 'ramps', topLanding: 2})],
+  ['width 3, landings 2, cheeks balustrade (white),\nriser .18 — a steep ridge stair (天台-like)', (x, z0) => T.stair({top: [x, z0 + -6], foot: [x, z0 + 14], width: 3, landings: 2, cheeks: 'balustrade', riser: .18})],
+  ['width 5, lions foot, cheeks balustrade railEdge red\n(东崖禅寺-like), footLanding 1.5', (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 12], width: 5, lions: 'foot', cheeks: 'balustrade', railEdge: '#b8332a', footLanding: 1.5})],
+  ['width 8, flights 2, ramp 2.2 (one wide ramp),\ncheeks none, landings 1', (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 12], width: 8, flights: 2, ramp: 2.2, cheeks: 'none', landings: 1})]],
+ wall: [
+  ['plaster ochre 4.2 m, tile cap, windows round every 5,\ngate 2.6 × 3.4 with plaque 甘露寺', (x, z0) => T.wall({path: [[x - 9, z0], [x + 9, z0], [x + 9, z0 + 6]], height: 4.2, color: 'ochre', windows: {every: 5}, gates: [{at: 9, width: 2.6, height: 3.4, plaque: {text: '甘露寺', field: '#1a1715'}}]})],
+  ['stone coursed, tiers 3 (2.6 + 2.6 + 2.8, setback .8),\nbalustrade, arch gate 3.4 (天台 podium + tunnel)', (x, z0) => T.wall({path: [[x - 9, z0 + 4], [x + 9, z0 + 4]], kind: 'stone', inside: 'right', tiers: [{height: 2.6}, {height: 2.6, setback: .8}, {height: 2.8, setback: .8}], balustrade: {}, gates: [{at: 9, width: 3.4, height: 4}]})],
+  ['stone rubble 2.4 m, closed square (a yard)', (x, z0) => T.wall({path: [[x - 6, z0 + -3], [x + 6, z0 + -3], [x + 6, z0 + 6], [x - 6, z0 + 6]], closed: true, kind: 'stone', pattern: 'rubble', height: 2.4})],
+  ['plaster white, capColor blueGrey, windows square', (x, z0) => T.wall({path: [[x - 8, z0], [x, z0 + 3], [x + 8, z0]], color: 'white', capColor: '#4b5663', windows: {every: 4, shape: 'square', size: .8}})]],
+ terrace: [
+  ['height .9 over the highest ground, balustrade', (x, z0) => T.terrace({polygon: [[x - 8, z0 + -6], [x + 8, z0 + -6], [x + 8, z0 + 6], [x - 8, z0 + 6]], height: .9, balustrade: {}})],
+  ['L-shaped, openEdges [0], paving lighter,\nbalustrade with red edge', (x, z0) => T.terrace({polygon: [[x - 7, z0 + -6], [x + 7, z0 + -6], [x + 7, z0], [x, z0], [x, z0 + 6], [x - 7, z0 + 6]], height: .5, openEdges: [0], paving: '#c8c1b1', balustrade: {edge: '#b8332a'}})],
+  ['y given (cut into the slope), rubble sides', (x, z0) => T.terrace({polygon: [[x - 6, z0 + -5], [x + 6, z0 + -5], [x + 6, z0 + 5], [x - 6, z0 + 5]], y: heightAt(x, z0), pattern: 'rubble'})]],
+ signs: [
+  ['plaque: 化城寺 field blue (gilt board, read right to left)', (x, z0) => T.plaque({at: [x, z0], facing: 180, y: 1.8, width: 3, text: '化城寺', field: '#1e3c86'})],
+  ['plaque vertical, 東南第一山 + round (roundel 金)', (x, z0) => { T.plaque({at: [x - .8, 0], facing: 180, y: .8, width: .9, vertical: true, text: '東南第一山', field: '#1a1715'}); return T.plaque({at: [x + 1, z0], facing: 180, y: 2, width: 1.2, height: 1.2, shape: 'round', text: '金', field: '#b8332a'}); }],
+  ['couplets texts 地獄未空誓不成佛 / 眾生度盡方證菩提', (x, z0) => T.couplets({at: [x, z0], facing: 180, gap: 2.4, height: 3, texts: ['地獄未空誓不成佛', '眾生度盡方證菩提']})],
+  ['lanterns count 4, spacing 1.6', (x, z0) => T.lanterns({at: [x, z0], facing: 180, y: 2.4, count: 4, spacing: 1.6})],
+  ['flagpole 12 m red flag + pennant yellow 9 m', (x, z0) => { T.flagpole({at: [x - 1.5, z0], facing: 180}); return T.flagpole({at: [x + 1.5, z0], facing: 180, height: 9, pennant: true}); }]],
+ rock: [
+  ['boulder 4 × 2.6 × 3.2, inscription 非人间 (red, vertical)', (x, z0) => T.rock({at: [x, z0], facing: 180, inscription: {text: '非人间'}})],
+  ['slab 7 × 2 × 4, seed 3', (x, z0) => T.rock({at: [x, z0], facing: 180, kind: 'slab', size: [7, 2, 4], seed: 3})],
+  ['boulder 2 × 3.5 × 2, inscription 飞弘桥 horizontal', (x, z0) => T.rock({at: [x, z0], facing: 180, size: [3, 3.5, 2.2], seed: 11, inscription: {text: '飞弘桥', vertical: false}})]],
+ lion: [
+  ['lion plinth 1 (faces the camera)', (x, z0) => T.lion({at: [x, z0], facing: 180})],
+  ['lion plinth 1.6, scale 1.3', (x, z0) => T.lion({at: [x, z0], facing: 180, plinth: 1.6, scale: 1.3})]]};
+const DEFAULTS = {hall: (x, z0) => T.hall({at: [x, z0], facing: 180}), gateTower: (x, z0) => T.gateTower({at: [x, z0], facing: 180}), pavilion: (x, z0) => T.pavilion({at: [x, z0], facing: 180}), stair: (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 8], width: 4, topY: heightAt(x, z0 - 2) + 3, cheeks: 'balustrade'}),
+ wall: (x, z0) => T.wall({path: [[x - 6, z0], [x + 6, z0]]}), terrace: (x, z0) => T.terrace({polygon: [[x - 5, z0 + -4], [x + 5, z0 + -4], [x + 5, z0 + 4], [x - 5, z0 + 4]], balustrade: {}}), plaque: (x, z0) => T.plaque({at: [x, z0], facing: 180, text: '天台禅寺'}),
+ couplets: (x, z0) => T.couplets({at: [x, z0], facing: 180}), lanterns: (x, z0) => T.lanterns({at: [x, z0], facing: 180}), flagpole: (x, z0) => T.flagpole({at: [x, z0], facing: 180}), rock: (x, z0) => T.rock({at: [x, z0], facing: 180}), lion: (x, z0) => T.lion({at: [x, z0], facing: 180})};
+
+let list = B === 'all' ? Object.entries(DEFAULTS).map(([k, f]) => [k + ' (defaults)', f]) : V[B]; if (!list) throw new Error('unknown ?b=' + B);
+if (only != null) list = [list[only]];
+const n = list.length, cols = n <= 3 ? n : n <= 6 ? 3 : 4, SP = {all: 26, signs: 9, lion: 5, rock: 10, pavilion: 14, gateTower: 24, terrace: 22}[B] ?? 30, SPZ = {all: 30, stair: 30, pavilion: 16, gateTower: 20, terrace: 20}[B] ?? 34, stats = {}, tiles = [];
+list.forEach(([label, f], i) => { const col = i % cols, row = Math.floor(i / cols), x = (col - (cols - 1) / 2) * SP, z0 = row * SPZ, n0 = T.stats.triangles, r = f(x, z0), tri = T.stats.triangles - n0;
+ stats[label.split('\n')[0]] = tri; tiles.push({x, z: z0, label: `${label}\n${tri} triangles${r?.info ? `\n${JSON.stringify(r.info)}` : ''}`});
+ // the 1.7 m figure, standing beside the thing
+ const fx = x + SP * .3, fz = z0 + 4, fig = new THREE.Mesh(new THREE.CapsuleGeometry(.24, 1.22, 4, 8), mat('#3d434a')); fig.position.set(fx, heightAt(fx, fz) + .85, fz); fig.userData.skip = true; world.add(fig);
+ const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), mat('#e8c9a4')); head.position.set(fx, heightAt(fx, fz) + 1.6, fz + .12); head.userData.skip = true; world.add(head); });
+window.__stats = stats;
+
+// ground mesh (2 m cells), cells under a kit ground cut left out
+const inside = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+{ const ext = SP * cols / 2 + 30, p = [], N = 1; for (let x = -ext; x < ext; x += N) for (let z = -30; z < 40 + SPZ * Math.ceil(n / cols); z += N) { if (cuts.some(r => inside(r, x + N / 2, z + N / 2))) continue; const v = (a, b) => [a, heightAt(a, b) - .02, b];
+  p.push(...v(x, z), ...v(x, z + N), ...v(x + N, z), ...v(x + N, z), ...v(x, z + N), ...v(x + N, z + N)); }
+ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); const gm = new THREE.Mesh(g, mat(dusk ? '#5d6a72' : '#9db58a')); gm.userData.skip = true; world.add(gm); }
+
+const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .3, 3000), controls = new OrbitControls(camera, renderer.domElement);
+const box = new THREE.Box3(); for (const o of world.children) if (!o.userData.skip) box.expandByObject(o); const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+const az = (q.has('az') ? +q.get('az') : -32) * Math.PI / 180, el = (q.has('el') ? +q.get('el') : 24) * Math.PI / 180;
+const span = Math.max(size.x * .55, size.z * .5, size.y * 1.2, 6), dist = span / Math.tan(18 * Math.PI / 180) * (only != null ? .8 : .95);
+c.y = Math.min(c.y, box.min.y + size.y * .42); controls.target.copy(c);
+camera.position.set(c.x + Math.sin(az) * Math.cos(el) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(az) * Math.cos(el) * dist); controls.update();
+const labels = tiles.map(t => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t.label; document.body.appendChild(d); return d; });
+document.getElementById('info').textContent = `temple kit · ${B}${dusk ? ' · dusk' : ''}${low ? ' · lowPower' : ''} · drag to orbit · total ${T.stats.triangles} triangles`;
+function frame() { renderer.render(scene, camera); tiles.forEach((t, i) => { const v = new THREE.Vector3(t.x, heightAt(t.x, t.z + 10), t.z + 10).project(camera); labels[i].style.left = (v.x * .5 + .5) * innerWidth + 'px'; labels[i].style.top = Math.min(innerHeight - 70, (-v.y * .5 + .5) * innerHeight) + 'px'; }); }
+controls.addEventListener('change', frame); frame(); window.__ready = true;
+</script>
+</body>
+</html>
