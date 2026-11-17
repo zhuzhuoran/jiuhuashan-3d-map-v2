@@ -7,13 +7,7 @@ import {huacheng} from '../site/showcase/huacheng.js';
 import {buildProp} from '../site/showcase/props.js';
 // the buildings as the map has them: the geodata with every temple module's corrections applied (dropped, moved and added footprints)
 import {applyCorrections} from '../site/temples/corrections.js';
-import * as tHuacheng from '../site/temples/huacheng.js';
-import * as tRoushen from '../site/temples/roushen.js';
-import * as tQiyuan from '../site/temples/qiyuan.js';
-import * as tBaisui from '../site/temples/baisui.js';
-import * as tDongya from '../site/temples/dongya.js';
-import * as tTiantai from '../site/temples/tiantai.js';
-import * as tGanlu from '../site/temples/ganlu.js';
+import {TEMPLES} from '../site/temples/index.js';
 
 // (run from the repository root, as test_showcase.sh does)
 // ---- the world around 化城寺放生池: the real buildings and roads from geodata.json, the pond ring as app.js passes it ----
@@ -22,7 +16,7 @@ const CENTER = [-1349, 152];
 const near = pts => pts.some(p => Math.hypot(p[0] - CENTER[0], p[1] - CENTER[1]) < 90);
 // as app.js does, without the roofprint that was really the 娘娘塔 platform and its trees (the owner, 2026-11-17)
 const CORRECTED = {buildings: structuredClone(GEO.buildings), places: structuredClone(GEO.places), geo: GEO.geo};
-const CORRECTIONS = applyCorrections(CORRECTED, [tHuacheng, tRoushen, tQiyuan, tBaisui, tDongya, tTiantai, tGanlu], {warn: () => {}});
+const CORRECTIONS = applyCorrections(CORRECTED, TEMPLES, {warn: () => {}});
 const ALL_BUILDINGS = CORRECTED.buildings.map(b => ({id: b.id, ring: b.ring}));   // what app.js draws round every spot (the 娘娘塔 roofprint is dropped by 化城寺's own corrections)
 const BUILDINGS = ALL_BUILDINGS.filter(b => near(b.ring));
 const ROADS = GEO.roads.filter(r => !r.bridge && near(r.pts)).map(r => ({kind: r.kind, width: r.width, bridge: false, pts: r.pts}));
@@ -435,7 +429,7 @@ const spotAt = (id, cx, cz, more = {}) => ({id, centre: [cx, cz], notes: {}, pic
 const smokeMesh = sc => { let m = null; sc.group.traverse(o => { if (o.name === 'smoke') m = o; }); return m; };
 
 test('the registry lists 化城寺 and the six temples, each with an id and a centre; the spots that hold nothing build nothing', () => {
-  assert.deepEqual(SPOTS.map(s => s.id), ['huacheng', 'roushen', 'qiyuan', 'baisui', 'dongya', 'tiantai', 'ganlu']);
+  assert.deepEqual(SPOTS.map(s => s.id).slice(0, 7), ['huacheng', 'roushen', 'qiyuan', 'baisui', 'dongya', 'tiantai', 'ganlu']);
   assert.equal(new Set(SPOTS.map(s => s.id)).size, SPOTS.length);
   for (const s of SPOTS) assert.ok(Array.isArray(s.centre) && s.centre.length === 2 && s.centre.every(Number.isFinite), s.id + ' centre');
   for (const lowPower of [false, true]) {
@@ -726,14 +720,14 @@ export function findViolations(rule, lowPower = false) {
       }
     }
     if (rule === 'notes' && spot.id !== 'huacheng') {   // (化城寺's notes are checked sentence by sentence in its own test)
-      const place = CORRECTED.places.find(q => q.n === PLACE_OF[spot.id]);
+      const place = CORRECTED.places.find(q => q.n === (spot.place ?? PLACE_OF[spot.id]));
       const story = storySentences((place?.story || []).map(s => s.text).join('。'));
-      if (!place) out.push(`${spot.id}: no place ${PLACE_OF[spot.id]} in the geodata`);
+      if (!place) out.push(`${spot.id}: no place ${(spot.place ?? PLACE_OF[spot.id])} in the geodata`);
       const used = new Set([...(spot.props || []).map(p => p.note), ...(spot.picks || []).map(k => k.note)].filter(Boolean));
       for (const [key, n] of Object.entries(spot.notes || {})) {
         if (!used.has(key)) out.push(`${spot.id}: note ${key} is never used`);
         const flat = story.join('。');
-        for (const sentence of storySentences(n.text)) if (!flat.includes(sentence)) out.push(`${spot.id}: note ${key} (${n.title}): "${sentence}" is not in the story of ${PLACE_OF[spot.id]}`);
+        for (const sentence of storySentences(n.text)) if (!flat.includes(sentence)) out.push(`${spot.id}: note ${key} (${n.title}): "${sentence}" is not in the story of ${(spot.place ?? PLACE_OF[spot.id])}`);
       }
       for (const p of spot.props || []) if (p.note && !spot.notes[p.note]) out.push(`${spot.id}: ${p.kind} names an unknown note ${p.note}`);
       for (const k of spot.picks || []) if (!spot.notes[k.note]) out.push(`${spot.id}: a pick names an unknown note ${k.note}`);

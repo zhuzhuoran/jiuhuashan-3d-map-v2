@@ -302,11 +302,45 @@ import * as baisui from './baisui.js';
 import * as dongya from './dongya.js';
 import * as tiantai from './tiantai.js';
 import * as ganlu from './ganlu.js';
+import * as zhantan from './zhantan.js';
+import * as changsheng from './changsheng.js';
+import * as shangchantang from './shangchantang.js';
+import * as xiaotiantai from './xiaotiantai.js';
+import * as tonghui from './tonghui.js';
+import * as fahua from './fahua.js';
+import * as taibai from './taibai.js';
+import * as julong from './julong.js';
+import * as huatian from './huatian.js';
+import * as xitian from './xitian.js';
+import * as longchi from './longchi.js';
+import * as huixiangge from './huixiangge.js';
+import * as wanfota from './wanfota.js';
+import * as fuhu from './fuhu.js';
+import * as laohudong from './laohudong.js';
+import * as lianshe from './lianshe.js';
+import * as chaoyin from './chaoyin.js';
+import * as shengman from './shengman.js';
+import * as jieyin from './jieyin.js';
+import * as lianhua from './lianhua.js';
+import * as jiulian from './jiulian.js';
+import * as xiangshan from './xiangshan.js';
+import * as minyuan from './minyuan.js';
+import * as haihui from './haihui.js';
+import * as dajue from './dajue.js';
+import * as huiju from './huiju.js';
+import * as huayandong from './huayandong.js';
+import * as jixiang from './jixiang.js';
+import * as cuiyun from './cuiyun.js';
+import * as zhenru from './zhenru.js';
+import * as zhaoyin from './zhaoyin.js';
+import * as wenshudong from './wenshudong.js';
 import {applyCorrections, rebaseBuildings, pointIn} from './corrections.js';
 export {createKit, Batch, slab, paintTex, speckle, paintTileTexture, paintHouseRoof, COLORS, SERIF} from './kit.js';
 export {LANDMARKS, STYLE_FIELDS, validateModule, ringProblem, ringsOverlap, makeBuilding, applyCorrections} from './corrections.js';
 
-export const TEMPLES = [huacheng, roushen, qiyuan, baisui, dongya, tiantai, ganlu];
+export const TEMPLES = [huacheng, roushen, qiyuan, baisui, dongya, tiantai, ganlu,
+ // second batch (2026-11): smaller temples, a lighter treatment, each from its own dossier
+ zhantan, changsheng, shangchantang, xiaotiantai, tonghui, fahua, taibai, julong, huatian, xitian, longchi, huixiangge, wanfota, fuhu, laohudong, lianshe, chaoyin, shengman, jieyin, lianhua, jiulian, xiangshan, minyuan, haihui, dajue, huiju, huayandong, jixiang, cuiyun, zhenru, zhaoyin, wenshudong];
 export const BUDGET = {desktop: 4000, phone: 2000, nearDistance: 560};
 
 // app.js: const temples = createTemples(G) right after the data is loaded (applies every module's corrections), then
