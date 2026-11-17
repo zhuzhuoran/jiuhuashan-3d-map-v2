@@ -100,6 +100,12 @@
  .settings.collapsed .settings-wrap{transform:translateY(calc(100% + 32px));visibility:hidden;pointer-events:none;transition:transform .22s var(--ease-in),visibility 0s linear .22s}
  .settings-head{padding:12px 0}
  .switch{min-height:52px}
+ /* The layer switches sit two to a row (an odd last one takes the whole row), so the open sheet ends below the tool rail:
+    its toggle up there must stay tappable to close the sheet again. One switch per row put the sheet over the toggle. */
+ #settings-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px}
+ #settings-body>*{grid-column:1/-1}
+ #settings-body>.switch{grid-column:auto}
+ #settings-body>.switch:last-of-type:nth-of-type(odd){grid-column:1/-1}
  .height-control{padding:14px 0 4px}
 
  /* data dialog: a bottom sheet */
