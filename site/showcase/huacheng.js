@@ -16,10 +16,10 @@
 //   parasols        pink and orange at the shop front east of the temple stair (the owner's photo user2 and the 2019 Wikimedia Commons
 //                   photo: they stand beside the stair's foot; the stair itself is stone built in app.js, so they stand east of its outline),
 //                   and one at the shop fronts on each of the other sides; the pots are potted plants along the shop fronts.
-//   stone platform  user1 (the 娘娘塔 site): a low rubble-stone platform with a granite coping and a short flight of steps. Size
-//                   (12 x 7 x 0.9 m) and position are approximate: it stands at the mapped 娘娘塔 point, its long side facing the pond.
-//   plane trees     user1: tall pale-trunked trees by the shop fronts at the plaza's south-west edge (kept west of the platform, so that
-//                   from the usual south-east view they do not hide it or the pigeons). Their positions are approximate.
+//   (no stone platform: one was built at the mapped 娘娘塔 point from photo user1 and taken out the same day — the owner,
+//                   2026-11-17, circling it on a screenshot: there is no such thing on the plaza.)
+//   plane trees     user1: tall pale-trunked trees by the shop fronts at the plaza's south-west edge (so that from the usual
+//                   south-east view they do not hide the pigeons). Their positions are approximate.
 //   carp            the scenic area's official photo: mostly red and orange, a few white.
 // Not here on purpose: the temple stair, the gate front and the pond's wall, balustrade and water are built in app.js; the stair's
 // outline is `paving.exclude` below.
@@ -61,8 +61,6 @@ export const huacheng = {
     {kind: 'feedBasin', x: -1358.2, z: 177.2, yaw: 80, note: 'square', group: 'plaza'},
     {kind: 'pigeonHouse', x: -1364.3, z: 173.4, yaw: -40, note: 'square', group: 'plaza'},
     {kind: 'stool', x: -1359.4, z: 171.2, yaw: 20, group: 'plaza'},
-    // the raised stone platform at the mapped 娘娘塔 point, its long side facing the pond (north)
-    {kind: 'stonePlatform', x: -1349.3, z: 183.9, yaw: 90, w: 12, d: 7, h: 0.9, note: 'square', group: 'plaza'},
     // parasols: two beside the foot of the temple stairs on its east side, one at each of two other shop fronts
     {kind: 'parasol', x: -1341.5, z: 132.4, yaw: 0, color: '#d9778a', group: 'temple'},
     {kind: 'parasol', x: -1338.2, z: 131.4, yaw: 40, color: '#e2862b', group: 'temple'},

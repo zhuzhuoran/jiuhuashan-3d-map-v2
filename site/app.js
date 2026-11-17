@@ -64,6 +64,9 @@ const DATA_FILES=['data/terrain.json?v=20261005-public-places','data/geodata.jso
 const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
 basicGuideData=G;
 unstall();
+// A small hipped house the roofprint model (Overture, ml_roofprint) put on 化城广场 east of the pond: nothing stands there, the
+// plaza is open (the owner, 2026-11-17, circling it on a screenshot). Dropped before anything is built or painted from it.
+G.buildings=G.buildings.filter(b=>b.id!=='overture-d74ded60-e71b-455c-8780-4703e39030ff');
 // Lane from 芙蓉路 past the public toilet to 娘娘塔 and the 化城寺 forecourt, a shortcut the user drew on a screenshot
 // (2026-10-01; on no published map). Traced between the mapped footprints, about 1.2 m wide.
 // The town stream, from the houses west of 放生池 through 放生池 to 迎仙桥, runs underground (the owner, 2026-10-01):
