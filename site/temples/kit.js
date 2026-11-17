@@ -518,6 +518,75 @@ export function createKit(env) {
   if (o.label) env.setTop?.(o.label, y + ridge + 2);
   return note(scope, 'pavilion', g, {frame: frameInfo(F, y), floor: y + floor, ridge: y + ridge}); }
 
+ // a pagoda (塔): a k-sided tower of storeys narrowing upward, each a body with an opening on its faces, a bracket band and an
+ // upturned eave (the pavilion's concave roof, cut off under the next storey); a railed balcony (平座) on every storey above the
+ // first; optionally a ground veranda (副阶: a ring of columns under a skirt roof, a raised porch gable over the front stair) on a
+ // podium; a finial (塔刹: drum, rings, gourd, spike). Near: everything in the mid group (hidden beyond 1.9 km), rails and
+ // balustrades in the near group (hidden beyond 560 m); far: one cheap silhouette in the same colours (body frusta, eaves with
+ // raised corners, roof, finial). skyline: the far silhouette hangs beside the structure's group instead of in it, so the map's
+ // landmark distance (2.6 / 4 km) does not hide it: a pagoda seen across the whole mountain.
+ function pagoda(scope, o = {}) {
+  const k = clamp(Math.round(o.sides ?? 8), 4, 12), n = clamp(Math.round(o.storeys ?? 7), 1, 13), lite = o.lite ?? lowPower, a0 = Math.PI / k + Math.PI / 2, sinK = Math.sin(Math.PI / k), cosK = Math.cos(Math.PI / k);
+  const F = frameOf({...o, width: 1, depth: 1}, 1, 1), y = o.y ?? (F.b && o.footprint ? F.b.base : baseUnder(F, 10, 10)), g = place(group(F.cx, F.cz, o.place ?? scope), F, y); if (F.b) g.userData.buildingId = F.b.id;
+  const ring = r => [...Array(k)].map((_, i) => [Math.cos(a0 + i / k * 6.2832) * r, Math.sin(a0 + i / k * 6.2832) * r]);   // face k-1 → 0 looks to the front (+z)
+  const bodyC = col(o.bodyColor, '#7a6642'), eaveC = col(o.eaveColor, '#5a564c'), trimC = col(o.trimColor, shade(bodyC, -.1)), railC = col(o.railColor, shade(bodyC, .05)), openC = col(o.windowColor, '#2a2520');
+  const ridgeC = o.ridgeColor ? col(o.ridgeColor) : undefined, lit = !!o.lit, idW = lit ? .85 : 0, idO = lit ? 1 : 0;
+  const V = o.veranda ? {radius: 7.6, height: 4.2, porch: true, rail: true, ...(o.veranda === true ? {} : o.veranda)} : null, balc = o.balcony !== false, bd = balc ? (o.balcony?.depth ?? .9) : 0, railH = o.balcony?.railHeight ?? 1;
+  const H = o.height ?? 33, R1 = o.radius ?? 4.8, Rt = R1 * (o.taper ?? .75), Rs = i => n > 1 ? R1 + (Rt - R1) * i / (n - 1) : R1, ov = o.overhang ?? clamp(R1 * .38, 1.2, 2.4);
+  const up = o.upturn ?? o.lift ?? clamp(.22 * (R1 + ov), .6, 1.6), rise = o.rise ?? (Rt + ov) * .62, fin = o.finial === false ? null : {height: H * .12, color: bodyC, ...(typeof o.finial === 'object' ? o.finial : {})}, Hf = fin ? fin.height : 0;
+  const Tp = o.podium ?? (V ? 1.2 : .6), Rp = o.podiumRadius ?? (V ? V.radius + 1.2 : R1 + bd + .8), low = lowUnder(F, y, 2 * Rp, 2 * Rp), Ytop = H - Hf - rise;
+  // vertical rhythm: with a veranda the ground storey stands inside it up to the skirt roof; the other storeys repeat floor → wall
+  // (62 %) → eave → the eave's rise to the next floor (38 %)
+  const Ve = V ? V.eave ?? V.radius + ov * .9 : 0, vEave = V ? Tp + V.height : 0, skTop = V ? vEave + (V.rise ?? clamp((Ve - R1) * .42, 1.2, 2.6)) : 0;
+  const i0 = V ? 1 : 0, f0 = V ? skTop + .15 : Tp, m = n - i0, hs = m > 0 ? Math.max(1.6, (Ytop - f0) / (m * .62 + Math.max(0, m - 1) * .38)) : 0, wallH = hs * .62;
+  const floorOf = i => i < i0 ? Tp : f0 + (i - i0) * hs, eaveOf = i => i < i0 ? vEave : floorOf(i) + wallH, top = m > 0 ? eaveOf(n - 1) : skTop, apex = top + rise;
+  const body = new Batch(), stone = new Batch(), trimB = new Batch(), fineB = new Batch(), RN = roofBatches(), farB = new Batch();
+  const frustum = (bt, r0, y0, r1, y1, co, id = 0, cap = false) => { const p = ring(r0), q = ring(r1); for (let i = 0; i < k; i++) { const a = p[i], b = p[(i + 1) % k], c = q[(i + 1) % k], d = q[i];
+   bt.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], co, null, id); if (cap) bt.tri([0, y1, 0], [d[0], y1, d[1]], [c[0], y1, c[1]], co, null, id); } };
+  // a flat panel on face i of the k-gon of radius r, w wide, from y0 to y1, out metres proud of the face
+  const panel = (bt, r, i, w, y0, y1, co, id = 0, out = .04) => { const p = ring(r), a = p[i], b = p[(i + 1) % k], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, l = Math.hypot(mx, mz) || 1, nx = mx / l * out, nz = mz / l * out, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L * w / 2, uz = (b[1] - a[1]) / L * w / 2;
+   bt.quad([mx - ux + nx, y0, mz - uz + nz], [mx + ux + nx, y0, mz + uz + nz], [mx + ux + nx, y1, mz + uz + nz], [mx - ux + nx, y1, mz - uz + nz], co, null, id); };
+  const doors = o.doors ?? 'all', faceHas = i => doors === 'all' || (doors === 'front' && i === k - 1);
+  // podium, front stair (and, with a veranda, the balustrade round the podium edge, open at the stair)
+  frustum(stone, Rp, low - .5, Rp, Tp, col(o.podiumColor, '#77736b'), 0, true);
+  { const ns = Math.max(1, Math.round(Tp / .18)), sr = Tp / (ns + 1 / 11), sw = Math.min(Rp * sinK * .8, o.stairWidth ?? 2.4) / 2, z0 = Rp * cosK - .05;
+   for (let q = 0; q < ns; q++) slab(stone, -sw, sw, low - .5, Tp - q * sr, z0 + q * .32, z0 + (q + 1) * .32, col(o.stairColor, '#9a8f84')); }
+  if (V && V.rail && !lite) { const p = ring(Rp - .2); for (let i = 0; i < k - 1; i++) { const a = p[i], b = p[i + 1]; bar(fineB, a, b, Tp, Tp, Tp + .85, Tp + .85, .05, railC, false); bar(fineB, a, b, Tp + .85, Tp + .85, Tp + .95, Tp + .95, .08, railC); } }
+  // the ground storey inside the veranda: body, front door, columns, beam band, the skirt roof and the porch gable over the stair
+  if (V) { const Vr = V.radius; frustum(body, R1, Tp, R1, skTop, bodyC, idW); panel(body, R1, k - 1, Math.min(2.4, R1 * sinK * 1.2), Tp + .05, Tp + Math.min(3.2, V.height - .6), openC, idO);
+   const cr = ring(Vr), cs = [...cr, ...cr.map((p, i) => [(p[0] + cr[(i + 1) % k][0]) / 2, (p[1] + cr[(i + 1) % k][1]) / 2])]; for (const [x, z] of cs) prism(body, x, z, .24, Tp, vEave, lite ? 4 : 6, col(V.columns, bodyC));
+   if (!lite) frustum(trimB, Vr + .05, vEave - .55, Vr + .05, vEave, trimC);
+   coneRoof(RN, {k, a0, col: eaveC, Re: Ve, ye: vEave + .05, up: up * .8, top: {r: R1, y: skTop}, wallR: Vr, wallY: vEave - .1, K: lite ? 1 : 2, ridgeColor: ridgeC, lite});
+   // the porch: a gable roof built with its ridge along x, turned so that the ridge runs front to back and the gable faces the stair
+   if (V.porch) { const pw = Vr * sinK * 2, P = roofBatches(), zc = Ve * cosK - 1.4;
+    sweptRoof(P, {col: eaveC, kind: 'gable', lite, ex: 2.1, ez: pw / 2 + .6, ye: vEave + .25, rise: 2.3, up: up * .7, N: lite ? 2 : 4, K: lite ? 1 : 2, ornaments: false, ridgeH: .3, ridgeColor: ridgeC, gable: trimC});
+    for (const [src, dst] of [[P.roof, RN.roof], [P.dark, RN.dark]]) { for (let q = 0; q < src.p.length; q += 3) dst.p.push(src.p[q + 2], src.p[q + 1], zc - src.p[q]); dst.c.push(...src.c); dst.uv.push(...src.uv); dst.ids.push(...src.ids); } }
+   frustum(farB, Ve, vEave, R1, skTop, eaveC); }
+  // the storeys: body, openings, bracket band, balcony with its rail, the eave (the top one a full roof)
+  for (let i = i0; i < n; i++) { const r = Rs(i), fl = floorOf(i), ye = eaveOf(i), last = i === n - 1, rn = last ? 0 : Rs(i + 1), fn = last ? 0 : floorOf(i + 1);
+   frustum(body, r, fl, r, ye, bodyC, idW); frustum(farB, r, fl, r, ye, bodyC, idW);
+   const ow = 2 * r * sinK * .36; for (let f = 0; f < k; f++) if (faceHas(f) && (!lite || f === k - 1)) panel(body, r, f, ow, fl + .12, fl + wallH * .72, openC, idO);
+   if (!lite) frustum(trimB, r + .12, ye - .6, r + .12, ye - .08, trimC);
+   if (balc && i > 0) { const rb = r + bd; frustum(trimB, rb, fl - .32, rb, fl, trimC, 0, true);
+    if (!lite) { const p = ring(rb - .1); for (let f = 0; f < k; f++) { const a = p[f], b = p[(f + 1) % k]; bar(fineB, a, b, fl + .06, fl + .06, fl + railH * .78, fl + railH * .78, .03, shade(railC, -.12), false); bar(fineB, a, b, fl + railH * .78, fl + railH * .78, fl + railH, fl + railH, .06, railC); } } }
+   const Re = r + ov;
+   if (last) { coneRoof(RN, {k, a0, col: eaveC, Re, ye, rise, up, wallR: r, wallY: ye - .5, K: lite ? 2 : 3, ridgeColor: ridgeC, lite});
+    const C = ring(Re); for (let f = 0; f < k; f++) { const a = C[f], b = C[(f + 1) % k]; farB.tri([a[0], ye + up, a[1]], [b[0], ye + up, b[1]], [0, apex, 0], eaveC); } }
+   else { coneRoof(RN, {k, a0, col: eaveC, Re, ye, up, top: {r: rn, y: fn - .3}, wallR: r, wallY: ye - .5, K: 1, ridgeColor: ridgeC, lite});
+    const C = ring(Re), q = ring(rn); for (let f = 0; f < k; f++) { const a = C[f], b = C[(f + 1) % k], c = q[(f + 1) % k], d = q[f]; farB.quad([a[0], ye + up, a[1]], [b[0], ye + up, b[1]], [c[0], fn, c[1]], [d[0], fn, d[1]], eaveC); } } }
+  // the finial: a drum, three rings on a mast, a gourd, a spike
+  if (fin) { const fb = new Batch(), fc = col(fin.color), s = lite ? 6 : 8; let yy = apex - .3; const st = (r, h) => { prism(fb, 0, 0, r, yy, yy + h, s, fc); yy += h; };
+   st(.75, Hf * .1); for (let q = 0; q < 3; q++) { st(.2, Hf * .07); st(.55 - q * .08, Hf * .06); } st(.2, Hf * .05); st(.6, Hf * .16); st(.25, Hf * .04); st(.38, Hf * .1); prism(fb, 0, 0, .08, yy, apex - .3 + Hf, 4, fc);
+   fb.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), midOf(g)); prism(farB, 0, 0, .45, apex - .3, apex - .3 + Hf * .85, 4, fc); }
+  frustum(farB, Rp, low - .5, Rp, Tp, col(o.podiumColor, '#77736b'));
+  const M = midOf(g); stone.mesh(mat('#ffffff', {vertexColors: true}), M); (lit ? glowMesh(body, M) : body.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), M));
+  if (trimB.count) trimB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), M); roofMeshes(RN, M); if (fineB.count) fineB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), withFine(g));
+  // the far silhouette: in this group's far group, or (skyline) in a twin group beside it that the landmark distance leaves alone
+  let farHost = g; if (o.skyline && g.parent) { farHost = new THREE.Group(); farHost.position.copy(g.position); farHost.rotation.copy(g.rotation); farHost.userData.skyline = g.userData.landmark ?? scope; g.parent.add(farHost); }
+  const fg = farOf(farHost), fm = lit ? glowMesh(farB, fg) : farB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), fg); fm.castShadow = false;
+  if (o.label) env.setTop?.(o.label, y + apex + Hf + 2);
+  return note(scope, 'pagoda', g, {frame: frameInfo(F, y), floor: y + Tp, eaves: [...Array(n)].map((_, i) => y + eaveOf(i)), top: y + apex - .3 + Hf, farTriangles: farB.count, far: fg}); }
+
  // the stair builder for modules: from a foot point up to a top point
  function stair(scope, o = {}) {
   if (!o.foot || !o.top) throw new Error('stair needs foot: [x, z] and top: [x, z]');
@@ -728,7 +797,7 @@ export function createKit(env) {
   return note(scope, 'block', g, {frame: frameInfo(F, y0), front: D / 2 + .08, sectionX: i => -L / 2 + (i + .5) * SEC, sectionY: i => o.y ?? base[i]}); }
 
  // ---- the kit object: builders bound to a temple ("scope"), plus what app.js and the 化城寺 module need ----
- const BUILDERS = {hall, gateTower, pavilion, stair, wall, terrace, court, pool, block, plaque, couplets, lanterns, flagpole, rock, lion};
+ const BUILDERS = {hall, gateTower, pavilion, pagoda, stair, wall, terrace, court, pool, block, plaque, couplets, lanterns, flagpole, rock, lion};
  const kit = {
   lowPower, THREE, Batch, slab, paintTex, COLORS, SERIF, material: mat, heightAt, groundAt, textures: T,
   scope(name) { const s = {name, kit}; for (const [k, f] of Object.entries(BUILDERS)) s[k] = (o) => f(name, o); Object.assign(s, {

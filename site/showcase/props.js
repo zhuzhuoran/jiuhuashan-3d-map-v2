@@ -838,9 +838,269 @@ function glazedJar(lo, {color} = {}) {
   return {body: b};
 }
 
+// ---- the Shenguang plaza kinds: each drawn from the owner's photos of 2026-11-17 in build/showcase/ref/shenguang/ ----
+const SG_TAN = '#e2caa0', SG_TAN_D = '#cdb184', SG_TAN_L = '#ecd7b0', SG_GREY = '#c4c3b8', SG_GREY_L = '#d6d5cb', SG_PLINTH = '#b3b2a9', SG_COPE = '#9d9a91', SG_CAP = '#2d2926';
+const qz = (wx, hy, color, x, yc, z, s = 1) => flat([[x - wx / 2, yc - hy / 2, z], [x + wx / 2, yc - hy / 2, z], [x + wx / 2, yc + hy / 2, z], [x - wx / 2, yc + hy / 2, z]], [0, 0, s], color);
+// an axis-aligned slab from its six limits (x0..x1, y0..y1, z0..z1)
+const slab = (x0, x1, y0, y1, z0, z1, color, sb = y0 <= .02) => box(x1 - x0, y1 - y0, z1 - z0, color, (x0 + x1) / 2, y0, (z0 + z1) / 2, sb);
+// a polygon of (z, y) points lying on the plane x, facing +x
+const polyX = (x, color, pts) => flat(pts.map(([z, y]) => [x, y, z]), [1, 0, 0], color);
+
+// owner_4_relief_wall_and_stage.jpg and owner_3_relief_wall_right_end_and_stair.jpg: the retaining wall of the upper terrace as an unrolled hand-scroll.
+// From the front (+x, looking at the wall) the right-hand end is at -z: grey weathered stone blocks, a tan rolled-scroll cylinder with dark caps,
+// a plain tan granite field, then the long recessed grey-green relief of ridges, pines and clouds in square panels, a tan border and the left roll
+// and block strip. A plinth below, a coping above, shrubs over the top edge. Its flat back is the plane x = 0 (it stands against a terrace),
+// the front about .85 m out. w: total length along z (default 38), h: height (default 8). Used when h is given; without h the same kind is the
+// small temple fence segment above.
+function scrollReliefWall(lo, {w: L = 38, h: H = 8} = {}) {
+  const u = H / 8, T = .7, pl = .55 * u, cope = .3 * u, hTop = H - cope, g = Math.min(2.5, L * .07), rr = Math.max(.2, .33 * u), b = [];
+  const FIELD = '#565e57', JOINT = '#444b45', RIDGE_B = '#6b726b', RIDGE_M = '#5d655e', RIDGE_F = '#4e564f', CLOUD = '#666d66', PINE = '#4a514b';
+  const zA = -L / 2, zB = L / 2, zR1 = zA + g, tanW = Math.max(1.2, .14 * (L - 2 * g)), zT1 = zR1 + 2 * rr + tanW, zL1 = zB - g, tanB = Math.max(.5, .03 * (L - 2 * g)), zT0 = zL1 - 2 * rr - tanB;
+  const yb = pl + .3 * u, yt = hTop - .45 * u, fh = yt - yb, Lf = zT0 - zT1, xf = T - .08;
+  // body: plinth, coping, the two block strips, the tan fields
+  b.push(slab(0, T + .1, 0, pl, zA, zB, SG_PLINTH), slab(0, T + .1, hTop, H, zA, zB, SG_COPE));
+  b.push(slab(0, T, pl, hTop, zA, zR1, SG_GREY), slab(0, T, pl, hTop, zL1, zB, SG_GREY));
+  b.push(slab(0, T, pl, hTop, zR1 + 2 * rr, zT1, SG_TAN), slab(0, T, pl, hTop, zT0, zL1 - 2 * rr, SG_TAN));
+  b.push(slab(0, T, pl, yb, zT1, zT0, SG_TAN), slab(0, T, yt, hTop, zT1, zT0, SG_TAN), slab(0, xf, yb, yt, zT1, zT0, FIELD));
+  // grey-green stone blocks on the strips: pale and dark courses
+  for (const [z0, z1] of [[zA, zR1], [zL1, zB]]) {
+    const rows = lo ? 3 : 6;
+    for (let i = 0; i < rows; i++) {
+      const y = pl + (hTop - pl) * (i + .5) / rows;
+      if (i % 2 === 0) b.push(qx(z1 - z0, (hTop - pl) / rows * .8, SG_GREY_L, T + .003, y, (z0 + z1) / 2));
+      b.push(qx(z1 - z0, .03, '#76756d', T + .004, pl + (hTop - pl) * i / rows, (z0 + z1) / 2));
+    }
+  }
+  // joints of the tan field and of the tan border (granite slabs)
+  const tj = lo ? 1 : 3;
+  for (let i = 1; i <= tj; i++) b.push(qx(.03, hTop - pl, SG_TAN_D, T + .003, (hTop + pl) / 2, zR1 + 2 * rr + tanW * i / (tj + 1)));
+  if (!lo) for (let i = 1; i <= 3; i++) b.push(qx(tanW, .03, SG_TAN_D, T + .003, pl + (hTop - pl) * i / 4, zR1 + 2 * rr + tanW / 2));
+  // the two rolls with their dark caps
+  const rseg = lo ? 4 : 6, rx = T - rr * .55, ry0 = pl + .3 * u;
+  for (const zc of [zR1 + rr, zL1 - rr]) {
+    b.push(cyl(rr, rr, hTop - .12 * u - ry0 - .22 * u, rseg, SG_TAN_L, rx, ry0 + .22 * u, zc, 'none'),
+      cyl(rr + .04, rr + .04, .2 * u, rseg, SG_CAP, rx, ry0, zc, 'bottom'), cyl(rr + .04, rr + .04, .2 * u, rseg, SG_CAP, rx, hTop - .32 * u, zc, 'top'));
+  }
+  // the relief: panel joints, three layers of ridges, pines, clouds. Everything lies just in front of the recessed field.
+  const ps = (lo ? 3 : 1.5) * u, cols = Math.max(3, Math.round(Lf / ps)), rows = Math.max(2, Math.round(fh / ps)), rnd = seeded(Math.round(L * 7 + H * 3));
+  const k = Math.max(.3, Math.min(1.3, L / 38)) * (lo ? .55 : 1);
+  for (let i = 1; i < cols; i++) b.push(qx(.035, fh, JOINT, xf + .004, (yb + yt) / 2, zT1 + Lf * i / cols));
+  for (let j = 1; j < rows; j++) b.push(qx(Lf, .035, JOINT, xf + .004, yb + fh * j / rows, (zT0 + zT1) / 2));
+  const ridges = (n, color, dx, lo0, hi0, wf) => {
+    const step = Lf / n;
+    for (let i = 0; i < n; i++) {
+      const zc = zT1 + (i + .5 + (rnd() - .5) * .5) * step, wb = step * wf, yp = yb + fh * (lo0 + (hi0 - lo0) * rnd());
+      b.push(polyX(xf + dx, color, [[zc - wb / 2, yb], [zc + wb / 2, yb], [zc + wb * .1, yp], [zc - wb * .22, yp - fh * .08]]));
+    }
+  };
+  ridges(Math.max(4, Math.round(15 * k)), RIDGE_B, .006, .55, .95, 1.7);
+  ridges(Math.max(4, Math.round(15 * k)), RIDGE_M, .011, .3, .7, 1.7);
+  ridges(Math.max(4, Math.round(13 * k)), RIDGE_F, .016, .1, .4, 1.8);
+  // pines: small dark triangles (one face each) on the lower ridges
+  const pines = Math.max(6, Math.round(34 * k * (lo ? .6 : 1))), pw = .22 * u, ph = .55 * u;
+  for (let i = 0; i < pines; i++) {
+    const z = zT1 + Lf * (i + rnd() * .8) / pines, y = yb + fh * (.05 + rnd() * .4);
+    b.push(polyX(xf + .024, PINE, [[z - pw, y], [z + pw, y], [z, y + ph]]));
+  }
+  const clouds = Math.max(3, Math.round(12 * k * (lo ? .5 : 1)));
+  for (let i = 0; i < clouds; i++) {
+    const z = zT1 + Lf * (i + .3 + rnd() * .4) / clouds, y = yb + fh * (.55 + rnd() * .4), cw = (.5 + rnd() * .6) * u, ch = .14 * u;
+    b.push(polyX(xf + .021, CLOUD, [[z - cw, y], [z - cw * .4, y - ch], [z + cw * .5, y - ch * .8], [z + cw, y], [z + cw * .3, y + ch], [z - cw * .5, y + ch * .8]]));
+  }
+  // shrubs growing over the coping and a few hanging down the front
+  // low faceted mounds (squashed domes .6 to .9 m high, two greens) sitting on the coping, some leaning out over the front edge
+  const shr = Math.max(4, Math.round(L / 3.2 * (lo ? .4 : 1))), GREEN = ['#3b6a38', '#58934a'];
+  for (let i = 0; i < shr; i++) {
+    const z = zA + L * (i + .2 + rnd() * .6) / shr, r = (.4 + rnd() * .4) * Math.sqrt(u), hh = (.6 + rnd() * .3) * Math.sqrt(u);
+    b.push(cyl(r * .4, r, hh, lo ? 4 : 5, GREEN[i % 2], .42 + rnd() * .3, H - .05, z, 'top', rnd() * 1.2));
+  }
+  return {body: b};
+}
+
+// owner_2_lower_plaza_from_south.jpg (the two masts at the left on a green block, the single one at the right) and owner_5_upper_terrace_lawn_platform.jpg:
+// a dark brown steel mast with a small black pagoda roof (upturned corners) and tiers of horizontal arms along z; each arm ends in a little hook and carries a
+// row of red cylindrical lanterns with a white wave band (the glow part), the lower tiers wider. variant 'pair': two masts on one long green block with slanted
+// stay rods; 'single' (default): one mast on its own block. h: height of the whole mast to the roof tip (default 12), n: tiers (default 5).
+function lanternTower(lo, {variant = 'single', h: H = 12, n: N = 5} = {}) {
+  // lanterns: deep red drums .66 m across and .9 m tall, a white band (38 % of the height) with one thin navy stripe, packed .8 m apart
+  const DARK = '#3a2d2a', ROOF = '#4d423b', ROOF_D = '#3a312c', BASE = '#3f8467', PITCH = .8, LAN_RED = '#d92a29', LAN_WHITE = '#f4f6fb', LAN_NAVY = '#1d2a58', b = [], gl = [];
+  const mast = (cx, cz, Lc, Rc, hooks) => {
+    b.push(box(.34, H - .75, .34, DARK, cx, .4, cz, true), box(4.5, .18, 4.5, ROOF_D, cx, H - 1.15, cz, false), roof4(.15, 2.25, .6, ROOF, cx, H - .97, cz), cyl(0, .18, .3, 4, ROOF, cx, H - .3, cz, 'none'));
+    for (const sx of [-1, 1]) for (const sz of lo && sx > 0 ? [] : [-1, 1]) b.push(limb([cx + sx * 2.2, H - 1.0, cz + sz * 2.2], [cx + sx * 2.42, H - .66, cz + sz * 2.42], .11, .03, 3, ROOF_D));
+    for (let i = 0; i < N; i++) {
+      const y = H - 1.4 - i * 1.2, lc = Lc[Math.min(i, Lc.length - 1)], rc = Rc[Math.min(i, Rc.length - 1)], zl = lc * PITCH + .3, zr = rc * PITCH + .65;
+      b.push(limb([cx, y, cz + zl], [cx, y, cz - zr], .05, .05, 3, DARK));
+      if (hooks) b.push(limb([cx, y, cz - zr], [cx, y + .28, cz - zr - .2], .05, .03, 3, DARK));
+      const lan = z => {
+        gl.push(cyl(.33, .33, .9, 4, LAN_RED, cx, y - .98, z, 'none', Math.PI / 4));
+        if (!lo) gl.push(cyl(.34, .34, .34, 4, LAN_WHITE, cx, y - .7, z, 'none', Math.PI / 4), cyl(.35, .35, .05, 4, LAN_NAVY, cx, y - .55, z, 'none', Math.PI / 4));
+      };
+      for (let k = 0; k < lc; k++) lan(cz + .5 + k * PITCH);
+      for (let k = 0; k < rc; k++) lan(cz - .5 - k * PITCH);
+    }
+    for (const s of [-1, 1]) b.push(limb([cx, 4.6, cz], [cx, .35, cz + s * 2.4], .05, .05, 3, '#5b3d31'));
+  };
+  const L5 = [2, 2, 2, 2, 2], R5 = [2, 2, 3, 3, 3];
+  if (variant === 'pair') {
+    b.push(box(5.2, .45, 1.7, BASE, 0, 0, -.45));
+    mast(1.5, 0, L5, R5, true);
+    mast(-1.5, -.9, [2, 2, 2, 2, 2], [2, 2, 2, 2, 3], false);
+  } else {
+    b.push(box(1.5, .4, 1.5, BASE, 0, 0, 0));
+    mast(0, 0, L5, R5, true);
+  }
+  return {body: b, glow: gl};
+}
+
+// owner_2_lower_plaza_from_south.jpg (centre): a black square post, wider at the top, on a round green base, carrying an upright ring about 4 m across
+// of plum-blossom and round-fan shapes in coral, mint and cream on a thin dark hoop; the ring's face is toward +x. h: post height (default 7).
+function ringSculpture(lo, {h: H = 7} = {}) {
+  const POST = '#2a292d', CORAL = '#ff6e5a', MINT = '#8fe6d2', CREAM = '#fff0c8', cy = H + 1.1, R = 1.5, b = [cyl(1.5, 1.65, .5, lo ? 6 : 8, '#3f8a63', 0, 0, 0, 'top'), roof4(.28, .19, H - .5, POST, 0, .5, 0)];
+  const at = (a, r, dx = 0) => [dx, cy + Math.sin(a) * r, Math.cos(a) * r];
+  const seg = lo ? 8 : 12;
+  for (let i = 0; i < seg; i++) b.push(limb(at(i / seg * 2 * Math.PI, R), at((i + 1) / seg * 2 * Math.PI, R), .06, .06, 3, '#4a3532'));
+  const two = (pts, color, e = .004) => { b.push(flat(pts.map(([x, y, z]) => [x + e, y, z]), [1, 0, 0], color), flat(pts.map(([x, y, z]) => [x - e, y, z]), [-1, 0, 0], color)); };
+  // a petal: (a) its angle round the ring, (r) its distance from the centre, rl: length along the radius, rw: width across it
+  const petal = (a, r, rl, rw, color, sides, hole) => {
+    const ca = Math.cos(a), sa = Math.sin(a), P = (s, t) => [0, cy + sa * (r + s) + ca * t, ca * (r + s) - sa * t], pts = [], mid = [];
+    for (let k = 0; k < sides; k++) { const q = k / sides * 2 * Math.PI; pts.push(P(Math.cos(q) * rl, Math.sin(q) * rw)); mid.push(P(Math.cos(q) * rl * .42, Math.sin(q) * rw * .42)); }
+    two(pts, color);
+    if (hole) two(mid.filter((_, k) => k % 2 === 0 || sides < 8), '#fff6dc', .01);
+  };
+  const out = lo ? 8 : 14, inn = lo ? 4 : 10, sd = lo ? 6 : 8;
+  for (let i = 0; i < out; i++) {                   // outer ring of mint ovals and coral blossoms
+    const a = (i + .3) / out * 2 * Math.PI;
+    if (i % 2 === 0) petal(a, R + .6, .5, .36, MINT, sd, !lo); else petal(a, R + .22, .34, .34, CORAL, sd);
+  }
+  for (let i = 0; i < inn; i++) petal((i + .6) / inn * 2 * Math.PI, R - .5, .44, .4, i % 3 === 2 ? CREAM : CORAL, sd);   // inner blossoms
+  
+  return {body: b};
+}
+
+// owner_2_lower_plaza_from_south.jpg (left of centre, in front of the navy container) and the heart crop of it: a glossy red heart about 2 m high lying
+// tilted on its side on the ground, its face turned up and toward +x; no writing. h: its height (default 2).
+function heartSculpture(lo, {h: H = 2} = {}) {
+  // a pillow-shaped heart: the outline of the classic heart curve, one inset ring and a raised centre on each face, thickness along x
+  const N = lo ? 10 : 16, out = [], inn = [];
+  for (let i = 0; i < N; i++) {
+    const t = i / N * 2 * Math.PI;
+    out.push([16 * Math.pow(Math.sin(t), 3) / 16, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]);
+  }
+  const cy = out.reduce((a, p) => a + p[1], 0) / N + .12, pos = [];
+  for (const [zz, yy] of out) inn.push([zz * .55, cy + (yy - cy) * .55]);
+  const tri = (a, b, c, side) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], nx = u[1] * v[2] - u[2] * v[1];
+    pos.push(...a, ...(nx * side < 0 ? [c, b] : [b, c]).flat());
+  };
+  const A = .55, X = .78;
+  for (const side of [1, -1]) {
+    const P = (q, x) => [x * side, q[1], q[0]], ring0 = out.map(q => P(q, 0)), apex = [X * side, cy, 0];
+    if (lo) { for (let i = 0; i < N; i++) tri(ring0[i], ring0[(i + 1) % N], apex, side); continue; }
+    const ring1 = inn.map(q => P(q, A));
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      tri(ring0[i], ring0[j], ring1[j], side); tri(ring0[i], ring1[j], ring1[i], side); tri(ring1[i], ring1[j], apex, side);
+    }
+  }
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.applyMatrix4(new THREE.Matrix4().makeRotationY(.4).multiply(new THREE.Matrix4().makeRotationZ(.5)).multiply(new THREE.Matrix4().makeRotationX(.25)));
+  g.computeBoundingBox();
+  const bb = g.boundingBox.clone(), sc = H / (bb.max.y - bb.min.y);
+  g.scale(sc, sc, sc);
+  return {body: [part(g, '#d6212b', -(bb.max.x + bb.min.x) / 2 * sc, -bb.min.y * sc, -(bb.max.z + bb.min.z) / 2 * sc)]};
+}
+
+// owner_4_relief_wall_and_stage.jpg (and owner_2): the event stage in front of the relief wall: a red platform with an L-shaped front (the back block
+// spans the whole length, a deeper block juts forward in front of the screen), red sides and an orange-red top; along its back edge (-x) a big dark
+// grey LED screen about 12 m x 5 m in a crimson and pink frame whose top corners end in upturned tips; small black spotlights along the top of the
+// frame and along the front of the screen. No lettering. w: length along z (default 12), d: depth (default 6), h: platform height (default 1); the frame and screen scale with w (about 10.5 m of frame and 4.3 m of height at the default).
+function eventStage(lo, {w: W = 12, d: D = 6, h: H = 1} = {}) {
+  const RED_S = '#e0302a', TOP = '#ff6a3a', CRIM = '#c93a58', PINKF = '#fbd6e0', SCREEN = '#4b4e54', BLK = '#19191b', b = [];
+  const x0 = -D / 2, xm = x0 + D * .5, x1 = D / 2, z0 = -W * .38, z1 = W * .08;
+  b.push(slab(x0, xm, 0, H, -W / 2, W / 2, RED_S), slab(xm, x1, 0, H, z0, z1, RED_S), qy(xm - x0, W, TOP, (x0 + xm) / 2, H + .003, 0), qy(x1 - xm, z1 - z0, TOP, (xm + x1) / 2, H + .003, (z0 + z1) / 2));
+  // measured from owner_2 against the people and the wall: framed decor about 10.5 m wide, its beam top about 4.25 m above the plaza, the dark screen 7.4 x 2.9 m
+  const s = W / 12, sw = 7.4 * s, sh = 2.9 * s, wing = 1.55 * s, post = .45 * s, bm = .3 * s, zc = -W * .12, xf = x0 + .35, yS = H + .05, yT = yS + sh + bm;
+  b.push(qx(sw, sh, SCREEN, xf + .133, yS + sh / 2, zc));
+  b.push(slab(xf - .13, xf + .13, yS + sh, yT, zc - sw / 2 - wing, zc + sw / 2 + wing, PINKF));
+  for (const sg of [-1, 1]) {
+    const zi = zc + sg * sw / 2, zo = zc + sg * (sw / 2 + wing), zl = Math.min(zi, zo), zh = Math.max(zi, zo);
+    b.push(slab(xf - .13, xf + .13, H, yS + sh, zl, zh, CRIM), slab(xf - .14, xf + .14, yS, yS + sh, zi, zi + sg * post, PINKF, true));
+    b.push(part(prismG([[zi, yT], [zo, yT], [zo + sg * .15 * s, yT + .25 * s]], xf - .13, xf + .13, ZYX), PINKF));
+  }
+  const nl = lo ? 3 : 7;
+  for (let i = 0; i < nl; i++) {
+    const z = zc - sw / 2 + sw * (i + .5) / nl;
+    b.push(box(.3 * s + .05, .25, .26, BLK, xf + .25, yT, z, true), box(.3 * s + .06, .32, .26, BLK, xf + .7, H, z, true));
+  }
+  return {body: b};
+}
+
+// owner_2_lower_plaza_from_south.jpg (right: cream two-storey units; left: the navy one and white kiosks) and its crops: shipping-container market stalls,
+// front (+x) the shutter / glass side, w along z, d deep. 'navy': two-storey navy container with a slanted glass front, white-framed windows and a white
+// sign board; 'white2': cream two-storey unit with grey roller shutters, an awning, and a roof terrace behind a steel railing with a white pergola frame;
+// 'white1' (default): single-storey white shuttered kiosk with an orange sign band, a striped awning and a white railing frame on its roof.
+function containerStall(lo, {variant = 'white1', w: W = 6, d: D = 3} = {}) {
+  const WHITE = '#f3f2ee', CREAMC = '#f3f2ee', NAVY = '#1c2540', SHUT = '#cbcdce', SHUT_D = '#b9bcbd', RAIL = '#ffffff', STEEL = '#5d6770', ORANGE = '#ffb52e', b = [], f = D / 2 + .004;
+  const rail = (y0, hgt, x0, x1, z0, z1, color, mid) => {          // a railing round a rectangle on a roof: posts, top and mid rails
+    const t = .05, post = (x, z) => b.push(box(t, hgt, t, color, x, y0, z, true));
+    post(x0, z0); post(x0, z1); post(x1, z0); post(x1, z1);
+    const nz = lo ? 0 : Math.max(0, Math.round((z1 - z0) / 1.6) - 1);
+    for (let i = 1; i <= nz; i++) post(x1, z0 + (z1 - z0) * i / (nz + 1));
+    for (const x of [x0, x1]) b.push(box(t, t, z1 - z0, color, x, y0 + hgt - t, (z0 + z1) / 2, true), ...(mid && !lo ? [box(t, t, z1 - z0, color, x, y0 + hgt * .5, (z0 + z1) / 2, true)] : []));
+    for (const z of [z0, z1]) b.push(box(x1 - x0, t, t, color, (x0 + x1) / 2, y0 + hgt - t, z, true));
+  };
+  const shutters = (y, hh, n) => { for (let i = 0; i < n; i++) b.push(qx((W - .5) / n - .12, hh, i % 2 ? SHUT_D : SHUT, f, y, -W / 2 + .25 + (W - .5) * (i + .5) / n)); };
+  const awning = (y, drop, c1, c2, run) => {
+    const n = lo ? 3 : Math.max(4, Math.round(W / .7));
+    for (let i = 0; i < n; i++) { const za = -W / 2 + W * i / n, zb = -W / 2 + W * (i + 1) / n; b.push(flat([[D / 2, y, za], [D / 2, y, zb], [D / 2 + run, y - drop, zb], [D / 2 + run, y - drop, za]], [.4, 1, 0], i % 2 ? c1 : c2)); }
+  };
+  if (variant === 'navy') {
+    b.push(box(D, 2.6, W, NAVY, 0, 0, 0), slab(-D / 2, D / 2 - .4, 2.6, 5.3, -W / 2, W / 2, NAVY), box(D + .1, .1, W + .1, '#131a2e', 0, 5.3, 0, true));
+    const zg = -W / 2 + .5, zg1 = -W * .08;
+    b.push(part(prismG([[D / 2 - .4, 3.0], [D / 2 - .05, 3.0], [D / 2 + .12, 5.0], [D / 2 - .4, 5.0]], zg, zg1, XYZ), '#7f93a3'));
+    b.push(box(.07, .07, zg1 - zg, RAIL, D / 2 + .12, 4.98, (zg + zg1) / 2, true), box(.07, 2.0, .07, RAIL, D / 2 + .0, 3.0, zg1, true), box(.07, .07, zg1 - zg, RAIL, D / 2 - .05, 2.97, (zg + zg1) / 2, true));
+    for (const z of [W * .28, W * .43]) b.push(qx(1.05, 1.4, RAIL, D / 2 - .395, 4.0, z), qx(.75, 1.05, '#27324f', D / 2 - .39, 4.0, z));
+    b.push(qx(W * .55, .5, '#ffffff', f + .02, 2.7, -W * .12), qx(.5, .35, '#c8312b', f + .03, 2.7, -W * .12 - W * .22));
+    shutters(1.3, 2, 2); b.push(qx(1.1, 2.1, '#f2f2ee', f + .003, 1.1, W * .36));
+  } else if (variant === 'white2') {
+    b.push(box(D, 2.6, W, CREAMC, 0, 0, 0), slab(-D / 2, D / 2 - .3, 2.6, 5.2, -W / 2, W / 2, '#eceae4'), box(D + .1, .1, W + .1, '#dddbd4', 0, 5.2, 0, true));
+    shutters(1.3, 2.1, Math.max(2, Math.round(W / 2.2))); awning(2.65, .45, '#d9d9d4', '#c4c6c3', .95);
+    b.push(qx(W * .6, 1.3, STEEL, D / 2 - .295, 3.9, 0), qx(W * .6 - .2, 1.1, '#6f8895', D / 2 - .29, 3.9, 0));
+    rail(5.3, 1.05, -D / 2 + .1, D / 2 - .1, -W / 2 + .1, W / 2 - .1, STEEL, false);
+    if (!lo) rail(5.3, 1.35, -D / 2 + .1, 0, -W / 2 + .1, -W * .05, RAIL, false);
+  } else {
+    b.push(box(D, 2.6, W, WHITE, 0, 0, 0), box(D + .1, .12, W + .1, '#d3d1c9', 0, 2.6, 0, true));
+    shutters(1.2, 1.7, Math.max(2, Math.round(W / 1.7)));
+    b.push(qx(W - .3, .5, ORANGE, f + .01, 2.3, 0), qx(W - .3, .08, '#7a3b1a', f + .02, 2.1, 0));
+    awning(2.0, .5, '#e9e7df', ORANGE, .85);
+    rail(2.72, 1.1, -D / 2 + .1, D / 2 - .1, -W / 2 + .1, W / 2 - .1, RAIL, true);
+  }
+  return {body: b};
+}
+
+// owner_3_relief_wall_right_end_and_stair.jpg (top right, at the head of the stair) and owner_7_stair_down_to_upper_terrace.jpg (left): a small timber kiosk,
+// warm brown plank walls, an open counter on the +x side under a lintel, a grey pitched roof (ridge along z) with dark eaves and a timber gable.
+// w: length along z (default 4), d: depth (default 3).
+function timberKiosk(lo, {w: W = 4, d: D = 3} = {}) {
+  const WOOD = '#c78a50', WOOD_G = '#8a5a34', DARKW = '#4a3328', ROOFC = '#7b8289', wh = 2.5, b = [];
+  b.push(slab(-D / 2, -D / 2 + .12, 0, wh, -W / 2, W / 2, WOOD), slab(-D / 2, D / 2, 0, wh, -W / 2, -W / 2 + .12, WOOD), slab(-D / 2, D / 2, 0, wh, W / 2 - .12, W / 2, WOOD));
+  b.push(slab(D / 2 - .5, D / 2, 0, 1.0, -W / 2 + .12, W / 2 - .12, WOOD), slab(D / 2 - .7, D / 2 + .08, 1.0, 1.07, -W / 2 + .12, W / 2 - .12, '#b78c5c'));
+  b.push(slab(D / 2 - .14, D / 2, wh - .4, wh, -W / 2, W / 2, WOOD), slab(D / 2 - .14, D / 2, 1.07, wh - .4, -W / 2, -W / 2 + .14, WOOD), slab(D / 2 - .14, D / 2, 1.07, wh - .4, W / 2 - .14, W / 2, WOOD));
+  b.push(qx(W - .4, 1.3, '#2a1e18', -D / 2 + .125, 1.75, 0));
+  const nf = Math.max(3, Math.round(W / .5)), ns = lo ? 0 : Math.round(D / .5);
+  for (let i = 1; i < nf && !lo; i++) b.push(qx(.03, .93, WOOD_G, D / 2 + .003, .5, -W / 2 + .12 + (W - .24) * i / nf));
+  for (let i = 1; i < ns; i++) for (const sg of [-1, 1]) b.push(qz(.03, wh, WOOD_G, -D / 2 + D * i / ns, wh / 2, sg * (W / 2 + .003), sg));
+  b.push(part(prismG([[-D / 2 - .6, wh], [D / 2 + .6, wh], [0, wh + 1.0]], -W / 2 - .35, W / 2 + .35, XYZ, noUnder), ROOFC));
+  for (const sg of [-1, 1]) {
+    b.push(flat([[-D / 2, wh, sg * (W / 2 + .2)], [D / 2, wh, sg * (W / 2 + .2)], [0, wh + .8, sg * (W / 2 + .2)]], [0, 0, sg], WOOD));
+    b.push(box(.1, .16, W + .7, DARKW, sg * (D / 2 + .55), wh - .08, 0, true));
+  }
+  return {body: b};
+}
+
 const BUILDERS = {stoneLion, censer, candleRack, stoneLantern, lanternPole, streetLamp, wishTree, bench, signpost, stall,
   busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol, feedBasin, pigeonHouse, stool, stonePlatform, planeTree,
-  pagodaCenser, tripodCenser, blackCenser, kioskCenser, dragonPillar, flagpole, reliefWall, yellowWall, bonsai, redStele, whiteBalustrade, redClothFence, chainRail,
+  pagodaCenser, tripodCenser, blackCenser, kioskCenser, dragonPillar, flagpole, reliefWall: (lo, o = {}) => Number.isFinite(o.h) ? scrollReliefWall(lo, o) : reliefWall(lo, o), lanternTower, ringSculpture, heartSculpture, eventStage, containerStall, timberKiosk, yellowWall, bonsai, redStele, whiteBalustrade, redClothFence, chainRail,
   conifer, mountainPine, boulder, lotusSculpture, lanternWire, glazedJar};
 // the tileable segment kinds: len is the length along the prop's z axis that one segment is drawn for (index.js stretches it a little to fit a path)
 export const FENCE_KINDS = {whiteBalustrade: {len: 1.8}, redClothFence: {len: 1.8}, chainRail: {len: 1.8}, reliefWall: {len: 3}, yellowWall: {len: 3}, lanternWire: {len: 3}};

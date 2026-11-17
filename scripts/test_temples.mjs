@@ -72,7 +72,7 @@ test('corrections: bad entries are reported and skipped, good ones applied; adde
  const tri = b.roofTriangles.reduce((s, t) => s + Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])) / 2, 0); assert.ok(Math.abs(tri - 240) < .5, 'roof triangles cover the ring');
  const e = b.ring[b.front], f = b.ring[(b.front + 1) % 4]; assert.equal(e[1], f[1]); assert.equal(e[1], 12, 'front: the edge facing south');
  const t = createTemples(G, [bad]); t.rebase((x, z) => 100 + x * .1); assert.ok(Math.abs(b.base - 102) < .01, 'base: 70th percentile of the ground at the ring');
- assert.ok(Object.keys(LANDMARKS).length === 5 && STYLE_FIELDS.includes('wallColor'));
+ assert.ok(Object.keys(LANDMARKS).length === 7 && STYLE_FIELDS.includes('wallColor'));
 });
 
 test('a module that throws in build() is reported and the others still build', () => {
