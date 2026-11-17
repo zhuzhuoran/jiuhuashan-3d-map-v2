@@ -94,18 +94,18 @@ test('counts are real and inside the budget, desktop and lowPower', () => {
   assert.ok(lo.triangles < hi.triangles * .6);
 });
 
-test('lowPower never drops the basins, the pigeon house, the stool, the platform, the parasols or the trees', () => {
+test('lowPower never drops the basins, the pigeon house, the stool, the parasols or the trees', () => {
   const hi = make(), lo = make({lowPower: true});
-  for (const kind of ['feedBasin', 'pigeonHouse', 'stool', 'stonePlatform', 'parasol', 'planeTree'])
+  for (const kind of ['feedBasin', 'pigeonHouse', 'stool', 'parasol', 'planeTree'])
     assert.equal(placed(lo, kind).length, placed(hi, kind).length, kind);
 });
 
-test('the layout: three feed basins, a pigeon house, a stool, the platform, four parasols, five planters, three plane trees; nothing from the imagined version', () => {
+test('the layout: three feed basins, a pigeon house, a stool, four parasols, five planters, three plane trees; no platform; nothing from the imagined version', () => {
   const sc = make(), n = k => placed(sc, k).length;
-  assert.equal(n('feedBasin'), 3); assert.equal(n('pigeonHouse'), 1); assert.equal(n('stool'), 1); assert.equal(n('stonePlatform'), 1);
+  assert.equal(n('feedBasin'), 3); assert.equal(n('pigeonHouse'), 1); assert.equal(n('stool'), 1); assert.equal(n('stonePlatform'), 0, 'the owner: there is no platform on the plaza');
   assert.equal(n('parasol'), 4); assert.equal(n('planter'), 5); assert.equal(n('planeTree'), 3);
   for (const k of REMOVED) assert.equal(n(k), 0, k + ' is not at the real place');
-  assert.equal(sc.group.userData.placed.length, 18);
+  assert.equal(sc.group.userData.placed.length, 17);
   const parasols = huacheng.props.filter(p => p.kind === 'parasol');
   assert.deepEqual(parasols.map(p => p.color).sort(), ['#d9778a', '#d9778a', '#e2862b', '#e2862b'], 'pink and orange');
   // two of them at the shop front east of the temple stair's outline (the stair is stone built elsewhere: they must not stand on it)
@@ -115,9 +115,6 @@ test('the layout: three feed basins, a pigeon house, a stool, the platform, four
   const basins = huacheng.props.filter(p => p.kind === 'feedBasin');
   for (const b of basins) assert.ok(b.x < CENTER[0] && b.z > CENTER[1], 'south-west of the pond');
   for (let i = 0; i < 2; i++) { const d = Math.hypot(basins[i].x - basins[i + 1].x, basins[i].z - basins[i + 1].z); assert.ok(d >= 3 && d <= 9, 'basins ' + d.toFixed(1) + ' m apart'); }
-  // the platform at the mapped 娘娘塔 point, its long side facing the pond
-  const pf = huacheng.props.find(p => p.kind === 'stonePlatform');
-  assert.ok(Math.hypot(pf.x + 1349.3, pf.z - 183.9) < 3, 'at the 娘娘塔 point'); assert.equal(pf.w, 12); assert.equal(pf.d, 7); assert.equal(pf.yaw, 90);
   assert.equal(huacheng.flags, undefined); assert.equal(huacheng.smoke, undefined); assert.equal(huacheng.birds, undefined);
   assert.equal(huacheng.pigeons.count, 130);
   assert.ok(!meshes(sc.group).some(m => ['birds', 'smoke', 'flag-cloth'].includes(m.name)), 'no swallows, smoke or banners');
@@ -131,7 +128,7 @@ test('no prop stands in a house, in the water or on the temple stair (0.3 m clea
   }
 });
 
-test('props keep 0.6 m clear of the walls and 0.9 m off the centre line of the footways and alleys; the platform clear of all', () => {
+test('props keep 0.6 m clear of the walls and 0.9 m off the centre line of the footways and alleys', () => {
   const walkable = ROADS.filter(r => ['footway', 'alley', 'steps', 'path'].includes(r.kind));
   const distTo = (pts, x, z, closed) => { let best = Infinity; for (let i = closed ? 0 : 1; i < pts.length; i++) { const a = pts[(i + pts.length - 1) % pts.length], b = pts[i]; best = Math.min(best, distToRing([a, b, a], x, z)); } return best; };
   for (const p of huacheng.props) {
@@ -140,13 +137,6 @@ test('props keep 0.6 m clear of the walls and 0.9 m off the centre line of the f
   }
   // nor does a parasol's canopy (radius 1.6 m) or a tree's reach over the stair
   for (const p of huacheng.props.filter(q => q.kind === 'parasol')) assert.ok(distToExcl(p.x, p.z) >= 1.6, 'parasol canopy over the stair');
-  // the platform's whole footprint (12 x 7 m, long side along x) is clear of houses and water
-  const pf = huacheng.props.find(p => p.kind === 'stonePlatform');
-  for (let a = -1; a <= 1; a += .25) for (let b = -1; b <= 1; b += .25) {
-    const x = pf.x + a * pf.w / 2, z = pf.z + b * pf.d / 2;
-    for (const h of BUILDINGS) assert.ok(!inRing(h.ring, x, z) && distToRing(h.ring, x, z) >= .5, 'platform footprint against a house');
-    assert.ok(!inRing(RING, x, z), 'platform footprint in the water');
-  }
 });
 
 test('no two props overlap: centres at least 0.6 x the sum of their radii apart', () => {
@@ -265,15 +255,11 @@ test('no lamps: no glow, halos or light pools, and everything still works in the
   }
 });
 
-test('taps: the water and the carp, a feed basin, the pigeon house, the platform, the temple stairs and the gate doors answer; nothing else does', () => {
+test('taps: the water and the carp, a feed basin, the pigeon house, the temple stairs and the gate doors answer; nothing else does', () => {
   const sc = make(), N = huacheng.notes;
   const is = (r, note) => { assert.ok(r, 'a note'); assert.equal(r.title, N[note].title); assert.equal(r.text, N[note].text); };
   for (const p of placed(sc, 'feedBasin')) assert.ok(around(sc, p, 'square', .6) >= 8, 'a basin answers from most sides');
   assert.ok(around(sc, placed(sc, 'pigeonHouse')[0], 'square', .5) >= 6, 'the pigeon house');
-  const pf = placed(sc, 'stonePlatform')[0];
-  is(sc.pick(rayAt([pf.x + 3, pf.y + 12, pf.z + 2], [pf.x + 3, pf.y + .9, pf.z + 2])), 'square');
-  is(sc.pick(rayAt([pf.x - 5.5, pf.y + 6, pf.z + 3], [pf.x - 5.5, pf.y + .3, pf.z + 3])), 'square');
-  assert.equal(sc.pick(rayAt([pf.x + 9, pf.y + 6, pf.z], [pf.x + 9, pf.y, pf.z])), null, 'beside the platform');
   const r1 = sc.pick(rayAt([CENTER[0], LEVEL + 20, CENTER[1]], [CENTER[0], LEVEL, CENTER[1]]));
   is(r1, 'pond'); assert.equal(r1.title, '放生池'); assert.equal(r1.text, '寺前这座月牙形的池子，就是化城寺的放生池。');
   assert.ok(Math.abs(r1.point.y - (LEVEL + 1.2)) < 1e-6 && Math.abs(r1.point.x - CENTER[0]) < 1e-6, 'a point 1.2 m above the water where it was hit');
@@ -307,7 +293,7 @@ test('every sentence a tap shows is backed by the geodata, and nothing more than
   assert.deepEqual(Object.keys(huacheng.notes).sort(), ['nine', 'pond', 'square', 'temple']);
   for (const p of huacheng.props) assert.ok(!p.note || huacheng.notes[p.note], 'known note');
   const noted = new Set(huacheng.props.filter(p => p.note).map(p => p.kind + ':' + p.note));
-  assert.deepEqual([...noted].sort(), ['feedBasin:square', 'pigeonHouse:square', 'stonePlatform:square']);
+  assert.deepEqual([...noted].sort(), ['feedBasin:square', 'pigeonHouse:square']);
   assert.deepEqual(huacheng.picks, [{x: -1359.5, z: 129, up: 3, r: 6, note: 'temple'}, {x: -1362.6, z: 121.5, up: 4, r: 4, note: 'nine'}]);
 });
 
@@ -403,7 +389,7 @@ test('no pond: builds without the water, the carp and the ripples and does not t
 });
 
 test('the spot data is plain and complete', () => {
-  assert.equal(huacheng.props.length, 18);
+  assert.equal(huacheng.props.length, 17);
   for (const p of huacheng.props) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.yaw), JSON.stringify(p));
     assert.ok(typeof p.kind === 'string' && ['temple', 'pond', 'plaza'].includes(p.group || 'temple'), 'group of ' + p.kind);
