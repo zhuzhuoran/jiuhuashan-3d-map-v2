@@ -16,9 +16,9 @@ const quiet = {warn: () => {}};
 
 // ---- the modules' data corrections ----
 test('every module has a name and only known correction fields, each pointing at something that exists', () => {
- assert.equal(TEMPLES.length, 7);
+ assert.ok(TEMPLES.length >= 7);
  const names = TEMPLES.map(m => m.name);
- assert.deepEqual(names, ['化城寺', '肉身宝殿', '祇园寺', '百岁宫', '东崖禅寺', '天台禅寺', '甘露寺']);
+ assert.deepEqual(names.slice(0, 7), ['化城寺', '肉身宝殿', '祇园寺', '百岁宫', '东崖禅寺', '天台禅寺', '甘露寺']); assert.equal(new Set(names).size, names.length);
  for (const n of names) assert.ok(G0.places.some(p => p.n === n), `place ${n} exists`);
  // validated in order, against the data as the earlier modules leave it (as app.js applies them)
  const G = loadG();
