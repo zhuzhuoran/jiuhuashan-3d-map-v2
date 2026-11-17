@@ -1,4 +1,4 @@
-// 化城广场 and 放生池 in front of 化城寺: the first showcase spot (see index.js for how a spot is read). Plain data, world metres
+// 化城广场 and 放生池 in front of 化城寺: the first showcase spot (see spots.js for the format of a spot). Plain data, world metres
 // (x east, z south).
 //
 // History: the first version of this spot was dressed from imagination (a censer, banners, a wish tree, stone lanterns, old street
@@ -34,6 +34,8 @@
 // leave out (a third of them). note: key into notes.
 export const huacheng = {
   id: 'huacheng',
+  centre: [-1349, 155],   // the middle of the plaza (the distance cut-off is measured from here)
+  pond: true,             // this spot owns the pond that app.js passes to createShowcase
   // The four things a tap can reach; the sentences were checked against geodata.json (the 化城寺 story, its 提示 line and 藻井).
   notes: {
     temple: {title: '化城寺', text: '九华山的开山祖寺，寺名为朝廷所赐。'},
@@ -47,16 +49,17 @@ export const huacheng = {
     {x: -1362.6, z: 121.5, up: 4, r: 4, note: 'nine'},
   ],
 
-  // The plaza floor: slabs 0.5 m deep and 1.2-1.6 m long in arcs round the centroid of the pond, over `zone` (a convex polygon)
+  // The plaza floor: slabs 0.5 m deep and 1.2-1.6 m long in arcs round the centroid of the pond, over `polygon` (a convex polygon)
   // minus every house and the pond with its coping.
-  paving: {
-    zone: [[-1375, 141.3], [-1368, 127], [-1344, 121], [-1333, 125], [-1325.6, 135.1], [-1322.5, 163.8], [-1323.5, 184.4], [-1337.9, 198.7], [-1358.5, 204.9], [-1370.9, 200.8], [-1379.1, 163.8]],
+  paving: [{
+    pattern: 'arcs',
+    polygon: [[-1375, 141.3], [-1368, 127], [-1344, 121], [-1333, 125], [-1325.6, 135.1], [-1322.5, 163.8], [-1323.5, 184.4], [-1337.9, 198.7], [-1358.5, 204.9], [-1370.9, 200.8], [-1379.1, 163.8]],
     // the stone forecourt built in app.js (the gate terrace, the three-flight stair, the landing and the steps down to the pond
     // walkway): the paving stops at this outline, and no prop or pigeon stands inside it (the data tests keep 0.3 m off it)
     exclude: [[[-1369.97, 124.33], [-1352.77, 114.39], [-1350.46, 118.39], [-1354.30, 120.61], [-1344.50, 137.59], [-1357.49, 145.09], [-1364.04, 130.74], [-1365.99, 127.36], [-1367.66, 128.33]]],
-    lift: 0.2, seed: 3, course: 0.5, lenMin: 1.2, lenMax: 1.6,
+    lift: 0.2, seed: 3, slab: {depth: 0.5, lenMin: 1.2, lenMax: 1.6},
     tones: ['#8c867a', '#7f7a6f', '#969084', '#75706a'], joint: '#5e5a53', kerbColor: '#6b665c',
-  },
+  }],
 
   props: [
     // the feed basins south-west of the pond, a pigeon house and a red stool beside the middle one
@@ -83,7 +86,9 @@ export const huacheng = {
     {kind: 'planeTree', x: -1325.4, z: 172.9, yaw: 90, group: 'plaza', on: 'stonePlatform'},
     {kind: 'planeTree', x: -1324.0, z: 176.6, yaw: 200, group: 'plaza', on: 'stonePlatform'},
   ],
-  // extra gathering places for the pigeons besides the basins (centre, spread in metres, weight): the open middle of the plaza
-  pigeons: {count: 130, spread: 4.5, hubs: [{x: -1346, z: 175, s: 8, w: 1.4}, {x: -1337, z: 176, s: 6, w: 0.7}]},
-  koi: {count: 12}, ripples: 5,
+  // the spot's moving things: pigeons (extra gathering places besides the basins: centre, spread in metres, weight: the open middle of the plaza), carp, ripples
+  effects: {
+    pigeons: {count: 130, spread: 4.5, hubs: [{x: -1346, z: 175, s: 8, w: 1.4}, {x: -1337, z: 176, s: 6, w: 0.7}]},
+    koi: {count: 12}, ripples: 5,
+  },
 };

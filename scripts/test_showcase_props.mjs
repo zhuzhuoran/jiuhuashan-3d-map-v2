@@ -1,13 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as THREE from 'three';
-import {PROP_KINDS, buildProp} from '../site/showcase/props.js';
+import {PROP_KINDS, FENCE_KINDS, buildProp} from '../site/showcase/props.js';
 
 // nominal heights from the brief (metres); the built props must come out near them
 const NOMINAL = {stoneLion: 1.9, censer: 2.6, candleRack: 1.5, stoneLantern: 1.7, lanternPole: 3.2, streetLamp: 4, wishTree: 9,
   bench: .45, signpost: 2.5, stall: 2.2, busStopSign: 2.6, lotusPad: .25, stele: 2.2, trashBin: 1.05, planter: 1.1, bollard: .65,
-  incenseTable: 1.1, stoneSteps: .6, parasol: 2.5, feedBasin: 1, pigeonHouse: .8, stool: .55, stonePlatform: .9, planeTree: 10};
-const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110], planeTree: [440, 220], stonePlatform: [440, 230], feedBasin: [320, 220]};
+  incenseTable: 1.1, stoneSteps: .6, parasol: 2.5, feedBasin: 1, pigeonHouse: .8, stool: .55, stonePlatform: .9, planeTree: 10,
+  // the kinds drawn from the temple dossiers
+  pagodaCenser: 4.2, tripodCenser: 3.2, blackCenser: 4, kioskCenser: 1.5, dragonPillar: 6, flagpole: 10, reliefWall: 2.6, yellowWall: 2.5, bonsai: 1.5, redStele: 2.4,
+  whiteBalustrade: 1, redClothFence: 1.05, chainRail: 1.05, conifer: 12, mountainPine: 5.6, boulder: 1.4, lotusSculpture: 1.35, lanternWire: 1.2, glazedJar: 1.2};
+const NEW_KINDS = ['pagodaCenser', 'tripodCenser', 'blackCenser', 'kioskCenser', 'dragonPillar', 'flagpole', 'reliefWall', 'yellowWall', 'bonsai', 'redStele', 'whiteBalustrade',
+  'redClothFence', 'chainRail', 'conifer', 'mountainPine', 'boulder', 'lotusSculpture', 'lanternWire', 'glazedJar'];
+const BUDGETS = {wishTree: [560, 280], stoneLion: [420, 220], parasol: [200, 110], planeTree: [440, 220], stonePlatform: [440, 230], feedBasin: [320, 220], dragonPillar: [320, 200]};   // the 6 m dragon pillar is a big object
 const budget = (kind, low) => (BUDGETS[kind] || [320, 160])[low ? 1 : 0];
 
 function checkGeometry(g, label) {
@@ -27,8 +33,8 @@ function checkGeometry(g, label) {
   return g.boundingBox;
 }
 
-test('the library lists the 24 kinds', () => {
-  assert.equal(PROP_KINDS.length, 24);
+test('the library lists the 43 kinds (24 from before and 19 drawn from the temple dossiers)', () => {
+  assert.equal(PROP_KINDS.length, 43);
   assert.deepEqual([...PROP_KINDS].sort(), Object.keys(NOMINAL).sort());
 });
 
@@ -66,7 +72,7 @@ test('lowPower props keep the silhouette height of the normal ones', () => {
 });
 
 test('props with lights return glow in the lit colours, the rest null', () => {
-  const glowing = new Set(['candleRack', 'stoneLantern', 'lanternPole', 'streetLamp']);
+  const glowing = new Set(['candleRack', 'stoneLantern', 'lanternPole', 'streetLamp', 'blackCenser', 'dragonPillar', 'yellowWall', 'lanternWire']);
   for (const kind of PROP_KINDS) for (const lowPower of [false, true]) {
     const p = buildProp(kind, {lowPower});
     assert.equal(p.glow !== null, glowing.has(kind), `${kind}: glow presence`);
@@ -173,4 +179,56 @@ test('stone platform: 12 x 7 x 0.9 m by default, any size on request, rubble sid
   assert.ok(tablet >= 2, 'a pale tablet on the front face');
   const lum = k => { const [r, gg, bb] = k.split(',').map(Number); return (r + gg + bb) / 3; };
   assert.ok([...topCols].filter(k => lum(k) > .3).length >= 3, 'flagstones in a lighter tone than the paving');
+});
+
+test('every kind drawn from a dossier names the photo it is based on in a comment above its builder, and the photo exists', () => {
+  const src = fs.readFileSync('site/showcase/props.js', 'utf8');
+  for (const kind of [...NEW_KINDS, 'stoneLantern']) {
+    const m = src.match(new RegExp(`((?:\\/\\/[^\\n]*\\n)+)function ${kind}\\(`));
+    assert.ok(m, `${kind}: a comment block above the builder`);
+    const files = [...m[1].matchAll(/\b(roushen|qiyuan|baisui|dongya|tiantai|ganlu)\/([\w.-]+\.jpg)/g)];
+    assert.ok(files.length >= 1, `${kind}: names no photo as <temple>/<file>.jpg`);
+    for (const [, temple, file] of files) assert.ok(fs.existsSync(`build/showcase/ref/${temple}/${file}`), `${kind}: ${temple}/${file} does not exist`);
+  }
+});
+
+test('the options of the new kinds: variants and tiers change the shape, stay within budget and keep their height', () => {
+  const cases = [['pagodaCenser', {variant: 'bells'}, 320, 160, 4.2], ['pagodaCenser', {n: 2}, 320, 160, 3.3], ['pagodaCenser', {variant: 'bells', n: 5}, 420, 190, 5.8],
+    ['tripodCenser', {variant: 'drum'}, 320, 160, 2.85], ['flagpole', {variant: 'pennant'}, 320, 160, 8.1], ['flagpole', {variant: 'banner'}, 320, 160, 3.5],
+    ['redStele', {variant: 'wide'}, 320, 160, 2.1], ['whiteBalustrade', {variant: 'rails'}, 320, 160, 1], ['conifer', {h: 5, color: '#2f6b3c'}, 320, 160, 5],
+    ['boulder', {w: 4, d: 3, h: 2}, 320, 160, 2], ['glazedJar', {color: '#6f8a52'}, 320, 160, 1.2]];
+  for (const [kind, opt, tris, lo, h] of cases) for (const lowPower of [false, true]) {
+    const p = buildProp(kind, {...opt, lowPower});
+    assert.ok(p.triangles <= (lowPower ? lo : tris), `${kind} ${JSON.stringify(opt)} ${lowPower ? 'low' : ''}: ${p.triangles} triangles`);
+    assert.ok(Math.abs(p.height - h) <= .06 * h + .05, `${kind} ${JSON.stringify(opt)}: height ${p.height} vs ${h}`);
+  }
+  assert.ok(buildProp('pagodaCenser', {variant: 'bells'}).triangles > buildProp('pagodaCenser').triangles, 'bells add geometry');
+  assert.ok(buildProp('pagodaCenser', {n: 5}).height > buildProp('pagodaCenser', {n: 2}).height + 1.5, 'tiers add height');
+  assert.notDeepEqual(buildProp('flagpole').body.attributes.position.array, buildProp('flagpole', {variant: 'banner'}).body.attributes.position.array);
+  const colours = g => { const c = g.attributes.color.array, set = new Set(); for (let i = 0; i < c.length; i += 3) set.add([c[i], c[i + 1], c[i + 2]].map(v => v.toFixed(3)).join()); return set; };
+  assert.notDeepEqual([...colours(buildProp('conifer').body)].sort(), [...colours(buildProp('conifer', {color: '#2f6b3c'}).body)].sort(), 'conifer takes a colour');
+  assert.equal(buildProp('conifer', {n: 3, variant: 'x'}).triangles, buildProp('conifer').triangles, 'unused options are ignored');
+});
+
+test('the incense burners say where their smoke leaves them; the rest say nothing', () => {
+  for (const kind of ['pagodaCenser', 'tripodCenser', 'kioskCenser']) {
+    const p = buildProp(kind);
+    assert.ok(Number.isFinite(p.anchors.smoke) && p.anchors.smoke > .8 && p.anchors.smoke < p.height, `${kind}: smoke at ${p.anchors.smoke}`);
+  }
+  for (const kind of PROP_KINDS.filter(k => !['pagodaCenser', 'tripodCenser', 'kioskCenser'].includes(k))) assert.deepEqual(buildProp(kind).anchors, {}, kind);
+});
+
+test('fence segments tile: each kind is drawn along z for exactly its length w, front on +x, in any length', () => {
+  assert.deepEqual(Object.keys(FENCE_KINDS).sort(), ['chainRail', 'lanternWire', 'redClothFence', 'reliefWall', 'whiteBalustrade', 'yellowWall']);
+  for (const [kind, {len}] of Object.entries(FENCE_KINDS)) for (const w of [len, len * .8, len * 1.2]) for (const lowPower of [false, true]) {
+    const p = buildProp(kind, {w, lowPower}), g = p.glow ? [p.body, p.glow] : [p.body];
+    const box = new THREE.Box3(); for (const x of g) box.union(new THREE.Box3().setFromBufferAttribute(x.attributes.position));
+    assert.ok(box.max.z <= w / 2 + .02 && box.min.z >= -w / 2 - .02, `${kind} w ${w}: z from ${box.min.z} to ${box.max.z}`);
+    assert.ok(box.max.z - box.min.z >= w * .88, `${kind} w ${w}: only ${(box.max.z - box.min.z).toFixed(2)} m long`);
+    assert.ok(box.max.x < .75 && box.min.x > -.75, `${kind}: ${(box.max.x - box.min.x).toFixed(2)} m deep`);
+    assert.ok(p.triangles <= (lowPower ? 160 : 320), `${kind} w ${w} ${lowPower ? 'low' : ''}: ${p.triangles} triangles`);
+    // the segment is symmetric along z: a post (or a wall) at each end, so two neighbours meet cleanly
+    const half = a => { let neg = 0, pos = 0; for (const x of g) { const q = x.attributes.position.array; for (let i = 2; i < q.length; i += 3) { if (q[i] < 0) neg++; else pos++; } } return neg / (neg + pos); };
+    assert.ok(Math.abs(half() - .5) < .15, `${kind}: lopsided along z`);
+  }
 });

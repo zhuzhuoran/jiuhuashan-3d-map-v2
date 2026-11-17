@@ -4,9 +4,13 @@
 // the footprint, +y up, the prop's front faces +x. Parts that light up in the evening (lantern bodies, flames, lamp panes)
 // come back as a separate "glow" geometry in their lit colour so the caller can draw them with an unlit material.
 //
-//   buildProp(kind, {lowPower, color, w, d, h}) -> {body, glow | null, height, radius, triangles}
+//   buildProp(kind, {lowPower, color, w, d, h, mirror, variant, n}) -> {body, glow | null, height, radius, triangles, anchors}
 //   (color: the canopy colour of a parasol, default '#c9412c'; w, d, h: length, depth and height of a stonePlatform in metres,
-//   default 12 x 7 x 0.9; other kinds ignore them)
+//   default 12 x 7 x 0.9; variant, n: a few kinds have a second form or a count of tiers; every kind ignores the options it
+//   does not use. anchors: {smoke: y} on the censers, the height in metres at which incense smoke leaves them.)
+//   The kinds added for the temple spots are each drawn from one photo of the dossiers in build/showcase/ref/<temple>/; the
+//   photo is named in a comment above its builder. FENCE_KINDS lists the tileable segment kinds (length along the prop's z axis,
+//   front on +x) that index.js lays along a path.
 //
 // Pure: no DOM, no randomness beyond fixed seeds, so the same call always returns the same geometry.
 import * as THREE from 'three';
@@ -195,13 +199,19 @@ function candleRack(lo) {
   return {body: b, glow: g};
 }
 
-function stoneLantern() {
-  const b = [cyl(.28, .38, .14, 6, GR_D, 0, 0, 0), cyl(.1, .12, .42, 6, GR, 0, .14, 0, 'none'), cyl(.3, .3, .1, 6, GR_L, 0, .56, 0),
-    box(.46, .5, .46, GR_D, 0, .66, 0, true), box(.7, .07, .7, GR, 0, 1.16, 0, true),
-    roof4(.07, .33, .27, GR_D, 0, 1.23, 0), ico(.09, GR_L, 0, 1.57, 0, 1.2)];
-  const g = [];                                                                   // the four fire-box windows
-  for (const s of [-1, 1]) g.push(qx(.26, .3, GLOW, s * .231, .87, 0, s),
-    flat([[-.13, .72, s * .231], [.13, .72, s * .231], [.13, 1.02, s * .231], [-.13, 1.02, s * .231]], [0, 0, s], GLOW));
+// dongya/web_05_yellow_hall_lanterns.jpg (a pair of grey stone lanterns at the yellow hall's door) and roushen/web_09_yellow_hall_stair.jpg
+// (ornate ones along the stair): a wide lotus-petal foot, a slender shaft with a ring, a lotus seat, a six-sided fire box with latticed
+// windows (the lit part), and a broad flared roof with a ball on top. About 1.9 m.
+function stoneLantern(lo) {
+  const s = lo ? 4 : 6, b = [cyl(.34, .4, .14, s, GR_D, 0, 0, 0), cyl(.26, .34, .12, s, GR, 0, .14, 0, 'none'), cyl(.1, .13, .5, s, GR, 0, .26, 0, 'none'), cyl(.17, .1, .08, s, GR_L, 0, .5, 0, 'none'),
+    cyl(.2, .1, .12, s, GR_L, 0, .76, 0, 'none'), cyl(.3, .24, .08, s, GR_D, 0, .88, 0, 'top'), cyl(.24, .24, .4, s, GR, 0, .96, 0, 'none'),
+    cyl(.36, .46, .1, s, GR_D, 0, 1.36, 0, 'none'), cyl(.07, .36, .26, s, GR, 0, 1.46, 0, 'none'), ico(.09, GR_L, 0, 1.78, 0, 1.2)];
+  if (!lo) b.push(cyl(.06, .06, .06, s, GR_D, 0, .42, 0, 'none'));
+  const g = [];                                                                   // the fire box's windows, on four of its six faces
+  for (let k = 0; k < (lo ? 2 : 4); k++) {
+    const a = (lo ? k * 2 : k) * Math.PI / (lo ? 2 : 2) + (lo ? Math.PI / 4 : Math.PI / 6), r = .24 * Math.cos(Math.PI / s) + .006, ca = Math.cos(a), sa = Math.sin(a), at = (u, y) => [ca * r - sa * u, y, sa * r + ca * u];
+    g.push(flat([at(-.1, 1.04), at(.1, 1.04), at(.1, 1.3), at(-.1, 1.3)], [ca, 0, sa], GLOW));
+  }
   return {body: b, glow: g};
 }
 
@@ -492,11 +502,329 @@ function planeTree(lo) {
   return {body: b};
 }
 
+// =====================================================================================================================
+// Kinds drawn from the temple dossiers (build/showcase/ref/<temple>/). Each comment names the photo the shape comes from.
+// =====================================================================================================================
+const BRZ = '#434d47', BRZ_L = '#5c6a60', BELL = '#b08f46', DARK_STONE = '#4b4a46', BLACK_WOOD = '#2a2927';
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+// colour each face of a (non-indexed) geometry by how much it faces up, plus a little per-face noise
+function shadeFaces(g, base, seed, up = .28) {
+  const n = g.attributes.normal.array, col = g.attributes.color.array, c = new THREE.Color(base), rnd = seeded(seed);
+  for (let i = 0; i < n.length; i += 9) {
+    const k = .86 + up * Math.max(0, n[i + 1]) + (rnd() - .5) * .1;
+    for (let v = 0; v < 3; v++) { col[i + v * 3] = Math.min(1, c.r * k); col[i + v * 3 + 1] = Math.min(1, c.g * k); col[i + v * 3 + 2] = Math.min(1, c.b * k); }
+  }
+  return g;
+}
+
+// roushen/web_14_censer_snow.jpg (three tiers, bells and dragon-head corners on a bowl with three feet), qiyuan/local_01_shanmen_2024.jpg
+// (the plain dark-green three-tier one on a stone slab), tiantai/web_04_two_iron_pagoda_censers.jpg (the tall bell-hung ones, n: 5).
+// variant 'bells' hangs a bronze bell from each corner of every roof; n: number of tiers (2-5, default 3).
+function pagodaCenser(lo, {variant, n = 3} = {}) {
+  const T = clampN(Math.round(n), 2, 5), seg = lo ? 4 : 6, bells = variant === 'bells', b = [box(1.5, .16, 1.5, GR_D, 0, 0, 0)];
+  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 + .5; b.push(cyl(.07, .1, .36, 4, BRZ, .52 * Math.cos(a), .16, .52 * Math.sin(a), lo ? 'none' : 'top')); }
+  b.push(cyl(.95, .55, .38, lo ? 6 : 8, BRZ, 0, .46, 0, 'none'), cyl(.8, .95, .26, lo ? 6 : 8, BRZ_L, 0, .84, 0, 'none'), cyl(.82, .82, .08, lo ? 6 : 8, BRZ, 0, 1.1, 0, 'top'));
+  if (!lo) for (const s of [-1, 1]) b.push(box(.1, .4, .1, BRZ, 0, 1.0, s * .9, true));          // the two ear handles
+  let y = 1.18;
+  for (let t = 0; t < T; t++) {
+    const rc = .4 - .035 * t, rr = .78 - .1 * t;
+    b.push(cyl(rc, rc + .03, .56, seg, BRZ_L, 0, y, 0, 'none'));   // the open lantern drum
+    if (!lo) b.push(cyl(rc + .06, rc + .06, .06, seg, BRZ, 0, y + .5, 0, 'none'));   // its rail
+    b.push(cyl(.2, rr, .2, seg, BRZ, 0, y + .56, 0, 'none'));                                     // the roof
+    if (bells && !lo) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; b.push(cyl(0, .07, .13, 4, BELL, Math.cos(a) * rr * .95, y + .42, Math.sin(a) * rr * .95, 'none')); }
+    y += .84;
+  }
+  b.push(cyl(0, .1, .34, 6, GOLD, 0, y, 0, 'none'), ico(.09, GOLD, 0, y + .38, 0));
+  return {body: b, anchors: {smoke: 1.1}};
+}
+
+// roushen/local_01_hall_front_2019.jpg (round bowl on three legs, upright ear handles, a two-layer pagoda lid on four columns) and
+// ganlu/web_07_incense_burner_hall_front.jpg (the same bowl with an open eight-sided drum under a two-layer lid: variant 'drum').
+function tripodCenser(lo, {variant} = {}) {
+  const seg = lo ? 6 : 8, drum = variant === 'drum', b = [];
+  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 + .3, x = .62 * Math.cos(a), z = .62 * Math.sin(a); b.push(cyl(.09, .13, .55, lo ? 4 : 5, BRZ, x, 0, z, lo ? 'none' : 'top'), cyl(.13, .1, .14, lo ? 4 : 5, BRZ_L, x, .5, z, 'none')); }
+  b.push(cyl(.98, .62, .46, seg, BRZ, 0, .5, 0, 'none'), cyl(.84, .98, .3, seg, BRZ_L, 0, .96, 0, 'none'), cyl(.86, .86, .1, seg, BRZ, 0, 1.26, 0, 'top'));
+  if (!lo) for (const s of [-1, 1]) b.push(box(.1, .62, .1, BRZ, 0, 1.2, s * .9, true), box(.1, .1, .22, BRZ, 0, 1.76, s * .84, true));   // the ear handles
+  if (drum) {
+    b.push(cyl(.55, .6, .8, seg, BRZ_L, 0, 1.36, 0, 'none'));
+    if (!lo) for (let k = 0; k < 4; k++) {                   // dark openings in four of the drum's faces
+      const a = k * Math.PI / 2 + Math.PI / 8, r = .6 * Math.cos(Math.PI / 8) + .01, ca = Math.cos(a), sa = Math.sin(a), at = (u, y) => [ca * r - sa * u, y, sa * r + ca * u];
+      b.push(flat([at(-.16, 1.55), at(.16, 1.55), at(.16, 2.0), at(-.16, 2.0)], [ca, 0, sa], SHADOW));
+    }
+    b.push(cyl(.3, .78, .2, seg, BRZ, 0, 2.16, 0, 'none'), cyl(.08, .42, .18, seg, BRZ_L, 0, 2.36, 0, 'none'), cyl(0, .09, .3, 4, GOLD, 0, 2.54, 0, 'none'));
+  } else {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.push(lo ? cyl(.07, .07, 1.0, 4, BRZ_L, sx * .56, 1.3, sz * .56, 'none') : box(.13, 1.0, .13, BRZ_L, sx * .56, 1.3, sz * .56, true));   // the dragon-wrapped columns
+    if (!lo) for (let k = 0; k < 3; k++) for (const [sx, sz] of [[-1, -1], [1, 1]]) b.push(box(.18, .06, .18, BRZ, sx * .56, 1.5 + k * .28, sz * .56, true));
+    b.push(cyl(.34, 1.0, .3, seg, BRZ, 0, 2.3, 0, 'none'), cyl(.1, .62, .24, seg, BRZ_L, 0, 2.6, 0, 'none'), cyl(0, .1, .34, 4, GOLD, 0, 2.84, 0, 'none'));
+  }
+  return {body: b, anchors: {smoke: 1.3}};
+}
+
+// dongya/web_05_yellow_hall_lanterns.jpg (the black tiered censer at the left of the small yellow hall, lit inside) and
+// dongya/local_01 (its top behind the pavilion): a dark square tower of three storeys with flared roofs, a rail round each
+// and warm light in the openings. The windows are the glow part.
+function blackCenser(lo) {
+  const b = [box(1.5, .16, 1.5, GR_D, 0, 0, 0), box(1.14, .62, 1.14, '#3b3733', 0, .16, 0, true), box(1.3, .08, 1.3, DARK_STONE, 0, .78, 0, true)], g = [];
+  let y = .86;
+  for (let t = 0; t < 3; t++) {
+    const h = .6 - t * .04, hw = .74 - t * .09;
+    b.push(box(hw * 2, h, hw * 2, BLACK_WOOD, 0, y, 0, true));
+    for (const s of [-1, 1]) {
+      g.push(qx(hw * 1.1, h * .55, GLOW, s * (hw + .004), y + h * .5, 0, s));
+      g.push(flat([[-hw * .55, y + h * .22, s * (hw + .004)], [hw * .55, y + h * .22, s * (hw + .004)], [hw * .55, y + h * .78, s * (hw + .004)], [-hw * .55, y + h * .78, s * (hw + .004)]], [0, 0, s], GLOW));
+    }
+    if (!lo) b.push(box(hw * 2 + .22, .05, hw * 2 + .22, DARK_STONE, 0, y + h, 0, true));
+    b.push(roof4(.1, hw + .32, .3, '#1f1f1e', 0, y + h + (lo ? 0 : .05), 0));
+    if (!lo) for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.push(cyl(0, .045, .2, 3, '#1f1f1e', sx * (hw + .3), y + h + .07, sz * (hw + .3), 'none'));
+    y += h + .35;
+  }
+  b.push(cyl(0, .1, .3, 4, GOLD, 0, y - .06, 0, 'none'), ico(.1, GOLD, 0, y + .32, 0));
+  return {body: b, glow: g};
+}
+
+// roushen/web_09_yellow_hall_stair.jpg and roushen/local_03_dizang_chansi_stair.jpg: the small yellow-roofed incense kiosk standing
+// at the foot of the stair, a dark body with a flat yellow roof and a little ornament on the ridge.
+function kioskCenser(lo) {
+  const b = [box(1.1, .12, 1.7, GR_D, 0, 0, 0), box(.92, .84, 1.5, '#3a3630', 0, .12, 0, true), box(1.02, .08, 1.6, '#5a4a33', 0, .96, 0, true),
+    box(1.2, .1, 1.9, '#e2b83a', 0, 1.04, 0, true), box(.2, .16, .6, '#e2b83a', 0, 1.14, 0, true), cyl(0, .06, .22, 4, GOLD, 0, 1.3, 0, 'none')];
+  if (!lo) for (const s of [-1, 1]) b.push(qx(.5, .36, SHADOW, .462, .56, s * .4), box(.07, .06, 1.9, '#c79a28', .58 * s * 0 + .6, 1.04, 0, true));
+  return {body: b, anchors: {smoke: 1.0}};
+}
+
+// roushen/local_01_hall_front_2019.jpg, right edge: the 華表, a dark stone column with a dragon coiled up it, a flared cap with
+// wings (a cloud plate), a beast on top and a lantern hanging from one wing; it stands on a lotus-petal drum.
+function dragonPillar(lo) {
+  const sg = lo ? 6 : 8, b = [cyl(.78, .9, .3, sg, GR_D, 0, 0, 0, 'top'), cyl(.5, .72, .3, sg, GR, 0, .3, 0, 'top'), cyl(.36, .42, 4.6, sg, DARK_STONE, 0, .6, 0, lo ? 'none' : 'top')], g = [];
+  const N = lo ? 4 : 9;
+  for (let k = 0; k < N; k++) {                                   // the dragon's body: a helix of scales round the shaft
+    const a = k * 1.05, y = .95 + k * (lo ? 1.0 : .44);
+    b.push(part(boxG(.24, lo ? .5 : .34, .36, true).rotateY(-a + Math.PI / 2), '#66655f', Math.cos(a) * .42, y, Math.sin(a) * .42));
+  }
+  b.push(ico(.2, '#5a5955', .3, 4.8, 0), cyl(.3, .26, .22, sg, GR, 0, 5.2, 0, 'top'), box(.3, .1, 1.7, DARK_STONE, 0, 5.46, 0, true));   // the dragon's head, the plate, the cross wings
+  if (!lo) for (const s of [-1, 1]) b.push(limb([0, 5.5, s * .8], [0, 5.9, s * 1.1], .09, .04, 4, DARK_STONE));
+  b.push(ico(.22, DARK_STONE, 0, 5.78, 0, 1.2));
+  b.push(limb([0, 5.5, .8], [.5, 5.3, .8], .03, .03, 3, IRON), box(.28, .06, .28, IRON, .5, 5.0, .8, true), box(.28, .06, .28, IRON, .5, 4.68, .8, true));
+  g.push(box(.24, .3, .24, GLOW, .5, 4.74, .8, true));
+  return {body: b, glow: g};
+}
+
+// roushen/local_01 (a white pole twelve metres tall with a red flag at the top) and tiantai/local_feirenjian_2010.jpg (the same
+// pole at the terrace corner). variant 'pennant': baisui/web_06_stele_censer_lion.jpg, a long yellow streamer on a pole at the stair
+// head; variant 'banner': ganlu/web_06_approach_stair_lions_banner.jpg, a tall red banner hung from a bracket on a short pole.
+// color is the cloth colour.
+function flagpole(lo, {color, variant} = {}) {
+  const H = variant === 'banner' ? 3.4 : variant === 'pennant' ? 8 : 10;
+  const b = [cyl(.34, .42, .3, 6, GR_D, 0, 0, 0, 'top'), cyl(.04, .07, H - .3, 5, variant === 'banner' ? '#6b5a47' : '#f1f1ec', 0, .3, 0, 'none'), ico(.09, GOLD, 0, H + .04, 0)];
+  const cloth = (pts, hint, c) => { b.push(flat(pts, hint, c), flat(pts.slice().reverse(), [-hint[0], -hint[1], -hint[2]], c)); };
+  if (variant === 'banner') {
+    const c = color || '#cf2f33';
+    b.push(box(.06, .06, .8, '#6b5a47', 0, H - .25, .4, true));
+    cloth([[0, H - .3, .12], [0, H - .3, .7], [0, H - 2.3, .7], [0, H - 2.3, .12]], [1, 0, 0], c);
+    if (!lo) cloth([[0, H - .7, .3], [0, H - .7, .5], [0, H - .9, .5], [0, H - .9, .3]], [1, 0, 0], '#f4efe3');
+  } else if (variant === 'pennant') {
+    const c = color || '#e8c23a';
+    cloth([[0, H - .2, .05], [.14, H - .2, 1.5], [.4, H - .4, 3.2], [.2, H - .8, 3.2], [.1, H - .8, 1.5], [0, H - .8, .05]], [1, 0, 0], c);
+  } else {
+    const c = color || '#d62d2d', top = H - .15;
+    cloth([[0, top, .05], [.2, top - .06, .95], [.0, top - .1, 1.9], [.0, top - 1.25, 1.9], [.2, top - 1.2, .95], [0, top - 1.15, .05]], [1, 0, 0], c);
+    if (!lo) cloth([[.0, top - .12, .2], [.0, top - .12, .45], [.0, top - .37, .45], [.0, top - .37, .2]], [1, 0, 0], '#f0c53a');
+  }
+  return {body: b};
+}
+
+// qiyuan/local_01_shanmen_2024.jpg and qiyuan/web_12_plaza_relief_wall_video.jpg: the long carved stone wall along the plaza, a
+// pink-grey frame round a grey panel of figures and trees in low relief, a grey coping. ganlu/web_04_entry_court_relief_wall_block.jpg
+// shows a brown relief of monks on a yellow wall (color: the relief's tone). A fence segment: w long along z, front on +x, 2.6 m tall.
+function reliefWall(lo, {w: L = 3, color} = {}) {
+  const FRAME = '#cdbfb6', FRAME_D = '#a99d96', PAN = color || '#8f979b', b = [box(.5, 2.5, L, FRAME, 0, 0, 0), box(.6, .14, L, '#8a8a86', 0, 2.5, 0, true), box(.54, .3, L, FRAME_D, 0, 0, 0, true)];
+  b.push(qx(L - .22, 1.7, FRAME_D, .253, 1.4, 0), qx(L - .36, 1.56, PAN, .257, 1.4, 0));
+  b.push(qx(L - .22, 1.7, FRAME_D, -.253, 1.4, 0, -1), qx(L - .36, 1.56, FRAME, -.257, 1.4, 0, -1));
+  const rnd = seeded(Math.round(L * 100)), c = new THREE.Color(PAN), n = lo ? 4 : Math.max(5, Math.round(L * 2.6));
+  for (let i = 0; i < n; i++) {                                    // low relief: lumps of lighter and darker stone
+    const z = -L / 2 + .3 + (L - .6) * (i + rnd() * .6) / n, y = .85 + rnd() * 1.1, w = .26 + rnd() * .3, h = .3 + rnd() * .5, k = rnd() < .5 ? 1.22 : .8;
+    b.push(box(.04, h, w, '#' + c.clone().multiplyScalar(k).getHexString(), .258, y, z, true));
+  }
+  return {body: b};
+}
+
+// qiyuan/local_01_shanmen_2024.jpg, top right: the saturated ochre perimeter wall above the relief wall, with a dark grey tile
+// coping, octagonal windows and black wall lanterns (their panes are the glow part). ganlu/web_04 shows the same yellow wall with grey coping.
+// A fence segment: w along z, front on +x, 2.4 m tall.
+function yellowWall(lo, {w: L = 3, color} = {}) {
+  const b = [box(.46, 2.3, L, color || '#eab020', 0, 0, 0), box(.58, .16, L, '#4d4a47', 0, 2.3, 0, true), box(.64, .06, L, '#3a3836', 0, 2.46, 0, true)], g = [];
+  const oct = Array.from({length: 8}, (_, k) => [.234, 1.5 + Math.sin(k * Math.PI / 4 + Math.PI / 8) * .3, Math.cos(k * Math.PI / 4 + Math.PI / 8) * .3 - L * .22]);
+  b.push(flat(oct, [1, 0, 0], '#3b3532'));
+  if (!lo) b.push(flat(oct.map(([x, y, z]) => [x + .001, 1.5 + (y - 1.5) * .72, (z + L * .22) * .72 - L * .22]), [1, 0, 0], '#6b5a4a'));
+  const lz = L * .26;
+  b.push(box(.14, .3, .14, '#232220', .3, 1.55, lz, true), box(.2, .04, .2, '#232220', .3, 1.85, lz, true));
+  g.push(qx(.1, .18, GLOW, .372, 1.67, lz, 1));
+  return {body: b, glow: g};
+}
+
+// qiyuan/local_01_shanmen_2024.jpg and qiyuan/web_12_plaza_relief_wall_video.jpg: a bonsai pine in a dark round pot on a square white stone stand, standing in front of the relief wall.
+function bonsai(lo) {
+  const b = [box(.56, .08, .56, '#dedacd', 0, 0, 0), box(.36, .3, .36, '#d0ccbf', 0, .08, 0, true), box(.52, .07, .52, '#dedacd', 0, .38, 0, true),
+    cyl(.24, .17, .2, lo ? 5 : 7, '#2e2b2a', 0, .45, 0, 'top'),
+    limb([0, .62, 0], [.08, .95, .02], .05, .035, 4, WOOD_D), limb([.08, .95, .02], [-.1, 1.2, 0], .035, .02, 4, WOOD_D)];
+  const pads = [[-.28, 1.0, .05, .24, 0], [.3, 1.14, -.05, .27, 1], [-.02, 1.34, 0, .3, 2], [.05, 1.02, .28, .2, 1]];
+  pads.slice(0, lo ? 3 : 4).forEach(([x, y, z, r, c], i) => b.push(ico(r, ['#2f6b3c', '#3b7a45', '#4b8c4d'][c], x, y, z, .55, lo ? 0 : (i < 2 ? 1 : 0))));
+  return {body: b};
+}
+
+// dongya/local_01_bell_pavilion_stairs_2017.jpg (飞弘桥): a tall block of grey granite with a black panel and red characters, on a
+// stone base. baisui/web_06_stele_censer_lion.jpg shows the wider form with gold characters: variant 'wide'. color: the characters.
+function redStele(lo, {color, variant} = {}) {
+  const wide = variant === 'wide', Z = wide ? 1.7 : 1.1, H = wide ? 1.8 : 2.1, c = color || (wide ? '#d9b04a' : '#c7352b');
+  const b = [box(.6, .3, Z + .3, GR_D, 0, 0, 0), box(.34, H, Z, '#aaa69b', 0, .3, 0, true), qx(Z - .36, H - .44, '#17171b', .172, .3 + H / 2, 0)];
+  b.push(box(.12, .04, Z + .2, GR_L, .27, .3, 0, true));
+  const chars = wide ? 2 : 3, rows = wide ? 4 : 1;
+  for (let r = 0; r < rows; r++) for (let k = 0; k < chars * (wide ? 2 : 1); k++) {
+    const z = wide ? -Z / 2 + .45 + k * (Z - .9) / (chars * 2 - 1) : 0, y = wide ? .3 + H * .75 - r * .3 : .3 + H * .74 - k * .46;
+    if (!wide && k >= chars) break;
+    const w = wide ? .13 : .3, h = wide ? .2 : .34;   // a character: two bars across, a stroke down and a dot
+    b.push(qx(w, .045, c, .174, y + h * .32, z), qx(.045, h, c, .174, y, z - w * .12), qx(w * .8, .045, c, .174, y - h * .32, z + w * .05));
+    if (!lo) b.push(qx(.05, .05, c, .174, y + h * .05, z + w * .3));
+  }
+  return {body: b};
+}
+
+// A stone post of a balustrade: a square post with a cube cap, built as halves so two segments make a whole post at a joint.
+// z0: the post's centre along z; dir: +1 if the half lies on the +z side of it, -1 for the other
+const postHalf = (z0, dir, h, color, capColor) => [box(.2, h, .1, color, 0, 0, z0 + dir * .05, true), box(.28, .12, .14, capColor, 0, h, z0 + dir * .07, true)];
+
+// tiantai/web_03_podium_wall_arch_censer_hall.jpg and tiantai/local_feirenjian_2010.jpg (a white granite balustrade, posts with small
+// caps, panels carved with clouds), roushen/local_01 (white with carved ends), baisui/local_03_wubai_luohan_hall_2010.jpg (the plain
+// rough tan granite one: variant 'rails', two rails between the posts, color '#b9ae98'). A fence segment: w long, .95 m tall.
+function whiteBalustrade(lo, {w: L = 1.8, color, variant} = {}) {
+  const C = color || '#dcd9cf', Cd = '#' + new THREE.Color(C).multiplyScalar(.86).getHexString(), b = [];
+  b.push(...postHalf(-L / 2, 1, .9, C, C), ...postHalf(L / 2, -1, .9, C, C));
+  if (variant === 'rails') b.push(box(.16, .09, L - .2, C, 0, .78, 0, true), box(.14, .09, L - .2, C, 0, .36, 0, true), box(.2, .1, L, Cd, 0, 0, 0));
+  else {
+    b.push(box(.18, .1, L - .2, C, 0, .76, 0, true), box(.2, .16, L, Cd, 0, 0, 0), box(.13, .46, L - .2, C, 0, .16, 0, true));
+    if (!lo) for (const s of [-1, 1]) b.push(qx(L - .56, .3, Cd, s * .0705, .4, 0, s), qx(L - .7, .16, C, s * .0715, .4, 0, s));
+  }
+  return {body: b};
+}
+
+// dongya/web_02_lotus_sculpture_plaza.jpg and dongya/web_07_ribbon_railing_walk.jpg: the railing along the ridge walk wrapped in red
+// cloth, the grey posts with their cube caps showing above it and strips of cloth hanging from it. A fence segment, .95 m tall.
+function redClothFence(lo, {w: L = 1.8, color} = {}) {
+  const RC = color || '#c8262b', RD = '#9c1c22', P = '#c9c7bd', b = [box(.2, .14, L, '#aaa69b', 0, 0, 0)];
+  b.push(...postHalf(-L / 2, 1, .92, P, '#dad8cf'), ...postHalf(L / 2, -1, .92, P, '#dad8cf'));
+  b.push(box(.2, .72, L - .24, RC, 0, .14, 0, true));
+  b.push(part(prismG([[-.1, 0], [.1, 0], [0, .1]], -(L - .24) / 2, (L - .24) / 2, XYZ, noUnder).translate(0, .86, 0), RC));
+  const n = lo ? 3 : 6, rnd = seeded(31);
+  for (let i = 0; i < n; i++) { const z = -L / 2 + .2 + (L - .4) * (i + .5) / n, h = .22 + rnd() * .3; b.push(box(.03, h, .07, RD, .115, .6 - h * .4 + .14 * 0, z, true)); }
+  return {body: b};
+}
+
+// dongya/local_01_bell_pavilion_stairs_2017.jpg (right edge), dongya/web_07_ribbon_railing_walk.jpg: the grey railing with cube-capped
+// posts and panels edged in red, a chain of brass padlocks sagging along the top and a few red ribbons. A fence segment, 1 m tall.
+function chainRail(lo, {w: L = 1.8} = {}) {
+  const P = '#c3c1b7', RED_E = '#c0392b', b = [box(.22, .14, L, '#a7a398', 0, 0, 0)];
+  b.push(...postHalf(-L / 2, 1, .94, P, '#d6d4ca'), ...postHalf(L / 2, -1, .94, P, '#d6d4ca'));
+  b.push(box(.14, .44, L - .2, '#b4b1a6', 0, .16, 0, true), box(.18, .08, L - .2, P, 0, .6, 0, true));
+  const t = .035, pw = L - .5, y0 = .22, y1 = .52;
+  for (const s of [-1, 1]) {
+    const x = s * .0725;
+    b.push(qx(pw, t, RED_E, x, y0, 0, s), qx(pw, t, RED_E, x, y1, 0, s), qx(t, y1 - y0, RED_E, x, (y0 + y1) / 2, -pw / 2, s), qx(t, y1 - y0, RED_E, x, (y0 + y1) / 2, pw / 2, s));
+  }
+  const N = lo ? 4 : 7, ch = z => .96 - .09 * (1 - Math.pow(z / (L / 2 - .15), 2)), pts = Array.from({length: N + 1}, (_, i) => -L / 2 + .15 + (L - .3) * i / N);
+  for (let i = 0; i < N; i++) b.push(limb([.09, ch(pts[i]) + .02, pts[i]], [.09, ch(pts[i + 1]) + .02, pts[i + 1]], .013, .013, 3, IRON));
+  const locks = lo ? 2 : 5;
+  for (let i = 0; i < locks; i++) { const z = -L / 2 + .35 + (L - .7) * i / Math.max(1, locks - 1); b.push(box(.05, .08, .045, '#c8a23c', .09, ch(z) - .07, z, true)); }
+  if (!lo) b.push(box(.02, .24, .06, '#c8262b', .1, .66, -.4, true), box(.02, .18, .06, '#c8262b', .1, .7, .3, true));
+  return {body: b};
+}
+
+// qiyuan/local_01 (the tall rust-brown conifers beside the plaza, a dawn-redwood in its autumn colour) and roushen/local_02_main_gate_2019.jpg
+// (clipped dark green conifers beside the gate: pass color '#2f6b3c' and h: 5). h: height, default 12 m.
+function conifer(lo, {color, h: H = 12} = {}) {
+  const base = new THREE.Color(color || '#a85d33'), seg = lo ? 5 : 6, T = 5, b = [limb([0, 0, 0], [0, H * .3, 0], .32, .2, 5, WOOD_D)], k = H / 12;
+  const shade = [1, .86, 1.1, .92, 1.05];
+  for (let t = 0; t < T; t++) {
+    const y0 = 1.4 * k + t * (H - 3 * k) / T * .98, hh = (H - 1.5 * k) / T * 1.5, rb = (2.3 - t * .36) * Math.sqrt(k + .15), rt = rb * .5;
+    b.push(cyl(rt, rb, hh, seg, '#' + base.clone().multiplyScalar(shade[t]).getHexString(), (t % 2 ? .08 : -.06) * k, y0, (t % 2 ? -.05 : .07) * k, 'none', t * .5));
+  }
+  b.push(cyl(0, .55 * Math.sqrt(k + .15), 2 * k, seg, '#' + base.clone().multiplyScalar(1.08).getHexString(), 0, H - 2 * k, 0, 'none'));
+  return {body: b};
+}
+
+// baisui/local_03_wubai_luohan_hall_2010.jpg (the pine beside the hall: a leaning trunk and layers of dark needles), tiantai/local_tiantai_stair_2019.jpg
+// (pines on the cliffs, flat layered crowns), qiyuan/local_01 (pines behind the plaza).
+function mountainPine(lo) {
+  const G1 = '#2d5a38', G2 = '#3a6b3e', G3 = '#27502f', b = [limb([0, .1, 0], [.3, 2.2, 0], .26, .17, 5, WOOD_D), limb([.3, 2.2, 0], [-.4, 4.1, .2], .17, .1, 5, WOOD_D),
+    limb([.1, 1.9, 0], [-1.6, 3.1, .3], .09, .05, 4, WOOD_D), limb([.3, 2.8, 0], [1.7, 3.8, -.2], .09, .05, 4, WOOD_D)];
+  const pads = [[-1.9, 3.35, .4, 1.5, G1, 1], [1.8, 4.0, -.25, 1.6, G2, 1], [-.35, 5.0, .2, 1.7, G3, 1], [1.1, 2.75, 1.1, 1.1, G2, 0], [-1.2, 4.5, -1.1, 1.2, G1, 0]];
+  pads.slice(0, lo ? 4 : 5).forEach(([x, y, z, r, c, d], i) => b.push(ico(r, c, x, y, z, .36, lo ? 0 : d)));
+  return {body: b};
+}
+
+// baisui/local_01_entrance_plaque_2019.jpg (the tan, mossy boulder at the foot of the gate wall), tiantai/local_feirenjian_2010.jpg and
+// tiantai/local_tiantai_stair_2019.jpg (bare grey granite). w, d, h: the size, default 2.6 x 1.9 x 1.4 m; color: the stone.
+function boulder(lo, {w: W = 2.6, d: D = 1.9, h: H = 1.4, color} = {}) {
+  const g = new THREE.IcosahedronGeometry(1, lo ? 1 : 2), p = g.attributes.position, rnd = seeded(7), key = new Map();
+  for (let i = 0; i < p.count; i++) {   // the same jitter for the same point, so the surface stays whole
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1000)).join(',');
+    if (!key.has(k)) key.set(k, .8 + rnd() * .4);
+    const j = key.get(k), y = Math.max(p.getY(i) * j, -.5);
+    p.setXYZ(i, p.getX(i) * j * 1.05, (y + .5) / 1.5 * H, p.getZ(i) * j * .95);
+  }
+  g.scale(W / 2.1, 1, D / 2.1);
+  const body = shadeFaces(part(g, '#ffffff'), color || '#a59f92', 5);
+  return {body: [body]};
+}
+
+// dongya/web_02_lotus_sculpture_plaza.jpg: a lotus about two and a half metres across, white petals with red tips, standing on rough rocks.
+function lotusSculpture(lo) {
+  const b = [ico(.8, GR_D, -.2, .45, .1, .55), ico(.6, GR, .6, .32, -.4, .5), ico(.5, GR_D, -.8, .27, -.5, .5)];
+  const petal = (r0, y0, r1, y1, w, a, tipC) => {
+    const ca = Math.cos(a), sa = Math.sin(a), P = (r, y, s) => [ca * r - sa * s, y, sa * r + ca * s];
+    const rm = r0 + (r1 - r0) * .72, ym = y0 + (y1 - y0) * .72, hint = [-sa, 0, ca];
+    const white = [P(r0, y0, -w * .35), P(r0, y0, w * .35), P(rm, ym, w * .5), P(rm, ym, -w * .5)], tip = [P(rm, ym, -w * .5), P(rm, ym, w * .5), P(r1, y1, 0)];
+    const up = [Math.cos(a) * -(y1 - y0), r1 - r0, Math.sin(a) * -(y1 - y0)];
+    for (const s of [1, -1]) { const h = up.map(v => v * s); b.push(flat(s > 0 ? white : white.slice().reverse(), h, '#f6eee8'), flat(s > 0 ? tip : tip.slice().reverse(), h, '#d63a3a')); }
+  };
+  const n1 = lo ? 6 : 8;
+  for (let i = 0; i < n1; i++) petal(.25, .55, 1.25, 1.1, .62, i * 2 * Math.PI / n1, 1);
+  for (let i = 0; i < (lo ? 4 : 6); i++) petal(.12, .6, .55, 1.35, .38, i * 2 * Math.PI / (lo ? 4 : 6) + .4, 1);
+  b.push(cyl(.12, .1, .12, 5, GOLD, 0, .62, 0, 'top'));
+  return {body: b};
+}
+
+// baisui/local_03_wubai_luohan_hall_2010.jpg (a row of red lanterns hung between the hall's columns), qiyuan/web_14_gate_hanging_lanterns.jpg
+// (orange ones on the gate): big round lanterns, one every 1.5 m, hanging from a wire that runs along the eave. A fence segment: w long
+// along z; the wire is at the prop's top (1.2 m), so set its y to the eave height minus 1.2. The lantern bodies are the glow part.
+function lanternWire(lo, {w: L = 3, color} = {}) {
+  const c = color || '#d92d27', b = [box(.025, .025, L, IRON, 0, 1.17, 0, true)], g = [], n = Math.max(1, Math.round(L / 1.5));
+  for (let i = 0; i < n; i++) {
+    const z = -L / 2 + L * (i + .5) / n;
+    b.push(cyl(.012, .012, .1, 3, IRON, 0, 1.08, z, 'none'), cyl(.09, .11, .06, lo ? 4 : 6, GOLD, 0, 1.0, z, 'top'), cyl(.07, .02, .3, 3, GOLD, 0, .06, z, 'none'), cyl(.1, .07, .05, lo ? 4 : 6, GOLD, 0, .3, z, 'bottom'));
+    g.push(ico(.3, c, 0, .62, z, 1.05, lo ? 0 : 1));
+  }
+  return {body: b, glow: g};
+}
+
+// baisui/local_03_wubai_luohan_hall_2010.jpg and ganlu/web_07_incense_burner_hall_front.jpg: the big glazed jar used as a planter on
+// the hall terrace and by the steps. color: the glaze, default brown (baisui); '#6f8a52' is the green one at ganlu.
+function glazedJar(lo, {color} = {}) {
+  const C = color || '#6b4a2b', L = '#' + new THREE.Color(C).multiplyScalar(1.25).getHexString(), s = lo ? 6 : 8;
+  const b = [cyl(.5, .3, .42, s, C, 0, 0, 0, 'top'), cyl(.42, .5, .3, s, C, 0, .42, 0, 'none'), cyl(.26, .42, .16, s, C, 0, .72, 0, 'none'), cyl(.3, .3, .07, s, L, 0, .88, 0, 'top'),
+    part(new THREE.CircleGeometry(.24, s).rotateX(-Math.PI / 2), SOIL, 0, .94, 0)];
+  b.push(ico(.14, FOREST[1], 0, 1.04, 0, .8));
+  if (!lo) b.push(cyl(.52, .52, .05, s, L, 0, .38, 0, 'top'), ico(.1, FOREST[2], .1, 1.12, .06));
+  return {body: b};
+}
+
 const BUILDERS = {stoneLion, censer, candleRack, stoneLantern, lanternPole, streetLamp, wishTree, bench, signpost, stall,
-  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol, feedBasin, pigeonHouse, stool, stonePlatform, planeTree};
+  busStopSign, lotusPad, stele, trashBin, planter, bollard, incenseTable, stoneSteps, parasol, feedBasin, pigeonHouse, stool, stonePlatform, planeTree,
+  pagodaCenser, tripodCenser, blackCenser, kioskCenser, dragonPillar, flagpole, reliefWall, yellowWall, bonsai, redStele, whiteBalustrade, redClothFence, chainRail,
+  conifer, mountainPine, boulder, lotusSculpture, lanternWire, glazedJar};
+// the tileable segment kinds: len is the length along the prop's z axis that one segment is drawn for (index.js stretches it a little to fit a path)
+export const FENCE_KINDS = {whiteBalustrade: {len: 1.8}, redClothFence: {len: 1.8}, chainRail: {len: 1.8}, reliefWall: {len: 3}, yellowWall: {len: 3}, lanternWire: {len: 3}};
 export const PROP_KINDS = Object.keys(BUILDERS);
 
-export function buildProp(kind, {lowPower = false, color, w, d, h, mirror} = {}) {
+export function buildProp(kind, {lowPower = false, color, w, d, h, mirror, variant, n} = {}) {
   const build = Object.prototype.hasOwnProperty.call(BUILDERS, kind) ? BUILDERS[kind] : null;
   if (!build) throw new Error(`Unknown prop kind "${kind}"; expected one of: ${PROP_KINDS.join(', ')}`);
   const opts = {};
@@ -505,7 +833,9 @@ export function buildProp(kind, {lowPower = false, color, w, d, h, mirror} = {})
   if (Number.isFinite(d)) opts.d = d;
   if (Number.isFinite(h)) opts.h = h;
   if (mirror) opts.mirror = true;
-  const {body, glow} = build(!!lowPower, opts);
+  if (typeof variant === 'string') opts.variant = variant;
+  if (Number.isFinite(n)) opts.n = n;
+  const {body, glow, anchors} = build(!!lowPower, opts);
   const bodyGeo = mergeGeometries(body), glowGeo = glow && glow.length ? mergeGeometries(glow) : null;
   let height = 0, radius = 0;
   for (const g of glowGeo ? [bodyGeo, glowGeo] : [bodyGeo]) {
@@ -513,5 +843,5 @@ export function buildProp(kind, {lowPower = false, color, w, d, h, mirror} = {})
     for (let i = 0; i < p.length; i += 3) { height = Math.max(height, p[i + 1]); radius = Math.max(radius, Math.hypot(p[i], p[i + 2])); }
   }
   const triangles = (bodyGeo.attributes.position.count + (glowGeo ? glowGeo.attributes.position.count : 0)) / 3;
-  return {body: bodyGeo, glow: glowGeo, height, radius, triangles};
+  return {body: bodyGeo, glow: glowGeo, height, radius, triangles, anchors: anchors || {}};
 }

@@ -6,7 +6,8 @@
 <!-- Serve the repo root (python3 -m http.server 8791 --bind 127.0.0.1) and open /scripts/showcase-preview/props.html
      ?kind=censer  one prop, large      ?px=120  target on-screen height of a prop in pixels (single / sheet view)
      ?sheet=1      one tile per prop    ?low=1   lowPower geometry   ?color=%233b7ddd  parasol canopy colour     ?dusk=1  evening light, glow parts visible
-     ?az=-50 ?el=45  camera azimuth (from +x towards +z) and elevation in degrees -->
+     ?kind=pagodaCenser&variant=bells&n=5   the options a kind takes: variant, n, w, d, h (metres), color (see the comments in props.js)
+     ?az=-50 ?el=45  camera azimuth (from +x towards +z) and elevation in degrees  ?person=0  hide the 1.7 m reference box -->
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #9ec5e8; font: 12px/1.3 system-ui, sans-serif; }
   canvas { display: block; }
@@ -46,8 +47,11 @@ const groundMat = new THREE.MeshToonMaterial({color: dusk ? '#4c5568' : '#8f9d84
 const personMat = new THREE.MeshToonMaterial({color: '#767f8a', gradientMap: ramp});
 
 const props = {}, stats = {};
+const num = k => (q.has(k) ? +q.get(k) : undefined);
 for (const kind of PROP_KINDS) {
-  const p = props[kind] = buildProp(kind, {lowPower: low, color: q.get('color') || undefined});
+  const opt = {lowPower: low, color: q.get('color') || undefined};
+  if (kind === kindQ) Object.assign(opt, {variant: q.get('variant') || undefined, n: num('n'), w: num('w'), d: num('d'), h: num('h'), mirror: q.get('mirror') === '1'});
+  const p = props[kind] = buildProp(kind, opt);
   stats[kind] = {triangles: p.triangles, height: +p.height.toFixed(2), radius: +p.radius.toFixed(2), glow: p.glow ? p.glow.attributes.position.count / 3 : 0};
 }
 window.__stats = stats;
@@ -64,9 +68,11 @@ function makeScene(items) {
     const p = props[kind], g = new THREE.Group();
     g.add(new THREE.Mesh(p.body, toon));
     if (p.glow) g.add(new THREE.Mesh(p.glow, glowMat));
-    const person = new THREE.Mesh(new THREE.BoxGeometry(.45, 1.7, .3), personMat);   // 1.7 m reference "person"
-    person.position.set(0, .85, p.radius + .7);
-    g.add(person);
+    if (q.get('person') !== '0') {
+      const person = new THREE.Mesh(new THREE.BoxGeometry(.45, 1.7, .3), personMat);   // 1.7 m reference "person"
+      person.position.set(0, .85, p.radius + .7);
+      g.add(person);
+    }
     g.position.set(x, 0, z);
     scene.add(g);
   }

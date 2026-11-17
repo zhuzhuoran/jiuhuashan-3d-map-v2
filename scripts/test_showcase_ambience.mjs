@@ -224,3 +224,19 @@ test('pigeons: a plaza with no room for them does not throw', () => {
   fx.update(0, 16); fx.setDusk(1); assert.ok(fx.drawCalls === 2 || fx.drawCalls === 0);
   assert.equal(createPigeons({}).drawCalls, 0);
 });
+
+// ---- several spots: the effects are built per spot, so every one must be self-contained and independent ----
+test('two spots far apart each get their own effects: separate objects, own state, nothing shared (the dusk and the clock of one never reach the other)', () => {
+  const a = createSmoke({sources: [{x: 0, y: 1, z: 0}]}), b = createSmoke({sources: [{x: 3000, y: 6.5, z: -900, scale: 1.4}]});
+  assert.notEqual(a.object, b.object);
+  const uni = fx => instanced(fx)[0].material.uniforms;
+  a.update(9000, 16); a.setDusk(1);
+  assert.equal(uni(a).uTime.value, 9); assert.equal(uni(a).uDusk.value, 1);
+  assert.equal(uni(b).uTime.value, 2.2, 'the other spot\'s smoke has not moved'); assert.equal(uni(b).uDusk.value, 0);
+  const m = instanced(b)[0], e = m.instanceMatrix.array;
+  assert.deepEqual([e[12], e[13], e[14]], [3000, 6.5, -900], 'a source keeps its own place and height (on a terrace, at a censer\'s top)');
+  const f1 = createFlags({poles: POLES, material: mat}), f2 = createFlags({poles: POLES.slice(0, 1), material: mat});
+  f1.update(5000, 16); assert.notEqual(f1.triangles, f2.triangles);
+  // reducedMotion effects are built still and never change
+  const still = createSmoke({sources: SOURCES, reducedMotion: true}); still.update(50000, 16); assert.equal(instanced(still)[0].material.uniforms.uTime.value, 2.2);
+});

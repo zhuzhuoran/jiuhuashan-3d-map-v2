@@ -1,12 +1,13 @@
 // 精品点 (showcase spots): small areas of the map dressed as densely as a diorama, with street furniture, a few looping
-// animations and things that light up in the evening. The first one is the 化城寺 forecourt and its 放生池.
+// animations and things that light up in the evening. Any number of spots are built from the registry spots.js (which also holds the
+// contract a spot's data file follows); the first is the 化城寺 forecourt and its 放生池, the mountain's other main temples follow.
 // The first version of this spot was dressed from imagination and did not look like the place; it was redone from the owner's
 // photos (see huacheng.js for what each thing is based on and what is only approximate).
 //
 // app.js calls createShowcase() once after the roads, the pond and street life exist, then update() every frame,
 // setDusk() while the evening toggle fades, and pick() for a tap that hit no label, place or building.
 //
-//   createShowcase({parent, material, heightAt, pond, buildings, roads, lowPower, reducedMotion})
+//   createShowcase({parent, material, heightAt, pond, buildings, roads, lowPower, reducedMotion, spots?})
 //     parent         THREE.Object3D the showcase group is added to (world space: x east, z south, y up, metres)
 //     material       (hex, more) => THREE.Material, the scene's own factory (toon ramp on desktops, Lambert on phones)
 //     heightAt       (x, z) => ground height in metres
@@ -21,29 +22,33 @@
 //                    paving stays off them and no prop stands on their centre line
 //     lowPower       phones and touch tablets: lighter shapes, fewer of them
 //     reducedMotion  everything is placed but nothing moves
+//     spots          optional: the spot data to build instead of the registry's (tests)
 //   returns
 //     group                        the THREE.Group holding everything (group.userData.placed lists what stands where)
-//     update(now, dt, distance)    now and dt in ms; distance from the camera to its target in metres. Beyond about 1.1 km
-//                                  (0.8 km on lowPower) the whole group hides and its effects stop updating
+//     update(now, dt, distance, focus?)  now and dt in ms; distance from the camera to its target in metres; focus {x, z}: the target
+//                                  itself (controls.target). Each spot hides beyond about 1.1 km (0.8 km on lowPower, 6 % hysteresis)
+//                                  of ITS centre and its effects stop updating; the group hides when every spot is far. Without
+//                                  `focus`, and with more than one spot holding something, the target is taken from the camera that
+//                                  last rendered the scene (camera position + view direction x distance, via a draw-less marker); with
+//                                  one spot or before the first frame `distance` alone decides
 //     setDusk(k)                   0 = day … 1 = evening: lanterns, lamps and candle flames light up, halos appear and a
 //                                  warm pool of light lies on the ground under each of them
 //     pick(raycaster)              {title, text, point: THREE.Vector3} for the noted thing under the ray, or null
 //     setVisible(on)               false (the lowest quality tier) hides everything for good
-//     counts                       {props, triangles, drawCalls}
+//     counts                       {props, triangles, drawCalls, spots: {id: {props, triangles, drawCalls}}}: totals, and per spot
 //
-// A spot is plain data (see huacheng.js): its props, its paving, its pigeons, the notes a tap shows and the invisible tap spheres.
-// To add a second spot, write another data file and list it in SPOTS below.
+// A spot is plain data (the format is the contract at the top of spots.js; huacheng.js is the worked example): its paving areas, props,
+// fences, effects, the notes a tap shows and the invisible tap spheres. To add a spot, write site/showcase/<slug>.js and list it in spots.js.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {buildProp} from './props.js';
+import {buildProp, FENCE_KINDS} from './props.js';
 import {createSmoke, createFlags, createKoi, createRipples, createBirds, createPigeons} from './ambience.js';
-import {huacheng} from './huacheng.js';
+import {SPOTS} from './spots.js';
 
-const SPOTS = [huacheng];
 const FAR = 1100, FAR_LOW = 800, HYSTERESIS = 1.06;   // metres from the camera target; the group hides beyond FAR * HYSTERESIS and comes back inside FAR
 const DEG = Math.PI / 180;
 const MAP_SCALE = 1.25;                                // the map draws small things a little larger than life ...
-const TRUE_SIZE = new Set(['stoneSteps', 'lotusPad', 'wishTree', 'stonePlatform', 'planeTree']);   // ... except these
+const TRUE_SIZE = new Set(['stoneSteps', 'lotusPad', 'wishTree', 'stonePlatform', 'planeTree', ...Object.keys(FENCE_KINDS)]);   // ... except these (the fence segments must meet end to end)
 const GLOW_DAY = .62;                                  // an unlit lantern is just a red paper lantern
 const HALO_OPACITY = .55, HALO_SIZE = 2.2;
 const POOL = {streetLamp: [4.5, '#ffd98a'], lanternPole: [3, '#ff9a5a'], stoneLantern: [1.8, '#ffd98a'], candleRack: [1.5, '#ffd98a']};   // radius m, colour of a light pool
@@ -89,17 +94,22 @@ function hash2(i, j, seed) {   // a stable pseudo-random number in [0, 1) for a 
 // follow the ground (heightAt + cfg.lift): one merged mesh, one draw call, kerb included. On desktops each slab has a
 // thin dark joint along two sides; on lowPower each slab is one flat polygon with no joints.
 function buildPaving(cfg, ctx) {
-  const {pond, buildings, heightAt, material, lowPower} = ctx;
-  const zone = cfg.zone;
+  const {pond, buildings, heightAt, lowPower} = ctx;
+  const zone = cfg.polygon ?? cfg.zone;
   if (!validRing(zone)) return null;
-  const JW = .04, lift = cfg.lift ?? .2, seed = cfg.seed ?? 3, CW = cfg.course ?? .5, LMIN = cfg.lenMin ?? 1.2, LMAX = cfg.lenMax ?? 1.6;
+  const pattern = cfg.pattern || 'arcs', slab = cfg.slab || {}, rect = pattern === 'bond' || pattern === 'flags';
+  if (pattern !== 'arcs' && !rect) throw new Error(`Unknown paving pattern "${pattern}"; expected arcs, bond or flags`);
+  const size = slab.size ?? 1.2, JW = .04, lift = cfg.lift ?? .2, seed = cfg.seed ?? 3;
+  const CW = pattern === 'flags' ? size : (slab.depth ?? cfg.course ?? (pattern === 'bond' ? .6 : .5));
+  const LMIN = pattern === 'flags' ? size : (slab.lenMin ?? cfg.lenMin ?? (pattern === 'bond' ? 1.2 : 1.2)), LMAX = pattern === 'flags' ? size : (slab.lenMax ?? cfg.lenMax ?? 1.6);
   const HOUSE_GAP = .06, EXCL_GAP = .02, POND_GAP = .4, ring = pond ? pond.ring : null;
   const polyCentroid = poly => {
     let a = 0, cx = 0, cz = 0;
     for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], w = p[0] * q[1] - q[0] * p[1]; a += w; cx += (p[0] + q[0]) * w; cz += (p[1] + q[1]) * w; }
     return Math.abs(a) < 1e-9 ? [poly[0][0], poly[0][1]] : [cx / (3 * a), cz / (3 * a)];
   };
-  const [ox, oz] = polyCentroid(ring && validRing(ring) ? ring : zone);
+  const cen = Array.isArray(cfg.centre) && cfg.centre.length === 2 && cfg.centre.every(Number.isFinite) ? cfg.centre : null;
+  const [ox, oz] = cen || polyCentroid(ring && validRing(ring) ? ring : zone);
   const B = boundsOf(zone), zc = polyCentroid(zone);
   const near = (b, m) => b.x1 >= B.x0 - m && b.x0 <= B.x1 + m && b.z1 >= B.z0 - m && b.z0 <= B.z1 + m;
   // what the slabs keep out of: the houses (the slab edge stops a hand's breadth from the wall) and the spot's `exclude` rings
@@ -153,10 +163,10 @@ function buildPaving(cfg, ctx) {
   const areaOf = poly => { let t = 0; for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length]; t += p[0] * q[1] - q[0] * p[1]; } return Math.abs(t) / 2; };
   // ---- the courses: a ring round (ox, oz) per 0.5 m of radius, cut into slabs of 1.2-1.6 m (staggered by a random start) ----
   let rmax = 0; for (const p of zone) rmax = Math.max(rmax, Math.hypot(p[0] - ox, p[1] - oz));
-  const courses = [], cells = new Map(), nCourse = Math.ceil((rmax + 1) / CW);
+  const courses = [], cells = new Map(), nCourse = pattern === 'arcs' ? Math.ceil((rmax + 1) / CW) : 0;
   const cellId = (i, j) => i * 4096 + j;
   const polar = (r, a) => [ox + Math.cos(a) * r, oz + Math.sin(a) * r];
-  const tones = (cfg.tones || ['#8c867a', '#7f7a6f', '#969084', '#75706a']).map(c => new THREE.Color(c));
+  const tones = (cfg.tones || cfg.colours || ['#8c867a', '#7f7a6f', '#969084', '#75706a']).map(c => new THREE.Color(c));
   const joint = new THREE.Color(cfg.joint || '#5e5a53'), kerbCol = new THREE.Color(cfg.kerbColor || '#6b665c'), tmp = new THREE.Color(), kc = new THREE.Color();
   const pos = [], nor = [], col = [];
   // The slabs ride on the highest ground within half a metre, so where a grassy bank rises beside a wall or a stair they stay above it
@@ -175,7 +185,42 @@ function buildPaving(cfg, ctx) {
   const quad = (p, q, r, s, c, hint) => { tri(p, q, r, c, hint); tri(p, r, s, c, hint); };
   const fan = (poly, c, dy = 0) => { const v = poly.map(q => { const t = P(q[0], q[1]); t[1] += dy; return t; }); for (let k = 1; k < v.length - 1; k++) tri(v[0], v[k], v[k + 1], c); };
   const kerbRuns = [];
-  for (let i = 0; i < nCourse; i++) {
+  // one candidate slab (quadW: its four corners, mid: its middle): cut it along the zone's edges, the walls and the coping, and keep it
+  // only if a worthwhile piece is left that is clear of the water and the houses; null otherwise
+  const prepare = (mid, quadW) => {
+    if (zoneDepth(mid[0], mid[1]) < -1.6) return null;
+    if (!convex && !quadW.every(q => inRing(zone, q[0], q[1]))) return null;
+    const cut = convex ? planes.filter(p => (mid[0] - p.ax) * p.nx + (mid[1] - p.az) * p.nz < 1.5) : [];
+    // houses and the water: clip along the nearest wall of each house in reach / the nearest edge of the basin
+    for (const h of houses) {   // every house within reach cuts the slab along its nearest wall
+      if (mid[0] < h.bb.x0 - 1.8 || mid[0] > h.bb.x1 + 1.8 || mid[1] < h.bb.z0 - 1.8 || mid[1] > h.bb.z1 + 1.8) continue;
+      if (inRing(h.ring, mid[0], mid[1])) return null;
+      const e = nearestEdge(h.ring, mid[0], mid[1]);
+      if (e.d < 1.8) cut.push({...e.plane, off: h.gap});
+    }
+    if (ring) {
+      if (inRing(ring, mid[0], mid[1])) return null;
+      const e = nearestEdge(ring, mid[0], mid[1]);
+      if (e.d < 1.8) cut.push({...e.plane, off: POND_GAP});
+    }
+    const poly = clipAll(quadW, cut);
+    if (poly.length < 3 || areaOf(poly) < .008) return null;   // even a small corner of a slab goes in, so the paving reaches the edge
+    // the clipped slab must now be clear of the water and of every house
+    if (!poly.every(q => free(q[0], q[1], 'slab', POND_GAP - .03))) return null;
+    return {cut, poly};
+  };
+  // kerb runs: the sides of the clipped slab that lie on the zone's own edge
+  const addKerbRuns = (cut, poly, i, j) => {
+    for (const p of cut) if (p.zone) for (let k = 0; k < poly.length; k++) {
+      const a = poly[k], b = poly[(k + 1) % poly.length];
+      if (Math.abs((a[0] - p.ax) * p.nx + (a[1] - p.az) * p.nz) < 1e-5 && Math.abs((b[0] - p.ax) * p.nx + (b[1] - p.az) * p.nz) < 1e-5) kerbRuns.push([a, b, -p.nx, -p.nz, i, j]);
+    }
+  };
+  const toneOf = (i, j) => { const hs = hash2(i, j, seed), base = hs < .07 ? tones[Math.min(3, tones.length - 1)] : tones[Math.min(tones.length - 1, Math.floor(hash2(i, j, seed + 1) * tones.length))]; return tmp.copy(base).multiplyScalar(1 + (hash2(i, j, seed + 2) - .5) * .12); };
+  const rows = new Map();   // bond / flags: the straight rows, by row number
+  const DEG_ = Math.PI / 180, dirA = (cfg.direction ?? 0) * DEG_, ux = Math.cos(dirA), uz = -Math.sin(dirA), vx = -uz, vz = ux;   // along a row (the yaw convention: 0 = east, 90 = north), and across it
+  const rowKey = (i, j) => (i + 4096) * 65536 + j;
+  if (pattern === 'arcs') for (let i = 0; i < nCourse; i++) {
     const r0 = i * CW, r1 = r0 + CW, rm = r0 + CW / 2;
     if (rm < 2) continue;
     const n = Math.max(3, Math.round(Math.PI * 2 * rm / ((LMIN + LMAX) / 2))), w = [], start = hash2(i, 0, seed + 9) * Math.PI * 2, bounds = new Float64Array(n + 1);
@@ -184,31 +229,12 @@ function buildPaving(cfg, ctx) {
     courses[i] = {start, n, bounds};
     for (let j = 0; j < n; j++) {
       const a0 = start + bounds[j], a1 = start + bounds[j + 1], am = (a0 + a1) / 2, mid = polar(rm, am);
-      if (zoneDepth(mid[0], mid[1]) < -1.6) continue;
       const quadW = [polar(r0, a0), polar(r1, a0), polar(r1, a1), polar(r0, a1)];
-      if (!convex && !quadW.every(q => inRing(zone, q[0], q[1]))) continue;
-      const cut = convex ? planes.filter(p => (mid[0] - p.ax) * p.nx + (mid[1] - p.az) * p.nz < 1.5) : [];
-      // houses and the water: clip along the nearest wall of each house in reach / the nearest edge of the basin
-      let skip = false;
-      for (const h of houses) {   // every house within reach cuts the slab along its nearest wall
-        if (mid[0] < h.bb.x0 - 1.8 || mid[0] > h.bb.x1 + 1.8 || mid[1] < h.bb.z0 - 1.8 || mid[1] > h.bb.z1 + 1.8) continue;
-        if (inRing(h.ring, mid[0], mid[1])) { skip = true; break; }
-        const e = nearestEdge(h.ring, mid[0], mid[1]);
-        if (e.d < 1.8) cut.push({...e.plane, off: h.gap});
-      }
-      if (skip) continue;
-      if (ring) {
-        if (inRing(ring, mid[0], mid[1])) continue;
-        const e = nearestEdge(ring, mid[0], mid[1]);
-        if (e.d < 1.8) cut.push({...e.plane, off: POND_GAP});
-      }
-      const poly = clipAll(quadW, cut);
-      if (poly.length < 3 || areaOf(poly) < .008) continue;   // even a small corner of a slab goes in, so the paving reaches the edge
-      // the clipped slab must now be clear of the water and of every house
-      if (!poly.every(q => free(q[0], q[1], 'slab', POND_GAP - .03))) continue;
+      const pr = prepare(mid, quadW);
+      if (!pr) continue;
+      const {cut, poly} = pr;
       cells.set(cellId(i, j), true);
-      const hs = hash2(i, j, seed), base = hs < .07 ? tones[3] : tones[Math.min(tones.length - 1, Math.floor(hash2(i, j, seed + 1) * tones.length))];
-      tmp.copy(base).multiplyScalar(1 + (hash2(i, j, seed + 2) - .5) * .12);
+      toneOf(i, j);
       if (lowPower) fan(poly, tmp);
       else {
         // the slab; a tapering joint along its start side (one triangle) and a joint along its inner side. The joints lie 1.2 cm
@@ -219,10 +245,33 @@ function buildPaving(cfg, ctx) {
           const q = clipAll(pl, cut); if (q.length >= 3) fan(q, c, dy);
         }
       }
-      // kerb runs: the sides of the clipped slab that lie on the zone's own edge
-      for (const p of cut) if (p.zone) for (let k = 0; k < poly.length; k++) {
-        const a = poly[k], b = poly[(k + 1) % poly.length];
-        if (Math.abs((a[0] - p.ax) * p.nx + (a[1] - p.az) * p.nz) < 1e-5 && Math.abs((b[0] - p.ax) * p.nx + (b[1] - p.az) * p.nz) < 1e-5) kerbRuns.push([a, b, -p.nx, -p.nz, i, j]);
+      addKerbRuns(cut, poly, i, j);
+    }
+  }
+  else {
+    // straight rows across the zone: bond = rows 'slab.depth' wide of slabs lenMin-lenMax long, each row's joints staggered by a random start;
+    // flags = a grid of 'slab.size' squares. u runs along the rows, v across them, both from the centre.
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const q of zone) { const u = (q[0] - ox) * ux + (q[1] - oz) * uz, v = (q[0] - ox) * vx + (q[1] - oz) * vz; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const W = (u, v) => [ox + u * ux + v * vx, oz + u * uz + v * vz];
+    for (let i = Math.floor(v0 / CW); i <= Math.ceil(v1 / CW); i++) {
+      const edges = [pattern === 'flags' ? Math.floor(u0 / size) * size : u0 - hash2(i, 0, seed + 9) * LMAX];
+      for (let j = 0; edges[j] < u1 + LMAX; j++) edges.push(edges[j] + (pattern === 'flags' ? size : LMIN + (LMAX - LMIN) * hash2(i, j, seed + 7)));
+      rows.set(i, Float64Array.from(edges));
+      const v0r = i * CW, v1r = v0r + CW;
+      for (let j = 0; j + 1 < edges.length; j++) {
+        const a = edges[j], b = edges[j + 1], mid = W((a + b) / 2, (v0r + v1r) / 2);
+        const pr = prepare(mid, [W(a, v0r), W(b, v0r), W(b, v1r), W(a, v1r)]);
+        if (!pr) continue;
+        const {cut, poly} = pr;
+        cells.set(rowKey(i, j), true);
+        toneOf(i, j);
+        if (lowPower) fan(poly, tmp);
+        else {   // a joint-coloured underlay (the whole cell, a hair lower) and the slab on it, drawn half a joint smaller on every side
+          const q = clipAll([W(a, v0r), W(b, v0r), W(b, v1r), W(a, v1r)], cut); if (q.length >= 3) fan(q, joint, -.012);
+          const h = JW / 2, s = clipAll([W(a + h, v0r + h), W(b - h, v0r + h), W(b - h, v1r - h), W(a + h, v1r - h)], cut); if (s.length >= 3) fan(s, tmp);
+        }
+        addKerbRuns(cut, poly, i, j);
       }
     }
   }
@@ -248,17 +297,24 @@ function buildPaving(cfg, ctx) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const mesh = new THREE.Mesh(geo, material('#ffffff', {vertexColors: true}));
-  mesh.name = 'showcase-paving'; mesh.raycast = () => {};
   // is there a slab under (x, z)? (binary search of the course's joints)
   const slabAt = (x, z) => {
-    const r = Math.hypot(x - ox, z - oz), i = Math.floor(r / CW), c = courses[i];
-    if (!c) return false;
-    let a = (Math.atan2(z - oz, x - ox) - c.start) % (Math.PI * 2); if (a < 0) a += Math.PI * 2;
-    let lo = 0, hi = c.n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.bounds[m] <= a) lo = m; else hi = m - 1; }
-    return cells.has(cellId(i, lo)) && inRing(zone, x, z) && free(x, z, 'slab', POND_GAP - .03);   // and on the clipped slab, not on the part of the cell that was cut away
+    let key;
+    if (pattern === 'arcs') {
+      const r = Math.hypot(x - ox, z - oz), i = Math.floor(r / CW), c = courses[i];
+      if (!c) return false;
+      let a = (Math.atan2(z - oz, x - ox) - c.start) % (Math.PI * 2); if (a < 0) a += Math.PI * 2;
+      let lo = 0, hi = c.n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.bounds[m] <= a) lo = m; else hi = m - 1; }
+      key = cellId(i, lo);
+    } else {
+      const u = (x - ox) * ux + (z - oz) * uz, v = (x - ox) * vx + (z - oz) * vz, i = Math.floor(v / CW), e = rows.get(i);
+      if (!e || u < e[0] || u >= e[e.length - 1]) return false;
+      let lo = 0, hi = e.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (e[m] <= u) lo = m; else hi = m - 1; }
+      key = rowKey(i, lo);
+    }
+    return cells.has(key) && inRing(zone, x, z) && free(x, z, 'slab', POND_GAP - .03);   // and on the clipped slab, not on the part of the cell that was cut away
   };
-  return {mesh, zone, triangles: pos.length / 9, cells: cells.size, liftAt: (x, z) => (slabAt(x, z) ? lift : 0), free, slabAt, centre: [ox, oz]};
+  return {geo, zone, triangles: pos.length / 9, cells: cells.size, liftAt: (x, z) => (slabAt(x, z) ? lift : 0), free, slabAt, centre: [ox, oz], pattern};
 }
 
 // ---------- props ----------
@@ -302,23 +358,33 @@ void main() {
 function buildSpot(spot, ctx) {
   const {material, heightAt, pond, lowPower, reducedMotion} = ctx;
   const object = new THREE.Group(); object.name = 'showcase-' + (spot.id || 'spot');
-  const ring = pond && validRing(pond.ring) ? pond.ring : null, level = pond && Number.isFinite(pond.level) ? pond.level : 0;
+  const ring = spot.pond && pond && validRing(pond.ring) ? pond.ring : null, level = spot.pond && pond && Number.isFinite(pond.level) ? pond.level : 0;
   const effects = [];   // {object, update, setDusk, triangles, drawCalls}
   let triangles = 0, drawCalls = 0;
 
-  const paving = spot.paving ? buildPaving(spot.paving, {...ctx, pond: ring ? {ring} : null}) : null;
-  if (paving) { object.add(paving.mesh); triangles += paving.triangles; drawCalls++; }
+  // the paved areas: each is cut round the houses and its own `exclude` rings; all of them go into one mesh, one draw call
+  const areas = (Array.isArray(spot.paving) ? spot.paving : spot.paving ? [spot.paving] : []).map(c => buildPaving(c, {...ctx, pond: ring ? {ring} : null})).filter(Boolean);
+  let paving = null;
+  if (areas.length) {
+    const geo = areas.length === 1 ? areas[0].geo : mergeGeometries(areas.map(a => a.geo));
+    const mesh = new THREE.Mesh(geo, material('#ffffff', {vertexColors: true}));
+    mesh.name = 'showcase-paving'; mesh.raycast = () => {};
+    const slabAt = (x, z) => areas.some(a => a.slabAt(x, z));
+    paving = {zone: areas[0].zone, areas, slabAt, free: (x, z, mode, mp) => areas.every(a => a.free(x, z, mode, mp)),
+      liftAt: (x, z) => { for (const a of areas) { const l = a.liftAt(x, z); if (l) return l; } return 0; }};
+    object.add(mesh); triangles += areas.reduce((t, a) => t + a.triangles, 0); drawCalls++;
+  }
 
   // which props: the pond's own are left out when there is no pond; on lowPower a third of the fillers go
   let fillerNo = 0;
-  const entries = (spot.props || []).filter(e => {
+  const entries = [...(spot.props || []), ...fenceEntries(spot.fences)].filter(e => {
     if (e.group === 'pond' && !ring) return false;
     if (e.filler && lowPower && fillerNo++ % 3 === 1) return false;
     return Number.isFinite(e.x) && Number.isFinite(e.z);
   });
   const protos = new Map(), protoOf = e => {
-    const k = [e.kind, e.color || '', e.w || '', e.d || '', e.h || '', lowPower ? 1 : 0].join('|');
-    if (!protos.has(k)) { const p = buildProp(e.kind, {lowPower, color: e.color, w: e.w, d: e.d, h: e.h, mirror: e.mirror}); p.halos = haloSpots(e.kind, p.glow); protos.set(k, p); }
+    const k = [e.kind, e.color || '', e.w || '', e.d || '', e.h || '', e.variant || '', e.n || '', e.mirror ? 1 : 0, lowPower ? 1 : 0].join('|');
+    if (!protos.has(k)) { const p = buildProp(e.kind, {lowPower, color: e.color, w: e.w, d: e.d, h: e.h, mirror: e.mirror, variant: e.variant, n: e.n}); p.halos = haloSpots(e.kind, p.glow); protos.set(k, p); }
     return protos.get(k);
   };
   const bodies = [], glows = [], halos = [], placed = [];
@@ -327,7 +393,8 @@ function buildSpot(spot, ctx) {
     const proto = protoOf(e), s = (TRUE_SIZE.has(e.kind) ? 1 : MAP_SCALE) * (e.scale ?? 1), yaw = (e.yaw || 0) * DEG;
     // the lowest ground under the footprint (a prop on a slope stands on its downhill foot and sinks its uphill one)
     let y;
-    if (e.kind === 'lotusPad') y = level + .02;
+    if (Number.isFinite(e.y)) y = e.y;   // stands on a given height: a terrace or a stair landing the ground does not know about
+    else if (e.kind === 'lotusPad') y = level + .02;
     else {
       const fr = Math.min(proto.radius * s * .6, 1.2), at = (x, z) => heightAt(x, z) + (paving ? paving.liftAt(x, z) : 0);
       y = at(e.x, e.z);
@@ -338,7 +405,7 @@ function buildSpot(spot, ctx) {
     if (proto.glow) glows.push(proto.glow.clone().applyMatrix4(m4));
     const cs = Math.cos(yaw), sn = Math.sin(yaw);
     for (const h of proto.halos) halos.push({x: e.x + (h.x * cs + h.z * sn) * s, y: y + h.y * s, z: e.z + (-h.x * sn + h.z * cs) * s, size: h.size * s, color: h.color});
-    placed.push({e, yaw, x: e.x, y, z: e.z, s, top: y + proto.height * s, radius: Math.max(proto.radius * s, proto.height * s / 2) * .9, mid: y + proto.height * s / 2});
+    placed.push({e, yaw, x: e.x, y, z: e.z, s, top: y + proto.height * s, radius: Math.max(proto.radius * s, proto.height * s / 2) * .9, mid: y + proto.height * s / 2, smokeY: proto.anchors.smoke});
   }
   const glowMat = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false});
   glowMat.color.setScalar(GLOW_DAY);
@@ -399,18 +466,27 @@ function buildSpot(spot, ctx) {
     object.add(poolMesh); triangles += pp.length / 9; drawCalls++;
   }
 
-  // effects
+  // effects: `spot.effects` {smoke, flags, pigeons, koi, ripples, birds}, each optional (the older spot keys of the same names still work)
+  const E = spot.effects || spot;
   const groundAt = (x, z) => heightAt(x, z) + (paving ? paving.liftAt(x, z) : 0);
   const fx = {material, lowPower, reducedMotion};
-  if (spot.smoke?.length) effects.push(createSmoke({...fx, sources: spot.smoke.map(s => ({x: s.x, z: s.z, y: groundAt(s.x, s.z) + (s.y ?? 1), scale: s.scale ?? 1}))}));
-  if (spot.flags?.length) effects.push(createFlags({...fx, poles: spot.flags.map(f => ({x: f.x, z: f.z, y: groundAt(f.x, f.z), yaw: (f.yaw || 0) * DEG, height: f.height ?? 6, colors: f.colors}))}));
+  // smoke: {x, z, y?, scale?} at a point (y metres above the ground), or {prop: name, scale?, dy?} out of the top of a censer prop placed with that name
+  const smokeSources = [];
+  for (const s of E.smoke || []) {
+    if (s.prop !== undefined) {
+      const p = placed.find(q => q.e.name === s.prop);
+      if (p && p.smokeY !== undefined) smokeSources.push({x: p.x, z: p.z, y: p.y + (p.smokeY + (s.dy ?? 0)) * p.s, scale: s.scale ?? 1});
+    } else if (Number.isFinite(s.x) && Number.isFinite(s.z)) smokeSources.push({x: s.x, z: s.z, y: groundAt(s.x, s.z) + (s.y ?? 1), scale: s.scale ?? 1});
+  }
+  if (smokeSources.length) effects.push(createSmoke({...fx, sources: smokeSources}));
+  if (E.flags?.length) effects.push(createFlags({...fx, poles: E.flags.map(f => ({x: f.x, z: f.z, y: groundAt(f.x, f.z), yaw: (f.yaw || 0) * DEG, height: f.height ?? 6, colors: f.colors}))}));
   if (ring) {
     const b = boundsOf(ring), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-    effects.push(createKoi({...fx, ring, level, count: spot.koi?.count ?? 12}));
-    effects.push(createRipples({...fx, ring, level, count: spot.ripples ?? 5}));
-    if (spot.birds) effects.push(createBirds({...fx, center: {x: cx, y: level + (spot.birds.rise ?? 0), z: cz}, radius: spot.birds.radius ?? 30, count: spot.birds.count ?? 6}));
+    effects.push(createKoi({...fx, ring, level, count: E.koi?.count ?? 12}));
+    effects.push(createRipples({...fx, ring, level, count: E.ripples ?? 5}));
+    if (E.birds) effects.push(createBirds({...fx, center: {x: cx, y: level + (E.birds.rise ?? 0), z: cz}, radius: E.birds.radius ?? 30, count: E.birds.count ?? 6}));
   }
-  if (spot.pigeons && paving) {
+  if (E.pigeons && paving) {
     // where a pigeon may stand: on a slab, clear of the walls and the water, and not on the solid little props
     const SOLID = {feedBasin: .75, pigeonHouse: .6, stool: .4, planter: .8, planeTree: .6, parasol: .5};
     const solid = placed.filter(p => SOLID[p.e.kind] || p.e.kind === 'stonePlatform');
@@ -424,10 +500,11 @@ function buildSpot(spot, ctx) {
       }
       return true;
     };
-    const hubs = [...placed.filter(p => p.e.kind === 'feedBasin').map(p => ({x: p.x, z: p.z, s: spot.pigeons.spread ?? 4.5, w: 1})), ...(spot.pigeons.hubs || []).map(h => ({w: 1, s: 8, ...h}))];
-    effects.push(createPigeons({...fx, area: paving.zone, ok, groundY: groundAt, hubs, count: spot.pigeons.count ?? 130}));
+    const hubs = [...placed.filter(p => p.e.kind === 'feedBasin').map(p => ({x: p.x, z: p.z, s: E.pigeons.spread ?? 4.5, w: 1})), ...(E.pigeons.hubs || []).map(h => ({w: 1, s: 8, ...h}))];
+    effects.push(createPigeons({...fx, area: paving.zone, ok, groundY: groundAt, hubs, count: E.pigeons.count ?? 130}));
   }
   for (const f of effects) { object.add(f.object); triangles += f.triangles || 0; drawCalls += f.drawCalls || 0; }
+  const empty = !drawCalls;
 
   // taps: only noted things answer. A noted prop is a bounding sphere (the stone platform an oriented box), the spot's `picks` are
   // invisible spheres (the temple stairs and the gate doors), and the water plane inside the pond is the pond. Unnoted props
@@ -464,10 +541,16 @@ function buildSpot(spot, ctx) {
     }
     return note ? {title: note.title, text: note.text, point: point.clone()} : null;
   }
+  // where the spot is for the distance cut-off: its own `centre`, else the middle of what it holds
+  let centre = Array.isArray(spot.centre) && spot.centre.length === 2 && spot.centre.every(Number.isFinite) ? spot.centre : null;
+  if (!centre && !empty) {
+    const pts = placed.length ? placed.map(p => [p.x, p.z]) : paving ? paving.zone : [];
+    centre = pts.length ? [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length] : [0, 0];
+  }
   return {
-    object, pick, effects, counts: {props: placed.length, triangles, drawCalls},
+    id: spot.id || 'spot', empty, centre, object, pick, effects, counts: {props: placed.length, triangles, drawCalls},
     pools: poolsAt.length, paved: (x, z) => !!paving && paving.slabAt(x, z),
-    placed: placed.map(p => ({kind: p.e.kind, x: p.x, y: p.y, z: p.z, scale: p.s, yaw: p.yaw, w: p.e.w, d: p.e.d, note: p.e.note || null, group: p.e.group || null})),
+    placed: placed.map(p => ({kind: p.e.kind, x: p.x, y: p.y, z: p.z, scale: p.s, yaw: p.yaw, w: p.e.w, d: p.e.d, note: p.e.note || null, group: p.e.group || null, ...(p.e.name ? {name: p.e.name} : {}), ...(p.e.fence ? {fence: p.e.fence} : {})})),
     setDusk(k) {
       glowMat.color.setScalar(GLOW_DAY + (1 - GLOW_DAY) * k);
       haloK.value = k; if (haloMesh) haloMesh.visible = k > .001;
@@ -477,40 +560,90 @@ function buildSpot(spot, ctx) {
   };
 }
 
+// A fence run: `fences: [{kind, path: [[x, z], …], closed?, face?: 'left' | 'right', scale?, color?, variant?, y?, h?, group?, id?}]` of a spot becomes
+// one prop per segment. kind is one of FENCE_KINDS (props.js); each edge of the path is cut into whole segments of about the kind's length
+// (stretched a little so they meet exactly), every segment a prop whose z axis lies along the edge, so the segments tile with no gap and
+// the posts of two neighbours join into one. The front (+x) of a segment faces the left of the way of travel as seen on the map with
+// north up, or the right with face: 'right'. y: an absolute height for all of the segments (a terrace edge), else each stands on the ground.
+function fenceEntries(fences) {
+  const out = [];
+  for (const f of fences || []) {
+    const kind = FENCE_KINDS[f.kind];
+    if (!kind || !Array.isArray(f.path) || f.path.length < 2 || !f.path.every(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]))) continue;
+    const s = f.scale ?? 1, pts = f.closed ? [...f.path, f.path[0]] : f.path, face = f.face === 'right' ? Math.PI : 0;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], len = Math.hypot(bx - ax, bz - az);
+      if (!(len > .05)) continue;
+      const n = Math.max(1, Math.round(len / (kind.len * s))), w = Math.round(len / n / s * 100) / 100, yaw = (Math.atan2((bx - ax) / len, (bz - az) / len) + face) / DEG;
+      for (let k = 0; k < n; k++) {
+        const t = (k + .5) / n;
+        out.push({kind: f.kind, x: ax + (bx - ax) * t, z: az + (bz - az) * t, yaw, w, scale: s, color: f.color, variant: f.variant, h: f.h, y: f.y, group: f.group, fence: f.id || f.kind});
+      }
+    }
+  }
+  return out;
+}
+
 export function createShowcase(options = {}) {
   const {parent, material = (hex, more) => new THREE.MeshLambertMaterial({color: hex, ...more}), heightAt = () => 0, pond = null, lowPower = false, reducedMotion = false} = options;
   const ctx = {parent, material, heightAt, pond, lowPower, reducedMotion, buildings: options.buildings || [], roads: options.roads || []};
   const group = new THREE.Group(); group.name = 'showcase';
   if (parent) parent.add(group);
-  const spots = SPOTS.map(s => buildSpot(s, ctx));
-  group.userData.lightPools = spots.reduce((t, s) => t + s.pools, 0);
-  group.userData.paved = (x, z) => spots.some(s => s.paved(x, z));   // is there a paving slab under (x, z)? (for tests)
-  group.userData.placed = spots.flatMap(s => s.placed);   // what was put where (for tests and debugging)
-  for (const s of spots) group.add(s.object);
-  const counts = {props: 0, triangles: 0, drawCalls: 0};
-  for (const s of spots) for (const k of Object.keys(counts)) counts[k] += s.counts[k];
+  // the pond belongs to the first spot that declares `pond: true`
+  let pondTaken = false;
+  const spots = (options.spots || SPOTS).map(spot => {
+    const mine = !!spot.pond && !pondTaken; if (mine) pondTaken = true;
+    return buildSpot(mine ? spot : {...spot, pond: false}, ctx);
+  });
+  const live = spots.filter(s => !s.empty);   // an empty spot (no paving, props or effects) is not added, never updated and costs nothing
+  for (const s of live) { group.add(s.object); s.near = true; }
+  group.userData.lightPools = live.reduce((t, s) => t + s.pools, 0);
+  group.userData.paved = (x, z) => live.some(s => s.paved(x, z));   // is there a paving slab under (x, z)? (for tests)
+  group.userData.placed = live.flatMap(s => s.placed);   // what was put where (for tests and debugging)
+  group.userData.spots = Object.fromEntries(spots.map(s => [s.id, {centre: s.centre, empty: s.empty, placed: s.placed, counts: s.counts, get visible() { return s.empty ? false : s.object.visible; }}]));
+  const counts = {props: 0, triangles: 0, drawCalls: 0, spots: {}};
+  for (const s of spots) { for (const k of ['props', 'triangles', 'drawCalls']) counts[k] += s.counts[k]; counts.spots[s.id] = {...s.counts}; }
   const far = lowPower ? FAR_LOW : FAR;
-  let dusk = 0, enabled = true, near = true;
+  let dusk = 0, enabled = true;
+  // Where the camera's target is, for the per-spot cut-off. update() takes it as a fourth argument ({x, z}, e.g. controls.target). When the
+  // caller does not pass it and more than one spot holds something, a draw-less marker in the scene remembers the camera that last
+  // rendered (the target is that camera's position plus its view direction times `distance`). With one spot, or before the first frame,
+  // `distance` alone decides, as it always did.
+  const cam = {seen: false, p: new THREE.Vector3(), d: new THREE.Vector3()};
+  if (live.length > 1 && parent) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+    const marker = new THREE.Mesh(g, new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false}));
+    marker.name = 'showcase-camera-marker'; marker.frustumCulled = false; marker.raycast = () => {};
+    marker.onBeforeRender = (renderer, scene, camera) => { camera.getWorldPosition(cam.p); camera.getWorldDirection(cam.d); cam.seen = true; };
+    parent.add(marker);
+  }
+  const anyNear = () => live.some(s => s.near);
   return {
     group,
-    update(now, dt, distance) {
+    update(now, dt, distance, focus) {
       if (!enabled) { group.visible = false; return; }
-      if (Number.isFinite(distance)) {
-        if (near && distance > far * HYSTERESIS) near = false;
-        else if (!near && distance < far) near = true;
+      let fx = NaN, fz = NaN;
+      if (focus && Number.isFinite(focus.x) && Number.isFinite(focus.z)) { fx = focus.x; fz = focus.z; }
+      else if (cam.seen && Number.isFinite(distance)) { fx = cam.p.x + cam.d.x * distance; fz = cam.p.z + cam.d.z * distance; }
+      for (const s of live) {
+        const d = Number.isFinite(fx) ? Math.hypot(fx - s.centre[0], fz - s.centre[1]) : distance;
+        if (Number.isFinite(d)) {
+          if (s.near && d > far * HYSTERESIS) s.near = false;
+          else if (!s.near && d < far) s.near = true;
+        }
+        s.object.visible = s.near;
+        if (s.near) for (const f of s.effects) f.update(now, dt);
       }
-      group.visible = near;
-      if (!near) return;
-      for (const s of spots) for (const f of s.effects) f.update(now, dt);
+      group.visible = anyNear();
     },
-    setDusk(k) { dusk = clamp(+k || 0, 0, 1); for (const s of spots) s.setDusk(dusk); },
+    setDusk(k) { dusk = clamp(+k || 0, 0, 1); for (const s of live) s.setDusk(dusk); },
     pick(raycaster) {
       if (!enabled || !group.visible) return null;
       let best = null;
-      for (const s of spots) { const r = s.pick(raycaster); if (r && (!best || r.point.distanceTo(raycaster.ray.origin) < best.point.distanceTo(raycaster.ray.origin))) best = r; }
+      for (const s of live) { if (!s.near) continue; const r = s.pick(raycaster); if (r && (!best || r.point.distanceTo(raycaster.ray.origin) < best.point.distanceTo(raycaster.ray.origin))) best = r; }
       return best;
     },
-    setVisible(on) { enabled = !!on; group.visible = enabled && near; },
+    setVisible(on) { enabled = !!on; group.visible = enabled && anyNear(); },
     counts,
     get dusk() { return dusk; },
   };
