@@ -11,7 +11,8 @@ import {buildProp} from '../site/showcase/props.js';
 const GEO = JSON.parse(fs.readFileSync('site/data/geodata.json', 'utf8'));
 const CENTER = [-1349, 152];
 const near = pts => pts.some(p => Math.hypot(p[0] - CENTER[0], p[1] - CENTER[1]) < 90);
-const BUILDINGS = GEO.buildings.filter(b => near(b.ring)).map(b => ({id: b.id, ring: b.ring}));
+// as app.js does, without the roofprint that was really the 娘娘塔 platform and its trees (the owner, 2026-11-17)
+const BUILDINGS = GEO.buildings.filter(b => b.id !== 'overture-d74ded60-e71b-455c-8780-4703e39030ff' && near(b.ring)).map(b => ({id: b.id, ring: b.ring}));
 const ROADS = GEO.roads.filter(r => !r.bridge && near(r.pts)).map(r => ({kind: r.kind, width: r.width, bridge: false, pts: r.pts}));
 const LEVEL = 880.77, GROUND = 880;
 const RING = [
@@ -100,12 +101,16 @@ test('lowPower never drops the basins, the pigeon house, the stool, the parasols
     assert.equal(placed(lo, kind).length, placed(hi, kind).length, kind);
 });
 
-test('the layout: three feed basins, a pigeon house, a stool, four parasols, five planters, three plane trees; no platform; nothing from the imagined version', () => {
+test('the layout: three feed basins, a pigeon house, a stool, four parasols, five planters, the 娘娘塔 platform with three plane trees; nothing from the imagined version', () => {
   const sc = make(), n = k => placed(sc, k).length;
-  assert.equal(n('feedBasin'), 3); assert.equal(n('pigeonHouse'), 1); assert.equal(n('stool'), 1); assert.equal(n('stonePlatform'), 0, 'the owner: there is no platform on the plaza');
+  assert.equal(n('feedBasin'), 3); assert.equal(n('pigeonHouse'), 1); assert.equal(n('stool'), 1); assert.equal(n('stonePlatform'), 1, '娘娘塔: one open-air platform');
   assert.equal(n('parasol'), 4); assert.equal(n('planter'), 5); assert.equal(n('planeTree'), 3);
   for (const k of REMOVED) assert.equal(n(k), 0, k + ' is not at the real place');
-  assert.equal(sc.group.userData.placed.length, 17);
+  assert.equal(sc.group.userData.placed.length, 18);
+  // 娘娘塔 stands at the plaza's east edge where the owner pointed, not at the listing's point in mid-plaza, and the trees grow from it
+  const pf = huacheng.props.find(p => p.kind === 'stonePlatform');
+  assert.ok(Math.hypot(pf.x + 1326.3, pf.z - 173.2) < 2 && Math.hypot(pf.x + 1349.3, pf.z - 183.9) > 15, 'at the east edge'); assert.equal(pf.note, undefined);
+  for (const t of huacheng.props.filter(p => p.kind === 'planeTree')) assert.ok(Math.hypot(t.x - pf.x, t.z - pf.z) < pf.w / 2 + .5, 'a tree on the platform');
   const parasols = huacheng.props.filter(p => p.kind === 'parasol');
   assert.deepEqual(parasols.map(p => p.color).sort(), ['#d9778a', '#d9778a', '#e2862b', '#e2862b'], 'pink and orange');
   // two of them at the shop front east of the temple stair's outline (the stair is stone built elsewhere: they must not stand on it)
@@ -143,6 +148,8 @@ test('no two props overlap: centres at least 0.6 x the sum of their radii apart'
   const sc = make(), list = sc.group.userData.placed.map(p => ({...p, r: buildProp(p.kind, {w: p.w, d: p.d}).radius * p.scale}));
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const a = list[i], b = list[j], d = Math.hypot(a.x - b.x, a.z - b.z);
+    if (new Set([a.kind, b.kind]).has('stonePlatform') && new Set([a.kind, b.kind]).has('planeTree')) continue;   // the trees grow from the platform
+    if (a.kind === 'planeTree' && b.kind === 'planeTree') { assert.ok(d >= 3.5, 'trees ' + d.toFixed(1) + ' m apart'); continue; }   // a row of trees: crowns may touch
     assert.ok(d >= .6 * (a.r + b.r), `${a.kind} and ${b.kind} are ${d.toFixed(2)} m apart, need ${(.6 * (a.r + b.r)).toFixed(2)}`);
   }
 });
@@ -389,7 +396,7 @@ test('no pond: builds without the water, the carp and the ripples and does not t
 });
 
 test('the spot data is plain and complete', () => {
-  assert.equal(huacheng.props.length, 17);
+  assert.equal(huacheng.props.length, 18);
   for (const p of huacheng.props) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.yaw), JSON.stringify(p));
     assert.ok(typeof p.kind === 'string' && ['temple', 'pond', 'plaza'].includes(p.group || 'temple'), 'group of ' + p.kind);

@@ -318,7 +318,7 @@ function buildSpot(spot, ctx) {
   });
   const protos = new Map(), protoOf = e => {
     const k = [e.kind, e.color || '', e.w || '', e.d || '', e.h || '', lowPower ? 1 : 0].join('|');
-    if (!protos.has(k)) { const p = buildProp(e.kind, {lowPower, color: e.color, w: e.w, d: e.d, h: e.h}); p.halos = haloSpots(e.kind, p.glow); protos.set(k, p); }
+    if (!protos.has(k)) { const p = buildProp(e.kind, {lowPower, color: e.color, w: e.w, d: e.d, h: e.h, mirror: e.mirror}); p.halos = haloSpots(e.kind, p.glow); protos.set(k, p); }
     return protos.get(k);
   };
   const bodies = [], glows = [], halos = [], placed = [];
