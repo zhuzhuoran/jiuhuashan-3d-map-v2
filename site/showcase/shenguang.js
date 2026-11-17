@@ -4,7 +4,7 @@
 // satellite image is older than all of it). The big props are given scale .8 so they stand at their true size (the map draws small
 // things 1.25× larger; these are building-sized, beside a wall of known length).
 //   relief wall    owner_4, owner_3: the scroll-shaped wall under the lawn platform, its flat back on the platform's south-east edge.
-//   event stage    owner_2, owner_3, owner_4: red platform with the framed screen, in front of the wall's north-east half.
+//   event stage    owner_2, owner_3, owner_4 show one, but the owner says it is temporary: not placed.
 //                  It is an event set dated 2025 and may be temporary.
 //   lantern towers owner_2: a two-mast tower on the left (south-west) just behind the top step, one mast on the right a little
 //                  further back, standing behind the stall row.
@@ -42,10 +42,8 @@ export const shenguang = {
   props: [
     // owner_4, owner_3: the relief wall, back on the platform's south-east edge (l -17..18.5), as high as the platform over the plaza
     {kind: 'reliefWall', ...at(.75, -10.5), yaw: toPlaza, w: 35.5, h: +(LEVEL.platform - LEVEL.plaza).toFixed(2), y: LEVEL.plaza, on: 'stage plaza, against the terrace'},
-    // owner_2 (measured against the people by it), owner_3, owner_4: the stage in the wall's NORTH-EAST half, its framed decor (about
-    // 10.5 m wide, 4.3 m high; the prop's true-size defaults) centred about 11.5 m from the wall's north-east end (l -17), the platform's
-    // back 0.35 m in front of the relief; the prop's decor sits 1.44 m toward its −z (north-east) of its origin
-    {kind: 'eventStage', ...at(-17 + 11.5 + 1.44, -10.5 - .85 - .35 - 3), yaw: toPlaza, scale: S, on: 'reliefWall'},   // `on`: it stands against the wall (the overlap check),
+    // The event stage of owner_2 / owner_4 (red platform, framed screen, in front of the wall's north-east half) is NOT placed: the owner said
+    // on 2026-11-17 that it is temporary. The whole relief wall shows instead. (The `eventStage` prop stays in props.js.)
     // owner_2: lantern towers — the two-mast one front left, the single one right, behind the stall row
     {kind: 'lanternTower', variant: 'pair', ...at(...ax(6, 8)), yaw: yawOf(...AX), scale: S, h: 12, on: 'stage plaza'},
     {kind: 'lanternTower', variant: 'single', ...at(...along(...NE, 8.2, -2.6, -1).p), yaw: yawOf(.946, .324), scale: S, h: 12, on: 'bank behind the stalls'},
