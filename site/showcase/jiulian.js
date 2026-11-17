@@ -1,12 +1,12 @@
-// 九莲精舍: a showcase spot, empty so far. The evidence is in build/showcase/ref/jiulian/dossier.md.
-// Fill in the fields below as described at the top of spots.js; an empty spot builds nothing and costs nothing. Do not edit
-// spots.js, index.js, props.js or ambience.js to add a spot: this file is the whole of it.
+// 九莲精舍: no dressing; one tap note on the long hall roof, quoting the place's story.
 export const jiulian = {
   id: 'jiulian',
-  place: '九莲精舍',   // the geodata place whose story the tap notes must quote
-  centre: [-544, 1388],   // the middle of the spot, map metres; the distance cut-off is measured from here (placeholder until the spot is dressed)
-  notes: {},
-  picks: [],
+  place: '九莲精舍',
+  centre: [-544, 1388],
+  notes: {
+    hall: {title: '九莲精舍', text: '位于中闵园东南，两层楼宇，大殿建筑面积 400 平方米，是闵园区规模最大的尼庵。'},
+  },
+  picks: [{x: -540, z: 1391, up: 7, r: 8, note: 'hall'}],
   paving: [],
   props: [],
   fences: [],

@@ -1,10 +1,9 @@
-// 上禅堂: a showcase spot, empty so far. The evidence is in build/showcase/ref/shangchantang/dossier.md.
-// Fill in the fields below as described at the top of spots.js; an empty spot builds nothing and costs nothing. Do not edit
-// spots.js, index.js, props.js or ambience.js to add a spot: this file is the whole of it.
+// 上禅堂: showcase spot, nothing dressed. The photos show a yard with stone lions at the east stair and relief carvings, but no positions
+// that can be read off the satellite image; the wall and the 金沙泉 pavilion are in site/temples/shangchantang.js.
 export const shangchantang = {
   id: 'shangchantang',
-  place: '上禅堂',   // the geodata place whose story the tap notes must quote
-  centre: [-1671, 352],   // the middle of the spot, map metres; the distance cut-off is measured from here (placeholder until the spot is dressed)
+  place: '上禅堂',
+  centre: [-1671, 352],
   notes: {},
   picks: [],
   paving: [],
