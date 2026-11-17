@@ -99,6 +99,10 @@ const realH=h=>hMin+(h-hMin)/EXAG;for(const b of G.buildings)b.base=hMin+(b.base
 function rawHeight(x,z){const u=clamp((x+W/2)/W*(N-1),0,N-1.001),v=clamp((z+D/2)/D*(N-1),0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j;return(H[j*N+i]*(1-a)+H[j*N+i+1]*a)*(1-b)+(H[(j+1)*N+i]*(1-a)+H[(j+1)*N+i+1]*a)*b;}
 const checkpoint=G.places.find(p=>p.model?.kind==='entrance-checkpoint'),checkpointSite=createCheckpointSite(checkpoint,rawHeight);
 function hAt(x,z){const h=rawHeight(x,z);return checkpointSite?checkpointSite.height(x,z,h):h;}
+// Courts (site/temples, corrections.courts): level stone ground cut into the slope. Their level is fixed here, before the
+// houses are drawn, so mapped buildings standing in one sit on it with no plinth skirt; the kit builds their paving and walls.
+const courts=temples.resolveCourts(hAt),courtLevel=courts.levelAt;
+for(const b of G.buildings){const y=courtLevel(...b.rectCenter);if(y!=null)b.base=y;}
 // No preserveDrawingBuffer: the capture button renders and copies in the same task, and keeping the buffer costs phones a copy per frame.
 // Low-power devices with dense screens skip MSAA: it doubles memory traffic on older mobile GPUs and the pixels are small.
 const renderer=new THREE.WebGLRenderer({antialias:!(lowPower&&devicePixelRatio>=2),alpha:true,powerPreference:'high-performance'});
@@ -207,6 +211,15 @@ ctx.putImageData(im,0,0);
 // Plazas are paved open ground (traced on imagery): stone colour, and no trees or bamboo on them.
 // 放生池 (538484361) is built as a basin with its own water (see `pond`): under it the ground is painted as paving, so no blue shows round its rim.
 for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#c9c4a6',religious:'#d3cbb0',parking:'#a3a8a1',water:'#62b4cc',grass:'#93b872',meadow:'#a0bf78',plaza:'#d2cbb6',site:'#c6c1b0'})[a.kind];if(a.id===538484361)ctx.fillStyle='#b5b09f';ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
+// Ground the temple modules paint (corrections.ground): bare granite with cracks, forest canopy over the pale pads, paving,
+// grass; and the courts' paving. Forest, grass and rock let trees and bamboo grow again (they are taken out of the mask).
+{const R=rng(2718),clip=ring=>{ctx.save();drawPath(ctx,ring,px,true);ctx.clip();},k=TEX/2048;
+ for(const g of [...temples.ground,...courts.list.map(c=>({polygon:c.polygon,kind:'paved'}))]){clip(g.polygon);const xs=g.polygon.map(q=>px(...q)),u0=Math.min(...xs.map(q=>q[0]))-4,u1=Math.max(...xs.map(q=>q[0]))+4,v0=Math.min(...xs.map(q=>q[1]))-4,v1=Math.max(...xs.map(q=>q[1]))+4,n=Math.ceil((u1-u0)*(v1-v0)/(28*k*k));
+  if(g.kind==='rock'){ctx.fillStyle='rgba(196,188,170,.94)';ctx.fillRect(u0,v0,u1-u0,v1-v0);for(let q=0;q<n*3;q++){ctx.fillStyle=`rgba(${R()<.5?'230,224,208':'120,114,102'},${.18+R()*.2})`;ctx.fillRect(u0+R()*(u1-u0),v0+R()*(v1-v0),1+R()*3*k,1+R()*2*k);}
+   ctx.strokeStyle='rgba(78,72,64,.55)';ctx.lineWidth=Math.max(.7,.9*k);for(let q=0;q<n/2;q++){let u=u0+R()*(u1-u0),v=v0+R()*(v1-v0),a=R()*6.3;ctx.beginPath();ctx.moveTo(u,v);for(let s=0;s<3+R()*4;s++){a+=(R()-.5)*1.2;u+=Math.cos(a)*(2+R()*4)*k;v+=Math.sin(a)*(2+R()*4)*k;ctx.lineTo(u,v);}ctx.stroke();}}
+  else if(g.kind==='forest'){ctx.fillStyle='rgb(66,128,86)';ctx.fillRect(u0,v0,u1-u0,v1-v0);for(let q=0;q<n*2;q++){const u=u0+R()*(u1-u0),v=v0+R()*(v1-v0),r=(1.05+R()*1.25)*k;ctx.fillStyle='rgba(18,58,44,.35)';ctx.beginPath();ctx.arc(u+r*.6,v+r*.62,r*1.05,0,6.3);ctx.fill();ctx.fillStyle=R()<.5?'rgba(132,186,108,.5)':'rgba(98,162,98,.5)';ctx.beginPath();ctx.arc(u-r*.28,v-r*.32,r*.82,0,6.3);ctx.fill();}}
+  else{ctx.fillStyle=g.kind==='grass'?'#93b872':'#cfc8b3';ctx.fillRect(u0,v0,u1-u0,v1-v0);}
+  ctx.restore();mc.save();if(g.kind!=='paved')mc.globalCompositeOperation='destination-out';drawPath(mc,g.polygon,mx,true);mc.fill();mc.restore();}}
 // Roofprint footprints and actual road lines determine the settlement, never random houses.
 // Where houses stand close together (three or more neighbours within about 24 m) each gets a rim of stone paving, and
 // the rims run together into streets and yards. A house with room round it stands on the grass: at 2.7 m a pixel a rim
@@ -306,7 +319,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   // Stone footing (≤1.2 m) along the ground, wall above it: the two used to overlap and z-fight. Where the ground
   // falls away downhill a house's wall runs down to the footing and gets lower storeys (see windows below); temple
   // halls stand on a stone terrace (台基) instead.
-  const ya=Math.min(b.base,hAt(...a)-.12),yd=Math.min(b.base,hAt(...d)-.12),fa=temple?b.base+.5:Math.min(b.base+.5,ya+1.2),fdn=temple?b.base+.5:Math.min(b.base+.5,yd+1.2);
+  const ya=Math.min(b.base,(courtLevel(...a)??hAt(...a))-.12),yd=Math.min(b.base,(courtLevel(...d)??hAt(...d))-.12), /* on a court: its level */ fa=temple?b.base+.5:Math.min(b.base+.5,ya+1.2),fdn=temple?b.base+.5:Math.min(b.base+.5,yd+1.2);
   // A wall that ends in a gable has no eave above it: its texture starts below the band of eave shade (v0).
   const va0=vOf(a),vd0=vOf(d),gableEnd=!hipped&&(va0*vd0<0||Math.min(Math.abs(va0),Math.abs(vd0))<Math.max(.8,b.depth/2)-.9),v0=gableEnd?-.1:0;
   walls.quad([a[0],fa,a[1]],[d[0],fdn,d[1]],[d[0],top,d[1]],[a[0],top,a[1]],wallCol,[[0,v0+Math.max(-.84,(fa-top)/16)],[len/8,v0+Math.max(-.84,(fdn-top)/16)],[len/8,v0],[0,v0]],bi); // never wraps round to the band again, however tall the wall
@@ -457,7 +470,8 @@ function roof(parent,cx,y,cz,w,d,rise,material=roofDark,{hip=false,upturn=false}
 function localGroup(x,z,name){const g=new THREE.Group();g.position.set(x,hAt(x,z),z);g.userData.landmark=name;g.userData.placeId=placeId(name);built.add(g);detailedGroups.push(g);return g;}
 // The temple kit (site/temples/kit.js): parametric halls, gates, pavilions, stairs, walls, terraces and signs in this
 // scene's own style, for the temple modules (site/temples/) and for the palace halls and 化城寺 below.
-const kit=createKit({material:mat,rawMaterial:StdMat,heightAt:hMesh,groundAt:hAt,group:localGroup,near:nearDetail,mid:midDetail,buildings:G.buildings,lowPower,
+const farOnly=[]; // shown only beyond 1.9 km, where midDetail hides: the cheap stand-ins of the kit's roofs (tick)
+const kit=createKit({material:mat,rawMaterial:StdMat,heightAt:hMesh,groundAt:hAt,group:localGroup,near:nearDetail,mid:midDetail,far:farOnly,courts:courts.list,duskGlow:(b,m)=>duskGlow(b,m),buildings:G.buildings,lowPower,
  textures:{wall:wallTex,roof:roofTex,houseRoof:houseRoofTex},cutInset:.1+.15*W/RMASK,setTop:(n,y)=>landmarkTop.set(n,Math.max(landmarkTop.get(n)??-1e9,y)),
  cutGround:ring=>{roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();ring.forEach(([x,z],i)=>{const u=(x+W/2)/W*RMASK,v=(z+D/2)/D*RMASK;i?roadMaskCtx.lineTo(u,v):roadMaskCtx.moveTo(u,v);});roadMaskCtx.closePath();roadMaskCtx.fill();roadMask.needsUpdate=true;},
  roadAt:(...a)=>roadAt(...a)});
@@ -1473,7 +1487,7 @@ streetLife=createStreetLife({parent:decor,material:mat,roads:lifeRoads,buildings
 // lamps, signs, 居之林's sconces). applyDusk raises their glow; the showcase lights its own (setDusk).
 const duskLamps=(()=>{const seen=new Map();world.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)&&(m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b>0)))seen.set(m,{ei:m.emissiveIntensity,e:m.emissive.clone()});});return seen;})();
 // 精品点 (site/showcase/index.js): the 化城寺 forecourt and its 放生池 dressed like a diorama. Atmosphere, like street life.
-showcase=createShowcase({parent:decor,material:mat,heightAt:hMesh,pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
+showcase=createShowcase({parent:decor,material:mat,heightAt:(x,z)=>kit.levelAt(x,z)??hMesh(x,z), /* on a temple's court or terrace: its level */ pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
 // 傍晚亮灯: k from 0 (day, the scene exactly as built) to 1 (early evening). Called while the switch fades it (tick).
 let duskK=0,duskFrom=0,duskTo=0,duskAt=0,sunLift=DUSK.sunLift[0];const duskC=new THREE.Color();
 const placeSun=()=>{const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+sunLift,ct.z-1300);};
@@ -1490,7 +1504,7 @@ function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(re
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into
 // one mesh; groups, picking and the distance culling above stay as they were. At run time only 傍晚亮灯 touches materials,
 // and only their emissive glow, which is the same for every mesh that shares one.
-{const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped].join('/');
+{const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped,m.customProgramCacheKey()].join('/'); // the program key too: a material with its own shader (duskGlow's lit windows) must not be swapped for a plain look-alike
  const same=m=>{const k=key(m);if(!shared.has(k))shared.set(k,m);return shared.get(k);};
  const mergeGroup=g=>{for(const c of[...g.children])if(!c.isMesh&&c.children.length)mergeGroup(c);
   const buckets=new Map();
@@ -2272,7 +2286,7 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
  duskDots.visible=duskK>0&&distance>=Math.min(TQ.detailDist,560); // where the close-up panes are not drawn
  if(noteTip.visible&&camera.position.distanceTo(noteTip.position)>Math.max(260,tipDist*2.2))hideTip();
  for(const batch of spatialBatches)batch.update(distance);
- for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;
+ for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;for(const m of farOnly)m.visible=distance>=1900;
  if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
  camera.updateMatrixWorld();const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;

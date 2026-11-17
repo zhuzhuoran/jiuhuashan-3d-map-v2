@@ -517,45 +517,67 @@ function shadeFaces(g, base, seed, up = .28) {
   return g;
 }
 
-// roushen/web_14_censer_snow.jpg (three tiers, bells and dragon-head corners on a bowl with three feet), qiyuan/local_01_shanmen_2024.jpg
-// (the plain dark-green three-tier one on a stone slab), tiantai/web_04_two_iron_pagoda_censers.jpg (the tall bell-hung ones, n: 5).
-// variant 'bells' hangs a bronze bell from each corner of every roof; n: number of tiers (2-5, default 3).
-function pagodaCenser(lo, {variant, n = 3} = {}) {
-  const T = clampN(Math.round(n), 2, 5), seg = lo ? 4 : 6, bells = variant === 'bells', b = [box(1.5, .16, 1.5, GR_D, 0, 0, 0)];
-  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 + .5; b.push(cyl(.07, .1, .36, 4, BRZ, .52 * Math.cos(a), .16, .52 * Math.sin(a), lo ? 'none' : 'top')); }
-  b.push(cyl(.95, .55, .38, lo ? 6 : 8, BRZ, 0, .46, 0, 'none'), cyl(.8, .95, .26, lo ? 6 : 8, BRZ_L, 0, .84, 0, 'none'), cyl(.82, .82, .08, lo ? 6 : 8, BRZ, 0, 1.1, 0, 'top'));
-  if (!lo) for (const s of [-1, 1]) b.push(box(.1, .4, .1, BRZ, 0, 1.0, s * .9, true));          // the two ear handles
+// The metal of the censers: black-bronze / dark iron with a faint warm brown on the raised edges (owner_1_hall_front_stair.jpg and
+// owner_2_forecourt_censers.jpg of 肉身宝殿: the pagoda censers and the big tripod censer are nearly black, not green). `color` replaces the
+// body tone (e.g. '#434d47' for the verdigris of qiyuan/local_01_shanmen_2024.jpg); the lighter tone and the warm edge follow from it.
+const IRON_BRONZE = '#2d2f30';
+function bronze(color) {
+  const c = new THREE.Color(color || IRON_BRONZE), hex = k => '#' + c.clone().multiplyScalar(k).getHexString();
+  const hi = c.clone().lerp(new THREE.Color('#8a6f52'), .42).multiplyScalar(1.12);
+  return {d: hex(1), l: hex(1.45), hi: '#' + hi.getHexString(), col: '#' + c.clone().lerp(new THREE.Color('#6b5a48'), .25).getHexString()};
+}
+
+// roushen/owner_2_forecourt_censers.jpg (left: the slim bell-hung one, dark, on a bowl) and roushen/web_14_censer_snow.jpg (three tiers, bells and
+// dragon-head corners on a bowl with three feet), qiyuan/local_01_shanmen_2024.jpg (the plain three-tier one on a stone slab),
+// tiantai/web_04_two_iron_pagoda_censers.jpg (the tall bell-hung ones with a gilded finial, n: 5). variant 'bells' hangs a bell from each
+// corner of every roof; n: number of tiers (2-5, default 3); color: the bronze (default black-bronze).
+function pagodaCenser(lo, {variant, n = 3, color} = {}) {
+  const T = clampN(Math.round(n), 2, 5), seg = lo ? 4 : 6, bells = variant === 'bells', M = bronze(color), gild = T >= 5, b = [box(1.5, .16, 1.5, GR_D, 0, 0, 0)];
+  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 + .5; b.push(cyl(.07, .1, .36, 4, M.d, .52 * Math.cos(a), .16, .52 * Math.sin(a), lo ? 'none' : 'top')); }
+  b.push(cyl(.95, .55, .38, lo ? 6 : 8, M.d, 0, .46, 0, 'none'), cyl(.8, .95, .26, lo ? 6 : 8, M.l, 0, .84, 0, 'none'), cyl(.82, .82, .08, lo ? 6 : 8, M.hi, 0, 1.1, 0, 'top'));
+  if (!lo) for (const s of [-1, 1]) b.push(box(.1, .4, .1, M.d, 0, 1.0, s * .9, true));          // the two ear handles
   let y = 1.18;
   for (let t = 0; t < T; t++) {
     const rc = .4 - .035 * t, rr = .78 - .1 * t;
-    b.push(cyl(rc, rc + .03, .56, seg, BRZ_L, 0, y, 0, 'none'));   // the open lantern drum
-    if (!lo) b.push(cyl(rc + .06, rc + .06, .06, seg, BRZ, 0, y + .5, 0, 'none'));   // its rail
-    b.push(cyl(.2, rr, .2, seg, BRZ, 0, y + .56, 0, 'none'));                                     // the roof
-    if (bells && !lo) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; b.push(cyl(0, .07, .13, 4, BELL, Math.cos(a) * rr * .95, y + .42, Math.sin(a) * rr * .95, 'none')); }
+    b.push(cyl(rc, rc + .03, .56, seg, M.l, 0, y, 0, 'none'));   // the open lantern drum
+    if (!lo) b.push(cyl(rc + .06, rc + .06, .06, seg, M.hi, 0, y + .5, 0, 'none'));   // its rail
+    b.push(cyl(.2, rr, .2, seg, M.d, 0, y + .56, 0, 'none'));                                     // the roof
+    if (bells && !lo) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; b.push(cyl(0, .07, .13, 4, gild ? BELL : M.hi, Math.cos(a) * rr * .95, y + .42, Math.sin(a) * rr * .95, 'none')); }
     y += .84;
   }
-  b.push(cyl(0, .1, .34, 6, GOLD, 0, y, 0, 'none'), ico(.09, GOLD, 0, y + .38, 0));
+  b.push(cyl(0, .1, .34, 6, gild ? GOLD : M.hi, 0, y, 0, 'none'), ico(.09, gild ? GOLD : M.hi, 0, y + .38, 0));
   return {body: b, anchors: {smoke: 1.1}};
 }
 
-// roushen/local_01_hall_front_2019.jpg (round bowl on three legs, upright ear handles, a two-layer pagoda lid on four columns) and
-// ganlu/web_07_incense_burner_hall_front.jpg (the same bowl with an open eight-sided drum under a two-layer lid: variant 'drum').
-function tripodCenser(lo, {variant} = {}) {
-  const seg = lo ? 6 : 8, drum = variant === 'drum', b = [];
-  for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 + .3, x = .62 * Math.cos(a), z = .62 * Math.sin(a); b.push(cyl(.09, .13, .55, lo ? 4 : 5, BRZ, x, 0, z, lo ? 'none' : 'top'), cyl(.13, .1, .14, lo ? 4 : 5, BRZ_L, x, .5, z, 'none')); }
-  b.push(cyl(.98, .62, .46, seg, BRZ, 0, .5, 0, 'none'), cyl(.84, .98, .3, seg, BRZ_L, 0, .96, 0, 'none'), cyl(.86, .86, .1, seg, BRZ, 0, 1.26, 0, 'top'));
-  if (!lo) for (const s of [-1, 1]) b.push(box(.1, .62, .1, BRZ, 0, 1.2, s * .9, true), box(.1, .1, .22, BRZ, 0, 1.76, s * .84, true));   // the ear handles
+// roushen/owner_2_forecourt_censers.jpg (right, the big one) and roushen/local_01_hall_front_2019.jpg: a wide round belly on three beast legs, a
+// meander band round the rim, four dragon-wrapped columns standing on the rim and carrying two tiers of round fluted roofs, and a tall
+// chimney-like finial with a flat top. ganlu/web_07_incense_burner_hall_front.jpg: the same bowl with an open eight-sided drum under a
+// two-layer lid and a dark finial (variant 'drum'). color: the bronze (default black-bronze).
+function tripodCenser(lo, {variant, color} = {}) {
+  const seg = lo ? 6 : 8, drum = variant === 'drum', M = bronze(color), b = [];
+  for (let i = 0; i < 3; i++) {                                                   // the beast legs: a flared shank and a clawed foot
+    const a = i * 2 * Math.PI / 3 + .3, x = .66 * Math.cos(a), z = .66 * Math.sin(a);
+    b.push(cyl(.08, .15, .5, lo ? 4 : 5, M.d, x, .02, z, lo ? 'none' : 'top'));
+    if (!lo) b.push(cyl(.14, .1, .14, 5, M.hi, x, .5, z, 'none'));
+  }
+  b.push(cyl(.94, .6, .24, seg, M.d, 0, .52, 0, 'none'), cyl(1.06, .94, .3, seg, M.d, 0, .76, 0, 'none'), cyl(.92, 1.06, .26, seg, M.l, 0, 1.06, 0, 'none'),   // a rounded belly
+    cyl(.97, .97, .1, seg, M.hi, 0, 1.28, 0, 'top'));                             // the rim band
   if (drum) {
-    b.push(cyl(.55, .6, .8, seg, BRZ_L, 0, 1.36, 0, 'none'));
+    b.push(cyl(.55, .6, .8, seg, M.l, 0, 1.38, 0, 'none'));
     if (!lo) for (let k = 0; k < 4; k++) {                   // dark openings in four of the drum's faces
       const a = k * Math.PI / 2 + Math.PI / 8, r = .6 * Math.cos(Math.PI / 8) + .01, ca = Math.cos(a), sa = Math.sin(a), at = (u, y) => [ca * r - sa * u, y, sa * r + ca * u];
-      b.push(flat([at(-.16, 1.55), at(.16, 1.55), at(.16, 2.0), at(-.16, 2.0)], [ca, 0, sa], SHADOW));
+      b.push(flat([at(-.16, 1.57), at(.16, 1.57), at(.16, 2.02), at(-.16, 2.02)], [ca, 0, sa], SHADOW));
     }
-    b.push(cyl(.3, .78, .2, seg, BRZ, 0, 2.16, 0, 'none'), cyl(.08, .42, .18, seg, BRZ_L, 0, 2.36, 0, 'none'), cyl(0, .09, .3, 4, GOLD, 0, 2.54, 0, 'none'));
+    b.push(cyl(.3, .78, .2, seg, M.d, 0, 2.18, 0, 'none'), cyl(.08, .42, .18, seg, M.l, 0, 2.38, 0, 'none'), cyl(.14, .14, .3, 6, M.d, 0, 2.56, 0, 'top'));
   } else {
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.push(lo ? cyl(.07, .07, 1.0, 4, BRZ_L, sx * .56, 1.3, sz * .56, 'none') : box(.13, 1.0, .13, BRZ_L, sx * .56, 1.3, sz * .56, true));   // the dragon-wrapped columns
-    if (!lo) for (let k = 0; k < 3; k++) for (const [sx, sz] of [[-1, -1], [1, 1]]) b.push(box(.18, .06, .18, BRZ, sx * .56, 1.5 + k * .28, sz * .56, true));
-    b.push(cyl(.34, 1.0, .3, seg, BRZ, 0, 2.3, 0, 'none'), cyl(.1, .62, .24, seg, BRZ_L, 0, 2.6, 0, 'none'), cyl(0, .1, .34, 4, GOLD, 0, 2.84, 0, 'none'));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                         // four dragon-wrapped columns, a warm brown-black
+      const x = sx * .62, z = sz * .62;
+      b.push(lo ? cyl(.08, .08, .95, 4, M.col, x, 1.34, z, 'none') : box(.15, .95, .15, M.col, x, 1.34, z, true));
+      if (!lo) b.push(box(.22, .08, .22, M.hi, x, 1.62, z, true));                  // a coil of the dragon
+    }
+    b.push(cyl(.62, 1.14, .17, seg, M.d, 0, 2.29, 0, 'none'), cyl(.4, .82, .15, seg, M.d, 0, 2.52, 0, 'none'));   // the two round roofs
+    if (!lo) b.push(cyl(1.15, 1.15, .07, seg, M.l, 0, 2.29, 0, 'none'), cyl(.83, .83, .06, seg, M.l, 0, 2.52, 0, 'none'));   // their fluted skirts
+    b.push(cyl(.17, .21, .55, seg, M.d, 0, 2.67, 0, 'top'));                             // the tall finial with a flat top
   }
   return {body: b, anchors: {smoke: 1.3}};
 }
@@ -584,10 +606,10 @@ function blackCenser(lo) {
 
 // roushen/web_09_yellow_hall_stair.jpg and roushen/local_03_dizang_chansi_stair.jpg: the small yellow-roofed incense kiosk standing
 // at the foot of the stair, a dark body with a flat yellow roof and a little ornament on the ridge.
-function kioskCenser(lo) {
-  const b = [box(1.1, .12, 1.7, GR_D, 0, 0, 0), box(.92, .84, 1.5, '#3a3630', 0, .12, 0, true), box(1.02, .08, 1.6, '#5a4a33', 0, .96, 0, true),
+function kioskCenser(lo, {color} = {}) {
+  const M = bronze(color), b = [box(1.1, .12, 1.7, GR_D, 0, 0, 0), box(.92, .84, 1.5, M.d, 0, .12, 0, true), box(1.02, .08, 1.6, M.hi, 0, .96, 0, true),
     box(1.2, .1, 1.9, '#e2b83a', 0, 1.04, 0, true), box(.2, .16, .6, '#e2b83a', 0, 1.14, 0, true), cyl(0, .06, .22, 4, GOLD, 0, 1.3, 0, 'none')];
-  if (!lo) for (const s of [-1, 1]) b.push(qx(.5, .36, SHADOW, .462, .56, s * .4), box(.07, .06, 1.9, '#c79a28', .58 * s * 0 + .6, 1.04, 0, true));
+  if (!lo) for (const s of [-1, 1]) b.push(qx(.5, .36, SHADOW, .462, .56, s * .4), box(.07, .06, 1.9, '#c79a28', .6, 1.04, 0, true));
   return {body: b, anchors: {smoke: 1.0}};
 }
 

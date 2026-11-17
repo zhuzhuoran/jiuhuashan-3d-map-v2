@@ -5,7 +5,8 @@
 <title>temple kit preview</title>
 <!-- The temple kit (site/temples/kit.js) on its own, without the map. Serve the repo root
      (python3 -m http.server 8793 --bind 127.0.0.1) and open /scripts/temples-preview/index.html
-     ?b=hall        one builder, several parameter sets side by side (hall, gateTower, pavilion, stair, wall, terrace,
+     ?b=roofs       v1 (now the far stand-in) beside v2 roofs, on three temples' own calls
+     ?b=hall        one builder, several parameter sets side by side (hall, gateTower, pavilion, stair, wall, terrace, court, pool, block,
                     signs = plaque + couplets + lanterns + flagpole, rock, lion); no ?b: one tile per builder, defaults
      ?dusk=1        傍晚亮灯: the map's evening light, lanterns and plaques glowing
      ?low=1         phone shapes (lowPower)        ?az=-35&el=28  camera azimuth / elevation in degrees (drag to orbit)
@@ -46,7 +47,7 @@ const toon = p => { const o = {...p}; for (const k of ['roughness', 'metalness']
 const mat = (c, more = {}) => toon({color: c, roughness: .9, metalness: 0, ...more});
 
 // ground: a sloping or flat field matching heightAt, with the kit's ground cuts left open (as the map's terrain does)
-const SLOPES = {stair: (x, z) => -.36 * z + .05 * Math.sin(x / 3), wall: (x, z) => .08 * x + .6 * Math.sin(z / 7), terrace: (x, z) => .12 * x - .06 * z, all: (x, z) => .03 * x};
+const SLOPES = {court: (x, z) => .22 * z + .05 * x, pool: (x, z) => .12 * x - .1 * z, block: (x, z) => .09 * x, stair: (x, z) => -.36 * z + .05 * Math.sin(x / 3), wall: (x, z) => .08 * x + .6 * Math.sin(z / 7), terrace: (x, z) => .12 * x - .06 * z, all: (x, z) => .03 * x};
 const heightAt = SLOPES[B] || ((x, z) => .025 * x + .015 * z), cuts = [];
 const kit = createKit({material: mat, rawMaterial: p => toon(p), heightAt, groundAt: heightAt, parent: world, lowPower: low, cutGround: r => cuts.push(r), cutInset: .13});
 const T = kit.scope('preview');
@@ -80,6 +81,7 @@ const V = {
   ['plaster ochre 4.2 m, tile cap, windows round every 5,\ngate 2.6 × 3.4 with plaque 甘露寺', (x, z0) => T.wall({path: [[x - 9, z0], [x + 9, z0], [x + 9, z0 + 6]], height: 4.2, color: 'ochre', windows: {every: 5}, gates: [{at: 9, width: 2.6, height: 3.4, plaque: {text: '甘露寺', field: '#1a1715'}}]})],
   ['stone coursed, tiers 3 (2.6 + 2.6 + 2.8, setback .8),\nbalustrade, arch gate 3.4 (天台 podium + tunnel)', (x, z0) => T.wall({path: [[x - 9, z0 + 4], [x + 9, z0 + 4]], kind: 'stone', inside: 'right', tiers: [{height: 2.6}, {height: 2.6, setback: .8}, {height: 2.8, setback: .8}], balustrade: {}, gates: [{at: 9, width: 3.4, height: 4}]})],
   ['stone rubble 2.4 m, closed square (a yard)', (x, z0) => T.wall({path: [[x - 6, z0 + -3], [x + 6, z0 + -3], [x + 6, z0 + 6], [x - 6, z0 + 6]], closed: true, kind: 'stone', pattern: 'rubble', height: 2.4})],
+  ['stone wall with a raised arch gate: base 2.5 m (天台 tunnel on a wall face)', (x, z0) => T.wall({path: [[x - 8, z0], [x + 8, z0]], kind: 'stone', height: 7, gates: [{at: 8, width: 3.4, height: 3.2, base: 2.5}]})],
   ['plaster white, capColor blueGrey, windows square', (x, z0) => T.wall({path: [[x - 8, z0], [x, z0 + 3], [x + 8, z0]], color: 'white', capColor: '#4b5663', windows: {every: 4, shape: 'square', size: .8}})]],
  terrace: [
   ['height .9 over the highest ground, balustrade', (x, z0) => T.terrace({polygon: [[x - 8, z0 + -6], [x + 8, z0 + -6], [x + 8, z0 + 6], [x - 8, z0 + 6]], height: .9, balustrade: {}})],
@@ -95,16 +97,40 @@ const V = {
   ['boulder 4 × 2.6 × 3.2, inscription 非人间 (red, vertical)', (x, z0) => T.rock({at: [x, z0], facing: 180, inscription: {text: '非人间'}})],
   ['slab 7 × 2 × 4, seed 3', (x, z0) => T.rock({at: [x, z0], facing: 180, kind: 'slab', size: [7, 2, 4], seed: 3})],
   ['boulder 2 × 3.5 × 2, inscription 飞弘桥 horizontal', (x, z0) => T.rock({at: [x, z0], facing: 180, size: [3, 3.5, 2.2], seed: 11, inscription: {text: '飞弘桥', vertical: false}})]],
+ court: [
+  ['court on the slope: level, retaining wall downhill, cut bank uphill,\nbalustrade where it stands high, a gap for a stair', (x, z0) => T.court({polygon: [[x - 10, z0 - 8], [x + 10, z0 - 8], [x + 10, z0 + 8], [x - 10, z0 + 8]], balustrade: {}, gaps: [{at: [x, z0 + 8], width: 4}]})],
+  ['court y given (higher), rubble walls, balustrade always', (x, z0) => T.court({polygon: [[x - 8, z0 - 6], [x + 8, z0 - 6], [x + 8, z0 + 6], [x - 8, z0 + 6]], y: heightAt(x, z0) + 1.5, pattern: 'rubble', balustrade: {always: true}})],
+  ['a hall placed on a court sits on its level', (x, z0) => { T.court({polygon: [[x - 11, z0 - 9], [x + 11, z0 - 9], [x + 11, z0 + 9], [x - 11, z0 + 9]]}); return T.hall({at: [x, z0 - 2], facing: 180, width: 12, depth: 9, podiumFace: 'stone', podium: 1.2}); }]],
+ pool: [
+  ['pool at + radius 5: level water .7 m under the rim, rubble wall,\nbalustrade with a gap', (x, z0) => T.pool({at: [x, z0], radius: 5, balustrade: {}, gaps: [{at: [x, z0 + 5], width: 3}]})],
+  ['pool polygon (D-shaped), dressed stone, no rail', (x, z0) => T.pool({polygon: [[x - 6, z0 - 4], [x + 2, z0 - 4], [x + 5, z0 - 1], [x + 5, z0 + 2], [x + 2, z0 + 4], [x - 6, z0 + 4]], pattern: 'dressed'})]],
+ block: [
+  ['block 40 × 11 m, storeys [5, 5, 4] stepping up the slope, hooded windows,\ndrive-through in section 0 (甘露寺-like)', (x, z0) => T.block({at: [x, z0], facing: 180, width: 40, depth: 11, storeys: [5, 5, 4], drive: 0})],
+  ['block 18 × 9, 3 storeys, white, grey tile, no hoods, plain gables', (x, z0) => T.block({at: [x, z0], facing: 180, width: 18, depth: 9, storeys: 3, wallColor: 'white', roofColor: 'blueGrey', windows: {hood: false}, stepGables: false})]],
+ roofs: [
+  ['v1 roof (now the far stand-in): 肉身宝殿 hall call', (x, z0) => lod(T.hall(ROUSHEN(x, z0)), 'far')],
+  ['v2 roof: the same call', (x, z0) => T.hall(ROUSHEN(x, z0))],
+  ['v1: 祇园寺 gate call', (x, z0) => lod(T.gateTower(QIYUAN(x, z0)), 'far')],
+  ['v2: the same call', (x, z0) => T.gateTower(QIYUAN(x, z0))],
+  ['v1: 东崖禅寺 pavilion call', (x, z0) => lod(T.pavilion(DONGYA(x, z0)), 'far')],
+  ['v2: the same call', (x, z0) => T.pavilion(DONGYA(x, z0))]],
  lion: [
   ['lion plinth 1 (faces the camera)', (x, z0) => T.lion({at: [x, z0], facing: 180})],
   ['lion plinth 1.6, scale 1.3', (x, z0) => T.lion({at: [x, z0], facing: 180, plinth: 1.6, scale: 1.3})]]};
-const DEFAULTS = {hall: (x, z0) => T.hall({at: [x, z0], facing: 180}), gateTower: (x, z0) => T.gateTower({at: [x, z0], facing: 180}), pavilion: (x, z0) => T.pavilion({at: [x, z0], facing: 180}), stair: (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 8], width: 4, topY: heightAt(x, z0 - 2) + 3, cheeks: 'balustrade'}),
+// the six temples' own calls (site/temples/*.js), moved to the preview's ground
+function lod(r, which) { r.group.traverse(o => { if (o.userData.lod) o.visible = o.userData.lod === which; }); return r; }
+const ROUSHEN = (x, z0) => ({at: [x, z0], facing: 180, width: 20, depth: 20, eaves: 2, porch: 'front', podium: .5, steps: 1, stepWidth: 5, height: 9.2, rise: 4.8, lift: 2.5, galleryDepth: 3.4, roof: 'xieshan', roofColor: 'darkTile', ornaments: true, finial: 'spike',
+ wallColor: 'pinkMauve', columns: '#c3b4aa', beam: '#6e3a36', beamLine: '#d9b04a', upperLattice: '#2f2622', lanterns: 2, plaques: [{text: '護國月身寶塔', field: '#1a1715', width: 4.2}, {text: '東南第一山', field: '#4a3322', width: 3, y: 4.4}],
+ doors: [{x: -7.9, shape: 'arch', color: '#d9a141', w: 1.8, h: 2.3, frame: '#c9b8b0'}, {x: -4.75, shape: 'arch', color: '#d9a141', w: 1.8, h: 2.3, frame: '#c9b8b0'}, {x: -1.05, shape: 'rect', color: '#3b2a24', w: 1.9, h: 3.6, frame: '#6a4a3a', lattice: false}, {x: 1.05, shape: 'rect', color: '#3b2a24', w: 1.9, h: 3.6, frame: '#6a4a3a', lattice: false}, {x: 4.75, shape: 'arch', color: '#d9a141', w: 1.8, h: 2.3, frame: '#c9b8b0'}, {x: 7.9, shape: 'arch', color: '#d9a141', w: 1.8, h: 2.3, frame: '#c9b8b0'}]});
+const QIYUAN = (x, z0) => ({at: [x, z0], facing: 180, width: 12, depth: 8, storeys: 3, storeyHeight: 3.2, roofs: 3, towerWidth: 7.6, lift: 1.3, wallColor: '#eaa21e', roofColor: 'yellowGlaze', wingRoofColor: 'brownTile', stepGables: true, doors: 1, doorWidth: 2.4, doorHeight: 3.4, doorColor: 'darkDoor', windowSize: .7, plaque: {text: '祇園禪寺', field: '#1a1715', ink: '#e0a83a', width: 3.2}});
+const DONGYA = (x, z0) => ({at: [x, z0], facing: 180, plan: 'square', size: 4.6, height: 3.3, tiers: 1, roofColor: '#b84a30', columns: '#b8332a', beam: '#2f6f6c', rail: false, deck: {height: 3.4, columns: '#3f7f5a', color: '#b9b4a6', floor: '#c9c3b2', rail: '#d3cfc4', railEdge: '#c0392b', opening: true}, plaque: {text: '東崖禪寺', width: 2.4}});
+const DEFAULTS = {court: (x, z0) => T.court({polygon: [[x - 6, z0 - 5], [x + 6, z0 - 5], [x + 6, z0 + 5], [x - 6, z0 + 5]], y: heightAt(x, z0) + 1}), pool: (x, z0) => T.pool({at: [x, z0], radius: 4}), block: (x, z0) => T.block({at: [x, z0], facing: 180}), hall: (x, z0) => T.hall({at: [x, z0], facing: 180}), gateTower: (x, z0) => T.gateTower({at: [x, z0], facing: 180}), pavilion: (x, z0) => T.pavilion({at: [x, z0], facing: 180}), stair: (x, z0) => T.stair({top: [x, z0 + -2], foot: [x, z0 + 8], width: 4, topY: heightAt(x, z0 - 2) + 3, cheeks: 'balustrade'}),
  wall: (x, z0) => T.wall({path: [[x - 6, z0], [x + 6, z0]]}), terrace: (x, z0) => T.terrace({polygon: [[x - 5, z0 + -4], [x + 5, z0 + -4], [x + 5, z0 + 4], [x - 5, z0 + 4]], balustrade: {}}), plaque: (x, z0) => T.plaque({at: [x, z0], facing: 180, text: '天台禅寺'}),
  couplets: (x, z0) => T.couplets({at: [x, z0], facing: 180}), lanterns: (x, z0) => T.lanterns({at: [x, z0], facing: 180}), flagpole: (x, z0) => T.flagpole({at: [x, z0], facing: 180}), rock: (x, z0) => T.rock({at: [x, z0], facing: 180}), lion: (x, z0) => T.lion({at: [x, z0], facing: 180})};
 
 let list = B === 'all' ? Object.entries(DEFAULTS).map(([k, f]) => [k + ' (defaults)', f]) : V[B]; if (!list) throw new Error('unknown ?b=' + B);
 if (only != null) list = [list[only]];
-const n = list.length, cols = n <= 3 ? n : n <= 6 ? 3 : 4, SP = {all: 26, signs: 9, lion: 5, rock: 10, pavilion: 14, gateTower: 24, terrace: 22}[B] ?? 30, SPZ = {all: 30, stair: 30, pavilion: 16, gateTower: 20, terrace: 20}[B] ?? 34, stats = {}, tiles = [];
+const n = list.length, cols = B === 'roofs' ? 2 : n <= 3 ? n : n <= 6 ? 3 : 4, SP = {all: 26, signs: 9, lion: 5, rock: 10, pavilion: 14, gateTower: 24, terrace: 22, roofs: 30}[B] ?? 30, SPZ = {all: 30, stair: 30, pavilion: 16, gateTower: 20, terrace: 20, roofs: 26}[B] ?? 34, stats = {}, tiles = [];
 list.forEach(([label, f], i) => { const col = i % cols, row = Math.floor(i / cols), x = (col - (cols - 1) / 2) * SP, z0 = row * SPZ, n0 = T.stats.triangles, r = f(x, z0), tri = T.stats.triangles - n0;
  stats[label.split('\n')[0]] = tri; tiles.push({x, z: z0, label: `${label}\n${tri} triangles${r?.info ? `\n${JSON.stringify(r.info)}` : ''}`});
  // the 1.7 m figure, standing beside the thing
