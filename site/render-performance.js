@@ -1,10 +1,30 @@
 import * as THREE from 'three';
 
+// Keep the original heights so repeated slider changes cannot accumulate drift.
+// Slices share a ground anchor while retaining all model offsets above it.
+export function bindHeightSlices(geometry, slices, vertexY) {
+  const position = geometry.attributes.position, array = position.array;
+  const initial = Float32Array.from({length: position.count}, (_, i) => array[i * 3 + 1]);
+  return groundY => {
+    for (const [start, end, base] of slices) {
+      const dy = groundY(base) - base;
+      if (vertexY) {
+        for (let i = start; i < end; i++) array[i * 3 + 1] = vertexY(i, groundY, base) ?? initial[i] + dy;
+      } else {
+        for (let i = start; i < end; i++) array[i * 3 + 1] = initial[i] + dy;
+      }
+    }
+    position.needsUpdate = true;
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  };
+}
+
 // Share vertex attributes with the existing batch. Only the tile indices and bounds
 // are new: the original mesh remains the owner of its vertices and picking IDs.
 // These geometries live for the scene's lifetime. Do not dispose a tile on a LOD
 // switch: r160 does not reference-count GPU buffers shared between geometries.
-export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, exitDistance = 2500} = {}) {
+export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, exitDistance = 2500, packVisible = false} = {}) {
   const source = mesh.geometry, position = source.attributes.position, index = source.index;
   if (Array.isArray(mesh.material) || source.groups.length || !position) return null;
   const count = index ? index.count : position.count, buckets = new Map();
@@ -19,16 +39,24 @@ export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, 
     tile.indices.push(a, b, c);
     for (const id of [a, b, c]) tile.box.expandByPoint(point.fromBufferAttribute(position, id));
   }
-  const chunks = [];
+  const chunks = [], tiles = [], tileBounds = [];
   for (const {indices, box} of buckets.values()) {
-    const geometry = new THREE.BufferGeometry();
-    for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
-    geometry.setIndex(indices);
     // computeBoundingSphere() would inspect ALL shared vertices, defeating culling.
     const center = box.getCenter(new THREE.Vector3()); let radiusSq = 0;
     for (const id of indices) radiusSq = Math.max(radiusSq, point.fromBufferAttribute(position, id).distanceToSquared(center));
+    const sphere = new THREE.Sphere(center, Math.sqrt(radiusSq));
+    if (packVisible) {
+      const IndexArray = position.count <= 65535 ? Uint16Array : Uint32Array;
+      const tile = {indices: new IndexArray(indices), box, sphere, visible: false};
+      tiles.push(tile); tileBounds.push(tile);
+      continue;
+    }
+    const geometry = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
+    geometry.setIndex(indices);
+    tileBounds.push({indices: geometry.index.array, box, sphere});
     geometry.boundingBox = box;
-    geometry.boundingSphere = new THREE.Sphere(center, Math.sqrt(radiusSq));
+    geometry.boundingSphere = sphere;
     const chunk = new THREE.Mesh(geometry, mesh.material);
     chunk.castShadow = mesh.castShadow; chunk.receiveShadow = mesh.receiveShadow;
     chunk.renderOrder = mesh.renderOrder; chunk.layers.mask = mesh.layers.mask;
@@ -37,6 +65,7 @@ export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, 
     chunk.raycast = () => {};
     mesh.add(chunk); chunks.push(chunk);
   }
+  const packed = packVisible ? createPackedTiles(mesh, tiles, count) : null;
   const fullRange = {...source.drawRange}, raycast = mesh.raycast;
   mesh.raycast = function (raycaster, hits) {
     if (!this.visible) return;
@@ -48,6 +77,14 @@ export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, 
   let near = false;
   return {
     mesh, chunks,
+    syncBounds() {
+      for (const {indices, box, sphere} of tileBounds) {
+        box.makeEmpty();
+        for (const i of indices) box.expandByPoint(point.fromBufferAttribute(position, i));
+        box.getBoundingSphere(sphere);
+      }
+    },
+    updateVisibility: packed?.update,
     get near() { return near; },
     update(distance) {
       const next = near ? distance < exitDistance : distance < enterDistance;
@@ -55,9 +92,54 @@ export function createSpatialBatch(mesh, {cellSize = 400, enterDistance = 2100, 
       near = next;
       source.setDrawRange(fullRange.start, near ? 0 : fullRange.count);
       for (const chunk of chunks) chunk.visible = near;
+      if (packed) packed.mesh.visible = near;
       return true;
     }
   };
+}
+
+function createPackedTiles(source, tiles, count) {
+  // Keep the original vertex attributes and picking geometry. Only the visible
+  // tiles' indices are packed into one draw range, when the tile set changes.
+  const geometry = new THREE.BufferGeometry(), IndexArray = source.geometry.attributes.position.count <= 65535 ? Uint16Array : Uint32Array;
+  for (const [name, attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(name, attribute);
+  const index = new THREE.BufferAttribute(new IndexArray(count), 1).setUsage(THREE.DynamicDrawUsage);
+  geometry.setIndex(index);
+  geometry.setDrawRange(0, 0);
+  const mesh = new THREE.Mesh(geometry, source.material);
+  mesh.castShadow = source.castShadow;
+  mesh.receiveShadow = source.receiveShadow;
+  mesh.renderOrder = source.renderOrder;
+  mesh.layers.mask = source.layers.mask;
+  mesh.frustumCulled = false;
+  mesh.matrixAutoUpdate = false;
+  mesh.visible = false;
+  mesh.raycast = () => {};
+  source.add(mesh);
+
+  const sphere = new THREE.Sphere();
+  return {mesh, update(view, shadow) {
+    if (!mesh.visible) return;
+    source.updateWorldMatrix(true, false);
+    let changed = false;
+    for (const tile of tiles) {
+      sphere.copy(tile.sphere).applyMatrix4(source.matrixWorld);
+      const visible = view.intersectsSphere(sphere) || !!(mesh.castShadow && shadow?.intersectsSphere(sphere));
+      if (tile.visible !== visible) { tile.visible = visible; changed = true; }
+    }
+    if (!changed) return;
+    let cursor = 0;
+    for (const tile of tiles) if (tile.visible) {
+      index.array.set(tile.indices, cursor);
+      cursor += tile.indices.length;
+    }
+    geometry.setDrawRange(0, cursor);
+    if (cursor > 0) {
+      index.clearUpdateRanges();
+      index.addUpdateRange(0, cursor);
+      index.needsUpdate = true;
+    }
+  }};
 }
 
 export function frameSummary(samples) {
@@ -65,7 +147,11 @@ export function frameSummary(samples) {
   if (!sorted.length) return {mean: 0, p90: 0, slow: false, fast: false};
   const mean = sorted.reduce((sum, v) => sum + v, 0) / sorted.length;
   const p90 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * .9))];
-  return {mean, p90, slow: mean > 34 || p90 > 50, fast: mean < 19.5 && p90 < 24};
+  return {mean, p90, slow: mean > 37 || p90 > 55, fast: mean < 19.5 && p90 < 24};
+}
+
+export function isThrottledFrame(dt, workMs, focused = true) {
+  return !focused && Number.isFinite(dt) && dt >= 180 && Number.isFinite(workMs) && workMs < 25;
 }
 
 // Resolution is a separate budget from geometry/material quality. A sustained

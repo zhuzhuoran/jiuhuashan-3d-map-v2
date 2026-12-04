@@ -4,6 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 // gesture can start on either one, including two fingers on different layers.
 export function createMapControls(camera, surface, onMapTap) {
   const controls = new OrbitControls(camera, surface);
+  const view = surface.ownerDocument.defaultView;
   const updateOrbit = controls.update.bind(controls);
   const pointers = new Set();
   let down = null;
@@ -34,7 +35,7 @@ export function createMapControls(camera, surface, onMapTap) {
     pointers.add(event.pointerId);
     // Capture every finger on a stable element: labels can leave the scene
     // while panning, and their implicit touch capture would disappear with them.
-    surface.setPointerCapture(event.pointerId);
+    try { surface.setPointerCapture(event.pointerId); } catch { /* The OS may already have cancelled it. */ }
     if (down && pointers.size > 1) { down.multiple = true; beginGesture(); }
   });
 
@@ -70,6 +71,24 @@ export function createMapControls(camera, surface, onMapTap) {
   };
   surface.addEventListener('pointercancel', cancel);
   surface.addEventListener('lostpointercapture', cancel);
+  const reset = () => {
+    const interrupted = [...pointers];
+    pointers.clear(); down = null;
+    for (const pointerId of interrupted) {
+      const event = new view.Event('pointercancel');
+      Object.defineProperty(event, 'pointerId', {value: pointerId});
+      surface.dispatchEvent(event);
+    }
+  };
+  const onVisibility = () => { if (surface.ownerDocument.hidden) reset(); };
+  view.addEventListener('blur', reset);
+  surface.ownerDocument.addEventListener('visibilitychange', onVisibility);
+  const dispose = controls.dispose.bind(controls);
+  controls.dispose = () => {
+    view.removeEventListener('blur', reset);
+    surface.ownerDocument.removeEventListener('visibilitychange', onVisibility);
+    dispose();
+  };
   surface.addEventListener('wheel', beginGesture, {passive: true, capture: true});
   surface.addEventListener('click', event => {
     // Pointer taps are handled above; suppress the browser's follow-up click,

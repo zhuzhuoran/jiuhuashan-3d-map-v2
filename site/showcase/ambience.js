@@ -1,3 +1,4 @@
+import {bindHeightSlices} from '../render-performance.js';
 // Small looping animations for the showcase spots: incense smoke, temple banners (幡), koi, pond ripples, a flock of birds and
 // the plaza's pigeons.
 // House style follows street-life.js: one or two draw calls per effect, typed arrays, nothing allocated per frame, and under
@@ -117,6 +118,14 @@ export function createSmoke(options = {}) {
   return {
     object, triangles: n * 2, drawCalls: 1,
     update(now) { if (!reducedMotion) uTime.value = now / 1000; },
+    setExaggeration(groundY) {
+      const attr = mesh.instanceMatrix;
+      sources.forEach((s, i) => {
+        const base = s.base ?? s.y, y = s.y + groundY(base) - base;
+        for (let k = 0; k < per; k++) attr.array[(i * per + k) * 16 + 13] = y;
+      });
+      attr.needsUpdate = true;
+    },
     setDusk(k) { uDusk.value = clamp(+k || 0, 0, 1); },
   };
 }
@@ -134,8 +143,9 @@ float flagF(float s, float t, float L, float ph) {
   return amp * (w + billow);
 }
 `;
-function polesGeometry(poles) {
+function polesGeometry(poles, slices) {
   const parts = [];
+  let end = 0;
   const add = (g, hex) => {
     g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); g.computeVertexNormals();
     const c = new THREE.Color(hex), n = g.attributes.position.count, col = new Float32Array(n * 3);
@@ -149,18 +159,20 @@ function polesGeometry(poles) {
       add(new THREE.IcosahedronGeometry(.1, 0).translate(0, H + .06, 0), '#e0b030'),
       add(new THREE.ConeGeometry(.04, .22, 5).translate(0, H + .26, 0), '#e0b030'),
     ];
-    for (const g of local) { g.rotateY(yaw); g.translate(p.x, p.y, p.z); parts.push(g); }
+    const start = end;
+    for (const g of local) { g.rotateY(yaw); g.translate(p.x, p.y, p.z); parts.push(g); end += g.attributes.position.count; }
+    slices.push([start, end, p.y]);
   }
   return mergeGeometries(parts);
 }
-function clothGeometry(poles, lowPower) {
+function clothGeometry(poles, lowPower, slices) {
   const pos = [], nor = [], col = [], cl = [], tan = [], idx = [], c = new THREE.Color();
   poles.forEach((p, pi) => {
     const H = p.height ?? 6, yaw = p.yaw ?? 0, L = .45 * H, bands = p.colors?.length ? p.colors : FIVE, nb = bands.length;
     const R = lowPower ? 2 : 3, C = lowPower ? 3 : 4, W = .7, s0 = .14, notch = Math.min(.4, L * .1);
     const Tx = Math.cos(yaw), Tz = -Math.sin(yaw); // T x D with D = (0,-1,0)
     const nx = Tz, nz = -Tx; // N = T x D
-    const ph = pi * 2.1 + 0.7, y0 = p.y + H - .5;
+    const ph = pi * 2.1 + 0.7, y0 = p.y + H - .5, start = pos.length / 3;
     for (let b = 0; b < nb; b++) {
       c.set(bands[b]); const base = pos.length / 3;
       for (let r = 0; r <= R; r++) for (let k = 0; k <= C; k++) {
@@ -175,6 +187,7 @@ function clothGeometry(poles, lowPower) {
         idx.push(a, d, a + 1, a + 1, d, d + 1);
       }
     }
+    slices.push([start, pos.length / 3, p.y]);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -188,9 +201,10 @@ export function createFlags(options = {}) {
   if (!poles.length) return empty('ambience-flags');
   const make = material || fallbackMaterial;
   const object = new THREE.Group(); object.name = 'ambience-flags';
-  const poleMesh = new THREE.Mesh(polesGeometry(poles), make('#ffffff', {vertexColors: true}));
+  const poleSlices = [], clothSlices = [];
+  const poleMesh = new THREE.Mesh(polesGeometry(poles, poleSlices), make('#ffffff', {vertexColors: true}));
   poleMesh.castShadow = true; poleMesh.raycast = () => {}; poleMesh.name = 'flag-poles';
-  const cloth = clothGeometry(poles, lowPower), uTime = {value: 1.3};
+  const cloth = clothGeometry(poles, lowPower, clothSlices), uTime = {value: 1.3};
   const mat = make('#ffffff', {vertexColors: true, side: THREE.DoubleSide});
   mat.onBeforeCompile = shader => {
     shader.uniforms.uTime = uTime;
@@ -209,9 +223,11 @@ export function createFlags(options = {}) {
   const clothMesh = new THREE.Mesh(cloth, mat);
   clothMesh.frustumCulled = false; clothMesh.raycast = () => {}; clothMesh.name = 'flag-cloth';
   object.add(poleMesh, clothMesh);
+  const movePoles = bindHeightSlices(poleMesh.geometry, poleSlices), moveCloth = bindHeightSlices(cloth, clothSlices);
   const tris = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
   return {
     object, triangles: tris(poleMesh.geometry) + tris(cloth), drawCalls: 2,
+    setExaggeration(groundY) { movePoles(groundY); moveCloth(groundY); },
     update(now) { if (!reducedMotion) uTime.value = now / 1000; },
     setDusk() {},
   };
@@ -587,9 +603,13 @@ export function createPigeons(options = {}) {
     wait[i] = rand() * 4; roost[i] = rand() < .5 ? 1 : 0;
   }
   const arr = bodyMesh.instanceMatrix.array, arr2 = markMesh.instanceMatrix.array;
+  const groundBase = new Float64Array(n), relativeY = new Float64Array(n);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YZX'), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(PIGEON_SCALE, PIGEON_SCALE, PIGEON_SCALE), s0 = new THREE.Vector3(0, 0, 0);
+  let activeGround = h => h;
   const put = (i, px, py, pz, yw, pitch, roll) => {
-    e.set(roll, yw, pitch, 'YZX'); q.setFromEuler(e); m4.compose(p3.set(px, py, pz), q, hidden[i] ? s0 : s3).toArray(arr, i * 16);
+    groundBase[i] = y[i];
+    relativeY[i] = py - groundBase[i];
+    e.set(roll, yw, pitch, 'YZX'); q.setFromEuler(e); m4.compose(p3.set(px, activeGround(groundBase[i]) + relativeY[i], pz), q, hidden[i] ? s0 : s3).toArray(arr, i * 16);
     for (let k = 0; k < 16; k++) arr2[i * 16 + k] = arr[i * 16 + k];
   };
   const peckPitch = (i, t) => { const u = ((t * rate[i] + phase[i] / 6.28) % 1 + 1) % 1; return u < .2 ? -.75 * Math.sin(Math.PI * u / .2) : 0; };
@@ -675,6 +695,14 @@ export function createPigeons(options = {}) {
     object, drawCalls: 2, count: n,
     triangles: n * (geos.body.attributes.position.count + geos.marks.attributes.position.count) / 3,
     flying: () => flying,
+    setExaggeration(groundY) {
+      for (let i = 0; i < n; i++) {
+        const j = i * 16 + 13;
+        arr[j] = groundY(groundBase[i]) + relativeY[i]; arr2[j] = arr[j];
+      }
+      activeGround = groundY;
+      bodyMesh.instanceMatrix.needsUpdate = markMesh.instanceMatrix.needsUpdate = true;
+    },
     update(now, dt) {
       if (reducedMotion) return;
       uTime.value = now / 1000; step(clamp(dt || 0, 0, 100) / 1000);

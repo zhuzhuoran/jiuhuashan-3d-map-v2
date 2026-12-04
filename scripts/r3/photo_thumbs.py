@@ -1,9 +1,9 @@
 """Give every large card photo a small JPEG for the card strip; the original opens in the viewer.
 
 Runs after place_photos.py. The card strip is at most ~400 CSS px wide and always wider than tall
-(object-fit: cover, centred), so a centred square crop of a portrait photo shows exactly the same
-picture; 960 px wide is sharp up to ~2.5x screens. Output is byte-identical on re-runs with the
-pinned Pillow in requirements.txt.
+(object-fit: cover, centred), so a centred square crop of a portrait photo shows the same area.
+At 720 px across the card still has about two source pixels per CSS pixel. Output is byte-identical
+on re-runs with the pinned Pillow in requirements.txt.
 """
 import argparse
 import io
@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
 DATA = SITE / 'data/geodata.json'
 THUMBS = 'media/thumbs'
-MAX_WIDTH = 960
-MIN_BYTES = 160_000  # smaller originals are already light enough to use as they are
-QUALITY = 80
+MAX_WIDTH = 720
+MAX_BYTES = 60_000
+QUALITIES = (78, 72, 66, 60, 54)
 
 
 def card_photos(data):
@@ -32,29 +32,47 @@ def thumb_path(src):
     return THUMBS + '/' + str(Path(src[len('media/'):]).with_suffix('.jpg'))
 
 
+def encode(im, width, qualities):
+    if im.width > width:
+        im = im.resize((width, max(1, round(im.height * width / im.width))), Image.LANCZOS)
+    for quality in qualities:
+        out = io.BytesIO()
+        im.save(out, 'JPEG', quality=quality, optimize=True, progressive=True)
+        if out.tell() <= MAX_BYTES:
+            return out.getvalue()
+    return None
+
+
 def render(source, crop):
     with Image.open(source) as im:
         im = im.convert('RGB')
         if crop and im.height > im.width:  # the card only ever shows the centre band of a portrait photo
             top = (im.height - im.width) // 2
             im = im.crop((0, top, im.width, top + im.width))
-        if im.width > MAX_WIDTH:
-            im = im.resize((MAX_WIDTH, round(im.height * MAX_WIDTH / im.width)), Image.LANCZOS)
-        out = io.BytesIO()
-        im.save(out, 'JPEG', quality=QUALITY, optimize=True, progressive=True)  # no EXIF copied
-        return out.getvalue()
+        content = encode(im, MAX_WIDTH, QUALITIES)
+        if content is not None:
+            return content
+        for width in range(600, 0, -100):
+            content = encode(im, width, (56,))
+            if content is not None:
+                return content
+        raise ValueError(f'Could not fit thumbnail under {MAX_BYTES} bytes: {source}')
 
 
 def apply(data, check):
     wanted = {}
     for photo in card_photos(data):
         source = SITE / photo['src']
-        if source.stat().st_size < MIN_BYTES and photo['width'] <= MAX_WIDTH:
+        if source.stat().st_size <= MAX_BYTES:
             photo.pop('thumb', None)
             continue
         photo['thumb'] = thumb_path(photo['src'])
         # NoDerivatives licences: only scale down, never crop.
         wanted.setdefault(photo['thumb'], (source, '-ND' not in photo.get('license', '').upper()))
+    # The owner's six photos are a built-in album rather than part of the place-photo catalog.
+    for name in range(1, 7):
+        src = f'media/juzhilin/jzl-{name}.jpg'
+        wanted[thumb_path(src)] = (SITE / src, True)
     stale = []
     for rel, (source, crop) in sorted(wanted.items()):
         content, target = render(source, crop), SITE / rel
@@ -88,7 +106,9 @@ def main():
         DATA.write_text(after)
     original = sum(s.stat().st_size for s, _ in wanted.values())
     small = sum((SITE / rel).stat().st_size for rel in wanted)
+    largest = max((SITE / rel).stat().st_size for rel in wanted)
     print(json.dumps({'thumbnails': len(wanted), 'original_bytes': original, 'thumbnail_bytes': small,
+                      'max_thumbnail_bytes': largest,
                       'status': 'passed', 'mode': 'check' if args.check else 'apply'}))
 
 

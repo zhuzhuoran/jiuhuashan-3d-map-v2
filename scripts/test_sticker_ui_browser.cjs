@@ -22,6 +22,22 @@ async function open(browser,{width,height,mobile,hint=false,motion='reduce'}){
   return {ctx,p};
 }
 const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed'));
+async function drag(page,points){
+ if(wk){
+   // WebKit's Playwright backend exposes pointer drags; Chromium also covers native touch sequences.
+   await page.mouse.move(points[0].x,points[0].y);
+   await page.mouse.down();
+   for(const {x,y} of points.slice(1))await page.mouse.move(x,y);
+   await page.mouse.up();
+   return;
+ }
+ const s=await page.context().newCDPSession(page);
+ try{
+   await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]});
+   for(const point of points.slice(1))await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+   await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }finally{await s.detach();}
+}
 
 (async()=>{
   const browser=await launch();
@@ -57,10 +73,7 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.locator('#map-hint.show').waitFor();
         assert.equal(await p.evaluate(()=>localStorage.getItem('jiuhua.hintSeen')),'1');
         // a short drag, so the touch cannot land on a label and open its card
-        const s=await p.context().newCDPSession(p);
-        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:420}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:215,y:420}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await drag(p,[{x:195,y:420},{x:215,y:420}]);
         await p.locator('#map-hint').waitFor({state:'hidden'});
         assert(await p.locator('#gesture-tour').evaluate(e=>e.hidden),'the full demo must not open by itself');
       });
@@ -78,10 +91,7 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
       await check('dragging-the-map-unlights-the-chips',async()=>{
         await p.locator('#topbar .chip[data-view="town"]').tap();
         await p.waitForFunction(()=>document.querySelector('.chip[data-view="town"]').classList.contains('active'));
-        const s=await p.context().newCDPSession(p);
-        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:450}]});
-        for(let i=1;i<=6;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200+i*20,y:450}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await drag(p,Array.from({length:7},(_,i)=>({x:200+i*20,y:450})));
         await p.waitForFunction(()=>!document.querySelector('.chip-track').classList.contains('has-active'));
       });
       await check('strip-opens-on-the-tab-touched-and-returns',async()=>{
@@ -97,10 +107,9 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         // the strip is still sliding down after Esc: measure it once it rests, or the swipe may start above it
         await p.waitForFunction(()=>document.querySelector('#panel').getAnimations().every(a=>a.playState!=='running'));
         const r=await p.locator('#panel').boundingBox();
-        const s=await p.context().newCDPSession(p);
-        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:r.y+10}]});
-        for(let i=1;i<=5;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y:r.y+10-i*12}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        // The swipe ends outside the strip. Match touch's implicit pointer capture for this WebKit mouse drag.
+        if(wk)await p.locator('#panel').evaluate(panel=>panel.addEventListener('pointerdown',e=>e.target.setPointerCapture(e.pointerId),{once:true}));
+        await drag(p,Array.from({length:6},(_,i)=>({x:195,y:r.y+10-i*12})));
         await p.waitForFunction(()=>!document.querySelector('#panel').classList.contains('closed'));
         await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));
       });
@@ -213,10 +222,8 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.locator('#card').evaluate(c=>{for(let i=0;i<5;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaX:-20,deltaY:1,bubbles:true,cancelable:true}));});
         await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent!==t,second);
         assert.equal(await title(),first,'a swipe back returns to the first place');
-        const box=await p.locator('#card .card-summary').boundingBox(),s=await ctx.newCDPSession(p),y=box.y+12;
-        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:320,y}]});
-        for(let i=1;i<=8;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:320-i*25,y:y+2}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        const box=await p.locator('#card .card-summary').boundingBox(),y=box.y+12;
+        await drag(p,Array.from({length:9},(_,i)=>({x:320-i*25,y:y+(i?2:0)})));
         await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent!==t,first);
         await p.locator('#card .card-near button[aria-label="上一个附近地点"]').tap();
         await p.waitForFunction(t=>document.querySelector('#card .card-head h2')?.textContent===t,first);
@@ -258,10 +265,7 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.locator('#viewer.show').waitFor();
         const grew=await p.evaluate(()=>document.querySelector('.viewer-strip').getAnimations().length);
         assert(grew>=1,'the photo zooms out of its thumbnail');
-        const s=await ctx.newCDPSession(p);
-        await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:300}]});
-        for(let i=1;i<=8;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:196,y:300+i*24}]});
-        await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await drag(p,Array.from({length:9},(_,i)=>({x:i?196:195,y:300+i*24})));
         await p.locator('#viewer').waitFor({state:'hidden'});
         assert(await p.locator('#card').evaluate(c=>c.classList.contains('show')),'closing the photo leaves the card');
       });
@@ -273,10 +277,12 @@ const isClosed=p=>p.locator('#panel').evaluate(e=>e.classList.contains('closed')
         await p.locator('#hot-picks button',{hasText:'公厕'}).tap();
         assert.equal(await p.locator('#search').inputValue(),'公厕');
         await p.waitForFunction(()=>document.querySelector('#hot-picks').hidden&&[...document.querySelectorAll('#place-list .place-item')].every(e=>/厕/.test(e.textContent)));
-        const first=await p.locator('#place-list .place-item').first().getAttribute('data-name');
+        const first=p.locator('#place-list .place-item').first();
+        const name=await first.getAttribute('data-name'), title=await first.locator('.pi-text strong').innerText();
         await p.locator('#search').press('Enter');
         await p.locator('#card.show h2').waitFor({timeout:60000});
-        assert.equal(await p.locator('#card h2').innerText(),first);
+        assert.equal(await p.locator('#card h2').innerText(),title);
+        assert.equal(await p.evaluate(()=>decodeURIComponent(location.hash.slice(1))),name);
         await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
         await p.locator('#search-open').tap();await p.locator('#search').fill('');await p.locator('#search').dispatchEvent('input');
         await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelector('#panel').classList.contains('closed'));

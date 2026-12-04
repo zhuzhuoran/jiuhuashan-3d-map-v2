@@ -53,6 +53,26 @@ test('legacy canvas-only controls reproduce the label drag failure', t => {
   assert.equal(f.camera.position.distanceTo(before), 0);
 });
 
+test('system interruption cancels touch state and the next label tap succeeds', t => {
+  const f = fixture(t), doc = f.stage.ownerDocument, win = doc.defaultView;
+  f.emit('pointerdown', f.a, {id: 1});
+  f.emit('pointerdown', f.b, {id: 2});
+  win.dispatchEvent(new win.Event('blur'));
+  f.emit('pointerup', f.a, {id: 1});
+  f.emit('pointerdown', f.b, {id: 3});
+  f.emit('pointerup', f.b, {id: 3});
+  assert.deepEqual(f.taps(), {label: 1, map: 0});
+
+  f.stage.setPointerCapture = () => { throw new win.DOMException('Interrupted', 'NotFoundError'); };
+  f.emit('pointerdown', f.a, {id: 4});
+  Object.defineProperty(doc, 'hidden', {value: true});
+  doc.dispatchEvent(new win.Event('visibilitychange'));
+  f.emit('pointerup', f.a, {id: 4});
+  f.emit('pointerdown', f.stage, {id: 5});
+  f.emit('pointerup', f.stage, {id: 5});
+  assert.deepEqual(f.taps(), {label: 1, map: 1});
+});
+
 test('a single finger starting on label text rotates the camera without opening a card', t => {
   const f = fixture(t), before = f.camera.position.clone();
   f.emit('pointerdown', f.a.firstElementChild);

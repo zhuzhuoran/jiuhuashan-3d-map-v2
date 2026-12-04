@@ -20,9 +20,13 @@ export function setupSheetDrag({compact, closePanel = null}) {
   const sheets = [
     {el: panel, watch: panel, grow: true, open: () => !panel.classList.contains('closed'), close: () => closePanel ? closePanel() : $('#panel-close')?.click(),
       grab: (t, y) => t.closest('.sheet-grip') ? 'grip' : t.closest(SKIP) ? null : y < 24 ? 'grip' : t.closest('.panel-head') ? 'head' : null},
-    {el: card, watch: card, grow: true, open: () => card.classList.contains('show'), close: () => card.querySelector(':scope > .close')?.click(),
-      grab: (t, y) => t.closest('button,input,select,textarea,label,summary') ? null : y < 24 ? 'grip' :
-        t.closest('.card-head') ? (t.closest('a') ? null : 'head') : t.closest('.card-hero') ? 'hero' : null},
+    {el: card, watch: card, grow: true, open: () => card.classList.contains('show'), close: () => card.querySelector('.close')?.click(),
+      grab: (t, y) => {
+        if (t.closest('button,input,select,textarea,label,summary')) return null;
+        if (t.closest('.card-hero')) return 'hero';
+        if (t.closest('a')) return null;
+        return y < 24 ? 'grip' : t.closest('.card-head') ? 'head' : null;
+      }},
     {el: wrap, watch: settings, grow: false, open: () => !settings.classList.contains('collapsed'), close: () => $('#settings-toggle')?.click(),
       grab: (t, y) => t.closest(SKIP) ? null : y < 24 || t.closest('.settings-head') ? 'head' : null},
   ].filter(s => s.el && s.watch);
@@ -41,15 +45,15 @@ export function setupSheetDrag({compact, closePanel = null}) {
     if (g || !e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || !usable(s)) return;
     const kind = s.grab(e.target, e.clientY - s.el.getBoundingClientRect().top); if (!kind) return;
     g = {s, kind, id: e.pointerId, x0: e.clientX, y0: e.clientY, drag: false, trail: [[e.timeStamp, e.clientY]], expanded: s.el.classList.contains('expanded')};
-    if (kind !== 'hero') capture(e);
+    if (kind !== 'hero' && !(s.el === card && kind === 'grip')) capture(e);
   }
   function move(e) {
     if (!g || e.pointerId !== g.id) return;
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
     if (!g.drag) {
       if (Math.hypot(dx, dy) < 8) return;
-      // sideways: the photos scroll (hero), or the card slides to a nearby place (head; app.js)
-      if ((g.kind === 'hero' || g.kind === 'head' && g.s.el.id === 'card') && Math.abs(dy) <= Math.abs(dx)) { g = null; return; }
+      // Sideways moves on the card belong to the photo strip or the nearby-place swipe.
+      if (g.s.el === card && Math.abs(dy) <= Math.abs(dx)) { g = null; return; }
       g.drag = true; capture(e); g.s.el.style.transition = 'none';
     }
     track(e);
@@ -88,6 +92,7 @@ export function setupSheetDrag({compact, closePanel = null}) {
     s.el.addEventListener('pointermove', move);
     s.el.addEventListener('pointerup', up);
     s.el.addEventListener('pointercancel', cancel);
+    if (s.el === card) s.el.addEventListener('pointerleave', e => { if (!g?.drag) cancel(e); });
     // The click that ends a drag or a grip tap must not also open a photo or press what lies under the finger.
     s.el.addEventListener('click', e => {
       // Keyboard activation and the app's own close-control click are separate actions, never a drag's click.

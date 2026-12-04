@@ -9,7 +9,11 @@ const shownNumber = n => /^1\d{10}$/.test(n) ? `${n.slice(0, 3)} ${n.slice(3, 7)
 
 function sourceLine(sources) {
   const box = el('p', 'guide-src'); box.append(el('span', '', '来源：'));
-  sources.forEach((s, i) => { const a = el('a', '', s.name); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; box.append(a); if (i < sources.length - 1) box.append('；'); });
+  sources.forEach((s, i) => {
+    if (i) box.append('；');
+    if (!/^https:\/\//.test(s.url)) { box.append(el('span', '', s.name)); return; }
+    const a = el('a', '', s.name); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; box.append(a);
+  });
   return box;
 }
 function rows(pairs) { const dl = el('dl', 'guide-rows'); for (const [k, v] of pairs) dl.append(el('dt', '', k), el('dd', '', v)); return dl; }

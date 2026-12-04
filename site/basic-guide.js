@@ -1,4 +1,4 @@
-import {$, node} from './dom.js';
+import {$, node, dialogIsOpen, showDialog} from './dom.js';
 import {amapUrl} from './amap.js';
 import {createPlaceSearch} from './place-search.js';
 
@@ -14,7 +14,7 @@ function navigation(place, geo, text = '高德导航') {
 
 export function openBasicGuide(data) {
   const dialog = $('#basic-guide');
-  if (dialog.open) return;
+  if (dialogIsOpen(dialog)) return;
   const places = data?.places || [];
   const featured = places.find(p => p.featured);
   const lodge = $('#basic-guide-lodge');
@@ -56,5 +56,5 @@ export function openBasicGuide(data) {
   search.disabled = !places.length;
   search.oninput = render;
   render();
-  dialog.showModal();
+  showDialog(dialog);
 }

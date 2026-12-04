@@ -38,6 +38,14 @@ const make = (extra = {}) => createStreetLife({parent: new THREE.Group(), materi
 const run = (life, seconds, distance = 400, step = 50, t0 = 0) => { for (let t = step; t <= seconds * 1000; t += step) life.update(t0 + t, step, distance); };
 const snap = life => JSON.stringify([...life.debug.vehicles, ...life.debug.walkers, ...life.debug.standers, ...life.debug.parked].map(f => [f.x, f.y, f.z].map(v => +v.toFixed(4))));
 const matrices = life => life.debug.meshes.filter(Boolean).map(m => Array.from(m.attr.array));
+test('twenty height round trips preserve all instance matrices exactly', () => {
+  const life = make({reducedMotion: true});
+  const initial = matrices(life);
+  let scale = 1;
+  const transform = y => 114.5 + (y - 114.5) * scale;
+  for (let i = 0; i < 20; i++) for (scale of [.625, 1.125, 1]) life.setExaggeration(transform);
+  assert.deepEqual(matrices(life), initial);
+});
 function nearest(r, x, z) { // distance from (x, z) to a road's polyline, and the road height there
   let best = Infinity, h = 0;
   for (let i = 0; i < r.pts.length - 1; i++) {
@@ -62,7 +70,21 @@ test('counts stay within the limits, are deterministic, and shrink on low power'
   for (const k of Object.keys(c)) assert.ok(low.counts[k] <= c[k] && (c[k] < 3 || low.counts[k] < c[k]), `lowPower ${k}: ${low.counts[k]} vs ${c[k]}`);
   // the narrow service road never carries traffic, and buses start on primary / tertiary only
   for (const v of a.debug.vehicles) assert.notEqual(v.road.kind, 'service');
-  const groups = a.debug.meshes.filter(Boolean).length; assert.ok(groups <= 5);
+  const groups = a.debug.meshes.filter(Boolean).length; assert.ok(groups <= 6);
+});
+
+test('only the parked-car instances cast shadows, with invalidation on visibility and scale changes', () => {
+  const life = make(), casters = life.group.children.filter(mesh => mesh.castShadow);
+  assert.equal(casters.length, 2);
+  assert.ok(casters.every(mesh => mesh.count === life.counts.parked));
+  assert.equal(life.update(0, 16, 400), false);
+  assert.equal(life.update(16, 16, 1200), true);
+  assert.equal(life.update(32, 16, 1200), false);
+  assert.equal(life.update(48, 16, 6000), true);
+  assert.ok(casters.every(mesh => !mesh.visible));
+  assert.equal(life.update(64, 16, 1200), true);
+  assert.equal(life.setVisible(false), true);
+  assert.equal(life.setVisible(false), false);
 });
 
 test('traffic stays on its lane, follows the road height, keeps its distance, and uses junctions and dead ends', () => {

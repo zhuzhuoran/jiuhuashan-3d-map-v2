@@ -17,11 +17,48 @@ const batchColors = new Map(), batchColor = co => { if (typeof co !== 'string') 
 // Triangles with a colour per vertex and a uv each; mesh() makes one BufferGeometry of them. ids: one number per
 // triangle (app.js uses them for building picking and dusk glow).
 export class Batch {
- constructor() { this.p = []; this.c = []; this.uv = []; this.ids = []; }
- tri(a, b, c, co = '#ffffff', uvs = null, id = -1) { this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); const col = batchColor(co), r = col.r, g = col.g, v = col.b; this.c.push(r, g, v, r, g, v, r, g, v);
-  if (uvs) this.uv.push(uvs[0][0], uvs[0][1], uvs[1][0], uvs[1][1], uvs[2][0], uvs[2][1]); else this.uv.push(a[0] / 8, a[2] / 8, b[0] / 8, b[2] / 8, c[0] / 8, c[2] / 8); this.ids.push(id); } // plain pushes: no spread or temporary arrays per triangle
- quad(a, b, c, d, co, uvs = null, id = -1) { this.tri(a, b, c, co, uvs ? [uvs[0], uvs[1], uvs[2]] : null, id); this.tri(a, c, d, co, uvs ? [uvs[0], uvs[2], uvs[3]] : null, id); }
- mesh(material, parent) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, material); m.castShadow = true; m.receiveShadow = true; m.userData.triangleIds = this.ids; parent.add(m); return m; }
+ static allowUint32 = true;
+ constructor() { this.p = []; this.c = []; this.uv = []; this.idx = []; this.ids = []; }
+ face(a, b, c, d, co, uvs, id, uvB = 1, uvC = 2) {
+  const base = this.p.length / 3, col = batchColor(co);
+  const r = Math.round(col.r * 255), g = Math.round(col.g * 255), v = Math.round(col.b * 255);
+  this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  this.c.push(r, g, v, r, g, v, r, g, v);
+  if (uvs) this.uv.push(uvs[0][0], uvs[0][1], uvs[uvB][0], uvs[uvB][1], uvs[uvC][0], uvs[uvC][1]);
+  else this.uv.push(a[0] / 8, a[2] / 8, b[0] / 8, b[2] / 8, c[0] / 8, c[2] / 8);
+  this.idx.push(base, base + 1, base + 2); this.ids.push(id);
+  if (d) {
+   this.p.push(d[0], d[1], d[2]); this.c.push(r, g, v);
+   if (uvs) this.uv.push(uvs[3][0], uvs[3][1]); else this.uv.push(d[0] / 8, d[2] / 8);
+   this.idx.push(base, base + 2, base + 3); this.ids.push(id);
+  }
+ }
+ tri(a, b, c, co = '#ffffff', uvs = null, id = -1) { this.face(a, b, c, null, co, uvs, id); }
+ quad(a, b, c, d, co = '#ffffff', uvs = null, id = -1) {
+  const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2];
+  const cx = c[0] - a[0], cy = c[1] - a[1], cz = c[2] - a[2];
+  const dx = d[0] - a[0], dy = d[1] - a[1], dz = d[2] - a[2];
+  const nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx;
+  const mx = cy * dz - cz * dy, my = cz * dx - cx * dz, mz = cx * dy - cy * dx;
+  const n2 = nx * nx + ny * ny + nz * nz, m2 = mx * mx + my * my + mz * mz;
+  if (n2 > 1e-24 && m2 > 1e-24 && nx * mx + ny * my + nz * mz >= .999999 * Math.sqrt(n2 * m2)) {
+   this.face(a, b, c, d, co, uvs, id);
+  } else {
+   this.tri(a, b, c, co, uvs, id);
+   this.face(a, c, d, null, co, uvs, id, 2, 3);
+  }
+ }
+ mesh(material, parent) {
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+  g.setAttribute('color', new THREE.Uint8BufferAttribute(this.c, 3, true));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+  const wide = this.p.length / 3 > 65535;
+  g.setIndex(wide ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
+  if (wide && !Batch.allowUint32) g = g.toNonIndexed();
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, material); m.castShadow = true; m.receiveShadow = true; m.userData.triangleIds = this.ids; parent.add(m); return m;
+ }
  get count() { return this.ids.length; }
 }
 // Axis-aligned block in a group's local frame (no bottom face), added to a Batch with wall-texture UVs.
@@ -72,7 +109,7 @@ const col = (c, d) => c == null ? d : COLORS[c] || c;
 //   buildings             G.buildings (for {footprint: id})
 //   textures              {wall, roof, houseRoof} to share with the scene; painted here when missing
 //   lowPower              phones: builders default to their lighter shapes
-//   setTop(name, y)       optional: where the label of place `name` floats
+//   setTop(name, y, group) optional: where the label of place `name` floats
 export function createKit(env) {
  const mat = env.material, raw = env.rawMaterial || (p => mat('#ffffff', p)), rawH = env.heightAt, rawG = env.groundAt || env.heightAt;
  // courts (level stone ground): the data's (env.courts, resolved by app.js) and those built with kit.court(); inside one the
@@ -283,7 +320,7 @@ export function createKit(env) {
    if (lz < R0.zTop) y = yf; else if (r) y = (P.ramps || []).some(([a, b]) => lx >= a && lx <= b) ? noseOf(r)(lz) + .06 : r.yTop - Math.min(r.n, Math.max(1, Math.ceil((lz - r.zTop) / r.tread))) * r.riser;
    else if (lz < zEnd) y = surf(lz); else if (lz < zL) y = yl; else y = F ? footTop(Math.min(F.K, Math.ceil((lz - zL) / F.tread)), clamp(lx, XW, XE)) : yl; return y + y0; };
   const cx = frame.cx, cz = frame.cz, covers = P.covers;
-  const handle = {covers, surface: (x, z) => covers(x, z) ? top(x - cx, z - cz) : null, local: frame.local, world: frame.at, flight: [R0.zTop, zEnd], lane: P.lane || [-Infinity, Infinity],
+  const handle = {covers, base: y0, surface: (x, z) => covers(x, z) ? top(x - cx, z - cz) : null, local: frame.local, world: frame.at, flight: [R0.zTop, zEnd], lane: P.lane || [-Infinity, Infinity],
    info: {width: +(P.flights.at(-1)[1] - P.flights[0][0]).toFixed(2), risers: runs.reduce((s, r) => s + r.n, 0), riser: +R0.riser.toFixed(3), tread: +R0.tread.toFixed(3), rise: +(yf - yl).toFixed(2), runs: runs.length}};
   if (P.record) { const tri = st.count + lb.count + rail.count, s2 = stats.get(scope) || {triangles: 0, structures: []}; s2.triangles += tri; s2.structures.push({builder: 'stair', triangles: tri}); stats.set(scope, s2); handle.triangles = tri; }
   walkways.push(handle); return handle; }
@@ -431,7 +468,7 @@ export function createKit(env) {
   if (o.lanterns) { const n = o.lanterns, fb = new Batch(), colX = [...Array(nx + 1)].map((_, k) => -W + .5 + k * (2 * W - 1) / nx), mids = colX.slice(1).map((x, k) => (x + colX[k]) / 2).sort((a, b) => Math.abs(a) - Math.abs(b) || a - b);
    const xs = porch === 'none' || !cols ? [...Array(n)].map((_, k) => n === 1 ? 0 : -bx * .7 + k * bx * 1.4 / (n - 1)) : mids.slice(0, n).sort((a, b) => a - b), lz = porch === 'none' || !cols ? bzF + .55 : D - .5;
    for (const x of xs) lanternAt(fine(), fb, x, Hc - 1.35, lz, {}); fb.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), fine()); }
-  if (o.label) env.setTop?.(o.label, y + ridge + 2);
+  if (o.label) env.setTop?.(o.label, y + ridge + 2, g);
   return note(scope, 'hall', g, {frame: frameInfo(F, y), floor: y + Tp, eave: y + (double ? H2 : Hc), ridge: y + ridge}); }
 
  // a storeyed gate block (山门 such as 祇园寺's): a plain walled block of `storeys` floors with a pitched roof and stepped
@@ -470,7 +507,7 @@ export function createKit(env) {
   stone.mesh(mat('#ffffff', {vertexColors: true}), g); body.mesh(mat('#ffffff', {vertexColors: true, map: T.wall, side: THREE.DoubleSide}), g);
   rf.mesh(mat('#ffffff', {vertexColors: true, map: T.houseRoof, side: THREE.DoubleSide}), farOf(g)); roofMeshes(RN, midOf(g)); wingRoof.mesh(mat('#ffffff', {vertexColors: true, map: T.houseRoof, side: THREE.DoubleSide}), g); trimB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), g); if (glowB.count) glowMesh(glowB, g);
   if (o.plaque) { const p = o.plaque, k = roofs - 1, w = p.width ?? Math.min(3.2, tierW(k) * 1.1), h = p.height ?? w * .3, yb = p.y ?? (roofs > 1 ? tierY(k) - .5 - h : y0t - .7 - h); plaqueAt(scope, withFine(g), p.x ?? 0, yb, zf + .5, w, h, {field: '#1a1715', ink: '#f2d070', ...p}); }
-  if (o.label) env.setTop?.(o.label, y + ridge + 2);
+  if (o.label) env.setTop?.(o.label, y + ridge + 2, g);
   return note(scope, 'gateTower', g, {frame: frameInfo(F, y), ridge: y + ridge, front: zf}); }
 
  function pavilion(scope, o = {}) {
@@ -515,7 +552,7 @@ export function createKit(env) {
   base.mesh(mat('#ffffff', {vertexColors: true}), g); body.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), g); trimB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), g);
   if (fb.count) fb.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), withFine(g));
   if (o.plaque) { const p = o.plaque, w = p.width ?? Math.min(2.4, size * .55), h = p.height ?? w * .32, ap = R * Math.cos(Math.PI / k); plaqueAt(scope, withFine(g), 0, yb - .5 - h, ap + .12, w, h, {field: '#1a1715', ink: '#f2d070', ...p}); }
-  if (o.label) env.setTop?.(o.label, y + ridge + 2);
+  if (o.label) env.setTop?.(o.label, y + ridge + 2, g);
   return note(scope, 'pavilion', g, {frame: frameInfo(F, y), floor: y + floor, ridge: y + ridge}); }
 
  // a pagoda (塔): a k-sided tower of storeys narrowing upward, each a body with an opening on its faces, a bracket band and an
@@ -560,7 +597,12 @@ export function createKit(env) {
    // the porch: a gable roof built with its ridge along x, turned so that the ridge runs front to back and the gable faces the stair
    if (V.porch) { const pw = Vr * sinK * 2, P = roofBatches(), zc = Ve * cosK - 1.4;
     sweptRoof(P, {col: eaveC, kind: 'gable', lite, ex: 2.1, ez: pw / 2 + .6, ye: vEave + .25, rise: 2.3, up: up * .7, N: lite ? 2 : 4, K: lite ? 1 : 2, ornaments: false, ridgeH: .3, ridgeColor: ridgeC, gable: trimC});
-    for (const [src, dst] of [[P.roof, RN.roof], [P.dark, RN.dark]]) { for (let q = 0; q < src.p.length; q += 3) dst.p.push(src.p[q + 2], src.p[q + 1], zc - src.p[q]); dst.c.push(...src.c); dst.uv.push(...src.uv); dst.ids.push(...src.ids); } }
+    for (const [src, dst] of [[P.roof, RN.roof], [P.dark, RN.dark]]) {
+     const dstBase = dst.p.length / 3;
+     for (let q = 0; q < src.p.length; q += 3) dst.p.push(src.p[q + 2], src.p[q + 1], zc - src.p[q]);
+     for (const i of src.idx) dst.idx.push(i + dstBase);
+     dst.c.push(...src.c); dst.uv.push(...src.uv); dst.ids.push(...src.ids);
+    } }
    frustum(farB, Ve, vEave, R1, skTop, eaveC); }
   // the storeys: body, openings, bracket band, balcony with its rail, the eave (the top one a full roof)
   for (let i = i0; i < n; i++) { const r = Rs(i), fl = floorOf(i), ye = eaveOf(i), last = i === n - 1, rn = last ? 0 : Rs(i + 1), fn = last ? 0 : floorOf(i + 1);
@@ -584,7 +626,7 @@ export function createKit(env) {
   // the far silhouette: in this group's far group, or (skyline) in a twin group beside it that the landmark distance leaves alone
   let farHost = g; if (o.skyline && g.parent) { farHost = new THREE.Group(); farHost.position.copy(g.position); farHost.rotation.copy(g.rotation); farHost.userData.skyline = g.userData.landmark ?? scope; g.parent.add(farHost); }
   const fg = farOf(farHost), fm = lit ? glowMesh(farB, fg) : farB.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), fg); fm.castShadow = false;
-  if (o.label) env.setTop?.(o.label, y + apex + Hf + 2);
+  if (o.label) env.setTop?.(o.label, y + apex + Hf + 2, g);
   return note(scope, 'pagoda', g, {frame: frameInfo(F, y), floor: y + Tp, eaves: [...Array(n)].map((_, i) => y + eaveOf(i)), top: y + apex - .3 + Hf, farTriangles: farB.count, far: fg}); }
 
  // the stair builder for modules: from a foot point up to a top point
@@ -675,7 +717,7 @@ export function createKit(env) {
   top.mesh(mat('#ffffff', {vertexColors: true, map: T.granite, side: THREE.DoubleSide}), g); side.mesh(mat('#ffffff', {vertexColors: true, map: o.pattern === 'rubble' ? T.rubble : T.coursed, side: THREE.DoubleSide}), g);
   if (rail.count) rail.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), withFine(g));
   if (o.cut ?? (lo + .05 > yT || hi > yT - .05)) { const ci = env.cutInset ?? .13, c2 = poly.map(([x, z]) => { const dx = cx - x, dz = cz - z, l = Math.hypot(dx, dz) || 1; return [x + dx / l * ci, z + dz / l * ci]; }); env.cutGround?.(c2); }
-  const handle = {covers: inside, surface: (x, z) => inside(x, z) ? yT + .02 : null}; surfaces.push(handle);
+  const handle = {covers: inside, base: yT, surface: (x, z) => inside(x, z) ? yT + .02 : null}; surfaces.push(handle);
   return note(scope, 'terrace', g, {y: yT, ...handle}); }
  function ringSign(r) { let s = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1]; }); return s > 0 ? -1 : 1; } // outward normal sign for (−dz, dx)
 
@@ -743,8 +785,24 @@ export function createKit(env) {
   top.mesh(mat('#ffffff', {vertexColors: true, map: T.granite, side: THREE.DoubleSide}), g); if (side.count) side.mesh(mat('#ffffff', {vertexColors: true, map: o.pattern === 'rubble' ? T.rubble : T.coursed, side: THREE.DoubleSide}), g);
   if (rail.count) rail.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), withFine(g));
   if (o.cut !== false) { const ci = env.cutInset ?? .13; env.cutGround?.(poly.map(([x, z]) => { const dx = cx - x, dz = cz - z, l = Math.hypot(dx, dz) || 1; return [x + dx / l * ci, z + dz / l * ci]; })); }
-  const handle = {covers, surface: (x, z) => covers(x, z) ? y + .02 : null}; surfaces.push(handle);
-  return note(scope, 'court', g, {y, ...handle}); }
+  const wallEdges = poly.map((a, i) => {
+   const b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+   return [a[0], a[1], dx / l, dz / l, l, -dz / l * out, dx / l * out];
+  });
+  const onWallFootprint = (x, z) => {
+   if (covers(x, z)) return true;
+   if (rawH(x, z) >= y + .05) return false;
+   const pad = wt + .15;
+   for (const [ax, az, ux, uz, l, nx, nz] of wallEdges) {
+    const rx = x - ax, rz = z - az, along = rx * ux + rz * uz, across = rx * nx + rz * nz;
+    if (along < -.15 || along > l + .15 || across < -1e-4 || across > pad) continue;
+    const s = Math.max(0, Math.min(l, along));
+    if (rawH(ax + ux * s + nx * .7, az + uz * s + nz * .7) < y - .05) return true;
+   }
+   return false;
+  };
+  const handle = {covers: onWallFootprint, base: y, surface: (x, z) => onWallFootprint(x, z) ? y + .02 : null}; surfaces.push(handle);
+  return note(scope, 'court', g, {y, covers, base: y, surface: handle.surface}); }
 
  // a sunken pool cut into the ground (the 化城寺 pond's way): level water, a stone wall down to it, a coping round the rim at the
  // ground, an optional balustrade. polygon, or at + radius (a round pool). level: the water (default .7 m under the rim's lowest ground).
@@ -793,7 +851,7 @@ export function createKit(env) {
   stone.mesh(mat('#ffffff', {vertexColors: true, map: T.coursed, side: THREE.DoubleSide}), g); body.mesh(mat('#ffffff', {vertexColors: true, map: T.wall, side: THREE.DoubleSide}), g);
   roof.mesh(mat('#ffffff', {vertexColors: true, map: T.houseRoof, side: THREE.DoubleSide}), g); trim.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), g);
   glowMesh(win, g); if (hood.count) hood.mesh(mat('#ffffff', {vertexColors: true, side: THREE.DoubleSide}), withFine(g));
-  if (o.label) env.setTop?.(o.label, y0 + Math.max(...st) * sh + 4);
+  if (o.label) env.setTop?.(o.label, y0 + Math.max(...st) * sh + 4, g);
   return note(scope, 'block', g, {frame: frameInfo(F, y0), front: D / 2 + .08, sectionX: i => -L / 2 + (i + .5) * SEC, sectionY: i => o.y ?? base[i]}); }
 
  // ---- the kit object: builders bound to a temple ("scope"), plus what app.js and the 化城寺 module need ----
@@ -814,7 +872,13 @@ export function createKit(env) {
   covers: (x, z) => reserved.some(r => r.covers(x, z)), under: (x, z) => reserved.some(r => r.under ? r.under(x, z) : r.covers(x, z)),
   // stairs (walkways) and terraces built so far: what people walk on there (street life)
   dataCourts: env.courts || [], courtAt, levelAt(x, z) { for (const t of surfaces) { const v = t.surface(x, z); if (v != null) return v; } return courtAt(x, z); },
-  walkways, surfaces, surface(x, z) { for (const w of walkways) { const s = w.surface(x, z); if (s != null) return s; } for (const t of surfaces) { const s = t.surface(x, z); if (s != null) return s; } return null; },
+  walkways, surfaces, surface(x, z, groundY) {
+   for (const list of [walkways, surfaces]) for (const part of list) {
+    const y = part.surface(x, z);
+    if (y != null) return groundY ? y + groundY(part.base) - part.base : y;
+   }
+   return null;
+  },
   signSheet, lanternAt, lionAt,
   report() { return Object.fromEntries([...stats].map(([k, v]) => [k, {triangles: v.triangles, structures: v.structures.length}])); }, stats};
  return kit; }
