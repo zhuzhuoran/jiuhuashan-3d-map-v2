@@ -3,7 +3,7 @@ import {heightExtrema,augmentPlaces,TOILET_MODELS,placeId,pickedPlace,buildingPl
 import * as THREE from 'three';
 import {createMapControls} from './map-input.js?v=20260929-camera-handoff';
 import {createCameraFlight} from './camera-flight.js?v=20260929-camera-handoff';
-import {createTerrainNavigation} from './map-navigation.js';
+import {createTerrainNavigation,setMapViewOffset} from './map-navigation.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {setupInteractionGuide} from './interaction-guide.js?v=20260929-camera-handoff';
 import {setupRoutes} from './routes.js?v=20261004-connectors';
@@ -11,37 +11,59 @@ import {setupGuide,kindLabel} from './guide.js?v=20260930-place-details';
 import {createCheckpointSite,checkpointTerrain,buildEntranceCheckpoint} from './entrance-checkpoint.js';
 import {buildBasketballHalfCourt} from './basketball-court.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
-import {createSpatialBatch,AdaptiveResolution} from './render-performance.js?v=20260929-mobile-perf';
+import {bindHeightSlices,createSpatialBatch,AdaptiveResolution,isThrottledFrame} from './render-performance.js?v=20260929-mobile-perf';
+import {createStaticBatches,createForestBatches,STATIC_PICK_LAYER} from './static-batch.js';
 import {setupSheetDrag} from './sheet-drag.js?v=20261001-sheet-input-fix';
-import {$,$$,store,clamp,rng,node,reveal,conceal,toast} from './dom.js';
+import {$,$$,store,clamp,rng,node,reveal,conceal,toast,dialogIsOpen,showDialog,dismissDialog} from './dom.js';
 import {createPhotoViewer,photoCredit} from './photo-viewer.js';
+import {createSpeech} from './speech.js';
 import {dataNotesHtml} from './data-notes.js';
 import {createLocationTracker} from './geolocation.js';
 import {createWalks,WALK_LIMIT} from './walk.js';
+import {encodeTripHash,parseTripHash} from './trip-url.js';
 import {createMinimap} from './minimap.js';
 import {createStamps} from './stamps.js';
 import {amapUrl} from './amap.js';
-import {renderToday, transitStatus} from './today.js';
+import {renderToday, returnCutoffNotices, transitStatus} from './today.js';
 import {openBasicGuide} from './basic-guide.js';
 import {createStreetLife} from './street-life.js';
 import {createShowcase} from './showcase/index.js';
 import {createTemples,createKit,Batch,slab,paintTex,speckle,paintTileTexture,paintHouseRoof} from './temples/index.js';
 
+if(location.protocol==='https:'&&'serviceWorker' in navigator&&!new URLSearchParams(location.search).has('test')){
+ const register=()=>navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ if(document.readyState==='complete')register();else addEventListener('load',register,{once:true});
+}
 const interactionGuide=setupInteractionGuide();
 
-const compactViewport=()=>matchMedia('(max-width:820px), (max-width:960px) and (orientation:landscape) and (max-height:520px)').matches;let mobile=compactViewport();
+const portraitViewport=()=>matchMedia('(max-width:499px), (max-width:820px) and (orientation:portrait), (max-width:820px) and (min-height:521px)').matches;
+const compactViewport=()=>portraitViewport()||matchMedia('(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px)').matches;
+let mobile=compactViewport();
 // Phones and touch-only tablets get the lighter scene (fewer tree facets, no shadows, capped resolution) whatever their layout.
 const lowPower=mobile||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
 // Phones start at 标准, desktops at 极致 (or the device's remembered tier). Sustained
 // slow frames first lower the independent DPR budget; only then step down a tier.
 // Existing forest/shape presets stay intact, including the visitor's layer choice.
 const TIERS=[
- {name:'流畅',dpr:1,pbr:false,blur:false,hiShapes:false,forest:0,bamboo:false,trunkDist:0,detailDist:450,landmarkDist:2600,labelCap:16,shadows:false},
- {name:'标准',dpr:1.5,pbr:false,blur:false,hiShapes:false,forest:1,bamboo:true,trunkDist:1400,detailDist:900,landmarkDist:4000,labelCap:null,shadows:false},
- {name:'高清',dpr:2,pbr:true,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:2600,detailDist:2600,landmarkDist:4000,labelCap:null,shadows:false},
- {name:'极致',dpr:2,pbr:true,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:3200,detailDist:1e9,landmarkDist:4000,labelCap:null,shadows:true}];
+ {name:'流畅',dpr:1,blur:false,hiShapes:false,forest:0,bamboo:false,trunkDist:0,detailDist:450,landmarkDist:2600,labelCap:16,shadows:false},
+ {name:'标准',dpr:1.5,blur:false,hiShapes:false,forest:1,bamboo:true,trunkDist:1400,detailDist:900,landmarkDist:4000,labelCap:null,shadows:false},
+ {name:'高清',dpr:2,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:2600,detailDist:2600,landmarkDist:4000,labelCap:null,shadows:false},
+ {name:'极致',dpr:2,blur:true,hiShapes:true,forest:1,bamboo:true,trunkDist:3200,detailDist:1e9,landmarkDist:4000,labelCap:null,shadows:true}];
 const maxTier=lowPower?2:3;
-let tier=+(store.get('autoTier')??(lowPower?1:3));if(!(tier>=0&&tier<=maxTier))tier=lowPower?1:3;
+const qualityModes=['auto','balanced','high'],defaultTier=lowPower?1:3;
+let qualityMode=store.get('qualityMode');
+if(!qualityModes.includes(qualityMode))qualityMode='auto';
+function rememberedAutoTier(){
+ const saved=store.get('autoTier'),at=store.get('autoTierAt');
+ if(at!==null){
+  const age=Date.now()-Number(at);
+  if(!at.trim()||!Number.isFinite(age)||age<0||age>3600000)return null;
+ }
+ const value=Number(saved);
+ return saved?.trim()&&Number.isInteger(value)&&value>=0&&value<=maxTier?value:null;
+}
+const tierFor=mode=>mode==='balanced'?1:mode==='high'?maxTier:rememberedAutoTier()??defaultTier;
+let tier=tierFor(qualityMode);
 let emergency=false; // below 流畅: automatic only, when even 流畅 cannot hold ~25 fps
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,fineMouse=matchMedia('(hover:hover) and (pointer:fine)');
 
@@ -61,7 +83,8 @@ try{await init();}catch(e){console.error(e);const unsupported=/webgl/i.test(e.me
 async function init(){
 // Terrain, then buildings. scripts/build_web.sh copies this list into index.html, which starts the same fetches while the bundle downloads.
 // init awaits that promise, so each file is requested once. The offline file sets __JIUHUA_DATA__ instead.
-const DATA_FILES=['data/terrain.json?v=20261005-public-places','data/geodata.json?v=20261014-resident-half-court'];
+const DATA_FILES=['data/terrain.json?v=87b141981e84','data/geodata.json?v=7c42e8c06c3f'];
+const DATA_UPDATED_AT = '2026-10-14';
 const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
 basicGuideData=G;
 unstall();
@@ -93,8 +116,13 @@ temples.rebase(rawHeight); // moved and added temple footprints stand on the gro
 // Relief exaggeration (the owner, 2026-10-01: ×1.6 reads closer to the real mountain). It is baked into the height grid,
 // measured up from the lowest point, and every building's base is moved by the same rule, so houses ride the taller
 // slopes without being stretched themselves. realH() turns a scene height back into true elevation (altitude readouts,
-// tree and rock bands). The 地形高度 slider rescales from here (world.scale.y = EX/EXAG).
-const EXAG=1.6;let EX=EXAG;const hMin=heightExtrema(H).min;for(let i=0;i<H.length;i++)H[i]=hMin+(H[i]-hMin)*EXAG;
+// tree and rock bands). The 地形高度 slider rescales terrain relief around its lowest elevation.
+const EXAG=1.6;
+const hMin=heightExtrema(H).min;
+let hMax=hMin;
+for(let i=0;i<H.length;i++){H[i]=hMin+(H[i]-hMin)*EXAG;hMax=Math.max(hMax,H[i]);}
+let groundScale=1;
+const groundY=y=>hMin+(y-hMin)*groundScale;
 const realH=h=>hMin+(h-hMin)/EXAG;for(const b of G.buildings)b.base=hMin+(b.base-hMin)*EXAG;
 function rawHeight(x,z){const u=clamp((x+W/2)/W*(N-1),0,N-1.001),v=clamp((z+D/2)/D*(N-1),0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j;return(H[j*N+i]*(1-a)+H[j*N+i+1]*a)*(1-b)+(H[(j+1)*N+i]*(1-a)+H[(j+1)*N+i+1]*a)*b;}
 const checkpoint=G.places.find(p=>p.model?.kind==='entrance-checkpoint'),checkpointSite=createCheckpointSite(checkpoint,rawHeight);
@@ -106,6 +134,7 @@ for(const b of G.buildings){const y=courtLevel(...b.rectCenter);if(y!=null)b.bas
 // No preserveDrawingBuffer: the capture button renders and copies in the same task, and keeping the buffer costs phones a copy per frame.
 // Low-power devices with dense screens skip MSAA: it doubles memory traffic on older mobile GPUs and the pixels are small.
 const renderer=new THREE.WebGLRenderer({antialias:!(lowPower&&devicePixelRatio>=2),alpha:true,powerPreference:'high-performance'});
+Batch.allowUint32=renderer.capabilities.isWebGL2||renderer.extensions.has('OES_element_index_uint');
 // Tiers below 高清 skip the frosted-glass blur behind panels (re-blurred every frame over the moving map): html.lite.
 document.documentElement.classList.toggle('lite',!TIERS[tier].blur);
 const resolutionCeiling=()=>Math.min(devicePixelRatio,emergency?.8:TIERS[tier].dpr),resolution=new AdaptiveResolution(resolutionCeiling());
@@ -113,9 +142,25 @@ let idleResolution=false,resolutionChangedAt=0;
 const dprCap=()=>resolution.pixelRatio(idleResolution),shadows=()=>TIERS[tier].shadows&&!mobile&&!lowPower;
 function syncResolution(idle=false,now=performance.now()){idleResolution=idle;const ratio=dprCap();if(Math.abs(renderer.getPixelRatio()-ratio)<.01)return;renderer.setPixelRatio(ratio);resolutionChangedAt=now;}
 renderer.setPixelRatio(dprCap());renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping; // no filmic curve: the palette below is painted for the screen, and a toon ramp wants its three steps kept apart
-renderer.shadowMap.enabled=shadows();renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('#stage').appendChild(renderer.domElement);
-// Phones can drop the GPU context under memory pressure (other tabs, backgrounding); say so instead of leaving a frozen frame.
-renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fatal('设备图形内存不足，三维画面已停止。关闭其他页面后点“重新加载”。');});
+renderer.shadowMap.enabled=shadows();renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;$('#stage').appendChild(renderer.domElement);
+let contextLost=false,rafId=0,lastFrame=0,started=false;
+function scheduleFrame(){if(!contextLost&&!rafId)rafId=requestAnimationFrame(tick);}
+renderer.domElement.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();contextLost=true;
+ if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+ lastFrame=0;fatal('三维画面已暂停，正在尝试恢复…');
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+ if(!contextLost)return;
+ contextLost=false;lastFrame=0;
+ const loading=$('#loading');loading.classList.remove('failed');$('#reload').hidden=$('#basic-guide-open').hidden=true;
+ if(!started){$('#load-text').textContent='正在准备三维地图…';return;}
+ renderedLast=false;samples=[];frameN=0;labelsDirty=true;
+ if(benchUntil)startBench(benchPhase);
+ resize();syncResolution(false);placeSun(camera.position.distanceTo(controls.target),true);loading.classList.add('done');loading.hidden=true;
+ scheduleFrame();
+});
 const labels=new CSS2DRenderer();labels.domElement.className='labels';$('#stage').appendChild(labels.domElement);
 // A read-only CSS render list, not a second parent. Real labels keep their scene /
 // route parents and world matrices; CSS2D no longer walks all the geometry again.
@@ -125,7 +170,8 @@ const attachedLabels=[];let labelsDirty=true,labelPasses=0,labelSelections=0,cov
 // (syncMist) so the subject is always crisp and just the farthest ridges soften against the sky.
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2('#f1e7d2',.0002);
 const syncMist=()=>{scene.fog.density=.13/clamp(camera.position.distanceTo(controls.target),600,20000);};
-const world=new THREE.Group(),built=new THREE.Group(),forest=new THREE.Group(),trailGroup=new THREE.Group(),decor=new THREE.Group();scene.add(world);world.add(built,forest,trailGroup,decor);
+const world=new THREE.Group(),built=new THREE.Group(),forest=new THREE.Group(),trailGroup=new THREE.Group(),decor=new THREE.Group();scene.add(world);
+const groundGroup=new THREE.Group();world.add(groundGroup,built,forest,decor);groundGroup.add(trailGroup);
 const camera=new THREE.PerspectiveCamera(43,1,.7,32000);const controls=createMapControls(camera,$('#stage'),onMapTap);
 controls.enableDamping=true;controls.dampingFactor=.075;
 // Balanced for no tone mapping, and bright on purpose (a picture-book noon): a sunlit white wall lands just under full
@@ -138,19 +184,12 @@ const color=c=>new THREE.Color(c);
 // lanterns. No new lights or passes: only light colours and intensities, the fog colour, uniforms and emissive values.
 const DUSK={hemiSky:['#dfeaff','#93a3ea'],hemiGround:['#d8d5c2','#98a0bf'],hemi:[2.2,1],sun:['#fff0d2','#ffb070'],sunI:[1.15,.85],sunLift:[2100,900],fog:['#f1e7d2','#8d8fb5'],band:['#ffffff','#9c9bb8'],glow:'#ffd98a'};
 const duskU={k:{value:0},glow:{value:color(DUSK.glow).multiplyScalar(1.1)}};
-// Phones and tablets shade with Lambert (diffuse only): the scene is matte almost everywhere, so it looks nearly the same at
-// a fraction of the per-pixel cost. Gloss-only parameters are dropped there.
+// The model builders still pass gloss settings. The diffuse toon ramp does not use them.
 const PBR_ONLY=['roughness','metalness','roughnessMap','metalnessMap','envMapIntensity'];
 const lambertParams=o=>{const q={...o};for(const k of PBR_ONLY)delete q[k];return q;};
 // 卡通光影: every lit surface shades in three flat steps (light, mid, shadow) through one tiny ramp; costs about what Lambert does.
 const TOON_RAMP=(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,128,255,199,199,199,255,255,255,255,255]),3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
-function StdMat(o={}){const m=new THREE.MeshToonMaterial({...lambertParams(o),gradientMap:TOON_RAMP});m.userData.params=o;return m;}
-// The other shading kind of a material, made once and cached both ways; settings changed after creation are carried over.
-const CARRY=['side','transparent','opacity','depthWrite','depthTest','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','alphaTest','vertexColors','map','emissiveMap','emissiveIntensity','fog','toneMapped','flatShading','name'];
-function twinOf(m,pbr){if(m.isMeshToonMaterial||!m.userData.params||m.isMeshStandardMaterial===pbr)return m;if(m.userData.twin)return m.userData.twin;
- const t=pbr?new THREE.MeshStandardMaterial(m.userData.params):new THREE.MeshLambertMaterial(lambertParams(m.userData.params));
- for(const k of CARRY)if(k in m&&k in t)t[k]=m[k];t.color?.copy(m.color);t.emissive?.copy(m.emissive);t.onBeforeCompile=m.onBeforeCompile;
- t.userData.params=m.userData.params;t.userData.twin=m;m.userData.twin=t;return t;}
+function StdMat(o={}){return new THREE.MeshToonMaterial({...lambertParams(o),gradientMap:TOON_RAMP});}
 const mat=(c,more={})=>StdMat({color:c,roughness:.9,metalness:0,...more});
 // Tree, bamboo and lantern shapes at two levels of detail; tiers below 高清 use the coarse ones (see setShapes).
 const SHAPES={};let lanternMesh=null;
@@ -175,9 +214,13 @@ const smoothstep01=t=>t*t*(3-2*t);
 // Woods (2026-10-02): the forest grows in groves with clearings between them, like the patches on a hand-drawn map.
 // groveN is a smooth 0–1 field (three octaves of value noise, ~400 m / 160 m / 60 m); the canopy of each grove is
 // painted into the ground texture as a darker mottled green, and only a moderate number of 3D trees stand in it.
-const groveN=(()=>{const R=rng(4711),G2=256,g=new Float32Array(G2*G2);for(let i=0;i<g.length;i++)g[i]=R();
- const vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,s=smoothstep01,at=(u,v)=>g[((v&255)*G2)+(u&255)];return(at(i,j)*(1-s(a))+at(i+1,j)*s(a))*(1-s(b))+(at(i,j+1)*(1-s(a))+at(i+1,j+1)*s(a))*s(b);};
- return(x,z)=>(.55*vn(x/400+31,z/400+17)+.3*vn(x/160+5,z/160+93)+.15*vn(x/60+71,z/60+3));})();
+const groveNoise=Float32Array.from({length:256*256},rng(4711));
+const groveSample=(u,v,top,bottom,a,b)=>(groveNoise[top+u]*(1-a)+groveNoise[top+v]*a)*(1-b)+(groveNoise[bottom+u]*(1-a)+groveNoise[bottom+v]*a)*b;
+const groveOctave=(x,z)=>{
+ const i=Math.floor(x),j=Math.floor(z);
+ return groveSample(i&255,(i+1)&255,(j&255)*256,((j+1)&255)*256,smoothstep01(x-i),smoothstep01(z-j));
+};
+const groveN=(x,z)=>.55*groveOctave(x/400+31,z/400+17)+.3*groveOctave(x/160+5,z/160+93)+.15*groveOctave(x/60+71,z/60+3);
 // 2026-11 repaint: the mountain is forest first (about two thirds of the ground), with meadow clearings as the accent.
 const groveAt=(x,z,hr)=>hr<100||hr>1310?0:clamp((groveN(x,z)-.34)/.2,0,1);
 const TEX=lowPower?1024:2048,cv=document.createElement('canvas');cv.width=cv.height=TEX;const ctx=cv.getContext('2d');
@@ -187,27 +230,74 @@ function drawPath(context,pts,to,close=false){context.beginPath();pts.forEach((p
 // Ground palette (2026-11): sunny meadow low down, fresh green on the mid slopes, a cooler misty green near the tops,
 // deep green forest canopy and warm granite. Painted for the screen (no tone mapping).
 const GROUND={low:[170,200,124],mid:[116,170,104],high:[134,172,136],grove:[62,132,88],rock:[208,200,176]};
-const im=ctx.createImageData(TEX,TEX),rand=rng(23),up=new THREE.Vector3(),light=new THREE.Vector3(-.72,.53,-.42).normalize();
-for(let j=0;j<TEX;j++)for(let i=0;i<TEX;i++){
- const x=(i/TEX-.5)*W,z=(j/TEX-.5)*D,h=hAt(x,z),xp=hAt(x+30,z),xm=hAt(x-30,z),zp=hAt(x,z+30),zm=hAt(x,z-30),dx=(xp-xm)/60,dz=(zp-zm)/60;
+const BASE=512,noonLight=new Uint8Array(BASE*BASE*4);
+(()=>{
+const baseCv=document.createElement('canvas');baseCv.width=baseCv.height=BASE;
+const baseCtx=baseCv.getContext('2d'),im=baseCtx.createImageData(BASE,BASE),data=im.data,rand=rng(23),light=new THREE.Vector3(-.72,.53,-.42).normalize();
+const {low,mid,high,grove,rock:rockColor}=GROUND;
+// The five DEM samples share their horizontal weights across rows and their vertical weights across columns.
+const sampleAxis=(span,offset,stride,origin)=>Array.from({length:BASE},(_,i)=>{
+ const coord=(i/BASE-.5)*span+offset,t=clamp((coord+span/2)/span*(N-1),0,N-1.001),k=t|0;
+ return {coord,k:k*stride,a:t-k,checkpoint:Math.abs(coord-origin)<=32};
+});
+const xs=sampleAxis(W,0,1,checkpointSite?.origin[0]),zs=sampleAxis(D,0,N,checkpointSite?.origin[1]);
+const east=sampleAxis(W,30,1,checkpointSite?.origin[0]),west=sampleAxis(W,-30,1,checkpointSite?.origin[0]);
+const south=sampleAxis(D,30,N,checkpointSite?.origin[1]),north=sampleAxis(D,-30,N,checkpointSite?.origin[1]);
+const sample=(x,z)=>{
+ const k=x.k+z.k,a=x.a,b=z.a;
+ const h=(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+N]*(1-a)+H[k+N+1]*a)*b;
+ return x.checkpoint&&z.checkpoint?checkpointSite.height(x.coord,z.coord,h):h;
+};
+const coarseX=xs.map(x=>Math.sin(x.coord*.008)),coarseZ=zs.map(z=>Math.cos(z.coord*.007)*4);
+const groveGrid=scale=>{
+ const octave=(period,offsetX,offsetZ)=>{
+  const axis=(samples,offset,stride)=>samples.map(({coord})=>{
+   const p=coord*scale/period+offset,i=Math.floor(p);
+   return {lo:(i&255)*stride,hi:((i+1)&255)*stride,t:smoothstep01(p-i)};
+  });
+  const X=axis(xs,offsetX,1),Z=axis(zs,offsetZ,256);
+  return (i,j)=>{const x=X[i],z=Z[j];return groveSample(x.lo,x.hi,z.lo,z.hi,x.t,z.t);};
+ };
+ const wide=octave(400,31,17),middle=octave(160,5,93),fine=octave(60,71,3);
+ return (i,j)=>.55*wide(i,j)+.3*middle(i,j)+.15*fine(i,j);
+};
+const groveGridBase=groveGrid(1),groveGridMottle=groveGrid(7.3);
+for(let j=0;j<BASE;j++)for(let i=0;i<BASE;i++){
+ const u=xs[i],v=zs[j],h=sample(u,v),xp=sample(east[i],v),xm=sample(west[i],v),zp=sample(u,south[j]),zm=sample(u,north[j]),dx=(xp-xm)/60,dz=(zp-zm)/60;
  // 晕渲 as on hand-drawn maps: ridges (convex) lit, gullies (concave) shaded
  const ridge=clamp(-(xp+xm+zp+zm-4*h)/900*14,-.22,.22);
- up.set(-dx,1,-dz).normalize();const hr=realH(h),upR=1/Math.sqrt(1+(dx*dx+dz*dz)/(EXAG*EXAG)),rock=clamp((1-upR-.27)*2.8,0,.67)*(hr>720?1:.35);const grain=(rand()-.5)*10;
- const coarse=Math.sin(x*.008)*Math.cos(z*.007)*4,e0=clamp((hr-430)/760,0,1),e=e0+(Math.floor(e0*5)+smoothstep01(Math.min(1,Math.max(0,(e0*5%1-.35)/.3)))-e0*5)/5*.6,lo=clamp(1-e*2,0,1),hi=clamp(e*2-1,0,1),sh=Math.max(0,up.dot(light));
- const rgb=[0,1,2].map(q=>GROUND.low[q]*lo+GROUND.mid[q]*(1-lo-hi)+GROUND.high[q]*hi+coarse);const lit=(.6+.47*sh)*(1+ridge),k=(j*TEX+i)*4;
- {const gv=groveAt(x,z,hr)*(1-rock*1.4),mot=.82+.3*groveN(x*7.3,z*7.3);if(gv>0)for(let q=0;q<3;q++)rgb[q]+=(GROUND.grove[q]*mot-rgb[q])*smoothstep01(Math.min(1,gv))*.86;}
- for(let q=0;q<3;q++)im.data[k+q]=(rgb[q]*(1-rock)+GROUND.rock[q]*rock)*lit+[9,5,-9][q]*sh+[-9,-2,12][q]*(1-sh)+grain;im.data[k+3]=255;
+ const slope2=dx*dx+dz*dz,invLen=1/Math.sqrt(1+slope2),nx=-dx*invLen,ny=invLen,nz=-dz*invLen;
+ const sh=Math.max(0,nx*light.x+ny*light.y+nz*light.z),hr=realH(h),upR=1/Math.sqrt(1+slope2/(EXAG*EXAG));
+ const rock=clamp((1-upR-.27)*2.8,0,.67)*(hr>720?1:.35),grain=(rand()-.5)*10;
+ const coarse=coarseX[i]*coarseZ[j],e0=clamp((hr-430)/760,0,1),e=e0+(Math.floor(e0*5)+smoothstep01(Math.min(1,Math.max(0,(e0*5%1-.35)/.3)))-e0*5)/5*.6;
+ const lo=clamp(1-e*2,0,1),hi=clamp(e*2-1,0,1),mi=1-lo-hi;
+ let rgb0=low[0]*lo+mid[0]*mi+high[0]*hi+coarse,rgb1=low[1]*lo+mid[1]*mi+high[1]*hi+coarse,rgb2=low[2]*lo+mid[2]*mi+high[2]*hi+coarse;
+ const gv=hr<100||hr>1310?0:clamp((groveGridBase(i,j)-.34)/.2,0,1)*(1-rock*1.4);
+ if(gv>0){const mot=.82+.3*groveGridMottle(i,j),mix=smoothstep01(Math.min(1,gv))*.86;
+  rgb0+=(grove[0]*mot-rgb0)*mix;rgb1+=(grove[1]*mot-rgb1)*mix;rgb2+=(grove[2]*mot-rgb2)*mix;}
+ const lit=(.6+.47*sh)*(1+ridge),k=(j*BASE+i)*4,soil=1-rock,shade=1-sh;
+ data[k]=(rgb0*soil+rockColor[0]*rock)*lit+9*sh-9*shade+grain;
+ data[k+1]=(rgb1*soil+rockColor[1]*rock)*lit+5*sh-2*shade+grain;
+ data[k+2]=(rgb2*soil+rockColor[2]*rock)*lit-9*sh+12*shade+grain;
+ data[k+3]=255;noonLight[k]=Math.round((.6+.47*sh)*230);
 }
-ctx.putImageData(im,0,0);
+baseCtx.putImageData(im,0,0);
+ctx.drawImage(baseCv,0,0,TEX,TEX);
+baseCv.width=baseCv.height=0;
+})();
 // Tree tops dabbed into the forest canopy the way a hand-drawn map marks woodland: a dark dot towards the shade and a
 // lighter one towards the sun, about a crown wide. They are paint (no triangles, the same on phones), so from the wide
 // views every wooded slope reads as trees, and the 3D trees below only have to stand where the camera gets close.
 {const R=rng(5150),n=Math.round(TEX*TEX/40),k=TEX/2048;
+ const colors=['rgba(18,58,44,.3)','rgba(132,186,108,.5)','rgba(98,162,98,.5)','rgba(176,204,116,.52)'];
+ const paths=colors.map(()=>new Path2D());
+ const dab=(path,x,y,r)=>{path.moveTo(x+r,y);path.arc(x,y,r,0,Math.PI*2);};
  for(let i=0;i<n;i++){const x=(R()-.5)*W*.998,z=(R()-.5)*D*.998,h=hAt(x,z),gv=groveAt(x,z,realH(h));if(R()>gv*gv)continue;
   if(Math.hypot(hAt(x+12,z)-hAt(x-12,z),hAt(x,z+12)-hAt(x,z-12))/24/EXAG>1.15)continue; // bare rock faces stay bare
-  const[u,v]=px(x,z),r=(1.05+R()*1.25)*k,tone=R();
-  ctx.fillStyle='rgba(18,58,44,.3)';ctx.beginPath();ctx.arc(u+r*.6,v+r*.62,r*1.05,0,6.3);ctx.fill();
-  ctx.fillStyle=tone<.45?'rgba(132,186,108,.5)':tone<.9?'rgba(98,162,98,.5)':'rgba(176,204,116,.52)';ctx.beginPath();ctx.arc(u-r*.28,v-r*.32,r*.82,0,6.3);ctx.fill();}}
+  const u=(x+W/2)/W*TEX,v=(z+D/2)/D*TEX,r=(1.05+R()*1.25)*k,tone=R();
+  dab(paths[0],u+r*.6,v+r*.62,r*1.05);
+  dab(paths[tone<.45?1:tone<.9?2:3],u-r*.28,v-r*.32,r*.82);}
+ for(let i=0;i<paths.length;i++){ctx.fillStyle=colors[i];ctx.fill(paths[i]);}}
 // Plazas are paved open ground (traced on imagery): stone colour, and no trees or bamboo on them.
 // 放生池 (538484361) is built as a basin with its own water (see `pond`): under it the ground is painted as paving, so no blue shows round its rim.
 for(const a of G.areas){if(!['residential','religious','parking','water','grass','meadow','plaza','site'].includes(a.kind))continue;drawPath(ctx,a.ring,px,true);ctx.fillStyle=({residential:'#c9c4a6',religious:'#d3cbb0',parking:'#a3a8a1',water:'#62b4cc',grass:'#93b872',meadow:'#a0bf78',plaza:'#d2cbb6',site:'#c6c1b0'})[a.kind];if(a.id===538484361)ctx.fillStyle='#b5b09f';ctx.fill();if(['residential','religious','parking','water','plaza','site'].includes(a.kind)){drawPath(mc,a.ring,mx,true);mc.fill();}}
@@ -224,7 +314,20 @@ for(const a of G.areas){if(!['residential','religious','parking','water','grass'
 // Where houses stand close together (three or more neighbours within about 24 m) each gets a rim of stone paving, and
 // the rims run together into streets and yards. A house with room round it stands on the grass: at 2.7 m a pixel a rim
 // round a lone house only showed as a pale glow.
-const inTown=G.buildings.map(b=>{if(b.style==='rural'||b.style==='tiantai')return false;let n=0;for(const q of G.buildings)if(q!==b&&Math.abs(q.rectCenter[0]-b.rectCenter[0])<24&&Math.abs(q.rectCenter[1]-b.rectCenter[1])<24&&++n>=3)return true;return false;});
+const inTown=(()=>{
+ const cells=new Map();
+ for(const b of G.buildings){const [x,z]=b.rectCenter,key=Math.floor(x/24)+','+Math.floor(z/24);let cell=cells.get(key);
+  if(!cell)cells.set(key,cell=[]);cell.push(b);}
+ return G.buildings.map(b=>{
+  if(b.style==='rural'||b.style==='tiantai')return false;
+  const [x,z]=b.rectCenter,i=Math.floor(x/24),j=Math.floor(z/24);let n=0;
+  for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
+   const cell=cells.get(u+','+v);if(!cell)continue;
+   for(const q of cell)if(q!==b&&Math.abs(q.rectCenter[0]-x)<24&&Math.abs(q.rectCenter[1]-z)<24&&++n>=3)return true;
+  }
+  return false;
+ });
+})();
 ctx.lineJoin='round';for(const[wd,st]of[[8,'rgba(196,194,160,.2)'],[5,'rgba(200,195,166,.92)']])G.buildings.forEach((b,i)=>{if(!inTown[i])return;drawPath(ctx,b.ring,px,true);ctx.strokeStyle=st;ctx.lineWidth=Math.max(1.2,wd/W*TEX);ctx.stroke();});
 // The same painted shade beside every house, as long as the house is tall (the sun stands at about 50°, from the north-west).
 ctx.fillStyle='rgba(44,60,84,.3)';for(const b of G.buildings){const o=(b.wallHeight+b.roofRise*.5)*.56;drawPath(ctx,b.ring.map(p=>[p[0]+o,p[1]+o*1.08]),px,true);ctx.fill();}
@@ -232,39 +335,100 @@ G.buildings.forEach((b,i)=>{drawPath(ctx,b.ring,px,true);ctx.fillStyle=inTown[i]
 for(const b of G.buildings){drawPath(mc,b.ring,mx,true);mc.fill();mc.lineWidth=3;mc.stroke();}
 for(const r of G.roads){drawPath(mc,r.pts,mx);mc.lineWidth=Math.max(2,(r.width+7)/W*1024);mc.stroke();}
 for(const r of G.water){drawPath(ctx,r.pts,px);ctx.strokeStyle='#5aaccb';ctx.lineWidth=r.kind==='river'?3:1;ctx.stroke();drawPath(mc,r.pts,mx);mc.lineWidth=5;mc.stroke();}
-const maskPixels=mc.getImageData(0,0,1024,1024).data;const blocked=(x,z)=>{const [i,j]=mx(x,z).map(Math.floor);return i<0||j<0||i>=1024||j>=1024||maskPixels[(j*1024+i)*4+3]>0;};
+let maskPixels=mc.getImageData(0,0,1024,1024).data;const blocked=(x,z)=>{const i=Math.floor((x+W/2)/W*1024),j=Math.floor((z+D/2)/D*1024);return i<0||j<0||i>=1024||j>=1024||maskPixels[(j*1024+i)*4+3]>0;};
 // Road beds: terrain fragments inside a road's graded corridor are discarded (the road and its cut/fill shoulders take
 // their place), so a level road is never buried by the hillside on its uphill side. Filled where the roads are built.
-// The shader reads the mask's ALPHA, which is how much of a pixel the painted corridor covers, so the cut follows the
-// corridor to about a quarter of a pixel. (Red is full on every pixel a stroke so much as touches: read that way the
-// cut ran up to a pixel, 1.3 m and 2.7 m on phones, past the shoulders, and the sky showed through along the paths.)
-const RMASK=lowPower?2048:4096,roadMaskCv=document.createElement('canvas');roadMaskCv.width=roadMaskCv.height=RMASK;const roadMaskCtx=roadMaskCv.getContext('2d');
-const roadMask=new THREE.CanvasTexture(roadMaskCv);roadMask.flipY=false;roadMask.generateMipmaps=false;roadMask.minFilter=roadMask.magFilter=THREE.LinearFilter;
+// The mask uses painted alpha coverage. WebGL 2 stores that coverage in red after the roads and temple cuts are painted.
+const compactRoadMask=renderer.capabilities.isWebGL2;
+const RMASK=lowPower?2048:4096,roadMaskCv=document.createElement('canvas');roadMaskCv.width=roadMaskCv.height=RMASK;
+const roadMaskCtx=roadMaskCv.getContext('2d',{willReadFrequently:compactRoadMask});
+let roadMask;
 const texture=new THREE.CanvasTexture(cv);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const tg=new THREE.PlaneGeometry(W,D,N-1,N-1).rotateX(-Math.PI/2);for(let k=0;k<H.length;k++)tg.attributes.position.setY(k,H[k]);tg.computeVertexNormals();
-const terrain=new THREE.Mesh(tg,mat('#ffffff',{map:texture}));terrain.receiveShadow=true;world.add(terrain);
-if(checkpointSite)world.add(checkpointTerrain(checkpointSite,rawMeshHeight,W,D,mat('#ffffff',{map:texture})));
+const terrain=new THREE.Mesh(!Batch.allowUint32&&tg.index.array instanceof Uint32Array?tg.toNonIndexed():tg,mat('#ffffff',{map:texture}));terrain.receiveShadow=true;groundGroup.add(terrain);
+const entranceGround=checkpointSite?checkpointTerrain(checkpointSite,rawMeshHeight,W,D,mat('#ffffff',{map:texture}),rawMeshNormal):null;
+if(entranceGround)groundGroup.add(entranceGround);
+function rawMeshNormal(x,z,result){
+ const u=clamp((x/W+.5)*(N-1),0,N-1.001),v=clamp((z/D+.5)*(N-1),0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j;
+ const k=j*N+i,n=tg.attributes.normal;
+ const blend=channel=>a+b<=1?n[channel](k)*(1-a-b)+n[channel](k+1)*a+n[channel](k+N)*b:
+  n[channel](k+N+1)*(a+b-1)+n[channel](k+N)*(1-a)+n[channel](k+1)*(1-b);
+ return result.set(blend('getX'),blend('getY'),blend('getZ')).normalize();
+}
 // Hand-built sites (居之林) hide the DEM inside a rotated rectangle: origin.xy + unit u.zw; s = (u0,u1,v0,v1), v = (u.y,-u.x).
 const terrainCut={o:new THREE.Vector4(0,0,1,0),s:new THREE.Vector4(1,0,1,0)};
 const checkpointCut=checkpointSite?{o:new THREE.Vector4(...checkpointSite.origin,checkpointSite.fz,-checkpointSite.fx),s:new THREE.Vector4(-18,18,-14,14)}:{o:new THREE.Vector4(0,0,1,0),s:new THREE.Vector4(1,0,1,0)};
 // Inside a hand-built site the hidden DEM does not bound the camera, so visitors can walk the stairs and car park.
-const inTerrainCut=(x,z)=>{const o=terrainCut.o,c=terrainCut.s,dx=x-o.x,dz=z-o.y,u=dx*o.z+dz*o.w,v=dx*o.w-dz*o.z;return u>c.x-3&&u<c.y+3&&v>c.z-3&&v<c.w+3;};
+function lodgeDistance(x,z){
+ const o=terrainCut.o,c=terrainCut.s;if(c.x>=c.y||c.z>=c.w)return Infinity;
+ const dx=x-o.x,dz=z-o.y,u=dx*o.z+dz*o.w,v=dx*o.w-dz*o.z;
+ return Math.hypot(u-clamp(u,c.x,c.y),v-clamp(v,c.z,c.w));
+}
+const inTerrainCut=(x,z)=>lodgeDistance(x,z)<3;
 // Close-range ground grain: the 2048 px overview texture is ~2.7 m/px, so blend a tiled noise detail near the camera.
 {const dc=document.createElement('canvas');dc.width=dc.height=256;const dx=dc.getContext('2d'),dimg=dx.createImageData(256,256),dr=rng(7);
  const oct=(f,seed)=>{const g=new Float32Array((f+1)*(f+1)),rr=rng(seed);for(let i=0;i<g.length;i++)g[i]=rr();return(x,y)=>{const u=x*f,v=y*f,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=t=>t*t*(3-2*t),at=(ii,jj)=>g[(jj%f)*(f+1)+(ii%f)];return(at(i,j)*(1-s(a))+at(i+1,j)*s(a))*(1-s(b))+(at(i,j+1)*(1-s(a))+at(i+1,j+1)*s(a))*s(b);};};
  const n1=oct(64,11),n2=oct(16,12),n3=oct(8,13);
  for(let j=0;j<256;j++)for(let i=0;i<256;i++){const x=i/256,y=j/256,k=(j*256+i)*4;const fine=.55*n1(x,y)+.45*dr();dimg.data[k]=fine*255;dimg.data[k+1]=(.6*n2(x,y)+.4*n3(x,y))*255;dimg.data[k+2]=128;dimg.data[k+3]=255;}
  dx.putImageData(dimg,0,0);const detailTex=new THREE.CanvasTexture(dc);detailTex.wrapS=detailTex.wrapT=THREE.RepeatWrapping;detailTex.anisotropy=8;
- terrain.material.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:detailTex};sh.uniforms.roadMask={value:roadMask};sh.uniforms.terrainWD={value:new THREE.Vector2(W,D)};sh.uniforms.cutO={value:terrainCut.o};sh.uniforms.cutS={value:terrainCut.s};sh.uniforms.checkpointO={value:checkpointCut.o};sh.uniforms.checkpointS={value:checkpointCut.s};
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;').replace('#include <project_vertex>','#include <project_vertex>\nvDetailPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;uniform sampler2D detailMap;uniform vec4 cutO;uniform vec4 cutS;uniform sampler2D roadMask;uniform vec2 terrainWD;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(texture2D(roadMask,vDetailPos.xz/terrainWD+.5).a>.5)discard;\n{vec2 dq=vDetailPos.xz-cutO.xy;float cu=dot(dq,cutO.zw),cv=dot(dq,vec2(cutO.w,-cutO.z));if(cu>cutS.x&&cu<cutS.y&&cv>cutS.z&&cv<cutS.w)discard;}').replace('#include <map_fragment>','#include <map_fragment>\n{float near=smoothstep(1600.0,150.0,length(vDetailPos-cameraPosition));float fine=texture2D(detailMap,vDetailPos.xz/7.0).r;float mid=texture2D(detailMap,vDetailPos.xz/61.0).g;float clump=smoothstep(0.36,0.64,texture2D(detailMap,vDetailPos.xz/19.0+0.37).g);diffuseColor.rgb*=mix(1.0,(0.74+0.38*fine+0.22*(mid-0.5))*(0.93+0.15*clump),near);}');
-  const prev=sh.fragmentShader;sh.fragmentShader=prev.replace('uniform vec4 cutS;','uniform vec4 cutS;uniform vec4 checkpointO;uniform vec4 checkpointS;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{vec2 dq=vDetailPos.xz-checkpointO.xy;float cu=dot(dq,checkpointO.zw),cv=dot(dq,vec2(-checkpointO.w,checkpointO.z));if(cu>checkpointS.x&&cu<checkpointS.y&&cv>checkpointS.z&&cv<checkpointS.w)discard;}');};
- terrain.material.needsUpdate=true;}
+ const noonTex=new THREE.DataTexture(noonLight,BASE,BASE);noonTex.minFilter=noonTex.magFilter=THREE.LinearFilter;noonTex.needsUpdate=true;
+ const groundMaterial=(mesh,patch)=>{
+  mesh.material.onBeforeCompile=sh=>{
+   Object.assign(sh.uniforms,{detailMap:{value:detailTex},noonLight:{value:noonTex},duskK:duskU.k,roadMask:{value:roadMask},
+    terrainWD:{value:new THREE.Vector2(W,D)},cutO:{value:terrainCut.o},cutS:{value:terrainCut.s},
+    checkpointO:{value:checkpointCut.o},checkpointS:{value:checkpointCut.s}});
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vDetailPos;')
+    .replace('#include <project_vertex>','#include <project_vertex>\nvDetailPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+   const maskChannel=compactRoadMask?'r':'a';
+   const entranceCut=patch?'':`{vec2 q=vDetailPos.xz-checkpointO.xy;
+    vec2 u=vec2(dot(q,checkpointO.zw),dot(q,vec2(-checkpointO.w,checkpointO.z)));
+    if(all(greaterThan(u,checkpointS.xz))&&all(lessThan(u,checkpointS.yw)))discard;}`;
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+    varying vec3 vDetailPos;uniform sampler2D detailMap;uniform sampler2D noonLight;uniform float duskK;
+    uniform vec4 cutO,cutS,checkpointO,checkpointS;uniform sampler2D roadMask;uniform vec2 terrainWD;`)
+    .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    if(texture2D(roadMask,vDetailPos.xz/terrainWD+.5).${maskChannel}>.5)discard;
+    {vec2 q=vDetailPos.xz-cutO.xy;vec2 u=vec2(dot(q,cutO.zw),dot(q,vec2(cutO.w,-cutO.z)));
+    if(all(greaterThan(u,cutS.xz))&&all(lessThan(u,cutS.yw)))discard;}
+    ${entranceCut}`)
+    .replace('#include <map_fragment>',`#include <map_fragment>
+    {
+      float near=1.0-smoothstep(150.0,1600.0,length(vDetailPos-cameraPosition));
+      float fine=texture2D(detailMap,vDetailPos.xz/7.0).r;
+      float mid=texture2D(detailMap,vDetailPos.xz/61.0).g;
+      float clump=smoothstep(.36,.64,texture2D(detailMap,vDetailPos.xz/19.0+.37).g);
+      diffuseColor.rgb*=mix(1.0,(.74+.38*fine+.22*(mid-.5))*(.93+.15*clump),near);
+      if(duskK>0.0){
+        float noon=texture2D(noonLight,vDetailPos.xz/terrainWD+.5).r*(255.0/230.0);
+        float correction=.86/max(noon,.55);
+        diffuseColor.rgb*=mix(vec3(1.0),correction*correction*vec3(.82,.93,1.05),duskK*.55);
+      }
+    }`);
+  };
+  mesh.material.customProgramCacheKey=()=>patch?'checkpoint-ground':'mountain-ground';
+ };
+ groundMaterial(terrain,false);if(entranceGround)groundMaterial(entranceGround,true);
+}
 const skirt=new Batch();const sides=[];for(let i=0;i<N;i++)sides.push([i,0]);for(let j=1;j<N;j++)sides.push([N-1,j]);for(let i=N-2;i>=0;i--)sides.push([i,N-1]);for(let j=N-2;j>=0;j--)sides.push([0,j]);
 for(let i=1;i<sides.length;i++){const [a,b]=sides[i-1],[c,d]=sides[i],x=-W/2+a*W/(N-1),z=-D/2+b*D/(N-1),xx=-W/2+c*W/(N-1),zz=-D/2+d*D/(N-1);skirt.quad([x,H[b*N+a],z],[xx,H[d*N+c],zz],[xx,hMin-90,zz],[x,hMin-90,z],'#8f8974');}
-{const sm=skirt.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),world),P=sm.geometry.attributes.position,C=sm.geometry.attributes.color,top=color('#6c6f5c'),foot=color('#f1e7d2'),c=new THREE.Color();
- for(let i=0;i<P.count;i++){c.copy(top).lerp(foot,P.getY(i)<hMin-80?1:0);C.setXYZ(i,c.r,c.g,c.b);}sm.castShadow=sm.receiveShadow=false;}
-$('#load-text').textContent='按真实轮廓重建屋顶、窗户和沿街立面';
+{
+ const skirtMat=mat('#6c6f5c',{side:THREE.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true});
+ const sm=skirt.mesh(skirtMat,groundGroup),P=sm.geometry.attributes.position,fade=new Float32Array(P.count);
+ for(let i=0;i<P.count;i++)fade[i]=P.getY(i)<hMin-80?1:0;
+ sm.geometry.setAttribute('edgeFade',new THREE.BufferAttribute(fade,1));sm.castShadow=sm.receiveShadow=false;
+ skirtMat.onBeforeCompile=sh=>{
+  Object.assign(sh.uniforms,{duskK:duskU.k,dayHorizon:{value:color(DUSK.fog[0])},nightHorizon:{value:color(DUSK.fog[1])}});
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float edgeFade;varying float vEdgeFade;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvEdgeFade=edgeFade;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vEdgeFade;uniform float duskK;uniform vec3 dayHorizon,nightHorizon;')
+   .replace('#include <opaque_fragment>',`float edge=smoothstep(.12,.98,vEdgeFade);
+    outgoingLight=mix(outgoingLight,mix(dayHorizon,nightHorizon,duskK),edge);
+    diffuseColor.a*=1.0-smoothstep(.55,1.0,vEdgeFade);
+    #include <opaque_fragment>`);
+ };
+ skirtMat.customProgramCacheKey=()=>'diorama-skirt';
+}
+if(!contextLost)$('#load-text').textContent='按真实轮廓重建屋顶、窗户和沿街立面';
 await afterPaint();
 
 // Art grading of the surveyed colours (research/r3): same hues, toned to sit with the ink-green hills.
@@ -303,9 +467,59 @@ const TOILETS=TOILET_MODELS,TOILET_IDS=new Set(Object.values(TOILETS));for(const
 // Lit windows at dusk (applyDusk): a per-window hash, so the lit ones are scattered and stay the same each visit.
 const litWindow=(bi,i,l,n)=>{let h=Math.imul(bi+1,0x9e3779b1)^Math.imul(i+1,0x85ebca6b)^Math.imul(l+9,0xc2b2ae35)^Math.imul(n+1,0x27d4eb2f);h=Math.imul(h^h>>>15,0x2c1b3c6d);h^=h>>>12;return(h>>>0)%3!==0;};
 const duskPts=[]; // one point at each lit window and shop, the warm dots of the town seen from afar at dusk
-const lanternPts=[],acPts=[];const shade=(hex,k)=>{const c=new THREE.Color(hex);c.offsetHSL(0,0,k);return'#'+c.getHexString();};
+const lanternPts=[],acPts=[],heightUpdates=[],mutableMeshes=new Set();
+function recordSlice(slices,start,end,base){if(end>start)slices.push([start,end,base]);}
+function anchoring(batch){
+ const vertices=[],triangles=[];
+ return {
+  mark:()=>[batch.p.length/3,batch.idx.length],
+  record:([v,i],base)=>{
+   recordSlice(vertices,v,batch.p.length/3,base);
+   recordSlice(triangles,i,batch.idx.length,base);
+  },
+  forMesh:mesh=>mesh.geometry.index?vertices:triangles
+ };
+}
+function anchoredMesh(batch,anchors,material,parent){
+ const mesh=batch.mesh(material,parent);return registerSlices(mesh,anchors.forMesh(mesh));
+}
+function houseMesh(batch,material){return anchoredMesh(batch,houseAnchors.get(batch),material,built);}
+function registerInstances(mesh,bases,initialY){
+ heightUpdates.push(groundY=>{
+  const a=mesh.instanceMatrix.array;
+  for(let i=0;i<bases.length;i++)a[i*16+13]=initialY[i]+groundY(bases[i])-bases[i];
+  mesh.instanceMatrix.needsUpdate=true;
+  const count=mesh.count;mesh.count=bases.length;mesh.computeBoundingSphere();mesh.count=count;
+ });
+ return mesh;
+}
+function registerSlices(mesh,slices){
+ mutableMeshes.add(mesh);heightUpdates.push(bindHeightSlices(mesh.geometry,slices));return mesh;
+}
+const houseBatches=[walls,roofs,foundation,windowBatch,nearWin,trim,roofTrim];
+const houseAnchors=new Map(houseBatches.map(batch=>[batch,anchoring(batch)]));
+const duskSlices=[],edgeSlices=[],lanternAnchors=[],acAnchors=[],footingCorners=[];
+function footingY(base,cornerY){return Math.min(base-.8,cornerY-1.5);}
+function addFooting(a,d,fa,fd,building,index){
+ const ha=Math.min(hMesh(...a),courtLevel(...a)??Infinity),hd=Math.min(hMesh(...d),courtLevel(...d)??Infinity);
+ const ya=footingY(building.base,ha),yd=footingY(building.base,hd),start=foundation.p.length;
+ foundation.quad([a[0],ya,a[1]],[d[0],yd,d[1]],[d[0],fd,d[1]],[a[0],fa,a[1]],'#9c9a93',null,index);
+ for(let i=start;i<foundation.p.length;i+=3){
+  const atA=foundation.p[i]===a[0]&&foundation.p[i+2]===a[1];
+  if(foundation.p[i+1]===(atA?ya:yd))footingCorners[i/3]=atA?ha:hd;
+ }
+}
+const shade=(hex,k)=>{const c=new THREE.Color(hex);c.offsetHSL(0,0,k);return'#'+c.getHexString();};
 for(let bi=0;bi<G.buildings.length;bi++){
  const b=G.buildings[bi];if(replaced.has(b.osmId))continue;
+ const starts=houseBatches.map(batch=>houseAnchors.get(batch).mark()),dotStart=duskPts.length/3,edgeStart=roofEdges.length/3;
+ const lanternStart=lanternPts.length,acStart=acPts.length;
+ const recordHouse=()=>{
+  houseBatches.forEach((batch,i)=>houseAnchors.get(batch).record(starts[i],b.base));
+  recordSlice(duskSlices,dotStart,duskPts.length/3,b.base);recordSlice(edgeSlices,edgeStart,roofEdges.length/3,b.base);
+  for(let i=lanternStart;i<lanternPts.length;i++)lanternAnchors.push(b.base);
+  for(let i=acStart;i<acPts.length;i++)acAnchors.push(b.base);
+ };
  const ring=b.ring,top=b.base+b.wallHeight,rand=rng(b.osmId),tone=rand(),temple=b.style==='temple';
  const wallCol=WALL_TONE[b.wallColor]||b.wallColor||(b.precinct==='百岁宫'?'#e8dfc2':b.kind==='temple'?(b.roofColor==='gold'?'#cdb787':'#e6dbc1'):'#ebe6d9');
  const roofHex=ROOF_TONE[b.roofColor]||(b.roofColor?.startsWith('#')?b.roofColor:b.roofColor==='gold'?'#c1a14e':'#5b6062'),roofCol=shade(roofHex,(tone-.5)*.06);
@@ -323,7 +537,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   // A wall that ends in a gable has no eave above it: its texture starts below the band of eave shade (v0).
   const va0=vOf(a),vd0=vOf(d),gableEnd=!hipped&&(va0*vd0<0||Math.min(Math.abs(va0),Math.abs(vd0))<Math.max(.8,b.depth/2)-.9),v0=gableEnd?-.1:0;
   walls.quad([a[0],fa,a[1]],[d[0],fdn,d[1]],[d[0],top,d[1]],[a[0],top,a[1]],wallCol,[[0,v0+Math.max(-.84,(fa-top)/16)],[len/8,v0+Math.max(-.84,(fdn-top)/16)],[len/8,v0],[0,v0]],bi); // never wraps round to the band again, however tall the wall
-  if(fa-ya>.25||fdn-yd>.25)foundation.quad([a[0],ya,a[1]],[d[0],yd,d[1]],[d[0],fdn,d[1]],[a[0],fa,a[1]],'#9c9a93',null,bi); // flat ground: the footing is hidden anyway
+  addFooting(a,d,fa,fdn,b,bi);
   // Walls shared with a neighbouring footprint stay blank: nothing may poke into the house next door.
   if(party.has(i))continue;
   const nx=(signed>0?1:-1)*(d[1]-a[1])/len,nz=(signed>0?-1:1)*(d[0]-a[0])/len,ux=(d[0]-a[0])/len,uz=(d[1]-a[1])/len;
@@ -376,7 +590,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
  }
  const [ux,uz]=b.axis,[cx,cz]=b.rectCenter,half=Math.max(.8,b.depth/2),rise=b.roofRise;
  const specialRoof=[temples.skip('baisui-block')?0:541482372,538484526,538484527,538484528,609990014,609990009].includes(b.osmId);
- if(specialRoof)continue;
+ if(specialRoof){recordHouse();continue;}
  const toUV=(pu,pv)=>[pu/6,pv/6];
  const rectFit=b.area/Math.max(1,b.width*b.depth);
  // The roof is a sheet: a board hung from its edge (fascia) gives it thickness, and a ridge of tiles that lifts a
@@ -399,7 +613,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
   for(const[p,q]of[[c1,c2],[c2,c3],[c3,c4],[c4,c1]]){roofEdges.push(...p,...q);fascia(p,q);}
   for(const[p,q]of[[r1,r2],[c1,r1],[c2,r2],[c3,r2],[c4,r1]])roofEdges.push(...p,...q);
   if(rh>1)ridgeCap(r1,r2);
-  continue;}
+  recordHouse();continue;}
  const ku=b.horseHead?1:1+2*eaveG/Math.max(2,b.width),kv=1+2*eaveE/Math.max(2,b.depth);
  const ext=p=>{const pu=(p[0]-cx)*ux+(p[1]-cz)*uz,pv=-(p[0]-cx)*uz+(p[1]-cz)*ux,qu=pu*ku,qv=pv*kv;return[cx+ux*qu-uz*qv,top+rise*(1-Math.abs(qv)/half),cz+uz*qu+ux*qv,qu,qv];};
  function ry(p){const v=-(p[0]-cx)*uz+(p[1]-cz)*ux;return top+rise*clamp(1-Math.abs(v)/half,0,1);}
@@ -422,11 +636,13 @@ for(let bi=0;bi<G.buildings.length;bi++){
   pts.push(ext(d));if(gable&&b.horseHead&&Math.hypot(d[0]-a[0],d[1]-a[1])>4)continue;
   for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];roofEdges.push(p[0],p[1]+.06,p[2],q[0],q[1]+.06,q[2]);fascia(p,q);}}
  if(ridgeEnds.length===2)ridgeCap(ridgeEnds[0],ridgeEnds[1]);
+ recordHouse();
 }
 // 傍晚亮灯 for windows and shops: each quad carries how strongly it glows (the batch's per-triangle id: 0 dark, 1 a lit
 // window, .8 a shop), and the shader turns the glass warm by the shared uniform duskU.k (0 by day: exactly the day image).
 // Only the panes glow: on the painted close-up pane, the bluish texels; the far quads are glass all over.
-function duskGlow(batch,mesh){const n=mesh.geometry.attributes.position.count,a=new Float32Array(n);batch.ids.forEach((id,t)=>{a[t*3]=a[t*3+1]=a[t*3+2]=Math.max(0,id);});
+function duskGlow(batch,mesh){const {index,attributes}=mesh.geometry,a=new Float32Array(attributes.position.count);
+ batch.ids.forEach((id,t)=>{const i=t*3,glow=Math.max(0,id);if(index){a[index.getX(i)]=a[index.getX(i+1)]=a[index.getX(i+2)]=glow;}else a[i]=a[i+1]=a[i+2]=glow;});
  mesh.geometry.setAttribute('duskGlow',new THREE.BufferAttribute(a,1));
  mesh.material.onBeforeCompile=sh=>{sh.uniforms.duskK=duskU.k;sh.uniforms.duskGlowColor=duskU.glow;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float duskGlow;varying float vDuskGlow;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDuskGlow=duskGlow;');
@@ -439,23 +655,45 @@ float pane=1.0;
 #endif
 float lit=vDuskGlow*duskK*pane;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.26,.22),min(lit,1.0));totalEmissiveRadiance+=duskGlowColor*lit;}`);};
  mesh.material.customProgramCacheKey=()=>'duskGlow';return mesh;}
-const wallMesh=walls.mesh(mat('#ffffff',{vertexColors:true,map:houseWallTex,side:THREE.DoubleSide}),built),roofMesh=roofs.mesh(mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}),built);
-pickables.push(foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built));farDetail.push(duskGlow(windowBatch,windowBatch.mesh(mat('#ffffff',{vertexColors:true,roughness:.4,metalness:.05,side:THREE.DoubleSide}),built)));trim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);pickables.push(wallMesh,roofMesh);
-{const m=duskGlow(nearWin,nearWin.mesh(mat('#ffffff',{vertexColors:true,map:winTex,roughness:.5,side:THREE.DoubleSide}),built));m.castShadow=false;nearDetail.push(m);}
+const wallMesh=houseMesh(walls,mat('#ffffff',{vertexColors:true,map:houseWallTex,side:THREE.DoubleSide})),roofMesh=houseMesh(roofs,mat('#ffffff',{vertexColors:true,map:houseRoofTex,side:THREE.DoubleSide}));
+const foundationMesh=foundation.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);
+const foundationHasIndex=!!foundationMesh.geometry.index;
+mutableMeshes.add(foundationMesh);
+heightUpdates.push(bindHeightSlices(foundationMesh.geometry,houseAnchors.get(foundation).forMesh(foundationMesh),(i,transform,base)=>{
+ const corner=footingCorners[foundationHasIndex?i:foundation.idx[i]];
+ return corner===undefined?undefined:footingY(transform(base),transform(corner));
+}));
+pickables.push(foundationMesh,wallMesh,roofMesh);
+farDetail.push(duskGlow(windowBatch,houseMesh(windowBatch,mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}))));
+houseMesh(trim,mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}));
+{const m=duskGlow(nearWin,houseMesh(nearWin,mat('#ffffff',{vertexColors:true,map:winTex,side:THREE.DoubleSide})));m.castShadow=false;nearDetail.push(m);}
 // From beyond the distance where windows are drawn, the lit town at dusk is a sprinkle of warm dots: one Points draw
 // call, hidden by day and fading in with the evening (tick shows it where the panes are not drawn, or too small to read).
 const duskDots=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(duskPts,3));
- const dot=paintTex(32,32,(c,w,h)=>{const r=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.55,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,w,h);});
- const p=new THREE.Points(g,new THREE.PointsMaterial({color:DUSK.glow,map:dot,size:2.5,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));p.visible=false;
+ const dot=paintTex(32,32,(c,w,h)=>{const r=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.42,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,w,h);});
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:DUSK.glow,map:dot,size:2.2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));p.visible=false;
  // each dot is drawn a few metres nearer the camera than its window (same place on screen): far off, the depth buffer
  // cannot tell a window 30 cm proud of its wall from the wall, and the dots would flicker or vanish into it. Smaller
  // from far off, so a whole village does not merge into one blob.
- p.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{float l=length(mvPosition.xyz);mvPosition.xyz*=1.0-min(2.0+l*.0015,l*.5)/l;gl_Position=projectionMatrix*mvPosition;gl_PointSize*=clamp(1800.0/l,.4,1.0);}');};
- p.frustumCulled=true;p.renderOrder=2;built.add(p);return p;})();
-{const m=roofTrim.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);m.castShadow=false;midDetail.push(m);}
-if(lanternPts.length){const lm=lanternMesh=new THREE.InstancedMesh(shapes(TIERS[tier].hiShapes).lantern,StdMat({color:'#c8261c',emissive:'#8a1208',emissiveIntensity:.55,roughness:.5}),lanternPts.length),o=new THREE.Object3D();lanternPts.forEach((p,i)=>{o.position.set(...p);o.scale.set(1,1.25,1);o.updateMatrix();lm.setMatrixAt(i,o.matrix);});built.add(lm);farDetail.push(lm);}
-if(acPts.length){const am=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.55,.3),mat('#d8d8d2',{roughness:.6}),acPts.length),o=new THREE.Object3D();acPts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.updateMatrix();am.setMatrixAt(i,o.matrix);});built.add(am);}
-const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(roofEdges,3));built.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#2d3340',transparent:true,opacity:.62})));
+ p.material.onBeforeCompile=sh=>{
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vLantern;')
+   .replace('#include <project_vertex>',`#include <project_vertex>
+    float d=max(1.0,length(mvPosition.xyz));
+    vLantern=fract(sin(dot(position.xz,vec2(23.17,47.63)))*43758.55);
+    mvPosition.xyz*=1.0-min(2.0+d*.0015,d*.5)/d;
+    gl_Position=projectionMatrix*mvPosition;`)
+   .replace('gl_PointSize = size;', 'gl_PointSize=size*mix(.8,1.2,vLantern)*mix(1.0,.6,smoothstep(900.0,8000.0,d));');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLantern;')
+   .replace('#include <map_particle_fragment>',`#include <map_particle_fragment>
+    diffuseColor.a*=mix(.48,.9,vLantern);
+    diffuseColor.rgb*=mix(vec3(1.0,.79,.59),vec3(1.0),vLantern);`);
+ };
+ p.frustumCulled=true;p.renderOrder=2;built.add(p);registerSlices(p,duskSlices);return p;})();
+{const m=houseMesh(roofTrim,mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}));m.castShadow=false;midDetail.push(m);}
+
+if(lanternPts.length){const lm=lanternMesh=new THREE.InstancedMesh(shapes(TIERS[tier].hiShapes).lantern,StdMat({color:'#c8261c',emissive:'#8a1208',emissiveIntensity:.55,roughness:.5}),lanternPts.length),o=new THREE.Object3D();lanternPts.forEach((p,i)=>{o.position.set(...p);o.scale.set(1,1.25,1);o.updateMatrix();lm.setMatrixAt(i,o.matrix);});registerInstances(lm,lanternAnchors,lanternPts.map(p=>p[1]));built.add(lm);farDetail.push(lm);}
+if(acPts.length){const am=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,.55,.3),mat('#d8d8d2',{roughness:.6}),acPts.length),o=new THREE.Object3D();acPts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.updateMatrix();am.setMatrixAt(i,o.matrix);});registerInstances(am,acAnchors,acPts.map(p=>p[1]));built.add(am);}
+const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(roofEdges,3));const roofLines=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:'#2d3340',transparent:true,opacity:.62}));built.add(roofLines);registerSlices(roofLines,edgeSlices);
 
 // Roof profiles are separate from location confidence. These are informed reconstructions, not scans.
 function roof(parent,cx,y,cz,w,d,rise,material=roofDark,{hip=false,upturn=false}={}){
@@ -472,12 +710,17 @@ function localGroup(x,z,name){const g=new THREE.Group();g.position.set(x,hAt(x,z
 // scene's own style, for the temple modules (site/temples/) and for the palace halls and 化城寺 below.
 const farOnly=[]; // shown only beyond 1.9 km, where midDetail hides: the cheap stand-ins of the kit's roofs (tick)
 const kit=createKit({material:mat,rawMaterial:StdMat,heightAt:hMesh,groundAt:hAt,group:localGroup,near:nearDetail,mid:midDetail,far:farOnly,courts:courts.list,duskGlow:(b,m)=>duskGlow(b,m),buildings:G.buildings,lowPower,
- textures:{wall:wallTex,roof:roofTex,houseRoof:houseRoofTex},cutInset:.1+.15*W/RMASK,setTop:(n,y)=>landmarkTop.set(n,Math.max(landmarkTop.get(n)??-1e9,y)),
- cutGround:ring=>{roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();ring.forEach(([x,z],i)=>{const u=(x+W/2)/W*RMASK,v=(z+D/2)/D*RMASK;i?roadMaskCtx.lineTo(u,v):roadMaskCtx.moveTo(u,v);});roadMaskCtx.closePath();roadMaskCtx.fill();roadMask.needsUpdate=true;},
+ textures:{wall:wallTex,roof:roofTex,houseRoof:houseRoofTex},cutInset:.1+.15*W/RMASK,setTop:recordLandmarkTop,
+ cutGround:ring=>{roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();ring.forEach(([x,z],i)=>{const u=(x+W/2)/W*RMASK,v=(z+D/2)/D*RMASK;i?roadMaskCtx.lineTo(u,v):roadMaskCtx.moveTo(u,v);});roadMaskCtx.closePath();roadMaskCtx.fill();},
  roadAt:(...a)=>roadAt(...a)});
 // Landmarks rotated onto their mapped footprint: local +z is the facade direction, local x runs across it.
 function footprintFrame(cx,cz,fx,fz){const rot=Math.atan2(fx,fz),c=Math.cos(rot),s=Math.sin(rot);return{rot,wp:(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c]};}
 const landmarkTop=new Map();
+function recordLandmarkTop(name,top,owner){
+ if(top<=(landmarkTop.get(name)?.top??-Infinity))return;
+ const base=typeof owner==='number'?owner:owner.userData.groundBase??owner.position.y;
+ landmarkTop.set(name,{top,base,owner});
+}
 // 化城寺: 四进院落 fitted inside the mapped OSM footprint (58.8 × 19.9 m), axis NNW→SSE facing 放生池.
 // Range depths follow the official plan (灵官殿 16.5, 天王殿 20.5, 大雄宝殿 20.5, 藏经楼 14 m, fitted to the
 // footprint); the 碑廊 court between the 3rd and 4th ranges is the courtyard visible on imagery. Terraces rise
@@ -555,7 +798,7 @@ const landmarkTop=new Map();
    for(let q=0;q<n;q++)slab(trimB,-3,3,r.y-.05,nx.y-q*dh/n,z0+q*td,z0+(q+1)*td,'#c2bfb0');}}
  // The forecourt stair and terrace in front of the gate are site/temples/huacheng.js (kit.stairPlan), built after the roads.
  wallB.mesh(mat('#ffffff',{vertexColors:true,map:wallTex,side:THREE.DoubleSide}),g);roofB.mesh(mat('#ffffff',{vertexColors:true,map:roofTex,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);
- landmarkTop.set('化城寺',y0+R[2].y+R[2].h+R[2].rise);
+ recordLandmarkTop('化城寺',y0+R[2].y+R[2].h+R[2].rise,g);
  kit.publish('化城寺',{group:g,fine:gateFine,cx,cz,rot,wp,y0,hw,hl,gateFloor:R[0].yh}); // the gate's frame, for site/temples/huacheng.js
  const p=G.places.find(p=>p.n==='化城寺');if(p)p.modelNote='模型按 OpenStreetMap 实测占地（约 59 × 20 米，轴线朝向放生池）复原四进院落：灵官殿、天王殿、大雄宝殿、藏经楼，进深按官方规划比例缩放，台基逐进升高 3.7 / 1.5 / 约 1.2 / 2.7 米；第三、四进之间为碑廊院。山门（灵官殿）按业主照片复原：白墙门廊、四根石柱、蓝底“化城寺”与两块红匾、四盏红灯笼、三道拱门；门前一道约 12 米宽的花岗岩石阶分三路、夹两道礓磋，礓磋半腰各蹲一只石狮，下接平台和放生池边步道。其余立面与细部为近似。';
 }}
@@ -573,7 +816,7 @@ const landmarkTop=new Map();
  for(const s of[-1,1]){for(const x of cxs)cylinder(g,x,ty,s*(fd/2-.45),.22,6.2,stone);for(const z of czs)cylinder(g,s*(fw/2-.45),ty,z,.22,6.2,stone);}
  for(const x of[-w/3,0,w/3])box(g,x,ty+.1,d/2+.02,w/3-.5,4.3,.1,wood);box(g,0,ty+4.8,d/2+.08,2.6,.8,.12,gold);
  const gy=hAt(...wp(0,fd/2+2.5))-y0,dh=ty-gy;if(dh>.2){const n=Math.ceil(dh/.17);for(let i=0;i<n;i++)box(g,0,gy-.6,fd/2+.6+i*.32+.16,6,ty-(i+1)*dh/n-(gy-.6),.32,stone);}
- landmarkTop.set('肉身宝殿',y0+ty+14.4);
+ recordLandmarkTop('肉身宝殿',y0+ty+14.4,g);
  p.modelNote='按官方描述复原北向入口、红墙、深色铁瓦重檐歇山、约 15 米殿高与 20 根外围石柱；主殿落在地图点位处的影像识别轮廓上，两侧黄墙配殿按各自轮廓建模。殿体比例与台阶为近似。';
 }}
 // Canvas helpers for painted details (plaques, couplets, 彩画 bands); textures stay small and are drawn once.
@@ -614,15 +857,15 @@ function kerb(batch,ring,{h=.3,w=.35,co='#a39e91'}={}){const sgn=ringInward(ring
   // The lawn is cut out of the paving so the two never fight where the draped triangles cross terrain creases.
   const inside=(pt,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
   for(const a of plazas){drapePolygon(pave,a.ring,.16,'#ffffff',3.5,lawn&&lawn.ring.every(q=>inside(q,a.ring))?[lawn.ring]:[]);kerb(edge,a.ring);}
-  const pm=pave.mesh(mat('#ffffff',{map:paveTex,roughness:.93}),world);pm.castShadow=false;
+  const pm=pave.mesh(mat('#ffffff',{map:paveTex,roughness:.93}),groundGroup);pm.castShadow=false;
   if(lawn){const grassTex=paintTex(256,256,(g,w)=>{const r=rng(77);g.fillStyle='#6f8b4f';g.fillRect(0,0,w,w);for(let i=0;i<6000;i++){g.fillStyle=`rgba(${r()<.5?'150,180,100':'50,80,40'},${.25*r()})`;g.fillRect(r()*w,r()*w,1,2+r()*3);}},{repeat:true});
-   const lb=new Batch();drapePolygon(lb,lawn.ring,.24,'#ffffff',1.5);const lm=lb.mesh(mat('#ffffff',{map:grassTex,roughness:1}),world);lm.castShadow=false;kerb(edge,lawn.ring,{h:.4,w:.3,co:'#b3ad9f'});
+   const lb=new Batch();drapePolygon(lb,lawn.ring,.24,'#ffffff',1.5);const lm=lb.mesh(mat('#ffffff',{map:grassTex,roughness:1}),groundGroup);lm.castShadow=false;kerb(edge,lawn.ring,{h:.4,w:.3,co:'#b3ad9f'});
    // The oval path seen on imagery, inscribed in the lawn rectangle.
    const R=lawn.ring,c=[R.reduce((s,p)=>s+p[0],0)/R.length,R.reduce((s,p)=>s+p[1],0)/R.length],e0=[R[1][0]-R[0][0],R[1][1]-R[0][1]],e1=[R[2][0]-R[1][0],R[2][1]-R[1][1]],l0=Math.hypot(...e0),l1=Math.hypot(...e1),u0=[e0[0]/l0,e0[1]/l0],u1=[e1[0]/l1,e1[1]/l1];
    const oval=[];for(let k=0;k<=128;k++){const t=k/128*Math.PI*2;oval.push([c[0]+u0[0]*Math.cos(t)*l0*.36+u1[0]*Math.sin(t)*l1*.4,c[1]+u0[1]*Math.cos(t)*l0*.36+u1[1]*Math.sin(t)*l1*.4]);}
    const ob=new Batch();for(let k=1;k<oval.length;k++){const a=oval[k-1],b=oval[k],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len*.8,nz=(b[0]-a[0])/len*.8;ob.quad([a[0]-nx,hMesh(a[0]-nx,a[1]-nz)+.45,a[1]-nz],[b[0]-nx,hMesh(b[0]-nx,b[1]-nz)+.45,b[1]-nz],[b[0]+nx,hMesh(b[0]+nx,b[1]+nz)+.45,b[1]+nz],[a[0]+nx,hMesh(a[0]+nx,a[1]+nz)+.45,a[1]+nz],'#c9c3b2');}
-   ob.mesh(mat('#ffffff',{vertexColors:true,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world);}
-  edge.mesh(mat('#ffffff',{vertexColors:true,roughness:.9,side:THREE.DoubleSide}),world);
+   ob.mesh(mat('#ffffff',{vertexColors:true,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),groundGroup);}
+  edge.mesh(mat('#ffffff',{vertexColors:true,roughness:.9,side:THREE.DoubleSide}),groundGroup);
   // Lamp posts every ~16 m, 1.2 m inside the kerb: dark iron pole, lantern with a small tiled cap.
   const lamps=[];for(const a of plazas){const sgn=ringInward(a.ring);let carry=8;
    for(let i=0;i<a.ring.length;i++){const p=a.ring[i],q=a.ring[(i+1)%a.ring.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.05)continue;const nx=-sgn*(q[1]-p[1])/len,nz=sgn*(q[0]-p[0])/len;
@@ -632,7 +875,7 @@ function kerb(batch,ring,{h=.3,w=.35,co='#a39e91'}={}){const sgn=ringInward(ring
     cap=new THREE.InstancedMesh(new THREE.ConeGeometry(.42,.34,4),mat('#2f3333'),lamps.length);
    lamps.forEach((p,i)=>{o.rotation.set(0,Math.PI/4,0);o.position.set(p[0],p[1]+2.1,p[2]);o.updateMatrix();pole.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.45,p[2]);o.updateMatrix();head.setMatrixAt(i,o.matrix);o.position.set(p[0],p[1]+4.93,p[2]);o.updateMatrix();cap.setMatrixAt(i,o.matrix);});
    for(const m of[pole,head,cap]){m.castShadow=true;decor.add(m);}}
-  const p=G.places.find(p=>p.n==='神光岭广场');if(p){landmarkTop.set(p.n,hAt(p.x,p.z)+3);p.modelNote??='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
+  const p=G.places.find(p=>p.n==='神光岭广场');if(p){recordLandmarkTop(p.n,hAt(p.x,p.z)+3,hAt(p.x,p.z));p.modelNote??='广场铺装、路缘、灯柱与西北角草坪按卫星影像示意复原；铺地纹样与灯具样式为示意。';}
  }}
 
 // 三角洲车站台阶 (user, 2026-09-28): steps from 莲花大道 down to 神光岭广场, about 12 m lower (corrections.py lowers the
@@ -714,7 +957,7 @@ for(const r of G.roads){if(r.model!=='stair'||temples.skip('sanjiaozhou-stair'))
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),lionM);ball.position.set(x<0?.22:-.22,.1,.42);L.add(ball);}
  // short yellow walls closing the footprint ends
  for(const s of[-1,1]){box(G0,s*11.75,0,.1,1.7,4.2,.9,mat('#d6a13a'));box(G0,s*11.75,4.2,.1,2,.32,1.3,tile);}
- landmarkTop.set(p?p.n:'肉身宝殿北门',y0+top+17);
+ recordLandmarkTop(p?p.n:'肉身宝殿北门',y0+top+17,g);
  if(p)p.modelNote='门楼按用户提供的实景照片复原：三拱红色牌楼、内侧两柱金字对联（地獄未空誓不成佛 / 眾生度盡方證菩提）、彩画额枋、中匾“行願無盡”、上部“山門”竖匾、五座屋顶，拱后为黑色铁钉大门，门前石狮与汉白玉栏杆石阶。尺寸按照片比例估计。';
 }}
 
@@ -752,7 +995,7 @@ for(const r of G.roads){if(r.model!=='stair'||temples.skip('sanjiaozhou-stair'))
  // rear annex (lower block on the higher ground behind)
  if(annex.length){const ax=annex.map(q=>q[0]),aw=Math.max(...ax)-Math.min(...ax),axm=(Math.max(...ax)+Math.min(...ax))/2,azc=(zB+zA)/2,ad=zB-zA;
   const ah=Math.max(...[0,.5,1].map(t=>hAt(...wp(axm,zA+ad*t))))-y0;box(g,axm,Math.min(ah,top)-1,azc,aw,Math.max(top,ah+.3)-Math.min(ah,top)+1+4.6,ad,yellow);roof(g,axm,Math.max(top,ah+.3)+4.6,azc,aw+1.6,ad+1.6,2,tile,{hip:true,upturn:true});}
- landmarkTop.set(p?p.n:'地藏禅寺',Math.max(landmarkTop.get(p?.n)??0,y0+top+ih+uh+5));
+ recordLandmarkTop(p?p.n:'地藏禅寺',y0+top+ih+uh+5,g);
  if(p)p.modelNote='北门后的大殿按用户指认（OSM way 609909706）做成重檐歇山殿堂：石台基、红柱回廊、木格门、黄墙、上层木构。殿名与尺寸未见公开资料，形制为示意；院中方亭按卫星影像与实景照片补出。';
  // forecourt pavilion (香亭): the dark square roof between 北门 and the hall on imagery
  if(!temples.skip('dizang-pavilion')){const [px0,pz0]=[-1807,82],g2=localGroup(px0,pz0,p?p.n:'地藏禅寺');g2.rotation.y=rot;
@@ -776,8 +1019,27 @@ let featuredPin=null;
  // ---- textures (each tile covers tm metres; box UVs are in metres / tm) ----
  const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  function stoneTex(seed,cells,cols,mortar,mw,size=256){return paintTex(size,size,(c,w)=>{const r=rng(seed),pts=[];for(let j=0;j<cells;j++)for(let i=0;i<cells;i++)pts.push([(i+.12+.76*r())*w/cells,(j+.12+.76*r())*w/cells,rgb(cols[Math.floor(r()*cols.length)]),.86+.28*r()]);
-  const img=c.createImageData(w,w),m=rgb(mortar);for(let y=0;y<w;y++)for(let x=0;x<w;x++){let d1=1e9,d2=1e9,b=null;for(const p of pts){let dx=Math.abs(x-p[0]),dy=Math.abs(y-p[1]);dx=Math.min(dx,w-dx);dy=Math.min(dy,w-dy);const d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;b=p;}else if(d<d2)d2=d;}
-   const k=(y*w+x)*4,edge=Math.sqrt(d2)-Math.sqrt(d1),n=(r()-.5)*18;if(edge<mw)for(let q=0;q<3;q++)img.data[k+q]=m[q]+n*.4;else{const sh=b[3]*(edge<mw+2.5?.82:1);for(let q=0;q<3;q++)img.data[k+q]=b[2][q]*sh+n;}img.data[k+3]=255;}
+  const img=c.createImageData(w,w),m=rgb(mortar),cellSize=w/cells;
+  const neighbors=pts.map((_,i)=>{
+   const u=i%cells,v=Math.floor(i/cells),ids=[];
+   for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)ids.push(((v+j+cells)%cells)*cells+(u+k+cells)%cells);
+   return ids.sort((a,b)=>a-b);
+  });
+  const distance2=(p,x,y)=>{const dx=Math.abs(x-p[0]),dy=Math.abs(y-p[1]),u=Math.min(dx,w-dx),v=Math.min(dy,w-dy);return u*u+v*v;};
+  for(let y=0;y<w;y++)for(let x=0;x<w;x++){
+   const cx=Math.floor(x/cellSize),cy=Math.floor(y/cellSize),ids=neighbors[cy*cells+cx];
+   let d1=Infinity,d2=Infinity,nearest=0;
+   for(const i of ids){const d=distance2(pts[i],x,y);if(d<d1){d2=d1;d1=d;nearest=i;}else if(d<d2)d2=d;}
+   // An outer cell can contain the second-nearest seed near a cell edge. The inset bounds when it can matter.
+   const fx=x/cellSize-cx,fy=y/cellSize-cy,bound=(1.12+Math.min(fx,fy,1-fx,1-fy))*cellSize;
+   if(d2>=bound*bound)for(let i=0;i<pts.length;i++){
+    if(ids.includes(i))continue;
+    const d=distance2(pts[i],x,y);
+    if(d<d1||d===d1&&i<nearest){d2=d1;d1=d;nearest=i;}else if(d<d2)d2=d;
+   }
+   const b=pts[nearest],k=(y*w+x)*4,edge=Math.sqrt(d2)-Math.sqrt(d1),n=(r()-.5)*18;
+   if(edge<mw)for(let q=0;q<3;q++)img.data[k+q]=m[q]+n*.4;else{const sh=b[3]*(edge<mw+2.5?.82:1);for(let q=0;q<3;q++)img.data[k+q]=b[2][q]*sh+n;}img.data[k+3]=255;
+  }
   c.putImageData(img,0,0);},{repeat:true});}
  const rubbleTex=stoneTex(41,9,['#8e8b84','#7d7a73','#9a968d','#6f6d68','#a8a296'],'#c9c5bb',1.6);
  const flagTex=stoneTex(57,7,['#a8855f','#94765a','#b99c78','#7f6a55','#c2a784','#8c7b6b'],'#efe9dc',2.4);
@@ -801,7 +1063,13 @@ let featuredPin=null;
   mGlassEdge=M('#8fe0d2',{emissive:'#7fe7d6',emissiveIntensity:.55}),mLED=M('#ffb24a',{emissive:'#ff9f2e',emissiveIntensity:2.2}),mSconce=M('#ffdca0',{emissive:'#ffc46b',emissiveIntensity:1.8}),
   mWin=StdMat({map:winTex,emissive:'#ffffff',emissiveMap:winTex,emissiveIntensity:.8,roughness:.25,side:THREE.DoubleSide});
  // ---- merged builders (local frame: x = u along the facade, y = height above the road datum, z = -v into the hill) ----
- const kit=new Map(),add=(geo,m)=>{if(!kit.has(m))kit.set(m,[]);kit.get(m).push(geo.index?geo.toNonIndexed():geo);};
+ const solid=M('#ffffff',{vertexColors:true});
+ const kit=new Map(),add=(geo,m)=>{
+  const tint=!m.map&&!m.transparent&&!m.emissiveMap&&m.emissive.getHex()===0;
+  const bucket=tint?solid:m;
+  if(!kit.has(bucket))kit.set(bucket,[]);
+  kit.get(bucket).push({geo:geo.index?geo.toNonIndexed():geo,tint:tint?m.color:null});
+ };
  function bx(m,u0,u1,y0,y1,v0,v1,tm=2){if(u1-u0<1e-3||y1-y0<1e-3||v1-v0<1e-3)return;const w=u1-u0,h=y1-y0,d=v1-v0,geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv,dims=[[d,h,v0,y0],[d,h,v0,y0],[w,d,u0,v0],[w,d,u0,v0],[w,h,u0,y0],[w,h,u0,y0]];
   for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,(uv.getX(i)*dims[f][0]+dims[f][2])/tm,(uv.getY(i)*dims[f][1]+dims[f][3])/tm);}geo.translate((u0+u1)/2,(y0+y1)/2,-(v0+v1)/2);add(geo,m);}
  const P3=([u,y,v])=>[u,y,-v];
@@ -1047,14 +1315,43 @@ let featuredPin=null;
    dir>0?qd(m,A,B,C,Dd,uvw):qd(m,B,A,Dd,C,uvw);const nx=-(b[1]-a[1])/len*.2,nv=(b[0]-a[0])/len*.2;qd(mCoping,[a[0]-nx,Dd[1],a[1]-nv],[b[0]-nx,C[1],b[1]-nv],[b[0]+nx,C[1],b[1]+nv],[a[0]+nx,Dd[1],a[1]+nv]);}}; // coping follows the slope
  const samp=(a,b,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.25))=>[...Array(n+1)].map((_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);
  edge(mFlag,samp([0,FR],[0,DP]),p=>tops.left(p[1]),1);edge(mRubble,samp([L,FR],[L,DP]),p=>tops.right(p[1]),-1);edge(mFlag,samp([0,DP],[L,DP]),()=>L3,1);
- for(const[m,list]of kit){let n=0;for(const q of list)n+=q.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let o=0;
-  for(const q of list){pos.set(q.attributes.position.array,o*3);nor.set(q.attributes.normal.array,o*3);if(q.attributes.uv)uv.set(q.attributes.uv.array,o*2);o+=q.attributes.position.count;}
+ const verge=new Batch();
+ for(const [points,du,dv,topAt] of [
+  [samp([0,FR],[0,DP]),-1,0,p=>tops.left(p[1])],
+  [samp([L,DP],[L,FR]),1,0,p=>tops.right(p[1])],
+  [samp([0,DP],[L,DP]),0,1,()=>L3]
+ ]){
+  const rows=points.map(p=>{
+   const inner=W(...p),outer=W(p[0]+du*2.2,p[1]+dv*2.2),iy=D+Math.max(topAt(p),T(...p))+.08,oy=hMesh(...outer)-.045;
+   return [[inner[0],iy,inner[1]],[outer[0],oy,outer[1]]];
+  });
+  for(let i=1;i<rows.length;i++){
+   const q=[rows[i-1][0],rows[i][0],rows[i][1],rows[i-1][1]];
+   verge.quad(...q,'#ffffff',q.map(([x,,z])=>terrainUV(x,z)));
+  }
+ }
+ const vergeMesh=verge.mesh(mat('#ffffff',{map:texture,side:THREE.DoubleSide}),world),vg=vergeMesh.geometry,va=vg.attributes.position;
+ vergeMesh.castShadow=false;
+ const vergeSlices=Array.from({length:va.count},(_,i)=>{
+  const x=va.getX(i),z=va.getZ(i),u=(x-O[0])*U[0]+(z-O[1])*U[1],v=(x-O[0])*V[0]+(z-O[1])*V[1];
+  const inner=u>=-.001&&u<=L+.001&&v<=DP+.001;return [i,i+1,inner?D:va.getY(i)];
+ });
+ registerSlices(vergeMesh,vergeSlices);heightUpdates.push(()=>vg.computeVertexNormals());
+ for(const[m,list]of kit){let n=0;for(const {geo} of list)n+=geo.attributes.position.count;
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),tints=m===solid?new Float32Array(n*3):null;let o=0;
+  for(const {geo,tint} of list){const a=geo.attributes,end=o+a.position.count;
+   pos.set(a.position.array,o*3);nor.set(a.normal.array,o*3);if(a.uv)uv.set(a.uv.array,o*2);
+   if(tint)for(let i=o*3;i<end*3;i+=3){tints[i]=tint.r;tints[i+1]=tint.g;tints[i+2]=tint.b;}
+   o=end;}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.BufferAttribute(nor,3));bg.setAttribute('uv',new THREE.BufferAttribute(uv,2));bg.computeBoundingSphere();
+  if(tints)bg.setAttribute('color',new THREE.BufferAttribute(tints,3));
   const mesh=new THREE.Mesh(bg,m);mesh.castShadow=!m.transparent&&m!==mLED&&m!==mSconce;mesh.receiveShadow=!m.transparent;g.add(mesh);}
  // The map pin that marks the client's guesthouse from anywhere on the mountain (scaled with camera distance in tick()).
  {const pin=new THREE.Group(),red=StdMat({color:'#c3302a',emissive:'#8f160f',emissiveIntensity:.55,roughness:.35}),head=new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16),red),tip=new THREE.Mesh(new THREE.ConeGeometry(1.32,3.2,24),red),dot=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),StdMat({color:'#fff4dc',emissive:'#ffe3a8',emissiveIntensity:.6}));
-  tip.rotation.x=Math.PI;tip.position.y=1.6;head.position.y=3.9;dot.position.set(0,3.9,1.2);pin.add(tip,head,dot);const c=W(25,11);pin.position.set(c[0],D+15.5,c[1]);pin.userData={base:D+15.5,head:5.4};decor.add(pin);featuredPin=pin;}
- landmarkTop.set(place.n,D+15.5+5.4);
+  tip.rotation.x=Math.PI;tip.position.y=1.6;head.position.y=3.9;dot.position.set(0,3.9,1.2);
+  for(const mesh of [tip,head,dot])mesh.castShadow=false;
+  pin.add(tip,head,dot);const c=W(25,11);pin.position.set(c[0],D+15.5,c[1]);pin.userData={base:D,offset:15.5,head:5.4};decor.add(pin);featuredPin=pin;}
+ recordLandmarkTop(place.n,D+15.5+5.4,g);
  place.modelNote='三维模型按业主提供的实拍照片和航拍图建造：一层白色转角房、五间带石墙小院的客房、灯光直梯与玻璃门大堂；东头茶室临路一面为石材勒脚、木饰面和木框大窗，入户石阶沿茶室向西上到前院，外侧是大块花岗岩挡墙和小石僧像；茶室东山墙白墙深蓝勒脚，挂“居之林”竖匾，面朝停车场；停车场朝南，一排车位垂直于北侧两级毛石挡墙，车头朝南，充电桩挂在挡墙上、正上方是发光招牌“居之林”和“173 5664 8281　隐于山林 归于自然”；挡墙上方是有桌椅的平台，由二层木平台经弧形灯光楼梯上去，再沿石墙直梯上到三层，挂满灯笼的大松树长在三层；二层红陶瓦坡顶客房和平顶白色楼，前有罗汉松、白色花池、砾石汀步与木平台；三层屋顶露台有瓦屋面上的木质阶梯座、水景池和木格栅挡墙壁灯。尺寸按照片比例估计。';
 }}
 // Baisui is a unified multi-storey cliff compound, not a pagoda.
@@ -1078,6 +1375,14 @@ let featuredPin=null;
 // (kit.hall in site/temples/kit.js; the palace halls are drawn with it below, exactly as templeHall() drew them.)
 // 公厕 the way most Chinese public toilets look: one storey of white tiles over a grey tiled dado, a flat roof with a
 // grey coping, a blue sign band 公共厕所 / WC over the front, and two entrances, 男 (blue plate) and 女 (red plate).
+const toiletSign=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const c=cv.getContext('2d');
+ c.fillStyle='#1f5fae';c.fillRect(0,0,1024,128);c.fillStyle='#fff';c.font='bold 84px "PingFang SC","Noto Sans SC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('公共厕所  WC',512,68);
+ const plate=(x,bg,woman)=>{c.fillStyle=bg;c.fillRect(x,128,128,128);c.fillStyle='#fff';c.beginPath();c.arc(x+64,158,14,0,7);c.fill();
+  if(woman){c.beginPath();c.moveTo(x+64,174);c.lineTo(x+92,224);c.lineTo(x+36,224);c.fill();c.fillRect(x+52,224,8,22);c.fillRect(x+68,224,8,22);}
+  else{c.fillRect(x+48,174,32,46);c.fillRect(x+50,220,11,28);c.fillRect(x+67,220,11,28);}};
+ plate(0,'#1f5fae',false);plate(128,'#d0342c',true);c.font='bold 92px "PingFang SC",sans-serif';c.fillStyle='#1f5fae';c.fillText('男',320,194);c.fillStyle='#d0342c';c.fillText('女',448,194);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;})();
+const toiletTile=(()=>{const t=document.createElement('canvas');t.width=t.height=64;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#c9cfd2';x.fillRect(0,0,64,3);x.fillRect(0,0,3,64);const q=new THREE.CanvasTexture(t);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.colorSpace=THREE.SRGBColorSpace;return q;})();
 for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_ID);if(b){
  const ring=b.ring,y0=b.base-.4,H=3.9,top=b.base+H,wall=new Batch(),trimB=new Batch();
  let sg=0;ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];sg+=p[0]*q[1]-q[0]*p[1];});
@@ -1090,23 +1395,16 @@ for(const TOILET_ID of TOILET_IDS){const b=G.buildings.find(b=>b.osmId===TOILET_
  const flat=new Batch();for(const t of THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(p[0],p[1])),[]))flat.tri(...t.map(k=>[ring[k][0],top+.3,ring[k][1]]),'#b9bec0');
  // front (edge b.front): sign band and the two entrances
  const a=ring[b.front],d=ring[(b.front+1)%ring.length],len=Math.hypot(d[0]-a[0],d[1]-a[1]),ux=(d[0]-a[0])/len,uz=(d[1]-a[1])/len,nx=(sg>0?1:-1)*uz,nz=(sg>0?-1:1)*ux;
- const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const c=cv.getContext('2d');
- c.fillStyle='#1f5fae';c.fillRect(0,0,1024,128);c.fillStyle='#fff';c.font='bold 84px "PingFang SC","Noto Sans SC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('公共厕所  WC',512,68);
- const plate=(x,bg,woman)=>{c.fillStyle=bg;c.fillRect(x,128,128,128);c.fillStyle='#fff';c.beginPath();c.arc(x+64,158,14,0,7);c.fill();
-  if(woman){c.beginPath();c.moveTo(x+64,174);c.lineTo(x+92,224);c.lineTo(x+36,224);c.fill();c.fillRect(x+52,224,8,22);c.fillRect(x+68,224,8,22);}
-  else{c.fillRect(x+48,174,32,46);c.fillRect(x+50,220,11,28);c.fillRect(x+67,220,11,28);}};
- plate(0,'#1f5fae',false);plate(128,'#d0342c',true);c.font='bold 92px "PingFang SC",sans-serif';c.fillStyle='#1f5fae';c.fillText('男',320,194);c.fillStyle='#d0342c';c.fillText('女',448,194);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;const signB=new Batch();
+ const signB=new Batch();
  const face=(B,mid,y,w,h,off,col,uv)=>{const cx=a[0]+ux*mid+nx*off,cz=a[1]+uz*mid+nz*off;B.quad([cx-ux*w/2,y,cz-uz*w/2],[cx+ux*w/2,y,cz+uz*w/2],[cx+ux*w/2,y+h,cz+uz*w/2],[cx-ux*w/2,y+h,cz-uz*w/2],col,uv);};
  const bw=Math.min(len*.7,7.5);face(signB,len/2,b.base+2.75,bw,bw/8,.08,'#ffffff',[[0,.5],[1,.5],[1,1],[0,1]]);
  for(const[k,t]of[[0,.27],[1,.73]]){const m=len*t;face(trimB,m,b.base,1.5,2.35,.06,'#2f3a40');face(trimB,m,b.base,1.7,.12,.07,'#e9ece9');face(trimB,m-.85,b.base,.12,2.47,.07,'#e9ece9');face(trimB,m+.85,b.base,.12,2.47,.07,'#e9ece9');
   face(signB,m+(k?-1.35:1.35),b.base+1.45,.62,.62,.09,'#ffffff',[[k*.125,0],[k*.125+.125,0],[k*.125+.125,.5],[k*.125,.5]]);}
  // little steps to the door line and the 男/女 characters above the doors
  face(signB,len*.27,b.base+2.42,.5,.25,.09,'#ffffff',[[.25,.08],[.375,.08],[.375,.42],[.25,.42]]);face(signB,len*.73,b.base+2.42,.5,.25,.09,'#ffffff',[[.375,.08],[.5,.08],[.5,.42],[.375,.42]]);
- const tile=(()=>{const t=document.createElement('canvas');t.width=t.height=64;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#c9cfd2';x.fillRect(0,0,64,3);x.fillRect(0,0,3,64);const q=new THREE.CanvasTexture(t);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.colorSpace=THREE.SRGBColorSpace;return q;})();
- const g=new THREE.Group();g.userData.placeId=placeId(Object.keys(TOILETS).find(n=>TOILETS[n]===TOILET_ID));built.add(g);detailedGroups.push(g);
- wall.mesh(mat('#ffffff',{vertexColors:true,map:tile,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);flat.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);
- signB.mesh(new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}),g);}}
+ const g=new THREE.Group();g.userData.groundBase=b.base;g.userData.placeId=placeId(Object.keys(TOILETS).find(n=>TOILETS[n]===TOILET_ID));built.add(g);detailedGroups.push(g);
+ wall.mesh(mat('#ffffff',{vertexColors:true,map:toiletTile,side:THREE.DoubleSide}),g);trimB.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);flat.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),g);
+ signB.mesh(new THREE.MeshBasicMaterial({map:toiletSign,toneMapped:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}),g);}}
 // 虎形山车站售票处: a small one-room booth: white walls, a blue fascia reading 售票处, a ticket window and a flat roof.
 {const x=-1372,z=-25,y=hMesh(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=Math.atan2(-1362-x,-62-z);g.userData.placeId=placeId('虎形山车站');built.add(g);detailedGroups.push(g);
  const W2=3,D2=2.2,H2=3.3,wallM=mat('#f6f4ee'),blue=mat('#2a62c9'),dark=mat('#33424a');
@@ -1128,13 +1426,25 @@ function smoothLine(pts,it=2){let p=pts;for(let k=0;k<it&&p.length>2;k++){const 
 // Evenly spaced points along the line (by arc length), so vertex count follows length, not how densely it was traced.
 function resample(pts,step){let total=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);total+=l;}
  const n=Math.max(1,Math.round(total/step)),out=[pts[0]];let i=0,acc=0;for(let k=1;k<n;k++){const d=total*k/n;while(i<seg.length-1&&acc+seg[i]<d){acc+=seg[i];i++;}const t=seg[i]?(d-acc)/seg[i]:0,a=pts[i],b=pts[i+1];out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}out.push(pts.at(-1));return out;}
-const roadSeen=new Map(),RS=8,rkey=(x,z)=>Math.floor(x/RS)+','+Math.floor(z/RS); // laid centreline segments, bucketed on an 8 m grid
-function roadAt(x,z,r,skip=-1,loose=false){let best=null,d=r;const gx=Math.floor(x/RS),gz=Math.floor(z/RS);
- for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const g of roadSeen.get((gx+a)+','+(gz+b))||[]){if(g[7]===skip)continue;
+const roadSeen=new Map(),roadSurfaces=new Map(),RS=8,rkey=(x,z)=>Math.floor(x/RS)+','+Math.floor(z/RS); // laid centreline segments, bucketed on an 8 m grid
+function roadAt(x,z,r,skip=-1,loose=false,only,grid=roadSeen){let best=null,d=r;const gx=Math.floor(x/RS),gz=Math.floor(z/RS);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const g of grid.get((gx+a)+','+(gz+b))||[]){if(g[7]===skip||(only!==undefined&&g[7]!==only))continue;
   const dx=g[2]-g[0],dz=g[3]-g[1],l=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/l,0,1),px=g[0]+dx*t,pz=g[1]+dz*t,e=Math.hypot(x-px,z-pz);
   if(e<d&&(loose||e<g[6])){d=e;best=[px,pz,g[4]+(g[5]-g[4])*t,g[6],g[7]];}}return best;}
-let roadSerial=0;const roadBeds=[],roadEnds=[];
-const terrainUV=(x,z)=>[(x+W/2)/W,1-(z+D/2)/D];
+let roadSerial=0;const roadBeds=[],roadEnds=[],walkRoads=new Map();
+function indexRoad(grid,points,heights,halfWidth,id){
+ for(let i=1;i<points.length;i++){
+  const [ax,az]=points[i-1],[bx,bz]=points[i],g=[ax,az,bx,bz,heights[i-1],heights[i],halfWidth,id];
+  const keys=new Set();
+  for(const t of [0,.25,.5,.75,1])keys.add(rkey(ax+(bx-ax)*t,az+(bz-az)*t));
+  for(const key of keys){
+   let bucket=grid.get(key);
+   if(!bucket)grid.set(key,bucket=[]);
+   bucket.push(g);
+  }
+ }
+}
+function terrainUV(x,z){return[(x+W/2)/W,1-(z+D/2)/D];}
 function band(pts,width,L,fill,edge=null,{lift=.15,step=3,smooth=true,level=true,shoulder=2,bridge=false}={}){
  const s=resample(smooth?smoothLine(pts):pts,step).filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>.05);if(s.length<2)return s;
  const w=width/2,e=edge?Math.min(.6,width*.2):0,n=s.length;
@@ -1166,8 +1476,9 @@ function band(pts,width,L,fill,edge=null,{lift=.15,step=3,smooth=true,level=true
   // road itself and never reaches past the shoulder, at both mask sizes and for the narrowest alley.
   roadMaskCtx.lineCap=roadMaskCtx.lineJoin='round';roadMaskCtx.strokeStyle='#fff';roadMaskCtx.lineWidth=(width+shoulder*1.2)/W*RMASK;roadMaskCtx.beginPath();
   s.forEach((p,i)=>{const x=(p[0]+W/2)/W*RMASK,z=(p[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.stroke();
-  for(let i=1;i<n;i++){const g=[s[i-1][0],s[i-1][1],s[i][0],s[i][1],h[i-1],h[i],w,roadSerial],keys=new Set();for(const t of[0,.25,.5,.75,1])keys.add(rkey(s[i-1][0]+(s[i][0]-s[i-1][0])*t,s[i-1][1]+(s[i][1]-s[i-1][1])*t));for(const k of keys){if(!roadSeen.has(k))roadSeen.set(k,[]);roadSeen.get(k).push(g);}}}
- roadSerial++;
+  indexRoad(roadSeen,s,h,w,roadSerial);
+ }
+ s.roadId=roadSerial++;
  s.h=h.map(y=>y+lift); // the surface as laid, for whatever travels on it (street-life.js)
  return s;}
 // Car roads are asphalt (dark grey with a pale kerb, white centre dashes on the main roads); 石板路 footways in town
@@ -1180,16 +1491,45 @@ const ROAD_STYLE={primary:{w:6.5,...ASPHALT},tertiary:{w:4.6,...ASPHALT},residen
 const RANK={primary:6,tertiary:5,residential:4,unclassified:4,service:3,bus_stop:3,footway:2,steps:2,alley:1,path:1};
 const lay=()=>({edge:new Batch(),fill:new Batch(),skirt:new Batch()}),roadL=lay(),trailL=lay(),markB=new Batch(),waterL={edge:new Batch(),fill:new Batch(),skirt:null},laidRoads=[];
 // a way whose end lands on the middle of another way is laid after it (so it can take that way's level)
-const endsOnOthers=r=>[r.pts[0],r.pts.at(-1)].filter(e=>G.roads.some(q=>q!==r&&q.pts.some((p,i)=>i&&i<q.pts.length-1&&Math.hypot(p[0]-e[0],p[1]-e[1])<6||i&&(()=>{const a=q.pts[i-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz||1,t=clamp(((e[0]-a[0])*dx+(e[1]-a[1])*dz)/l,.05,.95);return Math.hypot(e[0]-a[0]-dx*t,e[1]-a[1]-dz*t)<2;})()))).length;
-for(const r of G.roads)r._ends=endsOnOthers(r);
+{
+ const cells=new Map(),cellIndex=x=>Math.floor(x/16);
+ for(const road of G.roads)for(let i=1;i<road.pts.length;i++){
+  const a=road.pts[i-1],b=road.pts[i],dx=b[0]-a[0],dz=b[1]-a[1];
+  const segment={road,a,b,dx,dz,length2:dx*dx+dz*dz||1,interior:i<road.pts.length-1};
+  for(let u=cellIndex(Math.min(a[0],b[0]));u<=cellIndex(Math.max(a[0],b[0]));u++){
+   for(let v=cellIndex(Math.min(a[1],b[1]));v<=cellIndex(Math.max(a[1],b[1]));v++){
+    const key=u+','+v;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(segment);
+   }
+  }
+ }
+ const touchesOther=(road,[x,z])=>{
+  const i=cellIndex(x),j=cellIndex(z);
+  for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
+   const cell=cells.get(u+','+v);if(!cell)continue;
+   for(const s of cell){
+    if(s.road===road)continue;
+    if(s.interior&&Math.hypot(s.b[0]-x,s.b[1]-z)<6)return true;
+    const ex=x-s.a[0],ez=z-s.a[1],t=clamp((ex*s.dx+ez*s.dz)/s.length2,.05,.95);
+    if(Math.hypot(ex-s.dx*t,ez-s.dz*t)<2)return true;
+   }
+  }
+  return false;
+ };
+ const endsOnOthers=r=>Number(touchesOther(r,r.pts[0]))+Number(touchesOther(r,r.pts.at(-1)));
+ for(const r of G.roads)r._ends=endsOnOthers(r);
+}
 for(const r of [...G.roads].sort((a,b)=>(!!a.bridge-!!b.bridge)||(RANK[b.kind]||3)-(RANK[a.kind]||3)||a._ends-b._ends)){if(r.model==='stair')continue; // modelled above (三角洲车站台阶)
  const st=ROAD_STYLE[r.kind]||ROAD_STYLE.service,isTrail=['steps','path','footway','alley'].includes(r.kind),width=Math.max(r.width,st.w),rank=RANK[r.kind]||3;
  const ss=band(r.pts,width,isTrail?trailL:roadL,st.fill,st.edge,{lift:.14+rank*.012+(r.drape?.12:0),step:r.drape?1:isTrail?4:5,bridge:!!r.bridge,smooth:!r.bridge,level:!r.drape,shoulder:isTrail?1.4:2.2});
+ if(ss.h){
+  indexRoad(roadSurfaces,ss,ss.h,width/2,ss.roadId);
+  walkRoads.set(r,ss.roadId);
+ }
  if(ss.h&&!r.drape)laidRoads.push({kind:r.kind,width,bridge:!!r.bridge,pts:ss,h:ss.h});
  if(r.kind==='primary'||r.kind==='tertiary'){const hh=ss.map(p=>roadAt(p[0],p[1],1)?.[2]??hMesh(p[0],p[1]));for(let i=0;i+1<ss.length;i+=3){const y=(hh[i]+hh[i+1])/2+.14+rank*.012+.03;markB.quad(...[[ss[i],-.11],[ss[i+1],-.11],[ss[i+1],.11],[ss[i],.11]].map(([p,o])=>{const d=[ss[i+1][0]-ss[i][0],ss[i+1][1]-ss[i][1]],l=Math.hypot(...d)||1;return[p[0]-d[1]/l*o,y,p[1]+d[0]/l*o];}),r.kind==='primary'?'#f4d77a':'#f7f4ea');}} // centre dashes: yellow on the main road, as painted on the mountain
  if(r.kind==='steps'){let run=0;for(let i=1;i<ss.length;i++){const a=ss[i-1],b=ss[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
   for(let t=(.7-run%.7)/len;t<1;t+=.7/len){const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,hw=width*.4,y=(roadAt(x,z,1)?.[2]??hMesh(x,z))+.2+rank*.012;line(trailGroup,[[x+nx*hw,y,z+nz*hw],[x-nx*hw,y,z-nz*hw]],'#9c8a6c');}run+=len;}}
- if(r.bridge){for(const side of[-1,1]){const pts=r.pts.map((p,i)=>{const q=r.pts[Math.min(i+1,r.pts.length-1)]||p;const prev=r.pts[Math.max(0,i-1)],dx=q[0]-prev[0],dz=q[1]-prev[1],l=Math.hypot(dx,dz)||1;const x=p[0]-dz/l*width/2*side,z=p[1]+dx/l*width/2*side;return[x,(roadAt(p[0],p[1],width)?.[2]??hAt(...p))+1.1,z];});line(decor,pts,'#ceccc0');}}
+ if(r.bridge){for(const side of[-1,1]){const pts=r.pts.map((p,i)=>{const q=r.pts[Math.min(i+1,r.pts.length-1)]||p;const prev=r.pts[Math.max(0,i-1)],dx=q[0]-prev[0],dz=q[1]-prev[1],l=Math.hypot(dx,dz)||1;const x=p[0]-dz/l*width/2*side,z=p[1]+dx/l*width/2*side;return[x,(roadAt(p[0],p[1],width)?.[2]??hAt(...p))+1.1,z];});line(groundGroup,pts,'#ceccc0');}}
 }
 // 化城寺放生池 (月牙池) is a level pond let into the sloping ground (the owner, 2026-11-14: level water, and the marble
 // balustrade that was missing). Its basin is the convex hull of the mapped outline (the mapped ring doubles back on
@@ -1248,25 +1588,41 @@ for(const R of roadBeds){const {s,h,dir,w,shoulder,lift,id,L,off}=R,n=s.length,P
 // The ground inside the pond's basin goes too: its outline is painted a little wide (the mask is good to about a
 // quarter of a pixel), so the cut ends under the coping or the paving round the pond, never inside the wall.
 const pondCut=.1+.15*W/RMASK;if(pond){roadMaskCtx.fillStyle='#fff';roadMaskCtx.beginPath();pond.out(pondCut).forEach((q,i)=>{const x=(q[0]+W/2)/W*RMASK,z=(q[1]+D/2)/D*RMASK;i?roadMaskCtx.lineTo(x,z):roadMaskCtx.moveTo(x,z);});roadMaskCtx.closePath();roadMaskCtx.fill();}
-roadMask.needsUpdate=true;
 for(const w of G.water)band(w.pts,w.kind==='river'?5:1.8,waterL,w.kind==='river'?'#63b6d2':'#74c0d6',w.kind==='river'?'#a9dde6':null,{lift:.1,step:5,level:false}); // clear mountain water, paler in the shallows along the banks
 const bandMats=[],bandMat=(units)=>{const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:units});bandMats.push(m);return m;}; // unlit, so 傍晚亮灯 dims them by hand (applyDusk)
 const skirtMat=new THREE.MeshBasicMaterial({map:texture,color:'#d9d9d9',side:THREE.DoubleSide});
-roadL.skirt.mesh(skirtMat,world);trailL.skirt.mesh(skirtMat,trailGroup);
+roadL.skirt.mesh(skirtMat,groundGroup);trailL.skirt.mesh(skirtMat,trailGroup);
 // 化城寺's forecourt and the paved square round its pond are one stone plaza (2026-11), so the paths mapped across it (化城路
 // along the pond, the lane down the stair) are not drawn as separate pale bands: inside the forecourt the stair's stone
 // covers them and their triangles are left out; in the square they take the paving's colour, so the ground cut under
 // them stays covered. The road data, routes and street life are untouched.
 {const SQ=[[-1375,141.3],[-1337.9,129],[-1325.6,135.1],[-1322.5,163.8],[-1323.5,184.4],[-1337.9,198.7],[-1358.5,204.9],[-1370.9,200.8],[-1379.1,163.8]];
  const inSq=(x,z)=>{let c=false;for(let i=0,j=SQ.length-1;i<SQ.length;j=i++){const a=SQ[i],b=SQ[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;},fc=(x,z)=>kit.covers(x,z),under=(x,z)=>kit.under(x,z);
- for(const[bt,co]of[[trailL.fill,'#8c867a'],[trailL.edge,'#75706a']]){const col=batchColor(co),P=[],C=[],U=[],I=[];
-  for(let t=0;t<bt.ids.length;t++){const o=t*9,v=k=>[bt.p[o+k*3],bt.p[o+k*3+2]],a=v(0),b=v(1),c=v(2);if(under(...a)&&under(...b)&&under(...c))continue;
-   const mx=(a[0]+b[0]+c[0])/3,mz=(a[1]+b[1]+c[1])/3,stone=inSq(mx,mz)||fc(mx,mz);for(let k=0;k<9;k++){P.push(bt.p[o+k]);C.push(stone?[col.r,col.g,col.b][k%3]:bt.c[o+k]);}
-   for(let k=0;k<6;k++)U.push(bt.uv[t*6+k]);I.push(bt.ids[t]);}
-  bt.p=P;bt.c=C;bt.uv=U;bt.ids=I;}}
-roadL.edge.mesh(bandMat(-2),world);trailL.edge.mesh(bandMat(-2),trailGroup);waterL.edge.mesh(bandMat(-2),world);
-waterL.fill.mesh(bandMat(-4),world);trailL.fill.mesh(bandMat(-4),trailGroup);roadL.fill.mesh(bandMat(-6),world);markB.mesh(bandMat(-8),world);
-for(const a of G.areas.filter(a=>a.kind==='water'&&!(pond&&a.id===538484361))){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#78b7ba');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),world);}
+ for(const[bt,co]of[[trailL.fill,'#8c867a'],[trailL.edge,'#75706a']]){
+  const col=batchColor(co),tint=[Math.round(col.r*255),Math.round(col.g*255),Math.round(col.b*255)];
+  const P=[],C=[],U=[],I=[],ids=[],remapped=[new Map(),new Map()];
+  const xz=k=>[bt.p[k*3],bt.p[k*3+2]];
+  for(let t=0;t<bt.ids.length;t++){
+   const i=bt.idx[t*3],j=bt.idx[t*3+1],k=bt.idx[t*3+2],a=xz(i),b=xz(j),c=xz(k);
+   if(under(...a)&&under(...b)&&under(...c))continue;
+   const mx=(a[0]+b[0]+c[0])/3,mz=(a[1]+b[1]+c[1])/3,stone=inSq(mx,mz)||fc(mx,mz),map=remapped[Number(stone)];
+   for(const vertex of [i,j,k]){
+    let target=map.get(vertex);
+    if(target===undefined){
+     target=P.length/3;map.set(vertex,target);
+     const p=vertex*3,u=vertex*2;
+     P.push(bt.p[p],bt.p[p+1],bt.p[p+2]);U.push(bt.uv[u],bt.uv[u+1]);
+     if(stone)C.push(...tint);else C.push(bt.c[p],bt.c[p+1],bt.c[p+2]);
+    }
+    I.push(target);
+   }
+   ids.push(bt.ids[t]);
+  }
+  bt.p=P;bt.c=C;bt.uv=U;bt.idx=I;bt.ids=ids;
+ }}
+roadL.edge.mesh(bandMat(-2),groundGroup);trailL.edge.mesh(bandMat(-2),trailGroup);waterL.edge.mesh(bandMat(-2),groundGroup);
+waterL.fill.mesh(bandMat(-4),groundGroup);trailL.fill.mesh(bandMat(-4),trailGroup);roadL.fill.mesh(bandMat(-6),groundGroup);markB.mesh(bandMat(-8),groundGroup);
+for(const a of G.areas.filter(a=>a.kind==='water'&&!(pond&&a.id===538484361))){const batch=new Batch();for(const t of a.triangles)batch.tri(...t.map(p=>[p[0],hAt(...p)+.3,p[1]]),'#78b7ba');batch.mesh(mat('#ffffff',{vertexColors:true,roughness:.25,side:THREE.DoubleSide}),groundGroup);}
 // 化城寺放生池, built (see `pond` above for its outline). The water is level, dark green and still. Where the ground stands
 // above it (the temple side) the basin is cut into the slope and shows its wall; where the ground falls below it (the far
 // side of the curve) the wall is built up to stand a hand above the water. As on the owner's photos (2026-11): the wall is
@@ -1285,9 +1641,12 @@ if(pond){const{B,n,mitre}=pond;
  // The water stands a metre above the lowest ground on the rim: about half the basin is cut, half built up.
  const TOP=.45,IN=-.05,MID=.33,OUT=.62,RAIL=1.04,paveOut=Math.max(2.05,pondCut+.25*W/RMASK+.4),g=rim.map((_,k)=>ground(...at(k,MID))),level=Math.min(...g)+1,top=g.map(y=>Math.max(y+TOP,level+.3));
  pond.level=level;pond.rail=rim.map((_,k)=>[...at(k,MID),top[k]]); // for the showcase (createShowcase below): water level, and where the balustrade stands on the coping
- const stone=new Batch(),rubble=new Batch(),rail=new Batch(),water=new Batch(),GRANITE='#a39b8c',POST='#b3aa98',PANEL='#a69d8b',SHADE='#8f887a',P=(q,y)=>[q[0],y,q[1]];
+ const stone=new Batch(),rubble=new Batch(),rail=new Batch(),railVertexBase=[],water=new Batch(),GRANITE='#a39b8c',POST='#b3aa98',PANEL='#a69d8b',SHADE='#8f887a',P=(q,y)=>[q[0],y,q[1]];
  // water: deep green, a shade lighter along the edge (lit like the rest of the scene, so it darkens and cools at dusk)
- {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n],edge=batchColor('#5d7f68');B.forEach((a,i)=>{const b=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[b[0],level,b[1]],'#4b6b56');const k=water.c.length;for(const o of[k-6,k-3]){water.c[o]=edge.r;water.c[o+1]=edge.g;water.c[o+2]=edge.b;}});}
+ {const c=[B.reduce((t,q)=>t+q[0],0)/n,B.reduce((t,q)=>t+q[1],0)/n],edge=batchColor('#5d7f68');
+  const r=Math.round(edge.r*255),g=Math.round(edge.g*255),b=Math.round(edge.b*255);
+  B.forEach((a,i)=>{const next=B[(i+1)%n];water.tri([c[0],level,c[1]],[a[0],level,a[1]],[next[0],level,next[1]],'#4b6b56');
+   const k=water.c.length;for(const o of[k-6,k-3]){water.c[o]=r;water.c[o+1]=g;water.c[o+2]=b;}});}
  // rubble texture runs along the wall: u is the distance round the outline, v the height (a 2.4 m tile)
  const T=2.4,run=[0];for(let i=1;i<=m;i++){const a=at(i-1,0),b=at(i%m,0);run.push(run[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
  const rq=(a,b,ya0,yb0,ya1,yb1,s0,s1,co)=>rubble.quad(P(a,ya0),P(b,yb0),P(b,yb1),P(a,ya1),co,[[s0/T,ya0/T],[s1/T,yb0/T],[s1/T,yb1/T],[s0/T,ya1/T]]);
@@ -1305,11 +1664,16 @@ if(pond){const{B,n,mitre}=pond;
  // balustrade along the middle of the coping
  {const line=rim.map((_,k)=>at(k,MID)),y=top,dir=line.map((q,i)=>{const a=line[(i+m-1)%m],b=line[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l];});
   // a bar from post to post: two faces and a top, from height lo to hi above the coping at either end, w thick
-  const bar=(a,b,ya,yb,lo,hi,w,co)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2,Q=(q,s,h)=>[q[0]+nx*s,h,q[1]+nz*s];
-   for(const s of[-1,1])rail.quad(Q(a,s,ya+lo),Q(b,s,yb+lo),Q(b,s,yb+hi),Q(a,s,ya+hi),co);rail.quad(Q(a,-1,ya+hi),Q(b,-1,yb+hi),Q(b,1,yb+hi),Q(a,1,ya+hi),co);};
+  const bar=(a,b,ya,yb,lo,hi,w,co)=>{const start=rail.p.length/3;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2,Q=(q,s,h)=>[q[0]+nx*s,h,q[1]+nz*s];
+   for(const s of[-1,1])rail.quad(Q(a,s,ya+lo),Q(b,s,yb+lo),Q(b,s,yb+hi),Q(a,s,ya+hi),co);rail.quad(Q(a,-1,ya+hi),Q(b,-1,yb+hi),Q(b,1,yb+hi),Q(a,1,ya+hi),co);
+   for(let i=start;i<rail.p.length/3;i++){
+    const dx=rail.p[i*3]-a[0],dz=rail.p[i*3+2]-a[1];
+    railVertexBase[i]=Math.abs(dx*(b[0]-a[0])+dz*(b[1]-a[1]))<l*l/2?ya:yb;
+   }
+  };
   // an upright square block round a point, turned to the line, from y0 to y1; cap: also closed on top
-  const block=(q,d,y0,y1,hw,co,cap=true)=>{const c=(sx,sz,h)=>[q[0]+d[0]*hw*sx-d[1]*hw*sz,h,q[1]+d[1]*hw*sx+d[0]*hw*sz],K=[[-1,-1],[1,-1],[1,1],[-1,1]];
-   K.forEach((k,i)=>{const k2=K[(i+1)%4];rail.quad(c(...k,y0),c(...k2,y0),c(...k2,y1),c(...k,y1),co);});if(cap)rail.quad(...K.map(k=>c(...k,y1)),co);};
+  const block=(q,d,y0,y1,hw,co,cap=true)=>{const start=rail.p.length/3;const c=(sx,sz,h)=>[q[0]+d[0]*hw*sx-d[1]*hw*sz,h,q[1]+d[1]*hw*sx+d[0]*hw*sz],K=[[-1,-1],[1,-1],[1,1],[-1,1]];
+   K.forEach((k,i)=>{const k2=K[(i+1)%4];rail.quad(c(...k,y0),c(...k2,y0),c(...k2,y1),c(...k,y1),co);});if(cap)rail.quad(...K.map(k=>c(...k,y1)),co);for(let i=start;i<rail.p.length/3;i++)railVertexBase[i]=y0;} ;
   for(let i=0;i<m;i++){const j=(i+1)%m,h=(i+m-1)%m,a=line[i],b=line[j],free=!inHouse((a[0]+b[0])/2,(a[1]+b[1])/2);
    if(free||!inHouse((a[0]+line[h][0])/2,(a[1]+line[h][1])/2)){block(a,dir[i],y[i],y[i]+RAIL-.07,.11,POST,false);block(a,dir[i],y[i]+RAIL-.07,y[i]+RAIL,.145,POST);} // post and its shallow cap
    if(!free)continue;
@@ -1319,13 +1683,13 @@ if(pond){const{B,n,mitre}=pond;
   rim.forEach((r,k)=>{const l=Math.hypot(...r.n)||1;if((r.n[0]*-f[0]+r.n[1]*-f[1])/l<.8)return;const d=Math.abs(f[0]*(r.p[1]-c[1])-f[1]*(r.p[0]-c[0]));if(d<bd){bd=d;best=k;}});
   if(best>=0&&bd<12){const r=rim[best],l=Math.hypot(...r.n),nx=r.n[0]/l,nz=r.n[1]/l,h=.56,yc=level+.25+(top[best]-.25-level-.25)*.5;
    const tex=paintTex(256,96,(cx,w,hh)=>{cx.fillStyle='#b9b2a1';cx.fillRect(0,0,w,hh);cx.fillStyle='#ddd7c7';cx.fillRect(6,6,w-12,hh-12);cx.fillStyle='#2f2b27';cx.font=`700 62px "Songti SC","STSong","Noto Serif SC","PingFang SC",serif`;cx.textAlign='center';cx.textBaseline='middle';[...'池生放'].forEach((ch,j)=>cx.fillText(ch,w*(j+.5)/3,hh/2+3));});
-   const o=new THREE.Mesh(new THREE.PlaneGeometry(h*256/96,h),StdMat({map:tex,roughness:.85}));o.position.set(r.p[0]-nx*.04,yc,r.p[1]-nz*.04);o.rotation.y=Math.atan2(-nx,-nz);built.add(o);nearDetail.push(o);}}}
+   const o=new THREE.Mesh(new THREE.PlaneGeometry(h*256/96,h),StdMat({map:tex,roughness:.85}));o.position.set(r.p[0]-nx*.04,yc,r.p[1]-nz*.04);o.rotation.y=Math.atan2(-nx,-nz);built.add(o);nearDetail.push(o);const plaqueBase=top[best];heightUpdates.push(transform=>{o.position.y=yc+transform(plaqueBase)-plaqueBase;o.updateMatrix();});}}}
  // A sheet of ground a hand under the surface, 4 m out all round: where the pond's cut in the terrain and a path's meet,
  // the mask takes a little more than either shape (their edges share pixels), and this shows there instead of the sky.
  {const under=new Batch(),low=q=>{const r=roadAt(q[0],q[1],4.2,-1,true);return[q[0],Math.min(hMesh(q[0],q[1])-.06,r?r[2]-.05:1e9),q[1]];};
   // in rings 1.4 m apart, held at the footway's level within 4.2 m of it, so it never rises over the path, its end or the slope cut above it
   for(let i=0;i<m;i++){const j=(i+1)%m;for(let d=0;d<4;d+=1.4){const qs=[at(i,d),at(j,d),at(j,d+1.4),at(i,d+1.4)];under.quad(...qs.map(low),'#ffffff',qs.map(q=>terrainUV(q[0],q[1])));}}
-  under.mesh(skirtMat,world).castShadow=false;}
+  under.mesh(skirtMat,groundGroup).castShadow=false;}
  // dry-laid fieldstone: irregular stones in four greys and browns with dark joints, a 2.4 m tile that repeats both ways
  const rubbleTex=paintTex(256,256,(c,w,h)=>{const R=rng(1170),cols=['#6f6a60','#7d776b','#5f5b52','#8a8377'];c.fillStyle='#3e3a34';c.fillRect(0,0,w,h);
   for(let y=0;y<h;){const rh=Math.min(h-y,18+R()*26|0),last=h-y-rh<16?h-y:rh;for(let x=-R()*40;x<w;){const sw=26+R()*58;
@@ -1333,15 +1697,26 @@ if(pond){const{B,n,mitre}=pond;
     for(const dx of[0,-w])if(x+dx+sw>0&&x+dx<w){c.beginPath();c.moveTo(x+dx+2+j(),y+2+j());c.lineTo(x+dx+sw*.55+j(),y+1.5+j());c.lineTo(x+dx+sw-2+j(),y+2.5+j());c.lineTo(x+dx+sw-1.5+j(),y+last*.6+j());c.lineTo(x+dx+sw-2.5+j(),y+last-2+j());c.lineTo(x+dx+sw*.4+j(),y+last-1.5+j());c.lineTo(x+dx+2+j(),y+last-2.5+j());c.closePath();c.fill();
      c.fillStyle='rgba(255,250,235,.09)';c.fillRect(x+dx+4,y+3,sw-8,2);c.fillStyle='#'+col.getHexString();}
     x+=sw;}y+=last;}},{repeat:true});
- water.mesh(mat('#ffffff',{vertexColors:true,roughness:.2,side:THREE.DoubleSide}),world).castShadow=false;
- const sm=stone.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world);sm.castShadow=false;
- rubble.mesh(mat('#ffffff',{vertexColors:true,map:rubbleTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),world).castShadow=false;
- midDetail.push(rail.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built)); // posts under a quarter of a metre: hidden in the wide views
+ water.mesh(mat('#ffffff',{vertexColors:true,roughness:.2,side:THREE.DoubleSide}),groundGroup).castShadow=false;
+ const sm=stone.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),groundGroup);sm.castShadow=false;
+ rubble.mesh(mat('#ffffff',{vertexColors:true,map:rubbleTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),groundGroup).castShadow=false;
+ const railMesh=rail.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),built);
+ const bases=railMesh.geometry.index?railVertexBase:rail.idx.map(i=>railVertexBase[i]);
+ registerSlices(railMesh,bases.map((y,i)=>[i,i+1,y]));
+ midDetail.push(railMesh); // posts under a quarter of a metre: hidden in the wide views
  const p=G.places.find(p=>p.n==='放生池');if(p)p.modelNote='月牙形水面按地图轮廓，水面取平：靠寺一侧挖进坡里露出池壁，另一侧砌高；直边让出旁边步道的宽度（最多约 1.8 米）。按业主照片：池壁为深色毛石干砌，池沿和池边铺地为风化花岗岩，池沿上一圈素面石栏杆（方望柱带浅帽、整块栏板、细扶手，高约 1 米、柱距约 1.9 米），直边正中池壁嵌“放生池”石刻；尺寸为示意，未实测。';
 }
 temples.build(kit); // hand-built temple structures (site/temples/; 化城寺's stair and terrace among them): after the roads, so they can sit on the walkways
+if(compactRoadMask){
+ const rgba=roadMaskCtx.getImageData(0,0,RMASK,RMASK).data,alpha=new Uint8Array(RMASK*RMASK);
+ for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+ roadMask=new THREE.DataTexture(alpha,RMASK,RMASK,THREE.RedFormat,THREE.UnsignedByteType);
+ roadMaskCv.width=roadMaskCv.height=0;
+}else roadMask=new THREE.CanvasTexture(roadMaskCv);
+roadMask.flipY=false;roadMask.generateMipmaps=false;roadMask.minFilter=roadMask.magFilter=THREE.LinearFilter;roadMask.needsUpdate=true;
 
-$('#load-text').textContent='铺设山林、缆车与地点标记';await afterPaint();
+if(!contextLost)$('#load-text').textContent='铺设山林、缆车与地点标记';
+await afterPaint();
 // Bamboo groves (竹海): the official 闵园 guide describes bamboo seas along 龙溪; groves are also common on mid slopes
 // round the town. Density falls off with distance from the 闵园 villages; exact grove outlines are not mapped.
 const minyuanPts=G.places.filter(p=>['上闵园','中闵园','下闵园','闵园'].includes(p.n)).map(p=>[p.x,p.z]);
@@ -1357,6 +1732,11 @@ for(let i=0;i<treeLimit*8&&trees.length<treeLimit;i++){
  const gv=groveAt(x,z,hr);if(rf()>.06+.94*gv*gv)continue; // mostly inside groves, a few lone trees in the clearings
  const s=(6.5+rf()*6.7)*(gv>.6?1.15:.9),bz=bambooZone(x,z,hr,steep);if(bz&&rf()<bz){bamboo.push({x,z,h,s:9+rf()*4,r:rf()});continue;}trees.push({x,z,h,s,r:rf(),pine:rf()<.18+(hr>800?.25:0)});
 }
+// Keep the canopy, as well as the trunk, clear of the view of the lodge.
+for(const grove of [trees,bamboo])for(let i=grove.length-1;i>=0;i--){
+ const t=grove[i];if(lodgeDistance(t.x,t.z)<10+t.s*.72)grove.splice(i,1);
+}
+mask.width=mask.height=0;maskPixels=null;
 // Each tree leaves a soft patch of shade painted on the ground, on the side away from the sun. It is part of the ground
 // texture: nothing per frame, and phones (which cast no live shadows) have it too.
 {const k=TEX/W;ctx.fillStyle='rgba(22,50,32,.3)';for(const t of trees){const r=Math.max(1.05,t.s*.62*k);ctx.beginPath();ctx.ellipse(...px(t.x+t.s*.3,t.z+t.s*.33),r,r*.82,.8,0,6.3);ctx.fill();}texture.needsUpdate=true;}
@@ -1396,6 +1776,10 @@ for(const tile of tiles){
  // A grove reads as a few tall, soft, yellow-green plumes that lean outward (feathery 毛竹 canopy), lighter than broadleaf forest.
  for(const t of tile.bamboo)for(let c=0;c<culms;c++){const a=t.r*6.28+c*1.9,rr=c?2.2+((t.r*97+c*13)%1)*1.8:0;dummy.position.set(t.x+Math.cos(a)*rr,t.h+t.s*(.6-.05*c),t.z+Math.sin(a)*rr);dummy.rotation.set(Math.sin(a)*.22,0,Math.cos(a)*.22);dummy.scale.set((2.1+.4*((c*7)%3))*culmW,t.s*.46*(1-.06*c),(2.1+.4*((c*5)%3))*culmW);dummy.updateMatrix();bam.setMatrixAt(k,dummy.matrix);tc.set(['#86bd62','#93c56a','#79b35a','#a2cd72'][(c+Math.floor(t.r*4))%4]);bam.setColorAt(k++,tc);}
  for(const m of[trunk,crown,cone,bam])if(m){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
+ if(trunk)registerInstances(trunk,L.map(t=>t.h),L.map(t=>t.h+t.s*.35));
+ if(crown){const leaf=L.filter(t=>!t.pine);registerInstances(crown,leaf.map(t=>t.h),leaf.map(t=>t.h+t.s*.74));}
+ if(cone){const pines=L.filter(t=>t.pine).map(t=>t.h);registerInstances(cone,pines,pines);}
+ if(bam)registerInstances(bam,tile.bamboo.flatMap(t=>Array(culms).fill(t.h)),Array.from({length:bam.count},(_,i)=>bam.instanceMatrix.array[i*16+13]));
  forestTiles.push({trunk,crown,cone,bam,n:L.length,leafPre,pinePre,nb:tile.bamboo.length,near:false});
 }
 function setForestDensity(f){for(const t of forestTiles){const K=Math.round(f*t.n);if(t.trunk)t.trunk.count=K;if(t.crown)t.crown.count=t.leafPre[K];if(t.cone)t.cone.count=t.pinePre[K];if(t.bam)t.bam.count=Math.round(f*t.nb)*culms;}}
@@ -1410,21 +1794,60 @@ function syncCrowns(distance){const S=shapes(TIERS[tier].hiShapes),ct=controls.t
 function setShapes(hi){const S=shapes(hi);for(const t of forestTiles){if(t.trunk)t.trunk.geometry=S.trunk;if(t.crown)t.crown.geometry=t.near?S.leafNear:S.leaf;if(t.cone)t.cone.geometry=S.pine;if(t.bam)t.bam.geometry=S.bamboo;}if(lanternMesh)lanternMesh.geometry=S.lantern;}
 // Everything a tier controls that can change while the map is open (MSAA and the tree count are fixed at start-up).
 function applyTier(){const T=TIERS[tier];resolution.setCeiling(resolutionCeiling(),true);syncResolution(false);labelsDirty=true;
- scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material=twinOf(o.material,T.pbr);});
- document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();streetLife?.setVisible(T.forest>0&&!emergency);showcase?.setVisible(T.forest>0&&!emergency); // 流畅 and below: the bare map
+ document.documentElement.classList.toggle('lite',!T.blur);setShapes(T.hiShapes);applyTrees();const ambience=T.forest>0&&!emergency;
+ if(streetLife?.setVisible(ambience))invalidateShadows();showcase?.setVisible(ambience); // 流畅 and below: the bare map
  for(const t of forestTiles)if(t.bam)t.bam.visible=T.bamboo&&!emergency;labelCap=emergency?12:T.labelCap;
- const sh=shadows();if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sun.castShadow=sh;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true;});}}
+ syncShadows();}
 
-const movers=[];let streetLife=null,lifeAt=0,showcase=null;
+const movers=[],cableMovers=[],pylons=[];let streetLife=null,lifeAt=0,showcase=null;
 for(const cable of G.cables){const a=cable.pts[0],b=cable.pts.at(-1),dist=Math.hypot(b[0]-a[0],b[1]-a[1]);const pts=[];
  for(let k=0;k<=90;k++){const t=k/90,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,y=Math.max(hAt(x,z)+13,hAt(...a)*(1-t)+hAt(...b)*t+23-Math.sin(t*Math.PI)*dist*.017);pts.push(new THREE.Vector3(x,y,z));}
  const curve=new THREE.CatmullRomCurve3(pts),nx=-(b[1]-a[1])/dist*2,nz=(b[0]-a[0])/dist*2;
- for(const s of[-1,1])line(decor,pts.map(p=>[p.x+nx*s,p.y,p.z+nz*s]),'#3e514c');
- for(const t of[.2,.43,.67,.84]){const p=curve.getPoint(t),h=hAt(p.x,p.z);cylinder(decor,p.x,h,p.z,.6,p.y-h,stone);box(decor,p.x,p.y-1,p.z,10,.65,1.2,stone);}
- for(let i=0;i<6;i++){const g=new THREE.Group();box(g,0,0,0,3.6,2.6,2.4,red);box(g,0,1,0,3.7,1,2.45,glass);box(g,0,2.8,0,.2,3,.2,wood);decor.add(g);movers.push({g,curve,phase:i/6,kind:'cable'});}
+ for(const s of[-1,1])line(groundGroup,pts.map(p=>[p.x+nx*s,p.y,p.z+nz*s]),'#3e514c');
+ for(const t of[.2,.43,.67,.84]){const p=curve.getPoint(t),h=hAt(p.x,p.z);
+  pylons.push(cylGeo.clone().scale(.6,p.y-h,.6).translate(p.x,(h+p.y)/2,p.z));
+  pylons.push({beam:boxGeo.clone().scale(10,.65,1.2).translate(p.x,p.y-.675,p.z),top:p.y});}
+ for(let i=0;i<6;i++)cableMovers.push({curve,phase:i/6});
+}
+let pylonMesh;
+if(pylons.length){
+ const ranges=[],geometries=[];let end=0;
+ for(const p of pylons){
+  const geometry=p.beam??p,start=end;
+  end+=geometry.attributes.position.count;geometries.push(geometry);ranges.push({start,end,top:p.top});
+ }
+ const g=mergeGeometries(geometries),position=g.attributes.position,original=position.clone();
+ pylonMesh=new THREE.Mesh(g,stone);pylonMesh.castShadow=pylonMesh.receiveShadow=true;world.add(pylonMesh);
+ heightUpdates.push(transform=>{
+  for(const {start,end,top} of ranges){
+   const dy=top===undefined?0:transform(top)-top;
+   for(let i=start;i<end;i++){
+    const y=original.getY(i);position.setY(i,top===undefined?transform(y):y+dy);
+   }
+  }
+  position.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
+ });
+}
+const cableCars=cableMovers.length?(()=>{
+ const parts=[[3.6,2.6,2.4,1.3,red],[3.7,1,2.45,1.5,glass],[.2,3,.2,4.3,wood]];
+ const geometry=mergeGeometries(parts.map(([w,h,d,y,m])=>{
+  const g=boxGeo.clone().scale(w,h,d).translate(0,y,0),n=g.attributes.position.count,colors=new Float32Array(n*3);
+  for(let i=0;i<colors.length;i+=3){colors[i]=m.color.r;colors[i+1]=m.color.g;colors[i+2]=m.color.b;}
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));return g;
+ }));
+ const mesh=new THREE.InstancedMesh(geometry,mat('#ffffff',{vertexColors:true}),cableMovers.length);
+ mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ decor.add(mesh);return mesh;
+})():null;
+const carPose=new THREE.Object3D(),moverPoint=new THREE.Vector3(),moverTangent=new THREE.Vector3();
+function placeMover(pose,curve,t,drop=0){
+ pose.position.copy(curve.getPoint(t,moverPoint));pose.position.y=groundY(pose.position.y)-drop;
+ const tangent=curve.getTangent(t,moverTangent);pose.rotation.y=Math.atan2(-tangent.z,tangent.x);
 }
 for(const f of G.funicular){const pts=[];for(let i=1;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3);for(let j=0;j<n;j++){const t=j/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;pts.push(new THREE.Vector3(x,hAt(x,z)+.8,z));}}const b=f.pts.at(-1);pts.push(new THREE.Vector3(b[0],hAt(...b)+.8,b[1]));
- const curve=new THREE.CatmullRomCurve3(pts);for(const s of[-1,1])line(decor,pts.map(p=>[p.x,p.y,p.z+s*.8]),'#dad8c3');const g=new THREE.Group();box(g,0,0,0,7,2.5,2.4,mat('#eee8d8'));box(g,0,.8,0,6.8,1.2,2.45,glass);box(g,0,2.3,0,7,.45,2.6,red);decor.add(g);movers.push({g,curve,phase:.4,kind:'funicular'});
+ const curve=new THREE.CatmullRomCurve3(pts);for(const s of[-1,1])line(groundGroup,pts.map(p=>[p.x,p.y,p.z+s*.8]),'#dad8c3');const g=new THREE.Group();box(g,0,0,0,7,2.5,2.4,mat('#eee8d8'));box(g,0,.8,0,6.8,1.2,2.45,glass);box(g,0,2.3,0,7,.45,2.6,red);
+ for(const mesh of g.children)mesh.castShadow=false;
+ decor.add(g);movers.push({g,curve,phase:.4});
 }
 // Public facilities as guide-map pictograms: a post topped by a cube that shows the facility's icon on all four sides,
 // so it reads from any direction. Kinds come from the place name. Where the point falls inside a building the cube
@@ -1437,15 +1860,17 @@ for(const f of G.funicular){const pts=[];for(let i=1;i<f.pts.length;i++){const a
  kinds.forEach((k,i)=>{const [bg,g]=ICON[k],x=(i%4)*128,y=Math.floor(i/4)*128;c.fillStyle=bg;c.fillRect(x,y,128,128);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=6;c.strokeRect(x+3,y+3,122,122);
   c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
   if(g==='+r'||g==='+g'){c.fillStyle=g==='+r'?'#d8312a':'#1f9a52';c.fillRect(x+50,y+22,28,84);c.fillRect(x+22,y+50,84,28);}
-  else if(g==='bus'){c.beginPath();c.roundRect(x+22,y+26,84,66,10);c.fill();c.fillStyle=bg;c.fillRect(x+30,y+36,68,24);c.fillStyle='#fff';c.beginPath();c.arc(x+42,y+98,10,0,7);c.arc(x+86,y+98,10,0,7);c.fill();}
+  else if(g==='bus'){c.beginPath();if(typeof c.roundRect==='function')c.roundRect(x+22,y+26,84,66,10);else c.rect(x+22,y+26,84,66);c.fill();c.fillStyle=bg;c.fillRect(x+30,y+36,68,24);c.fillStyle='#fff';c.beginPath();c.arc(x+42,y+98,10,0,7);c.arc(x+86,y+98,10,0,7);c.fill();}
   else{c.font=`bold ${g.length>1&&/^[A-Z]/.test(g)?64:g==='i'?92:76}px "PingFang SC","Noto Sans SC",sans-serif`;c.fillText(g,x+64,y+68);}});
  const atlas=new THREE.CanvasTexture(cv);atlas.colorSpace=THREE.SRGBColorSpace;atlas.anisotropy=8;
  const cube=new Batch(),post=new Batch(),extra=new Batch(),inRing=(x,z,r)=>{let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])o=!o;}return o;};
  const nearestRoad=(x,z)=>{let best=null,d=40;for(const r of G.roads){if(['footway','path','steps'].includes(r.kind))continue;for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l2,0,1),px=a[0]+dx*t,pz=a[1]+dz*t,e=Math.hypot(x-px,z-pz);if(e<d){d=e;best={x:px,z:pz,ux:dx/Math.sqrt(l2),uz:dz/Math.sqrt(l2)};}}}return best;};
+ const anchors=[cube,post,extra].map(anchoring);
  const blk=(B,x0,x1,y0,y1,z0,z1,col)=>{const P=[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]];for(const f of[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])B.quad(P[f[0]],P[f[1]],P[f[2]],P[f[3]],col);};
  // oriented box: centre, axis (ux,uz), half sizes along/across, height span
  const obox=(B,cx,cz,ux,uz,ha,hc,y0,y1,col)=>{const vx=-uz,vz=ux,q=(a,b2,y)=>[cx+ux*a+vx*b2,y,cz+uz*a+vz*b2],P=[q(-ha,-hc,y0),q(ha,-hc,y0),q(ha,hc,y0),q(-ha,hc,y0),q(-ha,-hc,y1),q(ha,-hc,y1),q(ha,hc,y1),q(-ha,hc,y1)];for(const f of[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])B.quad(P[f[0]],P[f[1]],P[f[2]],P[f[3]],col);};
  for(const p of G.places){if(p.category!=='service'&&p.category!=='transport')continue;const k=FAC.find(([re])=>re.test(p.n))?.[1];if(!k||/公司|营业厅/.test(p.n)||TOILETS[p.n])continue; // those toilets are modelled as themselves
+  const starts=anchors.map(a=>a.mark());
   const i=kinds.indexOf(k),u0=(i%4)/4,v0=1-Math.floor(i/4)/4,uv=[[u0+.004,v0-.246],[u0+.246,v0-.246],[u0+.246,v0-.004],[u0+.004,v0-.004]];
   const host=G.buildings.find(b=>Math.abs(b.rectCenter[0]-p.x)<40&&Math.abs(b.rectCenter[1]-p.z)<40&&inRing(p.x,p.z,b.ring));
   const g0=hMesh(p.x,p.z),base=host?(TOILET_IDS.has(host.osmId)?host.base+4.2:host.base+host.wallHeight+(host.roofRise||0)):g0,S=5.5,y0=base+(host?1.5:7),h=S/2;
@@ -1454,19 +1879,24 @@ for(const f of G.funicular){const pts=[];for(let i=1;i<f.pts.length;i++){const a
   cube.quad([X0,Y0,Z1],[X1,Y0,Z1],[X1,Y1,Z1],[X0,Y1,Z1],'#ffffff',uv);cube.quad([X1,Y0,Z0],[X0,Y0,Z0],[X0,Y1,Z0],[X1,Y1,Z0],'#ffffff',uv);
   cube.quad([X1,Y0,Z1],[X1,Y0,Z0],[X1,Y1,Z0],[X1,Y1,Z1],'#ffffff',uv);cube.quad([X0,Y0,Z0],[X0,Y0,Z1],[X0,Y1,Z1],[X0,Y1,Z0],'#ffffff',uv);
   const top=[[u0+.12,v0-.12],[u0+.13,v0-.12],[u0+.13,v0-.13],[u0+.12,v0-.13]];cube.quad([X0,Y1,Z1],[X1,Y1,Z1],[X1,Y1,Z0],[X0,Y1,Z0],'#ffffff',top);
-  if(k==='bus'&&p.n!=='三角洲车站'){const r=nearestRoad(p.x,p.z);if(r){const bx=r.x,bz=r.z,y=hMesh(bx,bz)+.45;
+  let extraBase=g0;
+  if(k==='bus'&&p.n!=='三角洲车站'){const r=nearestRoad(p.x,p.z);if(r){const bx=r.x,bz=r.z,y=hMesh(bx,bz)+.45;extraBase=y-.45;
     obox(extra,bx,bz,r.ux,r.uz,4.6,1.25,y,y+2.9,'#2fae6a');obox(extra,bx,bz,r.ux,r.uz,4.62,1.27,y+1.55,y+2.45,'#2b3a40');obox(extra,bx,bz,r.ux,r.uz,4.5,1.2,y+2.9,y+3.1,'#f4f1e8');
     for(const a of[-2.9,2.9])for(const s2 of[-1,1]){const wx=bx+r.ux*a-r.uz*1.2*s2,wz=bz+r.uz*a+r.ux*1.2*s2;obox(extra,wx,wz,r.ux,r.uz,.5,.18,y-.45,y+.5,'#2a2a2a');}}}
   if(k==='fuel'){const y=g0+5.2;blk(extra,p.x-6,p.x+6,y,y+.8,p.z-4.5,p.z+4.5,'#f4f1e8');blk(extra,p.x-6.05,p.x+6.05,y+.15,y+.55,p.z-4.55,p.z+4.55,'#d9432f');
     for(const[a,b2]of[[-5,-3.5],[5,-3.5],[-5,3.5],[5,3.5]])blk(extra,p.x+a-.2,p.x+a+.2,g0,y,p.z+b2-.2,p.z+b2+.2,'#e8e4da');
     for(const a of[-2.2,2.2])blk(extra,p.x+a-.5,p.x+a+.5,g0,g0+1.9,p.z-.35,p.z+.35,'#d9432f');}
+  anchors[0].record(starts[0],host?.base??g0);
+  anchors[1].record(starts[1],host?.base??g0);
+  anchors[2].record(starts[2],extraBase);
  }
  const facilities=new THREE.Group();decor.add(facilities);
- farDetail.push(cube.mesh(new THREE.MeshBasicMaterial({map:atlas,toneMapped:false}),facilities),post.mesh(mat('#ffffff',{vertexColors:true}),facilities));
- if(extra.p.length)extra.mesh(mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),facilities);}
+ farDetail.push(anchoredMesh(cube,anchors[0],new THREE.MeshBasicMaterial({map:atlas,toneMapped:false}),facilities),
+  anchoredMesh(post,anchors[1],mat('#ffffff',{vertexColors:true}),facilities));
+ if(extra.p.length)anchoredMesh(extra,anchors[2],mat('#ffffff',{vertexColors:true,side:THREE.DoubleSide}),facilities);}
 for(const[parent,b]of lineBatches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true})));}
 // Simple entrance landmark, placed from the user's circled screenshot and photo.
-if(checkpointSite){const g=buildEntranceCheckpoint(checkpointSite,mat);built.add(g);detailedGroups.push(g);landmarkTop.set(checkpoint.n,checkpointSite.floor+7.5);}
+if(checkpointSite){const g=buildEntranceCheckpoint(checkpointSite,mat);built.add(g);detailedGroups.push(g);recordLandmarkTop(checkpoint.n,checkpointSite.floor+7.5,g);}
 for(const model of G.siteModels||[]){if(model.kind==='basketball-half-court'){const g=buildBasketballHalfCourt(model,hMesh,mat);built.add(g);detailedGroups.push(g);}}
 // People and traffic (street-life.js): tourists and monks on the footways, groups standing in the squares and by the
 // temples, shuttle buses and cars on the roads as laid above, cars in the car parks. A handful of instanced meshes.
@@ -1483,19 +1913,61 @@ const lifeRoads=laidRoads.map(r=>{if(!WK.length||!r.h||!r.pts.some((q,i)=>i&&(on
    const s=kit.surface(x,z);pts.push([x,z]);h.push(s??y0);}}
  return{...r,pts,h};});
 streetLife=createStreetLife({parent:decor,material:mat,roads:lifeRoads,buildings:G.buildings,places:G.places,areas:G.areas,heightAt:(x,z)=>kit.surface(x,z)??hMesh(x,z),lowPower,reducedMotion:reduce});
-// The things that glow at dusk, with their daytime settings: every emissive material in the scene so far (lanterns,
-// lamps, signs, 居之林's sconces). applyDusk raises their glow; the showcase lights its own (setDusk).
-const duskLamps=(()=>{const seen=new Map();world.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.emissive&&!seen.has(m)&&(m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b>0)))seen.set(m,{ei:m.emissiveIntensity,e:m.emissive.clone()});});return seen;})();
 // 精品点 (site/showcase/index.js): the 化城寺 forecourt and its 放生池 dressed like a diorama. Atmosphere, like street life.
-showcase=createShowcase({parent:decor,material:mat,heightAt:(x,z)=>kit.levelAt(x,z)??hMesh(x,z), /* on a temple's court or terrace: its level */ pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
+showcase=createShowcase({parent:decor,material:mat,useCameraMarker:false,heightAt:(x,z)=>kit.levelAt(x,z)??hMesh(x,z), /* on a temple's court or terrace: its level */ pond:pond?{ring:pond.B.map(q=>[q[0],q[1]]),level:pond.level,rail:pond.rail}:null,buildings:G.buildings,roads:laidRoads,lowPower,reducedMotion:reduce});
 // 傍晚亮灯: k from 0 (day, the scene exactly as built) to 1 (early evening). Called while the switch fades it (tick).
 let duskK=0,duskFrom=0,duskTo=0,duskAt=0,sunLift=DUSK.sunLift[0];const duskC=new THREE.Color();
-const placeSun=()=>{const ct=controls.target;sun.target.position.copy(ct);sun.position.set(ct.x-1200,ct.y+sunLift,ct.z-1300);};
+const shadowSizes=[160,320,620,1100,1800,2600],sunOffset=new THREE.Vector3(),lightZ=new THREE.Vector3(),lightX=new THREE.Vector3(),lightY=new THREE.Vector3(),skyUp=new THREE.Vector3(0,1,0);
+let shadowTier=-1,shadowX,shadowY,shadowLift;
+function placeSun(distance,force=false){
+ const ct=controls.target;
+ sunOffset.set(-1200,sunLift,-1300);
+ if(!shadows()){
+  sun.target.position.copy(ct);sun.position.copy(ct).add(sunOffset);return;
+ }
+ const size=clamp(distance*.65,shadowSizes[0],shadowSizes.at(-1));
+ let next=shadowTier;
+ if(next<0)next=shadowSizes.findIndex(half=>size<=half);
+ else{
+  while(next<shadowSizes.length-1&&size>shadowSizes[next]*1.08)next++;
+  while(next>0&&size<shadowSizes[next-1]*.92)next--;
+ }
+ const half=shadowSizes[next],texel=2*half/sun.shadow.mapSize.x;
+ const snap=Math.ceil(Math.max(texel*4,half*.05)/texel)*texel;
+ lightZ.copy(sunOffset).normalize();lightX.crossVectors(skyUp,lightZ).normalize();lightY.crossVectors(lightZ,lightX);
+ const x=Math.round(ct.dot(lightX)/snap),y=Math.round(ct.dot(lightY)/snap);
+ if(!force&&next===shadowTier&&x===shadowX&&y===shadowY&&sunLift===shadowLift)return;
+ shadowTier=next;shadowX=x;shadowY=y;shadowLift=sunLift;
+ sun.target.position.copy(lightZ).multiplyScalar(ct.dot(lightZ)).addScaledVector(lightX,x*snap).addScaledVector(lightY,y*snap);
+ const x0=-W/2-40,x1=W/2+40,y0=groundY(hMin-90),y1=groundY(hMax)+140,z0=-D/2-40,z1=D/2+40;
+ const tx=sun.target.position.x,ty=sun.target.position.y,tz=sun.target.position.z,lx=lightZ.x,ly=lightZ.y,lz=lightZ.z;
+ let maxUp=-Infinity,maxDown=-Infinity;
+ for(const cx of[x0,x1])for(const cy of[y0,y1])for(const cz of[z0,z1]){
+  const proj=(cx-tx)*lx+(cy-ty)*ly+(cz-tz)*lz;
+  if(proj>maxUp)maxUp=proj;
+  if(-proj>maxDown)maxDown=-proj;
+ }
+ const sunDist=Math.max(2600,maxUp+200);
+ sun.position.copy(sun.target.position).addScaledVector(lightZ,sunDist);
+ const camera=sun.shadow.camera,near=Math.max(10,sunDist-maxUp-100),far=Math.max(near+200,sunDist+maxDown+200);
+ Object.assign(camera,{left:-half,right:half,top:half,bottom:-half,near,far});
+ camera.updateProjectionMatrix();
+ renderer.shadowMap.needsUpdate=true;
+}
+function invalidateShadows(){if(shadows())renderer.shadowMap.needsUpdate=true;}
+function syncShadows(){
+ const on=shadows();if(renderer.shadowMap.enabled===on)return;
+ renderer.shadowMap.enabled=sun.castShadow=on;
+ if(!on&&sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+ scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true;});
+ placeSun(camera.position.distanceTo(controls.target),on);
+}
 function applyDusk(k){duskK=k;duskU.k.value=k;const mix=(c,[a,b])=>c.set(a).lerp(duskC.set(b),k),num=([a,b])=>a+(b-a)*k;
  mix(hemi.color,DUSK.hemiSky);mix(hemi.groundColor,DUSK.hemiGround);hemi.intensity=num(DUSK.hemi);
- mix(sun.color,DUSK.sun);sun.intensity=num(DUSK.sunI);sunLift=num(DUSK.sunLift);placeSun(); // the sun sinks a little: longer shadows, more faces in shade
+ mix(sun.color,DUSK.sun);sun.intensity=num(DUSK.sunI);const lift=num(DUSK.sunLift);
+ if(lift!==sunLift){sunLift=lift;placeSun(camera.position.distanceTo(controls.target),true);}
  mix(scene.fog.color,DUSK.fog);document.documentElement.style.setProperty('--dusk',k); // the sky: an evening gradient over #stage's (style.css)
- for(const[m,d]of duskLamps)for(const t of[m,m.userData.twin])if(t)t.emissiveIntensity=d.ei*(1+1.6*k);
+ for(const[m,intensity]of duskLamps)m.emissiveIntensity=intensity*(1+1.6*k);
  for(const m of bandMats)mix(m.color,DUSK.band); // roads, paths and streams are painted unlit: without this they would stay at their daytime brightness
  duskDots.material.opacity=k;showcase?.setDusk(k);}
 function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(reduce)applyDusk(duskTo);}
@@ -1504,26 +1976,66 @@ function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(re
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into
 // one mesh; groups, picking and the distance culling above stay as they were. At run time only 傍晚亮灯 touches materials,
 // and only their emissive glow, which is the same for every mesh that shares one.
-{const shared=new Map(),key=m=>[m.type,m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped,m.customProgramCacheKey()].join('/'); // the program key too: a material with its own shader (duskGlow's lit windows) must not be swapped for a plain look-alike
+const duskLamps=new Map();
+const materialKey=(m,tinted=false)=>[m.type,tinted?'':m.color?.getHexString(),m.emissive?.getHexString(),m.emissiveIntensity,m.opacity,m.transparent,m.side,m.map?.uuid,m.emissiveMap?.uuid,m.gradientMap?.uuid,tinted||m.vertexColors,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.fog,m.toneMapped,m.customProgramCacheKey()].join('/');
+{const shared=new Map(),key=materialKey;
  const same=m=>{const k=key(m);if(!shared.has(k))shared.set(k,m);return shared.get(k);};
  const mergeGroup=g=>{for(const c of[...g.children])if(!c.isMesh&&c.children.length)mergeGroup(c);
   const buckets=new Map();
   for(const o of g.children){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.children.length||!o.visible||Object.keys(o.geometry.morphAttributes).length)continue;
-   o.material=same(o.material);const geo=o.geometry,k=key(o.material)+'|'+Object.keys(geo.attributes).sort().join()+'|'+!!geo.index+'|'+o.castShadow+o.receiveShadow+'|'+o.renderOrder;
+   o.material=same(o.material);const geo=o.geometry,attrs=Object.keys(geo.attributes).sort().map(name=>{
+    const a=geo.attributes[name];return [name,a.array.constructor.name,a.itemSize,a.normalized].join(':');
+   });const k=key(o.material)+'|'+attrs.join()+'|'+!!geo.index+'|'+o.castShadow+o.receiveShadow+'|'+o.renderOrder;
    if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o);}
   for(const list of buckets.values()){if(list.length<2)continue;
    const merged=mergeGeometries(list.map(o=>{if(o.matrixAutoUpdate)o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);}));if(!merged)continue;
-   const m=new THREE.Mesh(merged,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;m.renderOrder=list[0].renderOrder;
+   const geometry=!Batch.allowUint32&&merged.index?.array instanceof Uint32Array?merged.toNonIndexed():merged;
+   const m=new THREE.Mesh(geometry,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;m.renderOrder=list[0].renderOrder;
    for(const o of list)g.remove(o);g.add(m);}};
  for(const g of built.children)if(g.isGroup)mergeGroup(g);}
+// Collect the deduplicated materials. The showcase controls its own dusk uniforms and lights.
+const collectDuskLamp=o=>{for(const m of [].concat(o.material||[]))if(m.emissiveIntensity>0&&m.emissive?.getHex())duskLamps.set(m,m.emissiveIntensity);};
+for(const child of world.children)if(child!==decor)child.traverse(collectDuskLamp);
+for(const child of decor.children)if(child!==showcase.group)child.traverse(collectDuskLamp);
+const groundAnchoredGroups=detailedGroups.map(g=>({g,y:g.position.y,base:g.userData.groundBase??g.position.y}));
 for(const g of detailedGroups)pickables.push(g);
 
 // Exact geometry at both distances. The near representation shares vertex buffers
-// and culls 400 m tiles; the far representation keeps the original low draw count.
+// and culls 1200 m tiles; the far representation keeps the original low draw count.
 const spatialBatches=[];
-if(renderer.capabilities.isWebGL2||renderer.extensions.has('OES_element_index_uint')){
- const targets=[terrain,...built.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.material.transparent&&!o.children.length&&o.geometry.attributes.position.count>3000)];
- for(const mesh of targets){const batch=createSpatialBatch(mesh);if(batch)spatialBatches.push(batch);}
+if(Batch.allowUint32){
+ const targets=built.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.material.transparent&&!o.children.length&&o.geometry.attributes.position.count>3000);
+ for(const mesh of targets){const batch=createSpatialBatch(mesh,{cellSize:1200,packVisible:true});if(batch)spatialBatches.push(batch);}
+}
+const spatialFrustum=new THREE.Frustum(),spatialProjection=new THREE.Matrix4();
+function updateSpatialVisibility(){
+ if(!spatialBatches.some(batch=>batch.near))return;
+ spatialFrustum.setFromProjectionMatrix(spatialProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ let shadowFrustum;
+ if(shadows()&&renderer.shadowMap.needsUpdate){
+  sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun);
+  shadowFrustum=sun.shadow.getFrustum();
+ }
+ for(const batch of spatialBatches)batch.updateVisibility(spatialFrustum,shadowFrustum);
+}
+const updateStaticBatches=[];let updateForestBatches;
+if(renderer.capabilities.isWebGL2&&renderer.extensions.has('WEBGL_multi_draw')){
+ world.updateMatrixWorld(true);
+ if(!lowPower)updateForestBatches=createForestBatches(forest,forestTiles);
+ const moving=new Set([streetLife.group,showcase.group,featuredPin,...movers.map(m=>m.g),...decor.children.filter(o=>o.children.some(c=>mutableMeshes.has(c)))]);
+ updateStaticBatches.push(
+  createStaticBatches(built,built.children.filter(o=>!mutableMeshes.has(o)&&(!o.isMesh||!o.children.length)),materialKey),
+  createStaticBatches(decor,decor.children.filter(o=>!moving.has(o)),materialKey),
+  createStaticBatches(groundGroup,groundGroup.children.filter(o=>o.isMesh&&o!==terrain&&o!==entranceGround),materialKey)
+ );
+}
+const hasShadowCaster=group=>{
+ let casts=false;group.traverse(o=>{if(o.castShadow&&o.layers.isEnabled(0))casts=true;});return casts;
+};
+const shadowLods=new Set([...detailedGroups,...farDetail,...nearDetail,...midDetail,...farOnly].filter(hasShadowCaster));
+const showcaseCasters=new Map(showcase.group.children.filter(hasShadowCaster).map(group=>[group,showcase.group.visible&&group.visible]));
+function setLodVisibility(objects,visible){
+ for(const o of objects)if(o.visible!==visible){o.visible=visible;if(shadowLods.has(o))invalidateShadows();}
 }
 // Mesh transforms are static; moving cable cars and the featured pin are groups.
 // Parent/world matrices still update, including the height-exaggeration control.
@@ -1538,10 +2050,15 @@ const GROUPS={temple:['temple'],sight:['sight','nature','village'],service:['ser
 const placeSearch=createPlaceSearch(places);
 const featured=places.find(p=>p.featured);
 // 居之林 to every place on foot (walk.js): one search over the paths, run the first time a card asks.
-const walks=createWalks({roads:G.roads,from:featured,height:(x,z)=>realH(hAt(x,z))});
+const walks=createWalks({roads:G.roads,from:featured,height:(x,z)=>realH(hAt(x,z)),roadHeight:(r,x,z)=>{
+ const id=walkRoads.get(r);
+ const y=id===undefined?hAt(x,z):roadAt(x,z,9,-1,true,id,roadSurfaces)?.[2]??hAt(x,z);
+ return realH(y);
+}});
 // 九华集章 (stamps.js): the temples worth a stamp, the major ones and those with a story or a reason to go; never one whose
 // position is still an estimate, since the stamp depends on standing there.
-const stamps=createStamps({temples:places.filter(p=>p.category==='temple'&&p.searchable&&(p.p===1||p.story?.length||p.highlight)&&!estimated(p)),store,nameOf:p=>p.displayName||p.n,onStamp:p=>stampPop(p)});
+const allTemples=places.filter(p=>p.category==='temple');
+const stamps=createStamps({allTemples,temples:allTemples.filter(p=>p.searchable&&(p.p===1||p.story?.length||p.highlight)&&!estimated(p)),store,nameOf:p=>p.displayName||p.n,onStamp:p=>stampPop(p)});
 const qualityText=p=>p.quality==='owner_reported'?ownerQualityText:p.featured?'业主提供实拍 · 位置按门牌估计':p.qualityLabel||({converted_listing:'携程公开坐标 · 已换算',mapped:'OpenStreetMap 地图记录',multi_source:'多个平台坐标相互印证',platform_listing:'公开平台坐标 · 单一来源',unverified_listing:'单一平台收录 · 位置与营业状态待核',derived_area:'由门牌地址范围推算',overture:'公开地图记录 · 待复核',legacy_osm:'旧版地图点 · 待复核',user_confirmed:'用户实地确认'})[p.quality]||'旧版估计位置 · 待核';
 const bGrid=new Map();for(const b of G.buildings){const k=Math.floor(b.center[0]/60)+','+Math.floor(b.center[1]/60);if(!bGrid.has(k))bGrid.set(k,[]);bGrid.get(k).push(b);}
 function closestBuilding(p,max=20){let best=null,dist=max;const gx=Math.floor(p.x/60),gz=Math.floor(p.z/60);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of bGrid.get((gx+i)+','+(gz+j))||[]){const d=Math.hypot(p.x-b.center[0],p.z-b.center[1]);if(d<dist){best=b;dist=d;}}return best;}
@@ -1567,17 +2084,21 @@ for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.sear
  // the rest, a leader line if need be, and only left out when no spot keeps them readable. 0 = the rest.
  p.tier=p.featured||p.p===1?2:p.category==='temple'&&p.story?1:0;
  const anchored=p.n==='百岁宫'?G.buildings.find(b=>b.osmId===541482372):TOILETS[p.n]?G.buildings.find(b=>b.osmId===TOILETS[p.n]):null,b=anchored||(p.buildingId&&buildingById.get(p.buildingId))||closestBuilding(p,p.featured?12:35);
- p.top=landmarkTop.get(p.n)??(TOILET_IDS.has(anchored?.osmId)?anchored.base+4.4:p.category==='village'?hAt(p.x,p.z)+40:b?b.base+b.wallHeight+b.roofRise:hAt(p.x,p.z)+(p.category==='temple'?22:p.featured?9:11));
+ const landmark=landmarkTop.get(p.n);
+ p.labelBase=landmark?.base??groundAnchoredGroups.find(({g})=>g.userData.landmark===p.n||g.userData.placeId===p.placeId)?.base??
+  (p.category==='village'?hAt(p.x,p.z):b?.base??hAt(p.x,p.z));
+ p.top=landmark?.top??(TOILET_IDS.has(anchored?.osmId)?anchored.base+4.4:p.category==='village'?hAt(p.x,p.z)+40:b?b.base+b.wallHeight+b.roofRise:hAt(p.x,p.z)+(p.category==='temple'?22:p.featured?9:11));
  label.position.set(anchored?anchored.center[0]:p.x,p.top+5,anchored?anchored.center[1]:p.z);p.nearest=b;
  // How near the camera must be: the big sights always, temples with a story from afar, other temples nearer, then
  // scenery, and facilities (toilets, car parks, stations) only up close, so the map fills in layer by layer.
  p.limit=p.featured||p.p===1?Infinity:p.category==='village'?2600:p.category==='temple'?(p.story?3600:2600):p.category==='service'?1100:p.category==='transport'?(p.p<=2?2400:1400):p.p<=2?3600:1900;}
 // Temple halls (Qunar hall records near their parent temple) and road names: small labels at close range only.
 const extraLabels=[];
-for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.top=hAt(h.x,h.z)+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
+for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.labelBase=hAt(h.x,h.z);q.top=q.labelBase+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
 {const best=new Map();for(const r of G.roads){if(!r.name||r.pts.length<2)continue;let len=0;for(let i=1;i<r.pts.length;i++)len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);if(!best.has(r.name)||best.get(r.name).len<len)best.set(r.name,{r,len});}
- for(const[name,{r}]of best){const m=r.model==='stair'?r.pts[0].map((v,i)=>(v+r.pts.at(-1)[i])/2):r.pts[Math.floor(r.pts.length/2)]; /* a modelled stair: halfway down it */const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+3,m[1]);extraLabels.push(q);}}
+ for(const[name,{r}]of best){const m=r.model==='stair'?r.pts[0].map((v,i)=>(v+r.pts.at(-1)[i])/2):r.pts[Math.floor(r.pts.length/2)]; /* a modelled stair: halfway down it */const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.labelBase=q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+4,m[1]);extraLabels.push(q);}}
 const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
+for(const p of labelPlaces)p.labelOffset=p.label.position.y-p.labelBase;
 // Kinds of place the map labels, switched in the layer sheet and remembered on this device. 居之林 and road names always
 // show, a temple hall follows its temple, and the chosen place stays labelled whatever its kind.
 const KIND={temple:'temple',sight:'sight',nature:'sight',service:'service',transport:'service',village:'village'};
@@ -1585,19 +2106,22 @@ const hiddenKinds=new Set((store.get('hiddenKinds')||'').split(',').filter(k=>Ob
 function kindShown(p){if(p.featured||p.road||p===selected||p.trip)return true;const k=KIND[(p.hall?p.parent:p).category];return !k||!hiddenKinds.has(k);}
 
 
-function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,hAt(x,z)*world.scale.y,z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
-let routes=null,started=false;const frameHooks=[]; // routes: set up after the panel; frameHooks run each frame before the controls
+function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,groundY(hAt(x,z)),z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
+let routes=null;const frameHooks=[]; // routes: set up after the panel; frameHooks run each frame before the controls
 const cameraFlight=createCameraFlight(camera,controls,{reducedMotion:reduce});
-const navigation=createTerrainNavigation(camera,controls,{width:W,depth:D,cellSize:Math.min(W,D)/(N-1),heightAt:(x,z)=>hAt(x,z)*world.scale.y,isCut:inTerrainCut,automatic:()=>cameraFlight.active||!!routes?.previewing});
+const navigation=createTerrainNavigation(camera,controls,{width:W,depth:D,grid:{cols:N-1,rows:N-1},
+ heightAt:(x,z)=>groundY(hMesh(x,z)),gridHeightAt:(i,j)=>groundY(H[j*N+i]),isCut:inTerrainCut,automatic:()=>cameraFlight.active||!!routes?.previewing});
 // One persistent CSS2D anchor, outside the place/search/route label filters.
 const locationElement=node('div','my-location');locationElement.append(node('span','','我的位置'),node('i'));
 const locationLabel=new CSS2DObject(locationElement);locationLabel.center.set(.5,1);locationLabel.renderOrder=10;locationLabel.visible=false;scene.add(locationLabel);
 const locationButton=$('#locate'),locationStatus=$('#location-status');
-let locationPoint=null,locationDirty=false,locationFocusAt=null,locationAnnouncement='';
+let locationPoint=null,locationFresh=false,locationDirty=false,locationFocusAt=null,locationAnnouncement='';
 const locationNotices=new Set();
 const locationMessages={off:'定位已关闭',waiting:'正在获取位置，点击定位按钮可关闭',inside:'定位已开启',outside:'您已超出地图覆盖范围，返回范围后会自动显示',inaccurate:'定位精度不足，请移至开阔处',approximate:'位置精度较低，请检查系统“精确位置”设置或移至开阔处',stale:'暂未收到新位置，正在等待更新',timeout:'定位暂时超时，正在尝试更新；可检查系统定位服务',unavailable:'暂时无法定位，请检查系统定位服务；微信中可尝试在系统浏览器打开',denied:'未获得定位权限，请在系统和浏览器设置中允许定位后重试',insecure:'定位需要 HTTPS，请打开线上安全网址',unsupported:'当前浏览器不支持定位，请尝试系统浏览器',paused:'定位已暂停，返回页面后继续'};
 const locationTracker=createLocationTracker({geo:G.geo,terrain:M,onChange:({state,point,enabled,changed,fresh})=>{
- locationPoint=point;locationLabel.visible=!!point;locationDirty=true;
+ locationPoint=point;locationFresh=fresh;locationLabel.visible=!!point;locationDirty=true;
+ routes?.setLocation(fresh?point:null);
+ syncLodgeReturn();
  if(point&&fresh)stamps.check(point);
  locationElement.classList.toggle('is-stale',!!point&&!fresh);
  locationElement.firstChild.textContent=fresh?'我的位置':'上次位置';
@@ -1622,7 +2146,7 @@ locationButton.onclick=()=>{
  else{locationNotices.clear();locationFocusAt=performance.now();locationTracker.start();}
 };
 controls.addEventListener('gesturestart',()=>{locationFocusAt=null;});
-function syncLocation(){if(locationPoint){const {x,z}=locationPoint;locationLabel.position.set(x,hAt(x,z)*world.scale.y+8,z);locationLabel.updateMatrixWorld(true);}}
+function syncLocation(){if(locationPoint){const {x,z}=locationPoint;locationLabel.position.set(x,groundY(hAt(x,z))+8,z);locationLabel.updateMatrixWorld(true);}}
 function fly(to,ms=1200,onDone=null,arrivalDelay=0){locationFocusAt=null;routes?.stopPreview();cameraFlight.move(to,ms,onDone,arrivalDelay);if(started)syncViewShift();}
 // Longer hops take a little longer so the move never feels rushed.
 const flightMs=to=>clamp(900+camera.position.distanceTo(to.pos)*.35,1100,2400);
@@ -1641,7 +2165,7 @@ function indicator(bar,a,px,pw){const n=bar.getBoundingClientRect(),r=a.getBound
 // The quick-place chips: a sliding sticker sits under the active one; with none active (the map moved by hand) it fades.
 function syncSeg(){const track=$('.chip-track'),a=$('.chip-track .chip.active');track.classList.toggle('has-active',!!a);if(a)indicator(track,a,'--chip-x','--chip-w');}
 function clearViews(){$$('[data-view]').forEach(b=>b.classList.remove('active'));syncSeg();}
-const townPose=()=>pose(-1390,50,mobile?1550:1370,38,53);
+const townPose=()=>mobile?pose(-1630,-20,2050,4,53):pose(-1520,-25,1600,35,53);
 // Repeated buttons accumulate against the pending destination, not a partly
 // completed frame. Toolbar navigation takes ownership just like a real gesture.
 function navigationPose(options){const base=cameraFlight.destination?.orbit?cameraFlight.destination:null;controls.dispatchEvent({type:'gesturestart'});return navigation.pose({...options,base});}
@@ -1702,7 +2226,7 @@ function closeCard(back=true){setHash(null);const card=$('#card'),wasShown=card.
  if(wasShown&&(had||focusLost())){const row=cardOpenerName&&[...$$('#place-list .place-item')].find(b=>b.dataset.name===cardOpenerName);restoreFocus(cardOpener,row,!mobile&&!$('#panel').classList.contains('closed')?$('.panel-tabs [aria-selected="true"]'):null,$('#search-open'));}
  cardOpener=cardOpenerName=null;}
 function setSettings(open){const s=$('#settings'),had=!open&&s.querySelector('.settings-wrap').contains(document.activeElement);s.classList.toggle('collapsed',!open);$('#settings-toggle').setAttribute('aria-expanded',open);if(started)syncViewShift();if(had)focusOn($('#settings-toggle'));}
-function closeDialog(){const d=$('#data-dialog');if(!d.open)return;d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close();syncViewShift();},190);}
+function closeDialog(){const d=$('#data-dialog');if(!dialogIsOpen(d)||d.classList.contains('closing'))return;d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');dismissDialog(d);syncViewShift();},190);}
 function closeMobileSheets(keep){
  if(!mobile)return;
  if(keep!=='directory'){$('#panel').classList.add('closed');$('#search').blur();syncViewShift();}
@@ -1748,20 +2272,42 @@ function routeTeaser(body){const r=G.routes?.find(r=>r.id==='juzhilin-halfday'),
  t.append(tx);const summary=body.querySelector('.card-summary');
  if(old){const had=document.activeElement===old;old.replaceWith(t);if(had)t.focus({preventScroll:true});}else if(summary)summary.after(t);else body.append(t);}
 function syncRouteTeaser(){const card=$('#card');if(card.classList.contains('show')&&card.classList.contains('featured'))routeTeaser(card.querySelector('.card-content'));}
+function isPhotoUrl(url){
+ if(typeof url!=='string')return false;
+ if(url.startsWith('media/'))return !/[\\\r\n\t]/.test(url)&&!url.split(/[?#]/,1)[0].split('/').some(part=>/^(?:\.|%2e){1,2}$/i.test(part));
+ return /^https:\/\//.test(url);
+}
+function photoUrl(path){
+ const embedded=window.__JIUHUA_MEDIA__?.[path];
+ return typeof embedded==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]/.test(embedded)?embedded:path;
+}
 // With doFly the camera moves first; the card is only built and eased in once the flight has finished.
 function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&speaking!==p)stopSpeech();deselect();selected=p;if(p.el)p.el.classList.add('selected');
  const build=()=>{
  let hero=null;
- if(p.featured){hero=node('div','card-hero');// Photo sizes (all 960 wide) are set up front: in Safari a strip of still-zero-width images makes scroll-snap settle on a later photo.
- const photos=[['jzl-1',640],['jzl-2',541],['jzl-5',720],['jzl-6',540],['jzl-3',540],['jzl-4',640]],srcs=photos.map(([f])=>{const path=`media/juzhilin/${f}.jpg`;return window.__JIUHUA_MEDIA__?.[path]||path;});
- for(const[i,src]of srcs.entries()){const a=node('a');a.href=src;a.target='_blank';a.rel='noopener';a.onclick=e=>{e.preventDefault();openViewer(srcs,i,undefined,undefined,a);};const img=node('img');img.width=960;img.height=photos[i][1];img.src=src;img.alt='居之林民宿实拍';img.loading='lazy';a.append(img);hero.append(a);}}
+ if(p.featured){hero=node('div','card-hero');// Set aspect ratios up front so Safari's scroll-snap can settle before images load.
+ const photos=[['jzl-1',640],['jzl-2',541],['jzl-5',720],['jzl-6',540],['jzl-3',540],['jzl-4',640]],srcs=photos.map(([f])=>photoUrl(`media/juzhilin/${f}.jpg`));
+ for(const[i,src]of srcs.entries()){const a=node('a');a.href=src;a.target='_blank';a.rel='noopener';a.onclick=e=>{e.preventDefault();openViewer(srcs,i,undefined,undefined,a);};const img=node('img');img.width=960;img.height=photos[i][1];img.src=window.__JIUHUA_MEDIA__?src:`media/thumbs/juzhilin/${photos[i][0]}.jpg`;img.alt='居之林民宿实拍';img.loading='lazy';a.append(img);hero.append(a);}}
  // The strip loads the small card thumbnail (photo_thumbs.py); tapping opens the original in the viewer.
  // The offline file embeds only the originals (no download cost there), so its cards use those.
- const placePhotos=[...(p.photos||[]),...(p.viewing?.photos||[])];
- if(placePhotos.length){hero=node('div','card-hero');const photos=placePhotos,srcs=photos.map(photo=>window.__JIUHUA_MEDIA__?.[photo.src]||photo.src);
- for(const [i,photo]of photos.entries()){const a=node('a');a.href=srcs[i];a.setAttribute('aria-label',photo.alt+'，点开放大');a.onclick=e=>{e.preventDefault();openViewer(srcs,i,p.n,photos,a);};const img=node('img'),media=window.__JIUHUA_MEDIA__,thumb=photo.thumb&&(media?media[photo.thumb]:photo.thumb);img.src=thumb||srcs[i];img.width=photo.width;img.height=photo.height;img.alt=photo.alt;img.loading='lazy';a.append(img);if(photo.takenAt)a.append(node('span','photo-date',photo.takenAt.slice(0,4)+'年实拍 · 点开放大'));hero.append(a);}}
+ const media=window.__JIUHUA_MEDIA__;
+ const photos=[...(p.photos||[]),...(p.viewing?.photos||[])].filter(photo=>isPhotoUrl(photo.src));
+ if(photos.length){hero=node('div','card-hero');const srcs=photos.map(photo=>photoUrl(photo.src));
+ for(const [i,photo]of photos.entries()){const a=node('a');a.href=srcs[i];a.setAttribute('aria-label',photo.alt+'，点开放大');a.onclick=e=>{e.preventDefault();openViewer(srcs,i,p.n,photos,a);};const img=node('img'),thumb=isPhotoUrl(photo.thumb)?photoUrl(photo.thumb):null;img.src=thumb&&(!media||thumb!==photo.thumb)?thumb:srcs[i];img.width=photo.width;img.height=photo.height;img.alt=photo.alt;img.loading='lazy';a.append(img);if(photo.takenAt)a.append(node('span','photo-date',photo.takenAt.slice(0,4)+'年实拍 · 点开放大'));hero.append(a);}}
  setHash(p);const card=cardBase(p.displayName||(p.featured?p.shortName:p.n),p.featured?'精选民宿 · 实拍建模':CAT[p.category]||'地点',{cat:p.category,hero,featured:!!p.featured,nav:navBtn(p)});
- const chips=node('div','chips');if(p.address||p.zone)chips.append(node('span','',p.address||p.zone));if(p.featured)chips.append(node('span','','业主实拍 · 三维建模'));chips.append(node('span','',`海拔约 ${Math.round(realH(hAt(p.x,p.z)))} m`));if(p.halls?.length)chips.append(node('span','',`殿堂 ${p.halls.length} 处`));if(p.transit?.length)chips.append(node('span','','景区交通站点'));const summary=node('div','card-summary');summary.append(chips);const status=openStatus(p);if(status)summary.append(status);if(!p.featured){const w=walkRow(p),st=stamps.cardLine(p);if(w)summary.append(w);if(st)summary.append(st);summary.append(cardTools(p));}card.append(nearRow(p),summary);if(p.featured)routeTeaser(card);
+ const chips=node('div','chips');if(p.address||p.zone)chips.append(node('span','',p.address||p.zone));if(p.featured)chips.append(node('span','','业主实拍 · 三维建模'));chips.append(node('span','',`海拔约 ${Math.round(realH(hAt(p.x,p.z)))} m`));if(p.halls?.length)chips.append(node('span','',`殿堂 ${p.halls.length} 处`));if(p.transit?.length)chips.append(node('span','','景区交通站点'));
+ const summary=node('div','card-summary');summary.append(chips);
+ const status=openStatus(p);
+ if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,listenBtn(p),shareBtn(p));summary.append(acts);renderLodgeReturn(summary);}
+ else{
+  const ret=walks.toHome(p),walk=walkRow(p,ret),stamp=stamps.cardLine(p);
+  if(walk)summary.append(walk);
+  summary.append(cardTools(p));
+  if(!ret||ret.minutes>WALK_LIMIT){const warning=cutoffWarning();if(warning)summary.append(warning);}
+  if(stamp)summary.append(stamp);
+ }
+ if(status)summary.append(status);
+ card.append(summary,nearRow(p));if(p.featured)routeTeaser(card);
  if(p.featured)card.append(node('p','lead','三层退台的山地民宿：屋顶露台远眺九华诸峰，二层木平台与罗汉松小院，门前停车场带充电桩，挡墙上方是挂满灯笼的大松树。'));
  // Why go first, then the story with how each paragraph should be read; where a story exists the building notes move into 资料与依据.
  if(p.highlight){const h=node('p','highlight');h.append(node('b','','看点'),p.highlight);card.append(h);}
@@ -1776,7 +2322,6 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
  if(p.photos?.length){const credits=node('div','photo-credits');credits.append(node('h4','',`实拍照片 · ${p.photos.length} 张`));for(const photo of p.photos)credits.append(node('p','',photo.alt),photoCredit(photo));d.append(credits);}
  for(const t of[`定位：${qualityText(p)}`,p.story?.length&&p.architecture,p.modelNote,p.positionNote,p.viewing?.source,p.aliases?.length&&!p.featured&&('其他名称：'+p.aliases.slice(0,4).join('、')),p.category==='village'&&p.addressCount&&`约 ${p.addressCount} 个公开地址含此地名。`,p.quality?.startsWith('legacy')&&'此点沿用原版导览位置，尚未获得独立坐标证据；虚线标注表示待核。'])if(t)d.append(node('p','',t));
  d.append(node('p','coords',`${p.lon?.toFixed(6)??''}°E · ${p.lat?.toFixed(6)??''}°N`),sourceLinks(p));card.append(d);
- if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,listenBtn(p),shareBtn(p));summary.append(acts);}
  };
  if(mobile){$('#panel').classList.add('closed');syncViewShift();}
  $$('.place-item').forEach(b=>b.classList.toggle('selected',b.dataset.name===p.n));
@@ -1827,20 +2372,21 @@ function stepNear(d){const p=selected,list=cardNear,i=list.indexOf(p);if(!p||i<0
 // Sideways on the card (not on its photo strip, which scrolls) slides to the next place; so do a trackpad's two-finger
 // swipe and the arrows. Vertical drags stay with sheet-drag.js and the card's own scrolling.
 {const card=$('#card');let sw=null,swallow=0;
- card.addEventListener('pointerdown',e=>{sw=null;if(!e.isPrimary||e.button!==0||!card.classList.contains('show')||e.target.closest('.card-hero,button,a,summary,input,.card-near'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};});
+ addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)swallow=0;},true);
+ card.addEventListener('pointerdown',e=>{if(sw||!e.isPrimary||e.button!==0||!card.classList.contains('show')||e.target.closest('.card-hero,button,a,summary,input,.card-near'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};});
  card.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
   if(!sw.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return;}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.3)return;sw.on=true;card.classList.add('swiping');}
   card.style.setProperty('--swipe',(dx*.6).toFixed(1)+'px');});
  const end=e=>{if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(!s.on)return;card.classList.remove('swiping');card.style.removeProperty('--swipe');
   const dx=e.clientX-s.x;if(e.type==='pointerup'&&Math.abs(dx)>60&&cardNear.length>1){swallow=performance.now()+350;stepNear(dx<0?1:-1);}};
- card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+ addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
  card.addEventListener('click',e=>{if(performance.now()<swallow){swallow=0;e.preventDefault();e.stopPropagation();}},true);
  let acc=0,cool=0,idle=0;
  card.addEventListener('wheel',e=>{if(!card.classList.contains('show')||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.target.closest('.card-hero'))return;e.preventDefault();
   clearTimeout(idle);idle=setTimeout(()=>{acc=0;},180);if(performance.now()<cool)return;acc+=e.deltaX;if(Math.abs(acc)>50){stepNear(acc>0?1:-1);acc=0;cool=performance.now()+650;}},{passive:false});}
 
 // Temple closing and public transit hours are shown in Beijing time. Directional and seasonal schedules keep their qualifiers.
-const bjMinutes=()=>{const [h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);return h*60+m;};
+const bjMinutes=()=>((Math.floor((Date.now()+480*6e4)/6e4)%1440)+1440)%1440;
 const until=m=>m>=60?`还有 ${Math.floor(m/60)} 小时 ${m%60} 分`:`还有 ${m} 分钟`;
 function openStatus(p){const now=bjMinutes(),rows=[];
  if(p.category==='temple'){const end=17*60;rows.push(now<6*60?['shut','清晨，开门时间以现场为准','17:00 停止接待']:now<end?[end-now<=60?'soon':'ok','今天 17:00 停止接待',until(end-now)]:['shut','今天已停止接待','明天再来']);}
@@ -1854,41 +2400,111 @@ const SPEAK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5
 const speechText=p=>[p.displayName||(p.featured?p.shortName:p.n),p.highlight,p.featured?$('#card .lead')?.textContent:p.note,...(p.story||[]).map(s=>s.text)].filter(Boolean).join('。');
 function listenBtn(p){const b=node('button','btn listen');b.type='button';b.setAttribute('aria-label','听讲解');b.innerHTML=SPEAK_SVG;b.onclick=()=>toggleSpeak(p);return b;}
 function setListen(on){const b=$('#card .listen');if(!b)return;b.classList.toggle('on',on);b.innerHTML=on?'<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>':SPEAK_SVG;b.setAttribute('aria-label',on?'停止讲解':'听讲解');}
-function stopSpeech(){if(speaking){speaking=null;try{speechSynthesis.cancel();}catch{}}setListen(false);}
-function toggleSpeak(p){if(!('speechSynthesis' in window)){toast('这个浏览器不支持朗读');return;}if(speaking===p){stopSpeech();return;}stopSpeech();
- const u=new SpeechSynthesisUtterance(speechText(p));u.lang='zh-CN';u.rate=.95;const v=speechSynthesis.getVoices().find(x=>/^zh[-_]CN/i.test(x.lang));if(v)u.voice=v;
- u.onend=u.onerror=()=>{if(speaking===p)stopSpeech();};speaking=p;speechSynthesis.speak(u);setListen(true);}
+const speech=createSpeech({onState:on=>{if(!on)speaking=null;setListen(on);}});
+function stopSpeech(){speech.stop();}
+function toggleSpeak(p){
+ if(!speech.supported){toast('这个浏览器不支持朗读');return;}
+ if(speaking===p){stopSpeech();return;}
+ stopSpeech();
+ speaking=p;
+ speech.play(speechText(p));
+}
 
 // 居之林 to here on foot (walk.js): minutes, distance and climb, and a tap draws the walk as a route to preview. Too far to
 // walk, or off the paths, the row says how far it is and points to a recommended route that stops here, or to the buses.
 const WALK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-7.5L14 16v5M8 12l2-4.5 3-.5 2.5 3.5L18 11M10.5 7.8 9 13"/></svg>';
 const km=m=>m>=1000?`${(m/1000).toFixed(1)} 公里`:`${Math.max(10,Math.round(m/10)*10)} 米`;
-function walkRow(p){if(!featured||p===featured)return null;const name=tripName(p),w=walks.to(p),near=w&&w.minutes<=WALK_LIMIT,r=near?null:(G.routes||[]).find(r=>r.stops.some(s=>s.place===p.n));
+function walkRow(p,ret){if(!featured||p===featured)return null;const name=tripName(p),w=walks.to(p),near=w&&w.minutes<=WALK_LIMIT,r=near?null:(G.routes||[]).find(r=>r.stops.some(s=>s.place===p.n));
+ const canReturn=ret&&ret.minutes<=WALK_LIMIT;
  const row=node(near||r?'button':'div','walk-from'+(near||r?'':' info')),t=node('span','');row.innerHTML=WALK_SVG;
- if(near){t.append(node('b','',`从居之林步行约 ${w.minutes} 分钟`),node('small','',[km(w.m),w.up>=15&&`上坡 ${w.up} 米`,'看路线'].filter(Boolean).join(' · ')));row.onclick=()=>routes?.open(walks.route(p,name,w));}
+ if(near){t.append(node('b','',`从居之林步行约 ${w.minutes} 分钟`),node('small','',[km(w.m),w.up>=15&&`上坡 ${w.up} 米`,canReturn?`回程约 ${ret.minutes} 分钟`:'看路线'].filter(Boolean).join(' · ')));row.onclick=()=>routes?.open(walks.route(p,name,w));}
  else{t.append(node('b','',`距居之林约 ${km(Math.hypot(p.x-featured.x,p.z-featured.z))}（直线）`),node('small','',r?`步行较远 · 看推荐路线「${r.short}」`:'步行较远，建议坐景交车或索道'));if(r)row.onclick=()=>routes?.open(r.id);}
- if(row.tagName==='BUTTON')row.type='button';row.append(t);return row;}
+ if(row.tagName==='BUTTON')row.type='button';row.append(t);
+ if(!canReturn)return row;
+ const wrap=node('div','walk-row'),back=node('button','btn ghost walk-back','回居之林');back.type='button';
+ back.onclick=()=>routes?.open(walks.returnRoute(p,name,ret));wrap.append(row,back);return wrap;
+}
+function cutoffWarning(){
+ const rows=returnCutoffNotices(G.transit,bjMinutes());if(!rows.length)return null;
+ const box=node('div','cutoff-warn');
+ for(const [status,title,detail] of rows){
+  if(status==='reference'){
+   const note=node('small','open-note',title);
+   if(/^https:\/\//.test(detail?.url||'')){const a=node('a','','班次参考');a.href=detail.url;a.target='_blank';a.rel='noopener noreferrer';note.append(' · ',a);}
+   box.append(note);continue;
+  }
+  const row=node('p','open-status '+status);row.append(node('i'),node('span','',title),node('small','',detail));box.append(row);
+ }
+ return box;
+}
+function renderLodgeReturn(summary){
+ const old=summary.querySelector('.lodge-return');
+ if(!locationPoint||!locationFresh){old?.remove();return;}
+ const origin=locationPoint,ret=walks.toHome(origin),near=ret&&ret.minutes<=WALK_LIMIT;
+ const wrap=node('div','lodge-return'),row=node(near?'button':'div','walk-from'+(near?'':' info')),text=node('span');
+ row.innerHTML=WALK_SVG;
+ if(near){
+  row.type='button';
+  text.append(node('b','','从我的位置回居之林'),node('small','',`步行约 ${ret.minutes} 分钟 · ${km(ret.m)} · 看路线`));
+  row.onclick=()=>routes?.open(walks.returnRoute(origin,'我的位置',ret));
+ }else{
+  text.append(node('b','',`离我约 ${km(Math.hypot(origin.x-featured.x,origin.z-featured.z))}（直线）`),node('small','','步行较远，建议坐景交车或索道'));
+ }
+ row.append(text);wrap.append(row);
+ if(!near){const warning=cutoffWarning();if(warning)wrap.append(warning);}
+ if(old?.textContent===wrap.textContent&&old.firstChild.tagName===row.tagName){
+  old.firstChild.onclick=row.onclick;
+ }else if(old){
+  const focused=old.contains(document.activeElement);old.replaceWith(wrap);if(focused)focusOn(near?row:summary.querySelector('a.accent'));
+ }else summary.querySelector('.card-actions').before(wrap);
+}
+function syncLodgeReturn(){
+ const summary=$('#card.show.featured .card-summary');if(summary)renderLodgeReturn(summary);
+}
 // Sharing (B): the address carries the place (#化城寺, #居之林), so a link sent on opens straight on its card. The hash
 // follows the open card (replaceState: no history entry per card) and is cleared when the card closes.
 const SHARE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
 const hashOf=p=>p.featured?'居之林':p.n;
-function setHash(p){const h=p?'#'+encodeURIComponent(hashOf(p)):'';if(location.hash===h)return;try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch{}}
-function placeFromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1)).trim();}catch{return null;}if(!h)return null;if(/^居之林(民宿)?$/.test(h))return featured;
+let activeTripHash='';
+function setHash(p){
+ const h=p?'#'+encodeURIComponent(hashOf(p)):activeTripHash;if(location.hash===h)return;try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch{}}
+function clearSharedTripHash(){
+ activeTripHash='';
+ if(/^#?trip=/i.test(location.hash))setHash(null);
+}
+function resolveSharedPlace(h){h=h.trim();if(!h)return null;if(/^居之林(民宿)?$/.test(h))return featured;
  return byName.get(h)||places.find(q=>(q.searchable||q.featured)&&(q.displayName===h||q.shortName===h))||null;}
+function placeFromHash(){if(/^#?trip=/i.test(location.hash))return null;
+ try{return resolveSharedPlace(decodeURIComponent(location.hash.slice(1)));}catch{return null;}}
 const NAV_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.5l6.5 2.5L13 20z"/></svg>';
 // 高德导航: a link, not a button, so it also works as a long-press "copy link"; 高德 picks the way from the visitor's spot
 function navBtn(p){const a=node('a','btn nav'),name=p.featured?'居之林民宿':tripName(p);a.href=amapUrl(p,name,G.geo);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=NAV_SVG;a.append(node('span','full','高德导航'),node('span','short','导航'));a.setAttribute('aria-label',`用高德地图导航到${name}`);return a;}
 function shareBtn(p){const b=node('button','btn share');b.type='button';b.setAttribute('aria-label','分享这个地点');b.innerHTML=SHARE_SVG;b.onclick=()=>sharePlace(p);return b;}
-// WeChat has no share sheet for pages: its own ··· menu forwards the address, hash and all. Elsewhere the system share
-// sheet, or the link copied.
-async function sharePlace(p){const name=tripName(p),url=location.href.split('#')[0]+'#'+encodeURIComponent(hashOf(p));
+async function copyShareLink(url){
+ try{await navigator.clipboard.writeText(url);return true;}catch{return false;}
+}
+$('#share-copy').onclick=async()=>{
+ const field=$('#share-link'),copied=await copyShareLink(field.value);
+ $('#share-copy-status').textContent=copied?'链接已复制':'复制失败，可长按网址手动复制';
+ if(!copied)field.select();
+};
+function sharePlace(p){return shareLink('#'+encodeURIComponent(hashOf(p)),tripName(p));}
+async function shareLink(hash,name,isTrip=false){const url=location.href.split('#')[0]+hash;
  if(location.protocol==='file:'){toast('离线文件不能分享链接，请用线上地址打开');return;}
- if(/MicroMessenger/i.test(navigator.userAgent)){toast('点右上角「···」转发给朋友，打开就是这里');return;}
+ if(/MicroMessenger/i.test(navigator.userAgent)){
+  if(isTrip){try{history.replaceState(history.state,'',url);}catch{}}
+  toast(await copyShareLink(url)?`链接已复制，或点右上角「···」直接转发${isTrip?'此行程':'此地点'}`:'点右上角「···」转发给朋友，打开就是这里');
+  return;
+ }
  if(navigator.share){try{await navigator.share({title:`九华山 · ${name}`,text:`在九华山三维导览里看「${name}」`,url});return;}catch(e){if(e?.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(url);toast('链接已复制，发给朋友，打开就是这里');}catch{
-  const dialog=$('#share-link-dialog'),field=$('#share-link');if(!dialog.open){field.value=url;dialog.showModal();field.select();}
- }}
-addEventListener('hashchange',()=>{const p=placeFromHash();if(p&&p!==selected)selectPlace(p,true);});
+ if(await copyShareLink(url)){toast('链接已复制，发给朋友，打开就是这里');return;}
+ const dialog=$('#share-link-dialog');
+ if(!dialogIsOpen(dialog)){
+  $('#share-link').value=url;
+  $('#share-copy-status').textContent='';
+  showDialog(dialog);
+ }
+}
 // The filing number also closes each phone sheet, where the page-wide one is put away under it (sticker.css).
 function filingLine(){const f=node('p','sheet-filing'),a=node('a','','皖ICP备2026035031号');a.href='https://beian.miit.gov.cn/';a.target='_blank';a.rel='noopener noreferrer';f.append(a);return f;}
 // 九华集章 (stamps.js): the collection sits under 我的行程; a fresh stamp is pressed onto the middle of the screen first.
@@ -1902,6 +2518,7 @@ renderStamps();
 
 // 我的行程: places gathered from their cards, kept on this device; numbered on the map and listed in the directory.
 let trip=(store.get('trip')||'').split('|').map(n=>byName.get(n)).filter(Boolean);
+let pendingSharedTrip=null;
 const tripName=p=>p.displayName||(p.featured?p.shortName:p.n),inTrip=p=>trip.includes(p);
 function saveTrip(){store.set('trip',trip.map(p=>p.n).join('|'));}
 function tripBtn(p){const on=inTrip(p),b=node('button','btn trip-add'+(on?' on':''));b.type='button';b.setAttribute('aria-pressed',String(on));b.innerHTML=ROUTE_SVG;b.append(on?'已在行程':'加入行程');b.onclick=()=>toggleTrip(p,b);return b;}
@@ -1921,47 +2538,115 @@ function flyToTrip(from){const to=$('#trip-open'),a=from?.getBoundingClientRect(
 function renderTrip(){const c=$('#trip-count');c.hidden=!trip.length;c.textContent=trip.length;$('#trip-open').setAttribute('aria-label',trip.length?`我的行程：${trip.length} 处`:'我的行程');
  for(const p of places){if(!p.el)continue;const b=p.el.querySelector('button'),i=trip.indexOf(p);p.trip=i>=0;if(p.trip)b.dataset.trip=i+1;else delete b.dataset.trip;}
  const box=$('#trip');box.replaceChildren();
+ if(pendingSharedTrip){
+  const banner=node('div','trip-shared'),adopt=node('button','btn trip-adopt','换成这个'),dismiss=node('button','icon-btn trip-dismiss');
+  adopt.type=dismiss.type='button';dismiss.innerHTML=X_SVG;dismiss.setAttribute('aria-label','关闭分享行程提示');
+  adopt.onclick=()=>{trip=pendingSharedTrip;pendingSharedTrip=null;clearSharedTripHash();saveTrip();renderTrip();toast(`已导入分享行程（${trip.length} 处）`);focusOn($('#trip .trip-plan'));};
+  dismiss.onclick=()=>{pendingSharedTrip=null;clearSharedTripHash();renderTrip();focusOn($('#trip .trip-plan')||$('.panel-tabs .active'));};
+  banner.append(node('b','',`分享来的行程 · ${pendingSharedTrip.length} 处`),adopt,dismiss);box.append(banner);
+ }
  if(!trip.length)box.append(node('h3','','还没有加入地点'),node('p','trip-empty','打开任意地点卡片，点"加入行程"，它会出现在这里；地图上也会按顺序标出 1、2、3。'));
  else{const head=node('div','trip-head'),show=node('button','btn trip-show','在地图上看全部'),clear=node('button','btn ghost trip-clear','清空');show.type=clear.type='button';
-  show.onclick=fitTrip;clear.onclick=()=>{trip=[];saveTrip();renderTrip();};head.append(node('h3','',`我的行程 · ${trip.length} 处`),show,clear);
+  show.onclick=fitTrip;clear.onclick=()=>{trip=[];saveTrip();renderTrip();};
+  const plan=node('button','btn primary trip-plan','连成路线'),share=node('button','btn ghost trip-share');
+  plan.type=share.type='button';plan.onclick=()=>openTripRoute(trip);share.innerHTML=SHARE_SVG;share.setAttribute('aria-label','分享我的行程');
+  share.onclick=()=>shareLink(encodeTripHash(trip),'我的行程',true);
+  head.append(node('h3','',`我的行程 · ${trip.length} 处`),plan,show,share,clear);
   const ol=node('ol','trip-list');
   trip.forEach((p,i)=>{const li=node('li'),go=node('button','trip-go'),rm=node('button','trip-rm icon-btn');go.type=rm.type='button';go.append(node('span','n',String(i+1)),tripName(p));go.onclick=()=>selectPlace(p,true);
    rm.innerHTML=X_SVG;rm.setAttribute('aria-label','从行程移除 '+tripName(p));rm.onclick=()=>{trip=trip.filter(q=>q!==p);saveTrip();renderTrip();};li.append(go,rm);ol.append(li);});
   box.append(head,ol);}
  box.append(stampsBox);labelsDirty=true;}
 // Frame every place in the trip (the phone directory steps aside to show them).
-function fitTrip(){if(!trip.length)return;const cx=trip.reduce((s,p)=>s+p.x,0)/trip.length,cz=trip.reduce((s,p)=>s+p.z,0)/trip.length,R=Math.max(...trip.map(p=>Math.hypot(p.x-cx,p.z-cz)));
+function fitTrip(points=trip){if(!Array.isArray(points))points=trip;if(!points.length)return;const cx=points.reduce((s,p)=>s+p.x,0)/points.length,cz=points.reduce((s,p)=>s+p.z,0)/points.length,R=Math.max(...points.map(p=>Math.hypot(p.x-cx,p.z-cz)));
  if(mobile)panelFocusBack(hidePanel());clearViews();fly(pose(cx,cz,clamp(R*2.8+500,700,7500),heading(),52),1100);}
+function openTripRoute(points,messages=[]){
+ const route=walks.tripRoute(points,{nameOf:tripName});
+ if(!route||route.allTransfer){if(routes.active)routes.close();if($('#card').classList.contains('show'))closeCard(false);
+  fitTrip(points);
+  messages.push(points.length&&points.every(p=>p===featured)?
+   '行程只有起点「居之林民宿」，再多加一处地点即可连成路线':'这些地点间步行较远，建议坐景交车或索道');
+ }else routes.open(route);
+ if(messages.length)toast(messages.join(' · '));
+}
+function openSharedTrip({places:points,dropped}){
+ activeTripHash=location.hash;
+ const messages=[];
+ if(dropped)messages.push(`已忽略 ${dropped} 个未识别的行程地点`);
+ if(!trip.length){
+  trip=points;pendingSharedTrip=null;saveTrip();renderTrip();messages.push(`已导入分享行程（${points.length} 处）`);
+ }else if(trip.length!==points.length||trip.some((p,i)=>p!==points[i])){
+  pendingSharedTrip=points;renderTrip();
+ }else if(pendingSharedTrip){
+  pendingSharedTrip=null;renderTrip();
+ }
+ openTripRoute(points,messages);
+}
 $('#trip-open').onclick=()=>openPanel('trip');renderTrip();
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+ray.layers.enable(STATIC_PICK_LAYER);
 // 精品点 notes: a cream sticker over the tapped prop (title in the serif, one line of text). It goes at the next touch
 // anywhere, when the camera pulls well away, or after 6 s. Anchored in the scene like the other labels (CSS2D).
 const tipEl=node('div','showcase-tip'),tipCard=node('div','st-card');tipCard.setAttribute('role','status');tipEl.append(tipCard);
 const noteTip=new CSS2DObject(tipEl);noteTip.center.set(.5,1);noteTip.renderOrder=11;noteTip.visible=false;scene.add(noteTip);
-let tipTimer=0,tipDist=0,tipDirty=false;
-function showTip(s){tipCard.replaceChildren(node('b','',s.title),node('span','',s.text));noteTip.position.set(s.point.x,s.point.y,s.point.z);noteTip.visible=true;
+let tipTimer=0,tipDist=0,tipDirty=false,tipBase=0,tipOffset=0;
+function showTip(s){tipCard.replaceChildren(node('b','',s.title),node('span','',s.text));tipBase=s.base;tipOffset=s.point.y-groundY(s.base);noteTip.position.copy(s.point);noteTip.visible=true;
  tipEl.classList.remove('show');void tipEl.offsetWidth;tipEl.classList.add('show');tipDist=camera.position.distanceTo(noteTip.position);clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,6000);tipDirty=true;}
 function hideTip(){clearTimeout(tipTimer);if(!noteTip.visible)return;noteTip.visible=false;tipEl.classList.remove('show');tipDirty=true;}
 addEventListener('pointerdown',hideTip,true);addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 function onMapTap(e){
  if(cameraFlight.active||!built.visible)return;
- ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(pickables,true)[0];
+ ndc.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(ndc,camera);
+ let hit=ray.intersectObjects(pickables,true).find(({object})=>isShown(object));
+ const s=showcase.group.visible&&showcase.pick(ray);
+ if(hit||s){
+  const groundHit=ray.intersectObjects(groundPickables,false).find(isSolidGround);
+  const groundDistance=groundHit?.distance??Infinity;
+  if(s&&s.distance<=Math.min(hit?.distance??Infinity,groundDistance)+.03){showTip(s);return;}
+  if(hit&&hit.distance>groundDistance+.03)hit=null;
+ }
  const p=hit&&pickedPlace(hit.object,byId,byName);
  if(p){selectPlace(p,false);return;}
  const b=hit&&pickedBuilding(hit.object,hit.faceIndex,G.buildings,buildingById);
- // a showcase prop, when no place was hit and no building stands in front of it: its note in a small sticker
- const s=showcase.group.visible&&showcase.pick(ray);
- if(s&&(!b||ray.ray.origin.distanceTo(s.point)<hit.distance+.3)){showTip(s);return;}
  if(b?.style==='temple')selectBuilding(b);else if(mobile)closeCard();
+}
+function isShown(object){
+ for(let o=object;o;o=o.parent)if(!o.visible)return false;
+ return true;
+}
+const groundPickables=[terrain,...(entranceGround?[entranceGround]:[]),...groundGroup.children.filter(o=>o.userData.triangleIds),...trailGroup.children.filter(o=>o.userData.triangleIds)];
+function isSolidGround({object,point:{x,z}}){
+ if(object!==terrain&&object!==entranceGround)return isShown(object);
+ const inside=({o,s},flip)=>{
+  const dx=x-o.x,dz=z-o.y,u=dx*o.z+dz*o.w,v=(dx*o.w-dz*o.z)*flip;
+  return u>s.x&&u<s.y&&v>s.z&&v<s.w;
+ };
+ if(inside(terrainCut,1)||(object===terrain&&inside(checkpointCut,-1)))return false;
+ // Match the mask's bilinear filter so invisible terrain cannot cover a tap.
+ const u=clamp((x/W+.5)*RMASK-.5,0,RMASK-1),v=clamp((z/D+.5)*RMASK-.5,0,RMASK-1);
+ const i=Math.floor(u),j=Math.floor(v),i1=Math.min(i+1,RMASK-1),j1=Math.min(j+1,RMASK-1);
+ const a=u-i,b=v-j;
+ const region=compactRoadMask?null:roadMaskCtx.getImageData(i,j,i1-i+1,j1-j+1).data;
+ const at=(x,y)=>compactRoadMask?roadMask.image.data[y*RMASK+x]:region[((y-j)*(i1-i+1)+x-i)*4+3];
+ return (at(i,j)*(1-a)+at(i1,j)*a)*(1-b)+(at(i,j1)*(1-a)+at(i1,j1)*a)*b<=127.5;
 }
 
 const categoryMatches=p=>category==='all'||(GROUPS[category]||[category]).includes(p.category);
 function filtered(p,query=search){return categoryMatches(p)&&placeSearch.score(p,query)>=0;}
 // Rows only ease in (.animate) when a tab or category change brings a new list; typing re-lists them in place.
-function renderList(animate){const list=$('#place-list');list.classList.toggle('animate',!!animate);list.replaceChildren();const found=placeSearch.search(search,{accept:p=>categoryMatches(p)&&(normalizeSearch(search)?true:p.searchable||p===featured)});
- $('#list-summary').textContent=`${found.length} 个结果 · 可搜寺庙、景点、公共设施与居之林`;
+const NEARBY_HOT=new Set(['公厕','车站','索道','停车场']);
+let hotPickActive=false,nearOrigin=null;
+function renderList(animate){const list=$('#place-list');list.classList.toggle('animate',!!animate);list.replaceChildren();
+ const matches=placeSearch.search(search,{accept:p=>categoryMatches(p)&&(normalizeSearch(search)?true:p.searchable||p===featured)});
+ const nearby=hotPickActive&&nearOrigin&&NEARBY_HOT.has(search)?nearOrigin:null;
+ const distance=p=>Math.hypot(p.x-nearby.x,p.z-nearby.z), originLabel=nearby?.gps?'离我':'离画面中心';
+ // Stable sorting leaves tied facilities in their search-index order.
+ const found=nearby?[...matches].sort((a,b)=>distance(a)-distance(b)):matches;
+ $('#list-summary').textContent=`${found.length} 个结果 · ${nearby?`按${originLabel}由近到远`:'可搜寺庙、景点、公共设施与居之林'}`;
  const shown=found.slice(0,search?400:220);
- shown.forEach((p,i)=>{const b=node('button','place-item'+(p===featured?' featured':'')+(p===selected?' selected':''));if(animate)b.style.animationDelay=Math.min(i,14)*16+'ms';b.dataset.name=p.n;b.dataset.placeId=p.placeId;b.type='button';b.append(node('span','pi-icon c-'+p.category,p===featured?'宿':icon[p.category]||'·'));const t=node('span','pi-text');t.append(node('strong','',p.displayName||(p===featured?p.shortName:p.n)),node('small',estimated(p)?'estimate':'',p===featured?`精选民宿 · ${p.address}`:[CAT[p.category],p.highlight||(p.viewing?`可远眺${p.viewing.name}`:p.zone)].filter(Boolean).join(' · ')+(estimated(p)?' · 位置待核':'')));b.append(t);b.onclick=()=>selectPlace(p,true);list.append(b);});
+ shown.forEach((p,i)=>{const b=node('button','place-item'+(p===featured?' featured':'')+(p===selected?' selected':''));if(animate)b.style.animationDelay=Math.min(i,14)*16+'ms';b.dataset.name=p.n;b.dataset.placeId=p.placeId;b.type='button';b.append(node('span','pi-icon c-'+p.category,p===featured?'宿':icon[p.category]||'·'));const t=node('span','pi-text');
+  const meta=p===featured?`精选民宿 · ${p.address}`:[CAT[p.category],p.highlight||(p.viewing?`可远眺${p.viewing.name}`:p.zone)].filter(Boolean).join(' · ')+(estimated(p)?' · 位置待核':'');
+  t.append(node('strong','',p.displayName||(p===featured?p.shortName:p.n)),node('small',estimated(p)?'estimate':'',(nearby?`${originLabel}约 ${km(distance(p))}（直线） · `:'')+meta));b.append(t);b.onclick=()=>selectPlace(p,true);list.append(b);});
  if(found.length>shown.length)list.append(node('p','empty',`另有 ${found.length-shown.length} 个点位未列出，请输入名称、门牌或村名缩小范围。`));
  if(!found.length)list.append(node('p','empty','没有匹配的地点。可以搜寺庙、景点、村名或车站、公厕、停车场，例如“化城寺”“凤凰松”“车站”。'));
 }
@@ -1970,16 +2655,17 @@ const searchBox=$('#search');
 const searchInput=bindPlaceSearch(searchBox,query=>{search=query;labelsDirty=true;renderList();});
 const applySearch=()=>searchInput.flush();
 // A hot pick starts a global search. A category change returns to browsing unless the visitor typed their own query.
-let hotPickActive=false;
 const syncHotPicks=()=>{$('#hot-picks').hidden=!!searchBox.value.trim();};
-searchBox.addEventListener('input',()=>{hotPickActive=false;syncHotPicks();});
+searchBox.addEventListener('input',()=>{hotPickActive=false;nearOrigin=null;syncHotPicks();});
 $('#hot-picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const gps=!!(locationPoint&&locationFresh),from=gps?locationPoint:controls.target;
+ nearOrigin=NEARBY_HOT.has(b.textContent)?{x:from.x,z:from.z,gps}:null;
  setCategory('all');searchBox.value=b.textContent;hotPickActive=true;applySearch();syncHotPicks();searchBox.focus({preventScroll:true});});
 searchBox.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;applySearch();const first=$('#place-list .place-item');if(first){e.preventDefault();first.click();}});
 function setCategory(next){category=next;$$('[data-category]').forEach(b=>{const on=b.dataset.category===next;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
 $$('[data-category]').forEach(b=>b.onclick=()=>{
  const next=b.dataset.category;
- if(hotPickActive&&next!==category){hotPickActive=false;searchBox.value='';syncHotPicks();}
+ if(hotPickActive&&next!==category){hotPickActive=false;nearOrigin=null;searchBox.value='';syncHotPicks();}
  setCategory(next);applySearch();renderList(true);
 });setCategory(category);renderList();
 function syncTab(){indicator($('.panel-tabs'),$('.panel-tabs .active'),'--tab-x','--tab-w');}
@@ -2017,6 +2703,7 @@ $('#panel').addEventListener('pointerup',e=>{const p=peekPress;peekPress=null;if
 $('#panel').addEventListener('click',e=>{if(!peeking())return;const tab=e.target.closest('.panel-tabs [data-tab]');e.preventDefault();e.stopPropagation();openPanel(tab?tab.dataset.tab:$('.panel-tabs .active')?.dataset.tab);},true);
 // Layers start folded everywhere: a phone sheet or, on desktop, a popover beside the rail.
 $('#settings-toggle').onclick=()=>{const open=$('#settings').classList.contains('collapsed');if(open)closeMobileSheets('settings');setSettings(open);};setSettings(false);
+$('#settings-close').onclick=()=>{setSettings(false);focusOn($('#settings-toggle'));};
 // The part of the map left uncovered, for framing a route: below the view bar or the route bar and above a phone's sheet
 // (or left of a side sheet), or right of the desktop column (panel or card) and left of the tool rail, above the credits.
 // A landscape phone with no side sheet keeps its route clear of the rail too. The view shift centres the map in the same
@@ -2029,13 +2716,18 @@ function visibleRect(){const w=innerWidth,h=innerHeight,p=$('#panel'),card=$('#c
  return{left,top,right,bottom,shiftX:shiftTarget.x,shiftY:shiftTarget.y};}
 // What lies over the map as drawn (transforms included, so the rail and credits row where route mode moves them), for the
 // route's stop names to step aside from: every piece of chrome still showing, not only the edges of visibleRect().
-const ROUTE_COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
+const ROUTE_COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.tool-trip,.map-meta>*,#route-hud,#flight-hint,.settings-wrap';
 function routeCovers(){const out=[];for(const el of $$(ROUTE_COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||getComputedStyle(el).visibility==='hidden')continue;const r=el.getBoundingClientRect();out.push([r.left,r.top,r.right,r.bottom]);}return out;}
 // Leaving or starting over a route stops the camera where it is, but a card's flight is left to land: the card has its own
 // bookkeeping, and a preview that starts closes it anyway (closeSheetsForRoute).
 // 今天 (today.js): sunrise, sunset and opening hours under the recommended routes; redrawn every ten minutes for the date.
 const todayBox=node('section','today');todayBox.setAttribute('aria-label','今天');renderToday(todayBox,G.transit);setInterval(()=>renderToday(todayBox,G.transit),6e5);
-routes=setupRoutes({routes:G.routes||[],listFooter:todayBox,scene,world,camera,controls,hAt,realH,fly,pose,openPanel,isMobile:()=>mobile,visibleRect,covers:routeCovers,onFrame:f=>frameHooks.push(f),cancelFlight:()=>{if(!cameraFlight.destination?.onDone)cameraFlight.cancel();},
+const roadSurface=(x,z)=>roadAt(x,z,4.5,-1,false,undefined,roadSurfaces)?.[2]??hMesh(x,z);
+const terrainVisibleAt=(x,z)=>isSolidGround({object:terrain,point:{x,z}})||(!!entranceGround&&isSolidGround({object:entranceGround,point:{x,z}}));
+const surfaceKind=(x,z)=>(kit.surface(x,z)!=null?1:0)|(kit.levelAt(x,z)!=null?2:0)|(terrainVisibleAt(x,z)?4:0);
+const surfaceAt=(x,z)=>{const s=kit.surface(x,z)??kit.levelAt(x,z)??roadSurface(x,z);return terrainVisibleAt(x,z)?Math.max(s,hMesh(x,z)):s;};
+const actualSurfaceAt=(x,z,transform)=>{const s=kit.surface(x,z,transform)??transform(kit.levelAt(x,z)??roadSurface(x,z));return terrainVisibleAt(x,z)?Math.max(s,transform(hMesh(x,z))):s;};
+routes=setupRoutes({routes:G.routes||[],listFooter:todayBox,scene,world,camera,controls,hAt,surfaceAt,surfaceKind,actualSurfaceAt,realH,fly,pose,openPanel,isMobile:()=>mobile,visibleRect,covers:routeCovers,onFrame:f=>frameHooks.push(f),cancelFlight:()=>{if(!cameraFlight.destination?.onDone)cameraFlight.cancel();},
  onPlaybackChange:()=>{locationFocusAt=null;if(started)syncViewShift();syncRouteTeaser();},
  // a preview started from the sheet or card puts them away; keyboard focus moves on to the route bar's play button
  closeSheetsForRoute:()=>{const a=document.activeElement,had=mobile&&!$('#panel').classList.contains('closed')&&$('#panel').contains(a)||$('#card').classList.contains('show')&&$('#card').contains(a);closeCard(false);if(mobile)$('#panel').classList.add('closed');resize();if(had)focusOn($('#route-hud .rh-play'));}});
@@ -2048,23 +2740,50 @@ $('#route-hud .rh-close').onclick=()=>{const had=$('#route-hud').contains(docume
 setupSheetDrag({compact:compactViewport,closePanel:()=>panelFocusBack(hidePanel())});addEventListener('sheetchange',()=>syncViewShift());
 for(const b of $$('.kind')){b.setAttribute('aria-pressed',String(!hiddenKinds.has(b.dataset.kind)));b.onclick=()=>{const k=b.dataset.kind,was=hiddenKinds.has(k);if(was)hiddenKinds.delete(k);else hiddenKinds.add(k);
  b.setAttribute('aria-pressed',String(was));b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');store.set('hiddenKinds',[...hiddenKinds].join(','));labelsDirty=true;};}
-$('#layer-buildings').onchange=e=>built.visible=e.target.checked;$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>trailGroup.visible=e.target.checked;$('#layer-dusk').checked=false;$('#layer-dusk').onchange=e=>setDusk(e.target.checked); // 傍晚亮灯: not remembered, the map always opens by day
-$('#height').oninput=e=>{controls.dispatchEvent({type:'gesturestart'});const old=world.scale.y;EX=+e.target.value;const sc=EX/EXAG;e.target.style.setProperty('--fill',(EX-1)/.8*100+'%');world.scale.y=sc;$('#height-value').textContent=EX===1?'真实比例 ×1.0':`地形增强 ×${EX.toFixed(1)}`;const dy=hAt(controls.target.x,controls.target.z)*(sc-old);controls.target.y+=dy;camera.position.y+=dy;if(homePose){const hy=hAt(homePose.target.x,homePose.target.z)*(sc-old);homePose.target.y+=hy;homePose.pos.y+=hy;}for(const p of places)if(p.label)p.label.position.y=(p.top+5)*sc;for(const q of extraLabels)q.label.position.y=(q.top+4)*sc;};
-$('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');$('#data-dialog').showModal();syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
+$('#layer-buildings').onchange=e=>{built.visible=e.target.checked;invalidateShadows();};$('#layer-trees').onchange=e=>{treesChoice=e.target.checked;applyTrees();};$('#layer-trails').onchange=e=>{trailGroup.visible=e.target.checked;invalidateShadows();};$('#layer-dusk').checked=false;$('#layer-dusk').onchange=e=>setDusk(e.target.checked); // 傍晚亮灯: not remembered, the map always opens by day
+let pendingExaggeration=null;
+$('#height').oninput=e=>{
+ const value=+e.target.value, first=pendingExaggeration===null;
+ e.target.style.setProperty('--fill',(value-1)/.8*100+'%');
+ $('#height-value').textContent=value===1?'真实比例 ×1.0':`地形增强 ×${value.toFixed(1)}`;
+ pendingExaggeration=value;
+ if(first)controls.dispatchEvent({type:'gesturestart'});
+ scheduleFrame();
+};
+function applyExaggeration(value){
+ const old=groundScale;groundScale=value/EXAG;
+ if(old===groundScale)return;
+ groundGroup.position.y=hMin*(1-groundScale);groundGroup.scale.y=groundScale;
+ const shiftPose=(target,pos)=>{
+  const dy=(hAt(target.x,target.z)-hMin)*(groundScale-old);target.y+=dy;pos.y+=dy;
+ };
+ shiftPose(controls.target,camera.position);if(homePose)shiftPose(homePose.target,homePose.pos);
+ for(const update of heightUpdates)update(groundY);
+ for(const {g,y,base} of groundAnchoredGroups) {g.position.y=y+groundY(base)-base;g.updateMatrix();}
+ for(const batch of spatialBatches)batch.syncBounds();
+ for(const update of updateStaticBatches)update.syncTransforms();
+ streetLife.setExaggeration(groundY);
+ showcase.setExaggeration(groundY);routes.setExaggeration(groundY);moversPlaced=false;
+ if(featuredPin){const {base,offset}=featuredPin.userData;featuredPin.position.y=groundY(base)+offset;}
+ for(const p of labelPlaces)p.label.position.y=groundY(p.labelBase)+p.labelOffset;
+ if(noteTip.visible){noteTip.position.y=groundY(tipBase)+tipOffset;tipDist=camera.position.distanceTo(noteTip.position);tipDirty=true;}
+ syncLocation();locationDirty=true;labelsDirty=true;
+ placeSun(camera.position.distanceTo(controls.target),true);
+}
+$('#data-content').innerHTML=dataNotesHtml({W,D,stats:G.stats,transit:G.transit,places,verified:G.guide?.verified,fetchedAt:G.fetchedAt,dataVersionDate:DATA_UPDATED_AT});let dataOpener=null;$('#guide-data')?.addEventListener('click',e=>{dataOpener=e.currentTarget;closeMobileSheets('data');showDialog($('#data-dialog'));syncViewShift();});$('#data-close').onclick=closeDialog;$('#data-dialog').onclick=e=>{if(e.target===$('#data-dialog'))closeDialog();};
 // Return to the guide and its data button after closing the details, including on phones where the guide was put away.
 $('#data-dialog').addEventListener('close',()=>{if(!started)return;if(dataOpener){openPanel('guide');focusOn(dataOpener);}else syncViewShift();dataOpener=null;});
 
 // Whatever covers part of the map (the desktop column, a phone's bottom sheet or landscape side sheet) slides the map
 // centre into the part still visible, so a chosen place is never hidden under its own card; the shift eases in tick().
 // A vertical offset gets a matching taller fov so the visible part keeps its scale (setViewOffset itself sets the aspect).
-const FOV=43;let shift={x:0,y:0},shiftTarget={x:0,y:0};
-function applyViewShift(){const w=innerWidth,h=innerHeight,{x,y}=shift,fw=w+2*Math.abs(x),fh=h+2*Math.abs(y);camera.aspect=fw/fh;camera.fov=Math.atan(Math.tan(FOV*Math.PI/360)*fh/h)*360/Math.PI;
- if(fw>w+1||fh>h+1)camera.setViewOffset(fw,fh,x>0?2*x:0,y>0?2*y:0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();}
+let shift={x:0,y:0},shiftTarget={x:0,y:0};
+function applyViewShift(){setMapViewOffset(camera,innerWidth,innerHeight,shift.x,shift.y);}
 // The desktop column (card over panel, both at the left) covers the map up to its right edge; offsetLeft/offsetWidth
 // ignore the slide-in transform, so a sheet mid-animation measures where it will rest.
 function columnEdge(el){return el&&el.offsetWidth?el.offsetLeft+el.offsetWidth+12:0;}
 function syncViewShift(){const w=innerWidth,h=innerHeight,card=$('#card'),panel=$('#panel'),body=document.body,directoryOpen=!panel.classList.contains('closed'),cardShown=card.classList.contains('show'),settingsOpen=!$('#settings').classList.contains('collapsed'),cardFlight=!!cameraFlight.destination?.onDone;let x=0,y=0;
- const viewerOpen=$('#viewer').classList.contains('show'),otherInteraction=directoryOpen||cardShown||cardFlight||!!routes?.active||$('#data-dialog').open||viewerOpen;
+ const viewerOpen=$('#viewer').classList.contains('show'),otherInteraction=directoryOpen||cardShown||cardFlight||!!routes?.active||dialogIsOpen($('#data-dialog'))||viewerOpen;
  // A phone gives the screen to whatever is open. On desktop the column sits beside the map, so only the view bar steps
  // aside, for the route bar.
  const hideChrome=mobile?otherInteraction||settingsOpen:!!routes?.active;
@@ -2074,11 +2793,11 @@ function syncViewShift(){const w=innerWidth,h=innerHeight,card=$('#card'),panel=
   if(hideChrome)interactionGuide.stop();
  }
  // The active layer panel keeps its own toggle available so it can be closed.
- for(const el of $$('.map-chrome')){const hide=!mobile?hideChrome&&el.matches('#topbar,#map-hint'):el.id==='settings'?otherInteraction:hideChrome;if(el.inert!==(hide||viewerOpen))el.inert=hide||viewerOpen;if(el.classList.contains('is-hidden')===hide)continue;
+ for(const el of $$('.map-chrome')){const hide=!mobile?hideChrome&&el.matches('#topbar,#map-hint'):el.id==='settings'?otherInteraction:hideChrome;if(!el.hasAttribute('data-dialog-background'))el.toggleAttribute('inert',hide||viewerOpen);if(el.classList.contains('is-hidden')===hide)continue;
   el.classList.toggle('is-hidden',hide);el.setAttribute('aria-hidden',String(hide));if(el.matches('button'))el.disabled=hide;for(const button of el.querySelectorAll('button'))button.disabled=hide;}
  // The photo viewer is modal: the page behind it is inert while it is open. On desktop the directory under an open card
  // is inert too, so Tab never lands on a list row hidden beneath it.
- for(const el of $('#app').children){if(el.id==='viewer'||el.matches('.map-chrome,dialog'))continue;const inert=viewerOpen||el.id==='panel'&&!mobile&&cardShown;if(el.inert!==inert)el.inert=inert;}
+ for(const el of $('#app').children){if(el.id==='viewer'||el.matches('.map-chrome,dialog,[data-dialog-background]'))continue;const inert=viewerOpen||el.id==='panel'&&!mobile&&cardShown;el.toggleAttribute('inert',inert);}
  // 正在前往… while a card's flight is under way (never under reduced motion, where flights are instant).
  const hint=$('#flight-hint'),flying=!reduce&&cardFlight&&!!hint.querySelector('.fh-name').textContent;
  if(flying&&!hint.classList.contains('show'))reveal(hint);else if(!flying&&hint.classList.contains('show'))conceal(hint,240);
@@ -2091,16 +2810,45 @@ function syncViewShift(){const w=innerWidth,h=innerHeight,card=$('#card'),panel=
   // the directory's strip of tabs: the map centres between the top bar and the strip
   else if(mobile&&!hideChrome&&panel.offsetWidth>w*.6){const bar=$('#topbar');y=Math.max(0,h/2-(bar.offsetTop+bar.offsetHeight+h-peekHeight())/2);}}
  shiftTarget={x,y};if(!started){shift={x,y};applyViewShift();}}
-function resize(){labelsDirty=true;coversChanged();resolution.setCeiling(resolutionCeiling());syncResolution(idleResolution);const w=innerWidth,h=innerHeight,narrow=compactViewport(),flip=narrow!==mobile;if(flip){mobile=narrow;if(narrow){$('#panel').classList.add('closed');setSettings(false);}renderer.shadowMap.enabled=sun.castShadow=shadows();}renderer.setSize(w,h);labels.setSize(w,h);
- const open=!mobile&&!$('#panel').classList.contains('closed');document.body.classList.toggle('with-panel',open);if(mobile)document.documentElement.style.setProperty('--peek',peekHeight()+'px');syncViewShift();applyViewShift();syncSeg();
+function resize(){labelsDirty=true;coversChanged();resolution.setCeiling(resolutionCeiling());syncResolution(idleResolution);
+ const w=innerWidth,h=innerHeight,panel=$('#panel'),narrow=compactViewport(),flip=narrow!==mobile;
+ if(flip){
+  mobile=narrow;
+  if(narrow){panel.classList.add('closed');setSettings(false);}
+  else panel.classList.remove('closed','expanded');
+  syncShadows();
+ }
+ renderer.setSize(w,h);labels.setSize(w,h);
+ document.body.classList.toggle('with-panel',!mobile&&!panel.classList.contains('closed'));if(mobile)document.documentElement.style.setProperty('--peek',peekHeight()+'px');syncViewShift();applyViewShift();syncSeg();syncTab();
  // Crossing between the phone and desktop layouts (a window resize, a tablet turned) with a card open: the card moves from
  // the column to a sheet or back, so its place is framed again for the new layout (no hint, the card stays as it is).
  if(flip&&selected&&$('#card').classList.contains('show')&&!cameraFlight.active)fly(selected.featured?featuredPose():placePose(selected),700);}
-function syncVisibleViewport(){const vv=window.visualViewport,visible=vv?vv.height:innerHeight,editing=document.activeElement===$('#search');const inset=mobile&&editing&&vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--visible-height',`${Math.round(visible)}px`);document.documentElement.style.setProperty('--keyboard-inset',inset>120?`${Math.round(inset)}px`:'0px');document.body.classList.toggle('keyboard-open',inset>120);}
+let portraitBaseH=0,portraitBaseW=0;
+function syncVisibleViewport(){
+ navigation.invalidateRect();
+ const vv=window.visualViewport,visible=vv?.height??innerHeight,portrait=portraitViewport(),active=document.activeElement;
+ const panel=$('#panel'),placesPane=$('#tab-places'),body=document.body;
+ const wasOpen=body.classList.contains('keyboard-open');
+ const browsing=!panel.classList.contains('closed')&&!placesPane.hidden&&(placesPane.contains(active)||wasOpen);
+ const editing=active===searchBox||active===$('#basic-guide-search')||browsing;
+ if(portrait){
+  // A first portrait viewport reached with the keyboard up is not a usable baseline.
+  if(Math.abs(portraitBaseW-innerWidth)>20){portraitBaseW=innerWidth;portraitBaseH=0;}
+  if(!editing||visible>=520)portraitBaseH=Math.max(portraitBaseH,visible);
+ }
+ const inset=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+ const keyboard=editing&&portrait&&(inset>120||(portraitBaseH>0&&visible<portraitBaseH-120)||visible<520);
+ document.documentElement.style.setProperty('--visible-height',`${Math.round(visible)}px`);
+ document.documentElement.style.setProperty('--keyboard-inset',keyboard?`${Math.round(inset)}px`:'0px');
+ body.classList.toggle('keyboard-open',keyboard);
+ if(keyboard!==wasOpen){
+  syncTab();coversChanged();
+ }
+}
 window.visualViewport?.addEventListener('resize',syncVisibleViewport);window.visualViewport?.addEventListener('scroll',syncVisibleViewport);addEventListener('focusin',syncVisibleViewport);addEventListener('focusout',()=>requestAnimationFrame(syncVisibleViewport));addEventListener('resize',syncVisibleViewport);syncVisibleViewport();
 // Esc: the photo viewer first; otherwise the card closes (its flight home is kept) with any other phone sheet, or the
 // desktop layer popover.
-addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')v._go(e.key==='ArrowLeft'?-1:1);return;}if(e.key==='Escape'&&!$('#data-dialog').open&&!$('#share-link-dialog').open&&!$('#basic-guide').open){const panel=$('#panel'),sheet=mobile&&!panel.classList.contains('closed'),had=panel.contains(document.activeElement);closeCard();closeMobileSheets('detail');if(!mobile)setSettings(false);if(sheet)panelFocusBack(had);}});addEventListener('resize',resize);resize();
+addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')v._go(e.key==='ArrowLeft'?-1:1);return;}if(e.key==='Escape'&&!$('dialog[open]')){const panel=$('#panel'),sheet=mobile&&!panel.classList.contains('closed'),had=panel.contains(document.activeElement);closeCard();closeMobileSheets('detail');if(!mobile)setSettings(false);if(sheet)panelFocusBack(had);}});addEventListener('resize',resize);resize();
 // 小方位图 (minimap.js): shown once the camera is down among the streets. Its outline is the screen's four corners laid on
 // the ground at the height of the point looked at; a corner that sees sky is taken out along its own heading instead.
 // Names on the little map, in the order they are written while there is room: the big landmarks, then the temples near by.
@@ -2125,7 +2873,7 @@ edgeFade($('#topbar .chips'));
 // The card's bar fills in once its title has scrolled under it (cardBase).
 {const card=$('#card');card.addEventListener('scroll',()=>{const head=card.querySelector('.card-head');if(head)card.classList.toggle('scrolled',card.scrollTop>head.offsetTop+head.offsetHeight-56);},{passive:true});}
 const temp=new THREE.Vector3();
-function occluded(p,slack=4,tail=0){const a=camera.position,b=p.label.position,end=tail?1-tail/Math.max(tail*1.2,a.distanceTo(b)):1;for(let k=2;k<24&&k/24<end;k++){const t=k/24,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;if(Math.abs(x)>W/2||Math.abs(z)>D/2)continue;if(hAt(x,z)*world.scale.y>a.y+(b.y-a.y)*t+slack)return true;}return false;}
+function occluded(p,slack=4,tail=0){const a=camera.position,b=p.label.position,end=tail?1-tail/Math.max(tail*1.2,a.distanceTo(b)):1;for(let k=2;k<24&&k/24<end;k++){const t=k/24,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;if(Math.abs(x)>W/2||Math.abs(z)>D/2)continue;if(groundY(hAt(x,z))>a.y+(b.y-a.y)*t+slack)return true;}return false;}
 // What covers the map, as [left,top,right,bottom] CSS px: each piece of chrome, the desktop column (from the screen's
 // left edge), a phone's bottom sheet (from its top edge down) or side sheet, and the layer popover or sheet. A label
 // under one is dropped rather than left to poke out beside it, and its place in the label budget goes to one people can
@@ -2134,7 +2882,7 @@ function occluded(p,slack=4,tail=0){const a=camera.position,b=p.label.position,e
 // status pill changes width with the scale bar on every zoom step, the row does not. offset* gives the resting place of
 // a bar or sheet still sliding; chrome hidden by its own class drops out at once, chrome fading out on a body class
 // counts until it has gone.
-const COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
+const COVERS='#topbar,#map-hint,.stamp-tools,.tool-layers,.tool-panel,.tool-trip,.map-meta,#route-hud,#flight-hint,#panel,#card,.settings-wrap';
 function restRect(el){let x=0,y=0;for(let e=el;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}return[x,y,x+el.offsetWidth,y+el.offsetHeight];}
 function measureCovers(){const w=innerWidth,h=innerHeight,settingsOpen=!$('#settings').classList.contains('collapsed');coversDirty=false;chromeRects=[];coverMeasures++;
  for(const el of $$(COVERS)){if(!el.offsetWidth||el.closest('.is-hidden')||el.id==='panel'&&el.classList.contains('closed')&&!stripShown()||(el.id==='card'||el.id==='flight-hint')&&!el.classList.contains('show')||el.matches('.settings-wrap')&&!settingsOpen||getComputedStyle(el).visibility==='hidden')continue;
@@ -2145,6 +2893,7 @@ function measureCovers(){const w=innerWidth,h=innerHeight,settingsOpen=!$('#sett
   else{if(r[0]<16)r[0]=0;if(w-r[2]<16)r[2]=w;if(r[1]<16)r[1]=0;if(h-r[3]<16)r[3]=h;}
   // Opaque sheets (directory, card, phone layer sheet) hide what is under them; any label whose point they cover goes.
   if(el.matches('.sheet')||mobile&&el.matches('.settings-wrap'))r.push(1);
+  if(el.matches('.tool-trip'))r.tripTool=true;
   chromeRects.push(r);}}
 // The first change of a burst asks for a label pass at once; the rest only mark the rects stale until it settles.
 function coversChanged(){coversDirty=true;if(!coversChanged.t)labelsDirty=true;clearTimeout(coversChanged.t);coversChanged.t=setTimeout(()=>{coversChanged.t=0;coversDirty=labelsDirty=true;},520);}
@@ -2159,7 +2908,7 @@ const restSpot=p=>({ox:0,oy:-p.stem,len:p.stem,ang:-90});
 // exportCovers: the PNG export's own boxes (brand, credits) stand in for the page's chrome.
 // moving: the camera moved since the last frame. Returns true when a terrain verdict is still waiting for a second pass.
 function updateLabels(exportCovers,moving=false){labelSelections++;let again=false;attachedLabels.length=0;const show=$('#layer-labels').checked,cands=[],w=innerWidth,h=innerHeight,cam=camera.position,cap=labelCap??(mobile?28:60);
- if(show&&!exportCovers&&coversDirty)measureCovers();const covers=exportCovers||(show?chromeRects:[]),sheets=covers.filter(o=>o[4]),bars=covers.filter(o=>!o[4]);
+ if(show&&!exportCovers&&coversDirty)measureCovers();const covers=exportCovers||(show?chromeRects:[]),sheets=covers.filter(o=>o[4]),bars=covers.filter(o=>!o[4]),tripCover=covers.find(o=>o.tripTool);
  // The search text and category only filter the map's labels while the 找地点 list is open; closing it brings them all back.
  const listing=!$('#panel').classList.contains('closed')&&!$('#tab-places').hidden,routeOn=document.body.classList.contains('route-on');
  for(const p of labelPlaces){const lp=p.label.position,dist=Math.hypot(lp.x-cam.x,lp.y-cam.y,lp.z-cam.z),tier=p===selected?2:p.trip?Math.max(1,p.tier||0):p.tier||0;
@@ -2205,7 +2954,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
     // camera moves, every px a pill would jump from last pass's spot costs a little more, so labels hold still; once
     // it stops they settle into the best layout. Cheap terms come first, and a spot that cannot win stops early.
     let best=null,score=Infinity,bestClean=null,cleanScore=Infinity;
-    for(const q of opts){const r=q.r;if(r[0]<1||r[2]>w-1||r[1]<1||r[3]>h-1||q.len>reach)continue;
+    for(const q of opts){const r=q.r;if(r[0]<1||r[2]>w-1||r[1]<1||r[3]>h-1||q.len>reach||tripCover&&meet(r,tripCover))continue;
      let lc=.8*Math.max(0,q.len-P.stem);if(prev){const jump=Math.hypot(q.ox-prev.ox,q.oy-prev.oy);lc+=moving?1.2*jump+4*Math.max(0,jump-70):jump<2?-2:0;}if(lc>=score)continue;
      const m=[r[0]-2,r[1]-2,r[2]+2,r[3]+2];let pc=0;
      for(const o of covers)pc+=4*meet(r,o);for(const o of pills)pc+=4*meet(m,o);
@@ -2215,8 +2964,8 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
      if(q.len){const[tx,ty]=q.t;for(const o of pills)if(crosses(c.x,c.y,tx,ty,[o[0]+3,o[1]+3,o[2]-3,o[3]-3]))lc+=1200;for(const l of leads)if(cut([A,q.t],l))lc+=600;
       for(const o of bars)if(!inside(c.x,c.y,o)&&crosses(c.x,c.y,tx,ty,[o[0]-4,o[1]-4,o[2]+4,o[3]+4]))lc+=900;}
      const sc=pc+lc;if(sc<score){score=sc;best=q;}if(!pc&&sc<cleanScore){cleanScore=sc;bestClean=q;}if(sc<=0)break;}
-    // A must-show label takes the best spot there is; a tier-1 label only a spot whose pill is clear, else stays out.
-    spot=c.tier>1?best||opts[0]:bestClean;if(!spot)c.v=false;
+    // Major labels stay visible where possible. The trip control always keeps its hit area clear.
+    spot=c.tier>1?best||(tripCover&&meet(opts[0].r,tripCover)?null:opts[0]):bestClean;if(!spot)c.v=false;
     else{pills.push([spot.r[0]-2,spot.r[1]-2,spot.r[2]+2,spot.r[3]+2]);if(spot.len)leads.push([A,spot.t]);visibleLabelCount++;}}
    else{const r=[c.x-hw-2,c.y-P.labelHeight-2,c.x+hw+2,c.y+4];
     if(others>=cap||pills.some(o=>meet(r,o))||points.some(([px,py])=>inside(px,py,r))||leads.some(([a,t])=>crosses(a[0],a[1],t[0],t[1],r)))c.v=false;else{pills.push(r);others++;visibleLabelCount++;}}}
@@ -2236,59 +2985,109 @@ function renderLabelLayer(){
 // Idle phones retain low-rate decorative animation. Skip that animation's CPU work
 // as well as the GPU draw on unused frames; gestures, damping and route previews
 // still run at full rate. Idle resolution restores clarity without lowering models.
-let lastFrame=0,lastRender=0,lastInput=0,renderedLast=false,benchUntil=0,benchPhase=0,benchFrom=0,samples=[],frameAvg=16.7,frameN=0,watchAt=0,tierProbeAllowed=true;
-let selectionPending=true,selectionAt=0,hudAt=0,animationUpdates=0;
+let lastRender=0,lastInput=performance.now(),lastWorkMs=0,renderedLast=false,benchUntil=0,benchPhase=0,benchFrom=0,samples=[],frameAvg=16.7,frameN=0,watchAt=0,tierProbeAllowed=true;
+let selectionPending=true,selectionAt=0,hudAt=0,animationUpdates=0,moversPlaced=false;
 const labelCamera=new THREE.Matrix4(),labelProjection=new THREE.Matrix4();const labelPassPos=new THREE.Vector3(),labelPassQuat=new THREE.Quaternion();
 for(const ev of['pointerdown','pointermove','wheel','keydown','input','change','click'])addEventListener(ev,e=>{lastInput=performance.now();if(ev!=='pointermove'&&!locationButton.contains(e.target))locationFocusAt=null;if(['keydown','input','change','click'].includes(ev))labelsDirty=true;},{capture:true,passive:true});
 function startBench(phase){benchPhase=phase;benchUntil=performance.now()+3000;samples=[];}
-function setTier(t,why){t=Math.max(0,Math.min(maxTier,t));const was=tier,wasE=emergency;tier=t;emergency=why==='emergency';if(t!==was||emergency!==wasE)applyTier();}
+function setTier(t,why){t=Math.max(0,Math.min(maxTier,t));const was=tier,wasE=emergency;tier=t;emergency=why==='emergency';if(t!==was||emergency!==wasE){applyTier();return true;}return false;}
+const qualityButtons=$$('#settings-body [data-quality]');
+function syncQualityButtons(){for(const b of qualityButtons)b.setAttribute('aria-pressed',b.dataset.quality===qualityMode);}
+for(const b of qualityButtons){
+ const mode=b.dataset.quality;
+ if(mode==='high')b.textContent=TIERS[maxTier].name;
+ b.onclick=()=>{
+  if(mode===qualityMode)return;
+  qualityMode=mode;store.set('qualityMode',mode);syncQualityButtons();
+  if(!setTier(tierFor(mode))){resolution.setCeiling(resolutionCeiling(),true);syncResolution(false);}
+  samples=[];frameN=0;renderedLast=false;benchPhase=benchUntil=0;tierProbeAllowed=true;
+  if(mode==='auto')startBench(1);
+ };
+}
+syncQualityButtons();
+function saveAutoTier(){
+ // An unchanged benchmark must not indefinitely extend the lifetime of a remembered tier.
+ if(store.get('autoTierAt')!==null&&rememberedAutoTier()===tier)return;
+ store.set('autoTier',tier);store.set('autoTierAt',String(Date.now()));
+}
 function applyBudget(result,now){
  if(result.action==='resolution-down'||result.action==='resolution-up'){syncResolution(false,now);return true;}
  if(result.action==='tier-down'){
   tierProbeAllowed=false;
   if(tier>0)setTier(benchPhase===2&&tier>benchFrom?benchFrom:tier-1,'slow');
   else if(!emergency)setTier(0,'emergency');else return false;
-  store.set('autoTier',tier);return true;
+  saveAutoTier();return true;
  }
  return false;
 }
-function measure(dt,now){
- if(now-resolutionChangedAt<500)return; // resizing/upload work is not steady-state load
- if(benchUntil){if(now<benchUntil-2200)return; // the first frames of a phase compile shaders and upload geometry
-  samples.push(Math.min(dt,250));if(now<benchUntil||samples.length<12)return;
+function measure(dt,now,workMs){
+ if(qualityMode!=='auto')return;
+ const usable=now-resolutionChangedAt>=500&&!isThrottledFrame(dt,workMs,document.hasFocus());
+ if(benchUntil){
+  // The first frames compile shaders and upload geometry. The deadline also applies when every sample is discarded.
+  if(usable&&now>=benchUntil-2200)samples.push(Math.min(dt,250));
+  if(now<benchUntil)return;
+  const canProbe=samples.length>=12;
+  if(samples.length<3){
+   if(benchPhase===2)setTier(benchFrom,'probe-revert');
+   benchUntil=benchPhase=0;samples=[];frameN=0;watchAt=now+3000;return;
+  }
   const result=resolution.observe(samples,now);frameAvg=result.mean;frameN=0;
   if(applyBudget(result,now)){startBench(benchPhase===2&&tier>benchFrom?2:1);return;}
   benchUntil=0;samples=[];watchAt=now+3000;
-  if(benchPhase===1&&tierProbeAllowed&&result.fast&&resolution.limit===resolution.ceiling&&tier<maxTier&&!emergency){
+  if(benchPhase===1&&canProbe&&tierProbeAllowed&&result.fast&&resolution.limit===resolution.ceiling&&tier<maxTier&&!emergency){
    tierProbeAllowed=false;benchFrom=tier;setTier(tier+1,'probe');startBench(2);return;}
-  if(benchPhase===2&&result.mean>22){setTier(benchFrom,'probe-revert');}
-  benchPhase=0;store.set('autoTier',tier);return;
+  if(benchPhase===2&&(!canProbe||result.mean>22)){setTier(benchFrom,'probe-revert');}
+  benchPhase=0;saveAutoTier();return;
  }
+ if(!usable)return;
  frameAvg=frameN?frameAvg+(Math.min(dt,250)-frameAvg)*.05:Math.min(dt,250);frameN++;
  samples.push(Math.min(dt,250));if(samples.length>240)samples.shift();
  if(now>watchAt&&frameN>45){const result=resolution.observe(samples,now);applyBudget(result,now);frameN=0;samples=[];watchAt=now+3000;}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)locationFocusAt=null;lastFrame=0;renderedLast=false;samples=[];frameN=0;labelsDirty=true;if(!document.hidden&&benchUntil)startBench(benchPhase);});
-function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;return;}
+function tick(now){rafId=0;if(contextLost)return;scheduleFrame();if(document.hidden){lastFrame=0;return;}
+ const frameStart=performance.now();
+ if(pendingExaggeration!==null){const next=pendingExaggeration;pendingExaggeration=null;applyExaggeration(next);}
  const dt=lastFrame?now-lastFrame:16.7;lastFrame=now;
  for(const f of frameHooks)f(now,dt);
  cameraFlight.update(now);
  const moved=controls.update();
  const shifting=shift.x!==shiftTarget.x||shift.y!==shiftTarget.y;
  if(shifting){const k=reduce?1:1-Math.pow(.86,dt/16.7);for(const a of['x','y']){shift[a]+=(shiftTarget[a]-shift[a])*k;if(Math.abs(shift[a]-shiftTarget[a])<.4)shift[a]=shiftTarget[a];}applyViewShift();}
- const idle=lowPower&&duskK===duskTo&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
+ const idle=now>=startupFullRateUntil&&duskK===duskTo&&!benchUntil&&!cameraFlight.active&&!moved&&!shifting&&!routes?.previewing&&now-lastInput>1500;
  if(idle&&!labelsDirty&&!locationDirty&&now-lastRender<(now-lastInput>8000?98:48)){renderedLast=false;return;}
- if(renderedLast&&!idle)measure(dt,now);else if(!benchUntil){samples=[];frameN=0;}renderedLast=true;lastRender=now;syncResolution(idle,now);
+ // The interval ending at this callback includes the previous callback's work.
+ if(renderedLast&&!idle)measure(dt,now,lastWorkMs);else if(!benchUntil){samples=[];frameN=0;}renderedLast=true;lastRender=now;syncResolution(lowPower&&idle&&now-lastInput>4000,now);
  animationUpdates++;
- for(const m of movers){const t=reduce?m.phase:m.kind==='funicular'?(Math.sin(now/16000)*.5+.5)*.96+.02:((now/140000)+m.phase)%1;const p=m.curve.getPoint(t);m.g.position.copy(p);if(m.kind==='cable')m.g.position.y-=5.5;const tangent=m.curve.getTangent(t);m.g.rotation.y=Math.atan2(-tangent.z,tangent.x);}
- const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];for(const g of detailedGroups)g.visible=distance<TQ.landmarkDist;{const lifeDt=lifeAt?now-lifeAt:dt;streetLife.update(now,lifeDt,distance);showcase.update(now,lifeDt,distance);}lifeAt=now; // by the time since it last ran: an idle phone renders every 50–100 ms
+ if(!reduce||!moversPlaced){
+  for(const m of movers)placeMover(m.g,m.curve,reduce?m.phase:(Math.sin(now/16000)*.5+.5)*.96+.02);
+  if(cableCars){
+   for(let i=0;i<cableMovers.length;i++){
+    const {curve,phase}=cableMovers[i];placeMover(carPose,curve,reduce?phase:(now/140000+phase)%1,5.5);
+    carPose.updateMatrix();cableCars.setMatrixAt(i,carPose.matrix);
+   }
+   cableCars.instanceMatrix.needsUpdate=true;
+  }
+  moversPlaced=true;
+ }
+ const distance=camera.position.distanceTo(controls.target),TQ=TIERS[tier];setLodVisibility(detailedGroups,distance<TQ.landmarkDist);
+ {const lifeDt=lifeAt?now-lifeAt:dt;if(streetLife.update(now,lifeDt,distance))invalidateShadows();showcase.update(now,lifeDt,distance,controls.target);}lifeAt=now;
+ for(const [group,wasVisible] of showcaseCasters){
+  const visible=showcase.group.visible&&group.visible;
+  if(visible!==wasVisible){showcaseCasters.set(group,visible);invalidateShadows();}
+ }
  if(duskK!==duskTo){const t=clamp((now-duskAt)/1200,0,1),e=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;applyDusk(t>=1?duskTo:duskFrom+(duskTo-duskFrom)*e);} // eased over 1.2 s
  duskDots.visible=duskK>0&&distance>=Math.min(TQ.detailDist,560); // where the close-up panes are not drawn
  if(noteTip.visible&&camera.position.distanceTo(noteTip.position)>Math.max(260,tipDist*2.2))hideTip();
- for(const batch of spatialBatches)batch.update(distance);
- for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;syncCrowns(distance);for(const m of farDetail)m.visible=distance<TQ.detailDist;for(const m of nearDetail)m.visible=distance<Math.min(TQ.detailDist,560);for(const m of midDetail)m.visible=distance<1900;for(const m of farOnly)m.visible=distance>=1900;
- if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=(featuredPin.userData.base+featuredPin.userData.head*k)*world.scale.y+2*k;}
- camera.updateMatrixWorld();const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
+ for(const batch of spatialBatches)if(batch.update(distance))invalidateShadows();
+ for(const t of forestTiles)if(t.trunk)t.trunk.visible=distance<TQ.trunkDist;
+ syncCrowns(distance);setLodVisibility(farDetail,distance<TQ.detailDist);setLodVisibility(nearDetail,distance<Math.min(TQ.detailDist,560));
+ setLodVisibility(midDetail,distance<1900);setLodVisibility(farOnly,distance>=1900);
+ for(const update of updateStaticBatches)if(update())invalidateShadows();
+ if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=featuredPin.position.y+(featuredPin.userData.head+2)*k;}
+ camera.updateMatrixWorld();if(forest.visible)updateForestBatches?.(camera,shapes(TQ.hiShapes).leafNear);
+ const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;
  const selectedLabels=labelsDirty||selectionPending&&now-selectionAt>=110;
  if(selectedLabels){
@@ -2296,19 +3095,31 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){lastFrame=0;r
   // The first pass after it stops is always run, with no cost for moving a label, so labels settle into the best layout.
   const moved=camera.position.distanceTo(labelPassPos)>Math.max(.02,camera.position.distanceTo(controls.target)*4e-4)||labelPassQuat.angleTo(camera.quaternion)>4e-4;
   labelPassPos.copy(camera.position);labelPassQuat.copy(camera.quaternion);selectionPending=updateLabels(null,moved)||moved;selectionAt=now;}
- if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);placeSun();$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
- syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
+ if(selectedLabels||cameraChanged&&now-hudAt>=110){hudAt=now;syncMinimap(distance);$('#north-arrow').style.transform=`rotate(${-heading()}deg)`;$('#scene-status').textContent=distance<350?'建筑近景 · 细部复原':distance<2100?'九华山街区 · 拖动环看':(fineMouse.matches?'九华山全景 · 滚轮缩放':'九华山全景 · 双指缩放');const v=distance*2*Math.tan(43*Math.PI/360)/innerHeight*80;$('#scale-line').textContent=v>1000?`${(v/1000).toFixed(1)} km`:`${Math.round(v/10)*10||5} m`;}
+ placeSun(distance);updateSpatialVisibility();syncMist();renderer.render(scene,camera);const routeLabelsChanged=routes?.updateLabels(now);
  if(cameraChanged||selectedLabels||routeLabelsChanged||locationDirty||tipDirty)renderLabelLayer();labelsDirty=locationDirty=tipDirty=false;
  labelCamera.copy(camera.matrixWorld);labelProjection.copy(camera.projectionMatrix);
  if(++frame===30)console.info('Map verification',JSON.stringify(window.mapDiagnostics));
+ lastWorkMs=performance.now()-frameStart;
 }
 // First visit: one line of gesture help under the top bar, gone after 7 s or at the first touch. The full demo is in 游览须知.
 function showHint(){const h=$('#map-hint');if(store.get('hintSeen')||document.body.classList.contains('map-chrome-hidden'))return;store.set('hintSeen','1');reveal(h);
  const done=()=>{conceal(h,260);removeEventListener('pointerdown',done,true);};setTimeout(done,7000);addEventListener('pointerdown',done,true);}
-started=true;applyTier();startBench(1);$('#loading').classList.add('done');
+const startupFullRateUntil=performance.now()+3000;lastInput=performance.now();
+started=true;applyTier();if(qualityMode==='auto')startBench(1);if(!contextLost)$('#loading').classList.add('done');
 // A shared link (#地名) opens on its place: the first-visit hint gives way to the flight there.
-const sharedPlace=placeFromHash();if(sharedPlace)store.set('hintSeen','1');
-setTimeout(()=>{$('#loading').hidden=true;showHint();if(sharedPlace&&!selected)selectPlace(sharedPlace,true);},700);requestAnimationFrame(tick);
+const initialHash=location.hash,sharedTrip=parseTripHash(initialHash,resolveSharedPlace),sharedPlace=placeFromHash();
+if(sharedTrip||sharedPlace)store.set('hintSeen','1');
+addEventListener('hashchange',()=>{
+ const incoming=parseTripHash(location.hash,resolveSharedPlace);if(incoming){openSharedTrip(incoming);return;}
+ activeTripHash='';
+ const p=placeFromHash();if(p&&p!==selected)selectPlace(p,true);
+});
+setTimeout(()=>{
+ if(!contextLost)$('#loading').hidden=true;showHint();
+ if(location.hash!==initialHash)return;
+ if(sharedTrip)openSharedTrip(sharedTrip);else if(sharedPlace&&!selected)selectPlace(sharedPlace,true);
+},700);scheduleFrame();
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
-window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,temples:kit.report(),get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
+window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,temples:kit.report(),get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get qualityMode(){return qualityMode;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
 }

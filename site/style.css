@@ -20,8 +20,7 @@
  --walk:#d9772a;--walk-soft:#fbeedd;--ride:#7150c4;--bus:#2e6bc8;
  --walk-deep:#a3521a; /* orange text and white-on-orange fills: 5.6:1 with white, 4.9:1 on --walk-soft, 5.3:1 on paper */
  /* surfaces */
- --chrome:rgba(251,249,243,.78);--chrome-solid:rgba(251,249,243,.97);--sheet:#fbf9f3;
- --blur:blur(20px) saturate(1.6);
+ --sheet:#fbf9f3;
  --zhu-fill:#b5392c; /* flat vermilion; depth comes from the inner highlight, not a gradient */
  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .16 0 0 0 0 .14 0 0 0 1.7 -.66'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.34'/%3E%3C/svg%3E");
  /* depth */
@@ -77,18 +76,18 @@ svg{display:block}
 #stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#2b3a67 0%,#6b6fa3 46%,#d9a39a 72%,#f2b383 86%,#f2b383 100%);opacity:var(--dusk,0)}
 canvas{display:block}
 /* Touch: pinches on the UI must not zoom the page; long presses on controls should not select text. Card text stays selectable. */
-.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
-.viewbar,.rail,.dock,.map-meta,.route-hud,.flight-hint,.maplabel,.panel-head,.panel-tabs,.categories,.place-list,.route-card,.rh-stops,.sheet-grip,.tour-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.map-meta,.route-hud,.flight-hint,.sheet,dialog,.maplabel{touch-action:pan-x pan-y}
+.map-meta,.route-hud,.flight-hint,.maplabel,.panel-head,.panel-tabs,.categories,.place-list,.route-card,.rh-stops,.sheet-grip,.tour-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* ---------- materials ---------- */
-.viewbar,.map-actions,#settings-toggle,#help-open,.dock,.route-hud,.flight-hint,.status{
- background:var(--chrome);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--ring),var(--sh-2)}
+#settings-toggle,.route-hud,.flight-hint,.status{
+ background:var(--cream);box-shadow:var(--ring),var(--sh-2)}
 .sheet,.settings-wrap,dialog,.tour-card{background-color:var(--sheet);background-image:var(--grain)}
 
 /* shared icon buttons */
 .icon-btn{display:grid;place-items:center;flex:none;border-radius:50%;transition:background-color var(--t-1),color var(--t-1),scale var(--t-1) var(--ease-out)}
 .icon-btn:active{scale:.92}
-.icon-btn svg,.rail svg,.dock svg,.search svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn svg,.search svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn svg{width:18px;height:18px}
 
 /* category tints: --c for dots, --c-ink for text on --c-soft tiles (≥4.8:1), --c-soft for tiles (solid colours, no color-mix needed) */
@@ -103,47 +102,23 @@ canvas{display:block}
  transition:opacity .24s var(--ease-in),transform .24s var(--ease-in),visibility 0s linear .24s}
 /* rail members only fade: #settings must never carry a transform (its phone sheet is position:fixed inside it) */
 #settings.map-chrome,#settings.map-chrome.is-hidden{transform:none}
-#help-open.is-hidden{transform:none}
 
-/* ---------- view switcher ---------- */
-.viewbar{position:absolute;z-index:5;display:flex;padding:4px;border-radius:14px}
-.viewbar button{position:relative;z-index:1;display:grid;place-items:center;padding:0 16px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:color var(--t-2)}
-.viewbar button.active{color:#fbf9f3;font-weight:600}
-.viewbar #featured-cta{color:var(--zhu);background:var(--zhu-soft);font-weight:600}
-.seg-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:var(--ind-w,0);transform:translateX(var(--ind-x,0));opacity:var(--ind-o,0);
- border-radius:10px;background:var(--ink);box-shadow:0 2px 6px -2px rgba(20,32,27,.45);
- transition:transform .52s var(--spring-soft),width .52s var(--spring-soft),opacity .2s}
-.viewbar button{transition:color var(--t-2),background-color var(--t-1),scale var(--release) var(--spring-soft)}
-.viewbar button:active{scale:.95;transition:color var(--t-2),background-color var(--t-1),scale var(--press) var(--ease-out)}
-@media(hover:hover){.viewbar button:not(.active):not(#featured-cta):hover{color:var(--ink);background:rgba(28,42,37,.05)}.viewbar #featured-cta:hover{background:#f4dcd4}}
-
-/* ---------- tool rail (no z-index, transform or backdrop-filter on .rail / #settings) ---------- */
-/* The rail box itself lets taps and drags through to the map; only its buttons take them. */
-.rail{position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.rail>*{pointer-events:auto}
-.map-actions,#settings-toggle,#help-open{position:relative;z-index:5;
- transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s,background-color var(--t-1),color var(--t-1),scale var(--t-1) var(--ease-out)}
-#help-open.map-chrome.is-hidden{transition:opacity .24s var(--ease-in),visibility 0s linear .24s}
-.map-actions{display:flex;flex-direction:column;width:44px;border-radius:22px}
-.map-actions button,#settings-toggle,#help-open{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink-2)}
-.map-actions button{position:relative;transition:background-color var(--t-1),color var(--t-1),scale var(--t-1) var(--ease-out)}
-.map-actions button:active,#settings-toggle:active,#help-open:active{scale:.92}
-.map-actions button+button::before{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--line);transform:scaleY(.5)}
-.rail svg{width:20px;height:20px}
+#settings-toggle{position:relative;z-index:5;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink-2)}
+#settings-toggle:active{scale:.92}
 #north-arrow{transform-box:fill-box;transform-origin:center;transition:transform .15s linear}
 #north-arrow path{stroke:none}#north-arrow .n{fill:var(--zhu)}#north-arrow .s{fill:var(--faint)}
-#settings-toggle>span,#help-open>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#settings-toggle>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #settings-toggle .chev{display:none}
 #settings-toggle[aria-expanded="true"]{background:var(--ink);color:#fbf9f3;box-shadow:0 0 0 1px var(--ink),var(--sh-2)}
 @media(hover:hover){
- .map-actions button:hover,#settings-toggle[aria-expanded="false"]:hover,#help-open:hover{background:var(--paper-3);color:var(--ink)}
+ #settings-toggle[aria-expanded="false"]:hover{background:var(--paper-3);color:var(--ink)}
 }
 /* tooltips for mouse users; the label is the button's aria-label */
 @media(hover:hover) and (pointer:fine){
- .map-actions button::after,#settings-toggle::after,#help-open::after{content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;margin-top:-14px;
+ #settings-toggle::after{content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;margin-top:-14px;
   height:28px;padding:0 10px;border-radius:var(--r-xs);background:var(--ink);color:#fbf9f3;font:500 12.5px/28px var(--sans);white-space:nowrap;
   opacity:0;visibility:hidden;pointer-events:none;transform:translateX(6px);transition:opacity var(--t-1),transform var(--t-1),visibility 0s linear var(--t-1)}
- .map-actions button:hover::after,#settings-toggle:hover::after,#help-open:hover::after{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-2) .35s,transform .4s var(--spring-soft) .35s,visibility 0s .35s}
+ #settings-toggle:hover::after{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-2) .35s,transform .4s var(--spring-soft) .35s,visibility 0s .35s}
  #settings-toggle[aria-expanded="true"]::after{display:none}
 }
 
@@ -167,6 +142,11 @@ canvas{display:block}
 .height-control{padding:12px 0 2px;border-top:1px solid var(--line)}
 .hc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:14.5px;color:var(--ink)}
 .hc-row output{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.quality-control{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 2px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink);white-space:nowrap}
+.quality-btns{display:flex;gap:4px}
+.quality-btns button{min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.quality-btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seal-name[data-len="5"],.seal-name[data-len="6"]{height:3.3em}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--fill,0%),rgba(28,42,37,.14) var(--fill,0%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(28,42,37,.22),var(--sh-1);transition:transform .4s var(--spring-soft),box-shadow .2s}
@@ -175,19 +155,6 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line-2),var(--sh-1)}
 input[type=range]:focus-visible{outline-offset:4px}
-
-/* ---------- dock: search + 推荐路线 + 游览须知 ---------- */
-.dock{position:absolute;z-index:5;transition:transform .42s var(--ease-sheet),opacity .42s var(--ease-sheet),visibility 0s}
-.dock-search{display:flex;align-items:center;gap:10px;min-width:0;border-radius:14px;background:rgba(28,42,37,.055);color:var(--muted);font-size:14px;text-align:left;
- transition:background-color var(--t-1),scale var(--t-1) var(--ease-out)}
-.dock-search svg{flex:none;width:20px;height:20px;color:var(--ink-2)}
-.dock-search>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dock-btn{display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-weight:500;border-radius:14px;
- transition:background-color var(--t-1),color var(--t-1),scale var(--t-1) var(--ease-out)}
-.dock-btn svg{flex:none;width:20px;height:20px}
-.dock button:active{scale:.97}
-.dock-sep{flex:none;width:1px;height:28px;background:var(--line-2)}
-@media(hover:hover){.dock-search:hover{background:rgba(28,42,37,.085)}.dock-btn:hover{background:rgba(28,42,37,.06);color:var(--ink)}}
 
 /* ---------- map meta: status + scale ---------- */
 .map-meta{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;pointer-events:none;
@@ -246,10 +213,7 @@ input[type=range]:focus-visible{outline-offset:4px}
 .maplabel.small button{height:20px;padding:0 7px 0 6px;gap:4px;font-size:10.5px}
 .maplabel.small button::before{width:5px;height:5px}
 .maplabel.hall button{color:#7a5a36}
-/* village names are map lettering, not pins: a tight, dense paper halo (stacked 1–3px blurs) keeps thin strokes such as
-   一 legible over dark roofs and forest, and a wider soft glow settles it on the terrain */
-.maplabel.area button{height:auto;padding:0 0 0 .2em;background:none;border:0;box-shadow:none;color:#22392f;font:700 13px/1.2 var(--serif);letter-spacing:.2em;
- text-shadow:0 0 1px #fbf9f3,0 0 1px #fbf9f3,0 0 2px #fbf9f3,0 0 2px #fbf9f3,0 0 3px #fbf9f3,0 0 6px rgba(251,249,243,.9),0 0 10px rgba(251,249,243,.55)}
+.maplabel.area button{height:auto;padding:0 0 0 .2em;background:none;border:0;box-shadow:none;font:800 13px/1.2 var(--serif);letter-spacing:.2em}
 .maplabel.area button::before,.maplabel.area i,.maplabel.road button::before,.maplabel.road i{display:none}
 .maplabel.road button{height:20px;padding:0 8px;font-size:10px;color:var(--ink-2);background:rgba(251,249,243,.88);border-color:rgba(28,42,37,.08);box-shadow:none;pointer-events:none}
 @media(hover:hover){
@@ -497,7 +461,7 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
  background-image:linear-gradient(var(--sheet) 40%,rgba(251,249,243,0)),linear-gradient(rgba(28,42,37,.10),rgba(28,42,37,0)),var(--grain);
  background-size:100% 28px,100% 10px,auto;background-repeat:no-repeat,no-repeat,repeat;background-attachment:local,scroll,scroll;background-position:center top,center top,0 0}
 .info-card>.card-bar{position:sticky;top:0;z-index:3;order:-1;flex:none;height:0;overflow:visible}
-.card-bar>.close{position:absolute;top:12px;right:12px;z-index:1;width:36px;height:36px;background:rgba(251,249,243,.9);color:var(--ink);box-shadow:var(--sh-1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card-bar>.close{position:absolute;top:12px;right:12px;z-index:1;width:36px;height:36px;background:var(--cream);color:var(--ink);box-shadow:var(--sh-1);}
 .card-bar-title{position:absolute;left:0;right:0;top:0;height:60px;padding:0 60px 0 20px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
  font:600 17px/60px var(--serif);letter-spacing:.06em;color:var(--ink);background:var(--sheet);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
 .info-card.scrolled .card-bar-title{opacity:1;transform:none}
@@ -595,6 +559,7 @@ details.more .photo-credits p{margin:8px 0 2px;color:var(--ink-2)}
 .route-hud{position:absolute;z-index:6;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:20px;animation:hudIn .42s var(--ease-sheet)}
 .route-hud.playing{box-shadow:inset 0 2px 0 var(--walk),var(--ring),var(--sh-2)}
 .rh-head{display:flex;align-items:center;gap:8px}
+.rh-live{margin:-4px 0 -3px 24px}
 .rh-dot{position:relative;flex:none;width:10px;height:10px;margin:0 2px 0 4px;border-radius:50%;background:var(--walk);box-shadow:0 0 0 3px rgba(217,119,42,.18)}
 .rh-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--walk);opacity:0}
 .route-hud.playing .rh-dot::after{animation:pulseRing 1.4s var(--ease-out) infinite}
@@ -703,9 +668,12 @@ details.more .photo-credits p{margin:8px 0 2px;color:var(--ink-2)}
 .viewer:not(.show){pointer-events:none}
 .viewer-strip{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
 .viewer-strip::-webkit-scrollbar{display:none}
-.viewer .slide{flex:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;
+.viewer .slide{position:relative;flex:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;
  padding:calc(64px + var(--st)) calc(16px + var(--sr)) calc(112px + var(--sb)) calc(16px + var(--sl))}
-.viewer .slide img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r-xs);box-shadow:0 16px 48px rgba(0,0,0,.45)}
+.viewer .slide img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r-xs);box-shadow:0 16px 48px rgba(0,0,0,.45);
+ user-select:none;-webkit-user-select:none;transition:transform .24s var(--ease-out)}
+.viewer.zoomed .viewer-strip{overflow-x:hidden;touch-action:none}
+.viewer.gesturing .slide img{transition:none}
 .viewer .icon-btn{position:absolute;width:44px;height:44px;background:rgba(255,255,255,.12);color:#fff;
  transition:background-color var(--t-1),opacity var(--t-2) var(--ease-out),scale var(--t-1) var(--ease-out)}
 .viewer .icon-btn svg{width:20px;height:20px}
@@ -723,10 +691,17 @@ details.more .photo-credits p{margin:8px 0 2px;color:var(--ink-2)}
 .viewer-caption .photo-credit{margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.7)}
 .viewer-caption a{color:inherit}
 .viewer-caption a,.photo-credit a{white-space:nowrap} /* a licence name never splits across lines */
+.viewer :is(.viewer-caption,.viewer-count,.viewer-prev,.viewer-next){transition:opacity .2s,visibility 0s}
+.viewer.chrome-hidden :is(.viewer-caption,.viewer-count,.viewer-prev,.viewer-next){opacity:0;visibility:hidden;pointer-events:none;transition-delay:0s,.2s}
+.viewer.chrome-hidden .viewer-close:not(:focus-visible){opacity:.65}
+@media(prefers-reduced-motion:reduce){.viewer .slide img{transition:none}}
 
 /* ---------- data dialog ---------- */
 dialog{padding:0;border:0;color:var(--ink);box-shadow:var(--hi),var(--sh-4);overflow:hidden}
+dialog:not([open]){display:none}
 dialog[open]{display:flex;flex-direction:column}
+dialog[data-dialog-fallback]{position:fixed;inset:0;z-index:60;margin:auto;max-height:calc(100% - 24px);height:max-content}
+[data-dialog-background],[data-dialog-background] *{pointer-events:none!important}
 dialog::backdrop{background:rgba(20,30,25,.32);animation:fade .3s var(--ease-out)}
 dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 .dialog-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 20px 14px 28px}
@@ -752,12 +727,7 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 
 /* ---------- desktop / tablet layout (everything that is not a phone; mirrors app.js compactViewport) ---------- */
 @media (min-width:961px),(min-width:821px) and (orientation:portrait),(min-width:821px) and (min-height:521px){
- /* The dock / directory / card sit directly below the unified top menu. */
- .dock{top:var(--col-top);left:var(--col-x);width:var(--col-w);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:20px}
- .dock-search{grid-column:1/-1;height:48px;padding:0 14px;font-size:14.5px}
- .dock-sep{display:none}
- .dock-btn{gap:8px;height:44px;font-size:14px;background:rgba(28,42,37,.045)}
- body.panel-open .dock,body.card-open .dock{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s var(--ease-in),visibility 0s linear .26s}
+ /* The directory and card sit below the unified top menu. */
  .directory,.info-card{position:absolute;top:var(--col-top);left:var(--col-x);bottom:20px;width:var(--col-w);border-radius:20px;box-shadow:var(--hi),var(--sh-4)}
  .directory{transition:transform .42s var(--ease-sheet),opacity .42s var(--ease-sheet),visibility 0s}
  .directory.closed{transform:translateX(-24px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .28s var(--ease-in),opacity .28s var(--ease-in),visibility 0s linear .28s}
@@ -765,8 +735,6 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
  .info-card.show{transform:none;opacity:1;pointer-events:auto;transition:transform .42s var(--ease-sheet),opacity .42s var(--ease-sheet)}
  .guide-rows{grid-template-columns:5em minmax(0,1fr)}
  /* map area to the right of the column */
- .viewbar{top:20px;left:var(--col-x);height:42px}
- .rail{top:20px;right:20px;gap:10px}
  .settings-wrap{position:absolute;top:0;right:calc(100% + 10px);width:280px;padding:0 16px 12px;border-radius:18px;box-shadow:var(--hi),var(--sh-4);transform-origin:top right;
   transition:opacity .22s var(--ease-out),transform .5s var(--spring-soft),visibility 0s}
  .settings.collapsed .settings-wrap{opacity:0;transform:scale(.94) translateX(6px);visibility:hidden;pointer-events:none;transition:opacity .22s var(--ease-in),transform .22s var(--ease-in),visibility 0s linear .22s}
@@ -784,7 +752,6 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 }
 /* ---------- touch: every control gets a hit area of at least 44px, the visuals stay as drawn ---------- */
 @media (pointer:coarse){
- .viewbar button::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
  .card-bar>.close::before{content:"";position:absolute;inset:-4px;border-radius:50%}
  #panel-close,#data-close,.tour-skip,.guide-phones a{position:relative}
  #panel-close::before,#data-close::before{content:"";position:absolute;inset:-2px;border-radius:50%}
@@ -797,28 +764,23 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 }
 
 /* ---------- press and release: the press lands in 80ms, the release springs back with one soft overshoot ---------- */
-:is(.icon-btn,.map-actions button,.dock-search,.dock-btn,.categories button,.rh-list,.tour-skip,.reload-btn,.guide-phones a,.route-teaser,.btn){
+:is(.icon-btn,.categories button,.rh-list,.tour-skip,.reload-btn,.guide-phones a,.route-teaser,.btn){
  transition:background-color var(--t-1),color var(--t-1),border-color var(--t-1),box-shadow var(--t-2),filter var(--t-1),scale var(--release) var(--spring-soft)}
-:is(.icon-btn,.map-actions button,.dock-search,.dock-btn,.categories button,.rh-list,.tour-skip,.reload-btn,.guide-phones a,.route-teaser,.btn):active{
+:is(.icon-btn,.categories button,.rh-list,.tour-skip,.reload-btn,.guide-phones a,.route-teaser,.btn):active{
  transition:background-color var(--t-1),color var(--t-1),border-color var(--t-1),box-shadow var(--t-2),filter var(--t-1),scale var(--press) var(--ease-out)}
-.map-actions button:active,.icon-btn:active{scale:.9}
-#settings-toggle,#help-open{transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s,background-color var(--t-1),color var(--t-1),scale var(--release) var(--spring-soft)}
-#settings-toggle:active,#help-open:active{transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s,background-color var(--t-1),color var(--t-1),scale var(--press) var(--ease-out)}
+.icon-btn:active{scale:.9}
+#settings-toggle{transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s,background-color var(--t-1),color var(--t-1),scale var(--release) var(--spring-soft)}
+#settings-toggle:active{transition:opacity .42s var(--ease-sheet),transform .42s var(--ease-sheet),visibility 0s,background-color var(--t-1),color var(--t-1),scale var(--press) var(--ease-out)}
 
 /* ---------- press feedback where the standalone scale property is missing (Chromium < 104 WebViews) ---------- */
 @supports not (scale:1){
- .btn:active,.dock button:active,.rh-list:active,.tour-skip:active,.reload-btn:active,.guide-phones a:active,.route-teaser:active{transform:scale(.97)}
+ .btn:active,.rh-list:active,.tour-skip:active,.reload-btn:active,.guide-phones a:active,.route-teaser:active{transform:scale(.97)}
  .categories button:active{transform:scale(.96)}
- .icon-btn:active,.map-actions button:active,#settings-toggle:active,#help-open:active{transform:scale(.92)}
+ .icon-btn:active,#settings-toggle:active{transform:scale(.92)}
 }
 
 /* ---------- while the loader is up the indicators take their first place without sliding in (light :has enhancement) ---------- */
-#app:has(> #loading:not([hidden])) :is(.seg-ind,.tab-ind){transition:none}
-
-/* ---------- first settle-in, while the loader fades (light :has enhancement; without it nothing animates) ---------- */
-#app:has(> #loading.done:not([hidden])) > :is(.dock,.viewbar){animation:settle .5s var(--ease-out) backwards}
-#app:has(> #loading.done:not([hidden])) > .viewbar{animation-delay:.12s}
-#app:has(> #loading.done:not([hidden])) > .rail :is(.map-actions,#settings-toggle,#help-open){animation:settle .5s .18s var(--ease-out) backwards}
+#app:has(> #loading:not([hidden])) .tab-ind{transition:none}
 
 /* ---------- keyframes ---------- */
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
@@ -831,7 +793,6 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes loadSlide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-@keyframes settle{from{opacity:0;transform:translateY(10px)}}
 @keyframes hudIn{from{opacity:0;transform:translateY(-8px)}}
 @keyframes popIn{from{opacity:0;transform:scale(.97)}}
 @keyframes popOut{to{opacity:0;transform:scale(.97)}}
@@ -848,10 +809,6 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 @keyframes guide-spread-right{0%,100%{transform:translateX(-9px)}50%{transform:translateX(14px)}}
 
 /* ---------- html.lite (流畅 / 标准 tiers, the phone default): no blur over the moving map, no grain, no label pulse ---------- */
-.lite .viewbar,.lite .map-actions,.lite #settings-toggle,.lite #help-open,.lite .dock,.lite .route-hud,.lite .flight-hint,.lite .status{
- background:var(--chrome-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
-.lite #settings-toggle[aria-expanded="true"]{background:var(--ink)}
-.lite .card-bar>.close{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,249,243,.96)}
 .lite .sheet,.lite .settings-wrap,.lite dialog,.lite .tour-card,.lite .loading{background-image:none}
 .lite .info-card{background-image:linear-gradient(var(--sheet) 40%,rgba(251,249,243,0)),linear-gradient(rgba(28,42,37,.10),rgba(28,42,37,0))}
 .lite .maplabel.featured i::before{animation:none;display:none}

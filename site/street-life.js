@@ -2,7 +2,7 @@
 // temples, scenic shuttle buses (景交车) and cars driving the car roads, and cars parked in the car parks.
 // Everything is instanced: each archetype is two InstancedMeshes that share one instance-matrix buffer — a "tinted" one
 // whose near-white vertex colours are multiplied by a per-instance colour (jacket, robe, paint) and a "fixed" one with
-// baked colours (skin, hair, glass, tyres) — so the whole crowd is at most 10 draw calls however many figures there are.
+// baked colours (skin, hair, glass, tyres). Parked cars have a separate pair so they can cast cached shadows.
 // Real-size people would be sub-pixel from the usual viewing heights, so like a toy map they grow with camera distance,
 // and each class is hidden (and frozen) once it would only be noise.
 import * as THREE from 'three';
@@ -62,7 +62,7 @@ function bus() {
   for (const z of [-.85, .85]) fixed.push(lamp(true, .4, .2, HEAD, 4.325, .9, z), lamp(false, .4, .2, TAIL, -4.325, .9, z));
   return model([box(8.6, 2.45, 2.5, 1, 0, 1.675, 0)], fixed);
 }
-const HAT_T = 0, BARE_T = 1, MONK = 2, CAR = 3, BUS = 4, PEOPLE = [HAT_T, BARE_T, MONK], VEHICLES = [CAR, BUS];
+const HAT_T = 0, BARE_T = 1, MONK = 2, CAR = 3, BUS = 4, PARKED = 5, PEOPLE = [HAT_T, BARE_T, MONK], VEHICLES = [CAR, BUS, PARKED];
 const BUILD = [() => tourist(true), () => tourist(false), monk, car, bus];
 const LEN = {[CAR]: 4.4, [BUS]: 8.6};
 
@@ -153,7 +153,7 @@ export function createStreetLife(options = {}) {
   const nearTemple = (x, z, d) => temples.some(t => (t.x - x) ** 2 + (t.z - z) ** 2 < d * d);
 
   // ---- figures: every placed thing records its archetype; instance indices are handed out once all are placed ----
-  const figures = [[], [], [], [], []];
+  const figures = [[], [], [], [], [], []];
   const addFigure = (f, arch, tint) => { f.arch = arch; f.tint = tint; f.idx = figures[arch].length; figures[arch].push(f); return f; };
 
   // ---- vehicles ----
@@ -197,7 +197,7 @@ export function createStreetLife(options = {}) {
         if (!inside(a0, b0) || !inside(a0 + 2.7, b0) || !inside(a0, b0 + 5.2) || !inside(a0 + 2.7, b0 + 5.2)) continue;
         if (rand() >= .55) continue;
         const [x, z] = at(a0 + 1.35, b0 + 2.6);
-        parked.push(addFigure({x, z, y: (heightAt(x, z) || 0) + .02, yaw: yawOf(vx * face, vz * face) + (rand() - .5) * .08}, CAR, pickW(PAINTS)));
+        parked.push(addFigure({x, z, y: (heightAt(x, z) || 0) + .02, yaw: yawOf(vx * face, vz * face) + (rand() - .5) * .08}, PARKED, pickW(PAINTS)));
       }
     }
   }
@@ -270,23 +270,28 @@ export function createStreetLife(options = {}) {
 
   // ---- meshes: one tinted + one fixed InstancedMesh per archetype, sharing the instance matrices ----
   const mat = material('#ffffff', {vertexColors: true}), meshes = [], arrays = [], color = new THREE.Color();
-  for (let a = 0; a < 5; a++) {
+  let carGeometry;
+  for (let a = 0; a < figures.length; a++) {
     const list = figures[a]; if (!list.length) { meshes.push(null); arrays.push(null); continue; }
-    const geo = BUILD[a](), tinted = new THREE.InstancedMesh(geo.tinted, mat, list.length), fixed = new THREE.InstancedMesh(geo.fixed, mat, list.length);
+    const geo = a === CAR || a === PARKED ? (carGeometry ??= car()) : BUILD[a]();
+    const tinted = new THREE.InstancedMesh(geo.tinted, mat, list.length), fixed = new THREE.InstancedMesh(geo.fixed, mat, list.length);
     fixed.instanceMatrix = tinted.instanceMatrix;
-    // parked cars and standers share these buffers but barely change; walkers and traffic rewrite them every frame
+    // Parked cars only change scale with zoom. Walkers and traffic rewrite their matrices every frame.
     tinted.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     for (const f of list) tinted.setColorAt(f.idx, color.set(f.tint));
-    for (const m of [tinted, fixed]) { m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; m.raycast = () => {}; group.add(m); }
+    for (const m of [tinted, fixed]) { m.castShadow = a === PARKED; m.receiveShadow = false; m.frustumCulled = false; m.raycast = () => {}; group.add(m); }
     meshes.push({tinted, fixed, attr: tinted.instanceMatrix, dirty: false});
     arrays.push(tinted.instanceMatrix.array);
   }
 
   // ---- matrix writers (reused scratch objects only) ----
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YZX'), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+  let groundY = y => y;
   function put(f, x, y, z, yaw, pitch, roll, k) {
+    f.baseY = f.y;
+    f.relativeY = y - f.baseY;
     e.set(roll, yaw, pitch, 'YZX'); q.setFromEuler(e);
-    m4.compose(p3.set(x, y, z), q, s3.set(k, k, k)); m4.toArray(arrays[f.arch], f.idx * 16);
+    m4.compose(p3.set(x, groundY(f.baseY) + f.relativeY, z), q, s3.set(k, k, k)); m4.toArray(arrays[f.arch], f.idx * 16);
     meshes[f.arch].dirty = true;
   }
   const ease = (yaw, target, dt) => dt > 0 ? yaw + clamp(wrap(target - yaw), -6 * dt, 6 * dt) : target;
@@ -393,16 +398,21 @@ export function createStreetLife(options = {}) {
   const peopleFar = lowPower ? 1700 : 2300, moving = !reducedMotion;
 
   function update(now, dt, distance) {
-    if (!shown) return;
+    if (!shown) return false;
     dt = clamp(dt || 0, 0, 100) / 1000;
     const pOn = distance < peopleFar, vOn = distance < 5200;
     if (pOn !== peopleOn) show(PEOPLE, peopleOn = pOn);
+    let shadowChanged = vOn !== vehiclesOn && parked.length > 0;
     if (vOn !== vehiclesOn) show(VEHICLES, vehiclesOn = vOn);
     if (vOn) {
       const k = clamp(distance / 700, 1.15, 2.3), rescale = Math.abs(k - lastKV) > lastKV * .02;
       if (moving && dt > 0) stepVehicles(dt);
       if (moving || rescale) for (let i = 0; i < vehicles.length; i++) placeVehicle(vehicles[i], k, dt);
-      if (rescale) { for (let i = 0; i < parked.length; i++) { const f = parked[i]; put(f, f.x, f.y, f.z, f.yaw, 0, 0, k); } lastKV = k; }
+      if (rescale) {
+        for (const f of parked) put(f, f.x, f.y, f.z, f.yaw, 0, 0, k);
+        lastKV = k;
+        shadowChanged ||= parked.length > 0;
+      }
       flush(VEHICLES);
     }
     if (pOn) {
@@ -413,11 +423,24 @@ export function createStreetLife(options = {}) {
       if (rescale) lastKP = k;
       flush(PEOPLE);
     }
+    return shadowChanged;
   }
 
   return {
     update,
-    setVisible(on) { shown = !!on; group.visible = shown; },
+    setExaggeration(transform) {
+      for (const list of figures) for (const f of list) {
+        arrays[f.arch][f.idx * 16 + 13] = transform(f.baseY) + f.relativeY;
+        meshes[f.arch].dirty = true;
+      }
+      groundY = transform;
+      flush(PEOPLE); flush(VEHICLES);
+    },
+    setVisible(on) {
+      const shadowChanged = shown !== !!on && vehiclesOn && parked.length > 0;
+      shown = !!on; group.visible = shown;
+      return shadowChanged;
+    },
     counts: {walkers: walkers.length, standers: standers.length, buses: nBus, cars: nCar, parked: parked.length},
     group,
     debug: {walkers, vehicles, standers, parked, meshes},

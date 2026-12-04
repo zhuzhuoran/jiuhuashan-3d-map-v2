@@ -45,7 +45,8 @@
 .maplabel.small button{height:20px;padding:0 7px 0 6px;gap:4px;border-width:1.5px;font-size:10.5px;box-shadow:0 1.5px 0 var(--ol)}
 .maplabel.small button::before{width:5px;height:5px}
 .maplabel.hall button{color:var(--ol)}
-.maplabel.area button{color:var(--ol);font-weight:800;animation-name:lbIn}
+.maplabel.area button{color:#1a2915;font-weight:800;animation-name:lbIn;
+ text-shadow:-1px -1px #fffcf2,1px -1px #fffcf2,-1px 1px #fffcf2,1px 1px #fffcf2,-1.5px 0 #fffcf2,1.5px 0 #fffcf2,0 -1.5px #fffcf2,0 1.5px #fffcf2,0 0 6px rgba(255,252,242,.95)}
 .maplabel:is(.area,.road) button{border:0;box-shadow:none}
 .maplabel.road button{background:rgba(255,252,242,.88);color:var(--ink-soft);font-weight:600}
 .maplabel.selected button{background:var(--ol);border-color:var(--ol);color:var(--cream);box-shadow:0 2.5px 0 var(--ol),0 0 0 4px rgba(245,190,50,.7);animation:stkSel .42s var(--pop)}
@@ -94,12 +95,13 @@
 .info-card.enter-l :is(.card-head,.card-content){animation:cardInL .22s var(--out) both}
 .info-card.enter-r :is(.card-head,.card-content){animation:cardInR .22s var(--out) both}
 @keyframes cardInL{from{transform:translateX(16px);opacity:.6}}@keyframes cardInR{from{transform:translateX(-16px);opacity:.6}}
-.card-near{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px;border-radius:14px;background:#f3edda;color:var(--ink-soft);font-size:12.5px;font-weight:700}
+.card-near{display:flex;align-items:center;gap:8px;margin:4px 0 0;padding:4px 6px;border-radius:14px;background:#f3edda;color:var(--ink-soft);font-size:12.5px;font-weight:700}
 .card-near .lbl{flex:1;min-width:0;display:grid;justify-items:center;gap:4px;text-align:center}
 .card-near .dots{display:flex;gap:5px}
 .card-near .dots i{width:7px;height:7px;border-radius:50%;background:#d6cfb8;transition:width .3s,background-color .3s}
 .card-near .dots i.on{width:18px;border-radius:4px;background:var(--ol)}
-.card-near button{flex:none;display:grid;place-items:center;width:38px;height:38px;border:2.5px solid var(--ol);border-radius:11px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);cursor:pointer}
+.card-near button{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border:2.5px solid var(--ol);border-radius:11px;background:var(--cream);box-shadow:var(--stk-sh);color:var(--ol);cursor:pointer}
+@media(pointer:coarse){.card-near button::before{content:"";position:absolute;inset:-6px}}
 .card-near button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .card-near svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .open-status-list{display:grid;gap:6px}
@@ -137,6 +139,12 @@
 .trip-head h3{flex:1 1 100%}
 .trip-head .btn{height:40px;padding:0 14px;border:2.5px solid var(--ol);border-radius:12px;background:var(--sun);color:var(--ol);box-shadow:var(--stk-sh);font-weight:800}
 .trip-head .btn.ghost{background:var(--cream)}
+.trip-head .btn{padding-inline:10px}
+.trip-head .trip-share{width:40px;padding:0}
+.trip-shared{display:flex;align-items:center;gap:6px;margin-bottom:12px;padding:6px 8px;border:2px solid var(--ol);border-radius:12px;background:#fff3cf;font-size:13px}
+.trip-shared b{flex:1}
+.trip-shared .trip-adopt{height:36px;padding:0 9px;white-space:nowrap}
+.trip-shared .trip-dismiss{width:36px;height:36px;flex:none}
 .trip-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .trip-list li{display:flex;align-items:center;gap:8px}
 .trip-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;color:var(--ol);font-size:15px;font-weight:700;text-align:left}
@@ -188,6 +196,10 @@
 .chip{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 13px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);color:var(--ol);
  box-shadow:var(--stk-sh);font:800 14px/1 var(--sans);white-space:nowrap;cursor:pointer;transition:transform .09s,box-shadow .09s,background-color .2s}
 .chip-featured i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ol);background:var(--hong)}
+@media (max-width:420px){
+ .chip-track{gap:5px}
+ .chip{padding:0 9.5px;font-size:13px}
+}
 .chip.active{background:transparent;box-shadow:none}
 .chip-blob{position:absolute;z-index:0;left:0;top:0;width:var(--chip-w,0px);height:36px;transform:translateX(var(--chip-x,0px));border:2.5px solid var(--ol);border-radius:12px;
  background:var(--sun);box-shadow:var(--stk-sh);opacity:0;transition:transform .45s var(--pop),width .45s var(--pop),opacity .2s}
@@ -262,7 +274,7 @@
  .map-hint,.flight-hint{top:128px}
 }
 /* ---------- phones (portrait) ---------- */
-@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+@media (max-width:499px),(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
  /* the card opens at about half the screen so the place stays in view above it; drag up for the rest */
  .info-card{height:min(calc(var(--visible-height,100dvh) * .5),460px)}
  .topbar{top:calc(10px + var(--st));left:12px;right:12px}
@@ -281,22 +293,23 @@
  .map-meta{left:12px;right:auto;bottom:calc(var(--peek,96px) + 10px)}
  .map-meta .status{gap:0;padding:0 10px}
  .map-meta .status-dot,.map-meta #scene-status{display:none}
- body.panel-open .stamp-row,body.card-open .stamp-row>:not(.tool-trip),body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools{opacity:0;visibility:hidden;pointer-events:none;
+ body.panel-open .stamp-row,body.card-open .stamp-row>:not(.tool-trip),body.route-on .stamp-tools,body.map-chrome-hidden:not(.settings-open) .stamp-tools,
+ body.settings-open .stamp-row>:not(#settings){opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .22s,visibility 0s linear .22s}
+ .stamp-row>:not(#settings){transition:opacity .22s,visibility 0s}
  .stamp-row{transition:opacity .35s var(--out),visibility 0s}
 }
 /* ---------- landscape phones ---------- */
-@media (max-width:960px) and (orientation:landscape) and (max-height:520px){
+@media (min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
  .topbar{top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(70px + var(--sr));grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:start}
  .search-pill{height:42px}
  .search-pill b{display:none}
  .map-hint{top:calc(60px + var(--st))}
  .stamp-row{top:calc(8px + var(--st));right:calc(8px + var(--sr));gap:8px}
  .tool-panel{display:flex}
- .settings-wrap{top:0;left:auto;right:calc(100% + 8px)}
  .map-meta{left:calc(8px + var(--sl));bottom:calc(12px + var(--sb))}
 }
-@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
  .stamp-row .tool-zoom{display:none}
  .info-card{border-bottom:0}
 }
@@ -313,7 +326,7 @@
  .directory,.info-card{border:2.5px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
  .settings-wrap{border:2.5px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
 }
-@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
  .directory{border:2.5px solid var(--ol);border-bottom:0}
  .settings-wrap{border:2.5px solid var(--ol);border-bottom:0}
 }
@@ -325,6 +338,9 @@
 .switch:active .track::after{width:24px}
 .switch:active input:checked+.track::after{transform:translateX(16px)}
 .switch input:focus-visible+.track{outline:3px solid var(--lan);outline-offset:2px}
+.quality-btns button{border:2px solid var(--ol);background:var(--cream);font-weight:800}
+.quality-btns button[aria-pressed="true"]{background:var(--sun);color:var(--ol)}
+.quality-btns button:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border:2px solid var(--ol);border-radius:5px;background:linear-gradient(90deg,var(--sun) var(--fill,0%),#ece7d8 var(--fill,0%))}
 input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px;border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol)}
 input[type=range]::-moz-range-track{height:4px;border:2px solid var(--ol);background:#ece7d8}
@@ -333,34 +349,37 @@ input[type=range]::-moz-range-thumb{border:2.5px solid var(--ol);background:var(
 /* the story's reading labels (史料 / 信仰 / 传说 / 建筑 / 提示): a small tag, not a button */
 p.story>.kind{font-weight:800}
 /* route cards and figures */
-.route-card{border:2.5px solid var(--ol);background:var(--cream);box-shadow:var(--stk-sh)}
-.route-card.featured{background:var(--cream)}
+.route-card{border:1.5px solid rgba(37,51,31,.28);background:var(--cream);box-shadow:0 2px 0 rgba(37,51,31,.16)}
+.route-card.featured{border:2px solid var(--ol);background:var(--cream);box-shadow:0 2.5px 0 var(--ol)}
 .route-card:active{scale:none;transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
-@media(hover:hover){.route-card:hover,.route-card.featured:hover{transform:translateY(-1px);background:#fffaea;box-shadow:0 4px 0 var(--ol)}}
-.rc-by{border:2px solid var(--ol);background:#efe8d2;color:var(--ol);font-weight:800}
-.route-card.featured .rc-by{background:var(--hong);color:#fff}
+@media(hover:hover){
+ .route-card:hover{transform:translateY(-1px);background:#fffaea;box-shadow:0 3px 0 rgba(37,51,31,.16)}
+ .route-card.featured:hover{box-shadow:0 4px 0 var(--ol)}
+}
+.rc-by{border:1px solid rgba(37,51,31,.16);background:#efe8d2;color:var(--ol);font-weight:800}
+.route-card.featured .rc-by{border-color:transparent;background:var(--hong);color:#fff}
 .rt-from{display:block;margin-bottom:3px;font:800 12.5px/1.4 var(--sans);letter-spacing:.04em;color:var(--ink-soft)}
 .rt-name{display:block}
-.route-stats span{border:2px solid var(--ol);background:var(--cream)}
+.route-stats span{border:1px solid rgba(37,51,31,.16);background:var(--cream)}
 .rh-stops{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2),#000 4px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,rgba(0,0,0,.2),#000 4px,#000 calc(100% - 36px),transparent)}
 /* the quick-place chips fade where more of the row is hidden (edgeFade, app.js) */
 .chips.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
 .chips.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .chips.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent)}
 /* list rows: the kind as a small sticker */
-.pi-icon{border:2px solid var(--ol);border-radius:10px;background:#ece7d8;color:var(--ol);box-shadow:0 2px 0 var(--ol);font:900 14px/1 var(--sans)}
+.pi-icon{border:1.5px solid rgba(37,51,31,.24);border-radius:10px;background:#ece7d8;color:var(--ol);box-shadow:none;font:900 14px/1 var(--sans)}
 .pi-icon.c-temple{background:#fbdcd4}.pi-icon:is(.c-sight,.c-nature){background:#d8efe2}.pi-icon:is(.c-service,.c-transport){background:#dbe7fa}
 .place-item.featured{background:#fff3cf}
-.place-item.featured .pi-icon{background:var(--sun);color:var(--ol);box-shadow:0 2px 0 var(--ol)}
+.place-item.featured .pi-icon{background:var(--sun);color:var(--ol)}
 .place-item.featured strong{color:var(--ol)}
 
 /* the card's pinned bar (cardBase): the close button, and the place's name once the title has scrolled away */
-.card-bar>.close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card-bar>.close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);}
 .card-bar>.close:active{transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
 .card-bar-title{background:var(--cream);border-bottom:2.5px solid var(--ol)}
 
 /* 今天, under the recommended routes */
-.today{margin-top:4px;padding:14px 16px 12px;border:2.5px dashed rgba(37,51,31,.45);border-radius:18px}
+.today{margin-top:4px;padding:14px 16px 12px;border:1px solid rgba(37,51,31,.16);border-radius:18px;background:#f3edda}
 .today-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
 .today-head h4{font:600 16px/1.4 var(--serif);letter-spacing:.1em;color:var(--ol)}
 .today-head span{font-size:12.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
@@ -381,12 +400,27 @@ button.walk-from::after{content:"";flex:none;width:8px;height:8px;border:solid v
 button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .walk-from:focus-visible{outline:3px solid var(--lan);outline-offset:2px}
 @media(hover:hover){button.walk-from:hover{background:#ffeaa8}}
+.walk-row{display:flex;align-items:stretch;gap:6px;min-height:52px;overflow:visible}
+.walk-row .walk-from{min-width:0;min-height:52px;padding:3px 8px;gap:6px;overflow:visible;overflow-wrap:anywhere}
+.walk-row .walk-from svg{width:18px;height:18px}
+.walk-row .walk-from small{font-size:11.5px;line-height:1.2}
+.walk-row .walk-from::after{display:none}
+.walk-back.btn{flex:none;height:auto;min-height:52px;padding:0 8px;border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);color:var(--ol);font-weight:800;white-space:nowrap;box-shadow:var(--stk-sh)}
+.cutoff-warn,.lodge-return{display:grid;gap:5px}
+.rh-live{color:#4f5a46;font-size:12px;font-weight:700;line-height:1.35}
+@media(max-width:360px){
+ .walk-row .walk-from{gap:5px;padding-inline:7px}
+ .walk-row .walk-from b{font-size:13px}
+ .walk-row .walk-from small{font-size:11px}
+ .walk-row .walk-back{padding-inline:6px;font-size:12px}
+}
 .card-tools .btn.share,.card-summary .card-actions .btn.share{flex:none;width:48px;padding:0}
 
 /* 九华集章 */
 .seal{--tilt:0deg;position:relative;flex:none;display:grid;place-items:center;width:62px;height:62px;padding:0;border:2.5px dashed #a7a28f;border-radius:50%;background:#f3edda;color:#8d8977;transform:rotate(var(--tilt));cursor:pointer}
 .seal-name{writing-mode:vertical-rl;font:900 13px/1.1 var(--serif);letter-spacing:0;height:3.3em;display:flex;align-items:center;justify-content:center;text-align:center}
 .seal-name[data-len="4"]{height:2.2em;font-size:14px}
+.seal-name[data-len="5"],.seal-name[data-len="6"]{font-size:12px}
 .seal-name[data-len="2"],.seal-name[data-len="1"]{height:2.2em;font-size:15px}
 .seal.on{border:3px solid var(--hong);background:var(--cream);color:var(--hong);box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 4.5px var(--hong)}
 .seal.small{width:30px;height:30px;border-width:2px;cursor:default}
@@ -415,14 +449,20 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .minimap{display:none;width:168px;border:2.5px solid var(--ol);border-radius:15px;background:var(--cream);box-shadow:var(--stk-sh);overflow:hidden;pointer-events:auto;cursor:pointer}
 .minimap.show{display:block;animation:stkIn .3s var(--pop)}
 .minimap canvas{display:block;width:100%;height:100%}
-@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){.minimap{width:118px;border-radius:12px}}
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){.minimap{width:118px;border-radius:12px}}
 
 /* the filing number: closes each phone sheet, where the page-wide line is put away under it */
 .sheet-filing{display:none;flex:none;order:3;margin:0;padding:6px 0 calc(6px + var(--sb,0px));text-align:center;font-size:11px;line-height:18px}
 .sheet-filing a{color:#5c6962;text-decoration:none}
-@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
  .sheet-filing{display:block}
- body:is(.card-open,.panel-open) .site-filing{display:none}
+ body:is(.card-open,.panel-open,.settings-open) .site-filing{display:none}
+}
+@media (max-width:499px),(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+ body.keyboard-open #panel .sheet-filing{display:none}
+}
+@media (max-width:499px) and (max-height:520px){
+ #panel .sheet-filing{display:none}
 }
 @media (prefers-reduced-motion:reduce){
  .stamp-pop .seal,.minimap.show{animation:none!important}
@@ -446,7 +486,7 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .info-card.quick-nav .card-bar-title{padding-right:150px}
 .info-card.quick-nav>.card-bar:first-child+.card-head{padding-top:64px;padding-right:var(--pad)}
 .sheet-zoom{display:none}
-@media (max-width:820px),(max-width:960px) and (orientation:landscape) and (max-height:520px){
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
  .sheet-zoom{display:flex;align-items:center;gap:8px;padding:6px 0}
  .sheet-zoom span{flex:1;font-weight:700}
  .sheet-zoom button{min-width:44px;min-height:44px;font-size:20px}
@@ -473,6 +513,9 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 #basic-guide-places li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e2e3d5}
 #basic-guide-places small{display:block;color:var(--ink-soft)}
 #share-link-dialog form{display:grid;gap:10px}
+#share-link-dialog .share-actions{display:flex;gap:10px}
+#share-link-dialog .share-actions button{flex:1}
+#share-link-dialog #share-copy{background:var(--sun);box-shadow:var(--stk-sh)}
 
 /* ---------- 2026-11 polish: the same stickers, tightened ----------
    One rule sorts the surfaces: an ink outline with a hard drop is a main control or a choice; a flat tint is something
@@ -484,21 +527,33 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .panel-tabs button svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .tab-ind{height:calc(100% - 6px)}
 .panel-tabs button:not(.active):active{background:rgba(37,51,31,.1)}
-@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+@media (max-width:499px),(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
  .directory.closed .tab-ind{opacity:0}
  .directory.closed .panel-tabs button.active{font-weight:800}
 }
 /* the scale and the scene line: a small sticker tag, not the frosted pill of the earlier design */
-.map-meta .status{border:2px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);font-weight:800;-webkit-backdrop-filter:none;backdrop-filter:none}
+.map-meta .status{border:2px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);font-weight:800;}
 #scale-line{border-bottom-color:var(--ol)}
 #scale-line::before,#scale-line::after{background:var(--ol)}
 /* the sheet's own close button is the same sticker as the card's */
-#panel-close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol)}
-#panel-close:active{scale:none;transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
-#panel-close svg{stroke-width:2.2}
+#settings-close{display:none}
+#panel-close,#settings-close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol)}
+#panel-close:active,#settings-close:active{scale:none;transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
+#panel-close svg,#settings-close svg{stroke-width:2.2}
+@media (max-width:820px),(min-width:500px) and (max-width:960px) and (orientation:landscape) and (max-height:520px){
+ .settings-head{position:relative;min-height:56px;padding-inline-end:52px}
+ #settings-close{display:grid;position:absolute;right:0;top:50%;margin-top:-22px;width:44px;height:44px}
+}
 /* names carry weight: the serif in its heaviest cut, to stand beside the chunky stickers */
 .panel-head h2{font-weight:900}
 .card-head h2{font-weight:900;font-size:27px;letter-spacing:.05em}
+@media (max-width:499px),(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:521px){
+ .card-head h2{font-size:24px}
+ .card-summary .walk-from{min-height:48px;padding-block:5px;line-height:1.35}
+ .card-summary .walk-row .walk-from{min-height:52px}
+ .card-summary p.open-status{padding:4px 8px;font-size:13px;line-height:1.35}
+ .card-summary .card-tools .btn{height:44px}
+}
 .card-bar-title,.route-card strong,.today-head h4,.stamps-head h3,.guide-sec summary b,.route-title,.route-detail h4,.story-box h4,.settings-head b,.dialog-head h2,#data-content h3,.rh-text b,.tour-step strong,.fh-name{font-weight:900}
 .place-item strong{font-weight:700}
 /* small tags sit a little askew, like the 九华 badge on the loading screen */

@@ -39,6 +39,7 @@
 //
 // A spot is plain data (the format is the contract at the top of spots.js; huacheng.js is the worked example): its paving areas, props,
 // fences, effects, the notes a tap shows and the invisible tap spheres. To add a spot, write site/showcase/<slug>.js and list it in spots.js.
+import {bindHeightSlices} from '../render-performance.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildProp, FENCE_KINDS} from './props.js';
@@ -359,6 +360,17 @@ function buildSpot(spot, ctx) {
   const {material, heightAt, pond, lowPower, reducedMotion} = ctx;
   const object = new THREE.Group(); object.name = 'showcase-' + (spot.id || 'spot');
   const ring = spot.pond && pond && validRing(pond.ring) ? pond.ring : null, level = spot.pond && pond && Number.isFinite(pond.level) ? pond.level : 0;
+  let waterY = level;
+  const heightUpdates = [], pondEffects = [];
+  const drape = mesh => {
+    const g = mesh.geometry, array = g.attributes.position.array;
+    const initial = Float32Array.from({length: array.length / 3}, (_, i) => array[i * 3 + 1]);
+    heightUpdates.push(groundY => {
+      for (let i = 0; i < initial.length; i++) array[i * 3 + 1] = groundY(initial[i]);
+      g.attributes.position.needsUpdate = true;
+      g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+    });
+  };
   const effects = [];   // {object, update, setDusk, triangles, drawCalls}
   let triangles = 0, drawCalls = 0;
 
@@ -372,7 +384,7 @@ function buildSpot(spot, ctx) {
     const slabAt = (x, z) => areas.some(a => a.slabAt(x, z));
     paving = {zone: areas[0].zone, areas, slabAt, free: (x, z, mode, mp) => areas.every(a => a.free(x, z, mode, mp)),
       liftAt: (x, z) => { for (const a of areas) { const l = a.liftAt(x, z); if (l) return l; } return 0; }};
-    object.add(mesh); triangles += areas.reduce((t, a) => t + a.triangles, 0); drawCalls++;
+    object.add(mesh); drape(mesh); triangles += areas.reduce((t, a) => t + a.triangles, 0); drawCalls++;
   }
 
   // which props: the pond's own are left out when there is no pond; on lowPower a third of the fillers go
@@ -387,7 +399,8 @@ function buildSpot(spot, ctx) {
     if (!protos.has(k)) { const p = buildProp(e.kind, {lowPower, color: e.color, w: e.w, d: e.d, h: e.h, mirror: e.mirror, variant: e.variant, n: e.n}); p.halos = haloSpots(e.kind, p.glow); protos.set(k, p); }
     return protos.get(k);
   };
-  const bodies = [], glows = [], halos = [], placed = [];
+  const bodies = [], glows = [], halos = [], placed = [], bodySlices = [], glowSlices = [];
+  let bodyEnd = 0, glowEnd = 0;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   for (const e of entries) {
     const proto = protoOf(e), s = (TRUE_SIZE.has(e.kind) ? 1 : MAP_SCALE) * (e.scale ?? 1), yaw = (e.yaw || 0) * DEG;
@@ -401,22 +414,30 @@ function buildSpot(spot, ctx) {
       for (let k = 0; k < 8; k++) y = Math.min(y, at(e.x + Math.cos(k * Math.PI / 4) * fr, e.z + Math.sin(k * Math.PI / 4) * fr));
     }
     q.setFromAxisAngle(up, yaw); m4.compose(v3.set(e.x, y, e.z), q, s3.set(s, s, s));
+    const base = e.kind === 'lotusPad' ? level : y;
     bodies.push(proto.body.clone().applyMatrix4(m4));
-    if (proto.glow) glows.push(proto.glow.clone().applyMatrix4(m4));
+    bodySlices.push([bodyEnd, bodyEnd += proto.body.attributes.position.count, base]);
+    if (proto.glow) {
+      glows.push(proto.glow.clone().applyMatrix4(m4));
+      glowSlices.push([glowEnd, glowEnd += proto.glow.attributes.position.count, base]);
+    }
     const cs = Math.cos(yaw), sn = Math.sin(yaw);
-    for (const h of proto.halos) halos.push({x: e.x + (h.x * cs + h.z * sn) * s, y: y + h.y * s, z: e.z + (-h.x * sn + h.z * cs) * s, size: h.size * s, color: h.color});
-    placed.push({e, yaw, x: e.x, y, z: e.z, s, top: y + proto.height * s, radius: Math.max(proto.radius * s, proto.height * s / 2) * .9, mid: y + proto.height * s / 2, smokeY: proto.anchors.smoke});
+    for (const h of proto.halos) halos.push({x: e.x + (h.x * cs + h.z * sn) * s, y: y + h.y * s, z: e.z + (-h.x * sn + h.z * cs) * s, size: h.size * s, color: h.color, base});
+    placed.push({e, yaw, x: e.x, y, z: e.z, s, base, height: proto.height * s, top: y + proto.height * s, radius: Math.max(proto.radius * s, proto.height * s / 2) * .9, mid: y + proto.height * s / 2, smokeY: proto.anchors.smoke, stepBounds: proto.stepBounds});
   }
   const glowMat = new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false});
   glowMat.color.setScalar(GLOW_DAY);
   if (bodies.length) {
     const body = new THREE.Mesh(mergeGeometries(bodies), material('#ffffff', {vertexColors: true}));
+    heightUpdates.push(bindHeightSlices(body.geometry, bodySlices));
     body.name = 'showcase-props'; body.raycast = () => {}; object.add(body); drawCalls++;
     triangles += body.geometry.attributes.position.count / 3;
     for (const g of bodies) g.dispose();
   }
   if (glows.length) {
     const glow = new THREE.Mesh(mergeGeometries(glows), glowMat);
+    heightUpdates.push(bindHeightSlices(glow.geometry, glowSlices));
+    for (const g of glows) g.dispose();
     glow.name = 'showcase-glow'; glow.raycast = () => {}; object.add(glow); drawCalls++;
     triangles += glow.geometry.attributes.position.count / 3;
   }
@@ -433,6 +454,11 @@ function buildSpot(spot, ctx) {
     });
     geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(size, 1)); geo.setAttribute('aColor', new THREE.InstancedBufferAttribute(color, 3));
     haloMesh.frustumCulled = false; haloMesh.raycast = () => {}; haloMesh.renderOrder = 4; haloMesh.name = 'showcase-halos'; haloMesh.visible = false;
+    heightUpdates.push(groundY => {
+      const attr = haloMesh.instanceMatrix;
+      halos.forEach((h, i) => { attr.array[i * 16 + 13] = h.y + groundY(h.base) - h.base; });
+      attr.needsUpdate = true;
+    });
     object.add(haloMesh); triangles += halos.length * 2; drawCalls++;
   }
 
@@ -463,7 +489,7 @@ function buildSpot(spot, ctx) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
     poolMesh = new THREE.Mesh(geo, poolMat); poolMesh.name = 'showcase-pools'; poolMesh.raycast = () => {}; poolMesh.renderOrder = 2; poolMesh.visible = false; poolMesh.frustumCulled = false;
-    object.add(poolMesh); triangles += pp.length / 9; drawCalls++;
+    object.add(poolMesh); drape(poolMesh); triangles += pp.length / 9; drawCalls++;
   }
 
   // effects: `spot.effects` {smoke, flags, pigeons, koi, ripples, birds}, each optional (the older spot keys of the same names still work)
@@ -475,17 +501,21 @@ function buildSpot(spot, ctx) {
   for (const s of E.smoke || []) {
     if (s.prop !== undefined) {
       const p = placed.find(q => q.e.name === s.prop);
-      if (p && p.smokeY !== undefined) smokeSources.push({x: p.x, z: p.z, y: p.y + (p.smokeY + (s.dy ?? 0)) * p.s, scale: s.scale ?? 1});
-    } else if (Number.isFinite(s.x) && Number.isFinite(s.z)) smokeSources.push({x: s.x, z: s.z, y: groundAt(s.x, s.z) + (s.y ?? 1), scale: s.scale ?? 1});
+      if (p && p.smokeY !== undefined) smokeSources.push({x: p.x, z: p.z, y: p.y + (p.smokeY + (s.dy ?? 0)) * p.s, scale: s.scale ?? 1, base: p.base});
+    } else if (Number.isFinite(s.x) && Number.isFinite(s.z)) {
+      const base = groundAt(s.x, s.z);
+      smokeSources.push({x: s.x, z: s.z, y: base + (s.y ?? 1), scale: s.scale ?? 1, base});
+    }
   }
   if (smokeSources.length) effects.push(createSmoke({...fx, sources: smokeSources}));
   if (E.flags?.length) effects.push(createFlags({...fx, poles: E.flags.map(f => ({x: f.x, z: f.z, y: groundAt(f.x, f.z), yaw: (f.yaw || 0) * DEG, height: f.height ?? 6, colors: f.colors}))}));
   if (ring) {
     const b = boundsOf(ring), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-    effects.push(createKoi({...fx, ring, level, count: E.koi?.count ?? 12}));
-    effects.push(createRipples({...fx, ring, level, count: E.ripples ?? 5}));
-    if (E.birds) effects.push(createBirds({...fx, center: {x: cx, y: level + (E.birds.rise ?? 0), z: cz}, radius: E.birds.radius ?? 30, count: E.birds.count ?? 6}));
+    pondEffects.push(createKoi({...fx, ring, level, count: E.koi?.count ?? 12}));
+    pondEffects.push(createRipples({...fx, ring, level, count: E.ripples ?? 5}));
+    if (E.birds) pondEffects.push(createBirds({...fx, center: {x: cx, y: level + (E.birds.rise ?? 0), z: cz}, radius: E.birds.radius ?? 30, count: E.birds.count ?? 6}));
   }
+  effects.push(...pondEffects);
   if (E.pigeons && paving) {
     // where a pigeon may stand: on a slab, clear of the walls and the water, and not on the solid little props
     const SOLID = {feedBasin: .75, pigeonHouse: .6, stool: .4, planter: .8, planeTree: .6, parasol: .5};
@@ -506,40 +536,52 @@ function buildSpot(spot, ctx) {
   for (const f of effects) { object.add(f.object); triangles += f.triangles || 0; drawCalls += f.drawCalls || 0; }
   const empty = !drawCalls;
 
-  // taps: only noted things answer. A noted prop is a bounding sphere (the stone platform an oriented box), the spot's `picks` are
+  // taps: only noted things answer. A noted prop is a bounding sphere (the stone platform and steps use oriented boxes), the spot's `picks` are
   // invisible spheres (the temple stairs and the gate doors), and the water plane inside the pond is the pond. Unnoted props
   // (parasols, planters, pigeons ...) are not tappable and do not stand in the way of a tap.
-  const sphere = new THREE.Sphere(), hit = new THREE.Vector3(), notes = spot.notes || {}, box3 = new THREE.Box3(), rayL = new THREE.Ray();
+  const sphere = new THREE.Sphere(), hit = new THREE.Vector3(), notes = spot.notes || {}, rayL = new THREE.Ray();
   const taps = [];
   for (const p of placed) {
     if (!p.e.note || !notes[p.e.note]) continue;
     if (p.e.kind === 'stonePlatform') {
-      const inv = new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion().setFromAxisAngle(up, p.yaw), new THREE.Vector3(1, 1, 1)).invert();
-      taps.push({box: new THREE.Box3(new THREE.Vector3(-(p.e.d ?? 7) / 2, 0, -(p.e.w ?? 12) / 2), new THREE.Vector3((p.e.d ?? 7) / 2, p.height, (p.e.w ?? 12) / 2)), inv, note: notes[p.e.note], point: new THREE.Vector3(p.x, p.top, p.z)});
-    } else taps.push({c: new THREE.Vector3(p.x, p.mid, p.z), r: p.radius, note: notes[p.e.note], point: new THREE.Vector3(p.x, p.top, p.z)});
+      const origin = new THREE.Vector3(p.x, p.y, p.z), rotation = new THREE.Quaternion().setFromAxisAngle(up, p.yaw);
+      const unit = new THREE.Vector3(1, 1, 1), halfX = (p.e.d ?? 7) * p.s / 2, halfZ = (p.e.w ?? 12) * p.s / 2;
+      const inv = new THREE.Matrix4().compose(origin, rotation, unit).invert();
+      const boxes = [new THREE.Box3(new THREE.Vector3(-halfX, 0, -halfZ), new THREE.Vector3(halfX, p.height, halfZ))];
+      for (const step of p.stepBounds) boxes.push(new THREE.Box3(step.min.clone().multiplyScalar(p.s), step.max.clone().multiplyScalar(p.s)));
+      taps.push({boxes, inv, origin, rotation, unit, y: p.y, base: p.base, note: notes[p.e.note], point: new THREE.Vector3(p.x, p.top, p.z)});
+    } else taps.push({c: new THREE.Vector3(p.x, p.mid, p.z), r: p.radius, base: p.base, note: notes[p.e.note], point: new THREE.Vector3(p.x, p.top, p.z)});
   }
   for (const k of spot.picks || []) {
     if (!notes[k.note] || !Number.isFinite(k.x) || !Number.isFinite(k.z)) continue;
-    const c = new THREE.Vector3(k.x, heightAt(k.x, k.z) + (k.up ?? 3), k.z);
-    taps.push({c, r: k.r, note: notes[k.note], point: c.clone()});
+    const base = heightAt(k.x, k.z), c = new THREE.Vector3(k.x, base + (k.up ?? 3), k.z);
+    taps.push({c, r: k.r, base, note: notes[k.note], point: c.clone()});
   }
+  for (const tap of taps) { tap.pointY = tap.point.y; tap.centerY = tap.c?.y; }
   function pick(raycaster) {
     const ray = raycaster.ray;
-    let bestT = Infinity, note = null, point = null;
+    let bestT = Infinity, note = null, point = null, anchor;
     for (const tp of taps) {
       let t;
-      if (tp.box) { rayL.copy(ray).applyMatrix4(tp.inv); if (!rayL.intersectBox(tp.box, hit)) continue; t = hit.distanceTo(rayL.origin); }
+      if (tp.boxes) {
+        rayL.copy(ray).applyMatrix4(tp.inv);
+        t = Infinity;
+        for (const box of tp.boxes) if (rayL.intersectBox(box, hit)) {
+          const distance = hit.distanceTo(rayL.origin);
+          if (distance >= raycaster.near && distance <= raycaster.far) t = Math.min(t, distance);
+        }
+      }
       else { sphere.center.copy(tp.c); sphere.radius = tp.r; if (!ray.intersectSphere(sphere, hit)) continue; t = hit.distanceTo(ray.origin); }
-      if (t < bestT) { bestT = t; note = tp.note; point = tp.point; }
+      if (t >= raycaster.near && t <= raycaster.far && t < bestT) { bestT = t; note = tp.note; point = tp.point; anchor = tp.base; }
     }
     if (ring && notes.pond && Math.abs(ray.direction.y) > 1e-6) {
-      const t = (level - ray.origin.y) / ray.direction.y;
-      if (t > 0 && t < bestT) {
+      const t = (waterY - ray.origin.y) / ray.direction.y;
+      if (t > 0 && t >= raycaster.near && t <= raycaster.far && t < bestT) {
         const x = ray.origin.x + ray.direction.x * t, z = ray.origin.z + ray.direction.z * t;
-        if (inRing(ring, x, z)) { bestT = t; note = notes.pond; point = new THREE.Vector3(x, level + 1.2, z); }
+        if (inRing(ring, x, z)) { bestT = t; note = notes.pond; point = new THREE.Vector3(x, waterY + 1.2, z); anchor = level; }
       }
     }
-    return note ? {title: note.title, text: note.text, point: point.clone()} : null;
+    return note ? {title: note.title, text: note.text, point: point.clone(), distance: bestT, base: anchor} : null;
   }
   // where the spot is for the distance cut-off: its own `centre`, else the middle of what it holds
   let centre = Array.isArray(spot.centre) && spot.centre.length === 2 && spot.centre.every(Number.isFinite) ? spot.centre : null;
@@ -547,10 +589,24 @@ function buildSpot(spot, ctx) {
     const pts = placed.length ? placed.map(p => [p.x, p.z]) : paving ? paving.zone : [];
     centre = pts.length ? [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length] : [0, 0];
   }
+  const placement = placed.map(p => ({kind: p.e.kind, x: p.x, y: p.y, z: p.z, scale: p.s, yaw: p.yaw, w: p.e.w, d: p.e.d, note: p.e.note || null, group: p.e.group || null, ...(p.e.name ? {name: p.e.name} : {}), ...(p.e.fence ? {fence: p.e.fence} : {})}));
   return {
     id: spot.id || 'spot', empty, centre, object, pick, effects, counts: {props: placed.length, triangles, drawCalls},
     pools: poolsAt.length, paved: (x, z) => !!paving && paving.slabAt(x, z),
-    placed: placed.map(p => ({kind: p.e.kind, x: p.x, y: p.y, z: p.z, scale: p.s, yaw: p.yaw, w: p.e.w, d: p.e.d, note: p.e.note || null, group: p.e.group || null, ...(p.e.name ? {name: p.e.name} : {}), ...(p.e.fence ? {fence: p.e.fence} : {})})),
+    placed: placement,
+    setExaggeration(groundY) {
+      for (const update of heightUpdates) update(groundY);
+      waterY = groundY(level);
+      for (const f of pondEffects) f.object.position.y = waterY - level;
+      for (const f of effects) f.setExaggeration?.(groundY);
+      placed.forEach((p, i) => { placement[i].y = p.y + groundY(p.base) - p.base; });
+      for (const tap of taps) {
+        const dy = groundY(tap.base) - tap.base;
+        tap.point.y = tap.pointY + dy;
+        if (tap.c) tap.c.y = tap.centerY + dy;
+        else { tap.origin.y = tap.y + dy; tap.inv.compose(tap.origin, tap.rotation, tap.unit).invert(); }
+      }
+    },
     setDusk(k) {
       glowMat.color.setScalar(GLOW_DAY + (1 - GLOW_DAY) * k);
       haloK.value = k; if (haloMesh) haloMesh.visible = k > .001;
@@ -585,7 +641,7 @@ function fenceEntries(fences) {
 }
 
 export function createShowcase(options = {}) {
-  const {parent, material = (hex, more) => new THREE.MeshLambertMaterial({color: hex, ...more}), heightAt = () => 0, pond = null, lowPower = false, reducedMotion = false} = options;
+  const {parent, material = (hex, more) => new THREE.MeshLambertMaterial({color: hex, ...more}), heightAt = () => 0, pond = null, lowPower = false, reducedMotion = false, useCameraMarker = true} = options;
   const ctx = {parent, material, heightAt, pond, lowPower, reducedMotion, buildings: options.buildings || [], roads: options.roads || []};
   const group = new THREE.Group(); group.name = 'showcase';
   if (parent) parent.add(group);
@@ -610,7 +666,7 @@ export function createShowcase(options = {}) {
   // rendered (the target is that camera's position plus its view direction times `distance`). With one spot, or before the first frame,
   // `distance` alone decides, as it always did.
   const cam = {seen: false, p: new THREE.Vector3(), d: new THREE.Vector3()};
-  if (live.length > 1 && parent) {
+  if (useCameraMarker && live.length > 1 && parent) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
     const marker = new THREE.Mesh(g, new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false}));
     marker.name = 'showcase-camera-marker'; marker.frustumCulled = false; marker.raycast = () => {};
@@ -637,10 +693,11 @@ export function createShowcase(options = {}) {
       group.visible = anyNear();
     },
     setDusk(k) { dusk = clamp(+k || 0, 0, 1); for (const s of live) s.setDusk(dusk); },
+    setExaggeration(groundY) { for (const s of live) s.setExaggeration(groundY); },
     pick(raycaster) {
       if (!enabled || !group.visible) return null;
       let best = null;
-      for (const s of live) { if (!s.near) continue; const r = s.pick(raycaster); if (r && (!best || r.point.distanceTo(raycaster.ray.origin) < best.point.distanceTo(raycaster.ray.origin))) best = r; }
+      for (const s of live) { if (!s.near) continue; const r = s.pick(raycaster); if (r && (!best || r.distance < best.distance)) best = r; }
       return best;
     },
     setVisible(on) { enabled = !!on; group.visible = enabled && anyNear(); },
