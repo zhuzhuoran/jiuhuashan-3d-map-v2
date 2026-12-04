@@ -4,10 +4,11 @@
 // with an ink edge) always fills a good part of it, and an ink arrow at its centre points the way the camera looks. A few
 // landmark names (天台, 百岁宫, the temples near by) say where that is; 居之林 is a small yellow house as on the big map.
 // A tap flies the view there, keeping the current height and heading.
-// The relief is drawn once for the whole mountain and cropped; roads, houses, names and the view are drawn per update.
+// Crop the cached relief when the camera moves. Nearby streets and houses are drawn at the display resolution.
 // It only shows once the camera is close (app.js), and then covers a few times the ground on screen: enough to see
 // which street, which temple is near, not the whole mountain.
 const MIN_HALF = 150, MAX_HALF = 900;  // metres from the centre to the edge: about 0.3 to 1.8 km across
+const DETAIL_HALF = 700, CELL_SIZE = 160;
 const PER_NEAR = 3;  // the half width follows how far the screen's bottom corners are from what it looks at
 
 export function createMinimap({el, W, D, height, roads, buildings = [], labels = [], marks = [], onPick}) {
@@ -18,31 +19,99 @@ export function createMinimap({el, W, D, height, roads, buildings = [], labels =
   const X = x => (x - win.cx + win.hx) / (2 * win.hx) * size, Z = z => (z - win.cz + win.hz) / (2 * win.hz) * tall;
   el.style.aspectRatio = `${W} / ${D}`;
 
-  // Bounding boxes once, so each update only draws what is in its window.
-  const boxOf = pts => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, z] of pts) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };
   const BIG = ['primary', 'secondary', 'tertiary'], FOOT = ['footway', 'path', 'steps', 'pedestrian'];
-  const ways = roads.filter(r => r.pts?.length > 1).map(r => ({pts: r.pts, big: BIG.includes(r.kind), foot: FOOT.includes(r.kind), box: boxOf(r.pts)}));
-  const houses = buildings.filter(b => b.ring?.length > 2).map(b => ({ring: b.ring, temple: b.kind === 'temple' || b.style === 'temple', box: boxOf(b.ring)}));
-  const inWin = ([a, b, c, d], m = 0) => c >= win.cx - win.hx - m && a <= win.cx + win.hx + m && d >= win.cz - win.hz - m && b <= win.cz + win.hz + m;
+
+  const grid = new Map(), features = [];
+  let overview;
+  const cell = v => Math.floor(v / CELL_SIZE);
+  function addFeature(points, style) {
+    let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+    for (const [x, z] of points) {
+      minX = Math.min(minX, x); minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x); maxZ = Math.max(maxZ, z);
+    }
+    const feature = {points, style, minX, minZ, maxX, maxZ};
+    features.push(feature);
+    for (let x = cell(minX); x <= cell(maxX); x++) for (let z = cell(minZ); z <= cell(maxZ); z++) {
+      const key = x + ',' + z;
+      let bucket = grid.get(key);
+      if (!bucket) grid.set(key, bucket = []);
+      bucket.push(feature);
+    }
+  }
+  function visibleFeatures() {
+    const minX = win.cx - win.hx, minZ = win.cz - win.hz, maxX = win.cx + win.hx, maxZ = win.cz + win.hz;
+    // Include strokes whose centreline is just outside the canvas.
+    const pad = win.hx / size * 5, result = new Set();
+    for (let x = cell(minX - pad); x <= cell(maxX + pad); x++) for (let z = cell(minZ - pad); z <= cell(maxZ + pad); z++)
+      for (const f of grid.get(x + ',' + z) ?? []) {
+        if (f.minX <= maxX + pad && f.maxX >= minX - pad && f.minZ <= maxZ + pad && f.maxZ >= minZ - pad) result.add(f);
+      }
+    return result;
+  }
+  function paintFeatures(ctx, visible, X, Z, width) {
+    const path = points => {
+      const [x, z] = points[0]; ctx.moveTo(X(x), Z(z));
+      for (let i = 1; i < points.length; i++) ctx.lineTo(X(points[i][0]), Z(points[i][1]));
+    };
+    const foot = [], main = [], other = [];
+    for (const {points, style} of visible) {
+      if (style === 'foot') foot.push(points);
+      else if (style === 'main') main.push(points);
+      else if (style === 'other') other.push(points);
+      else {
+        ctx.beginPath(); path(points); ctx.closePath();
+        ctx.fillStyle = style === 'temple' ? 'rgba(201,65,44,.75)' : 'rgba(255,252,242,.92)';
+        ctx.fill();
+        ctx.lineWidth = .6 * width; ctx.strokeStyle = 'rgba(37,51,31,.55)'; ctx.stroke();
+      }
+    }
+    ctx.lineJoin = ctx.lineCap = 'round';
+    const stroke = (ways, w, color) => {
+      if (!ways.length) return;
+      ctx.strokeStyle = color; ctx.lineWidth = w * width; ctx.beginPath();
+      for (const way of ways) path(way);
+      ctx.stroke();
+    };
+    stroke(foot, 1, 'rgba(255,252,242,.85)');
+    stroke(main, 3.6, 'rgba(37,51,31,.7)');
+    stroke(main, 2.2, '#fffcf2');
+    stroke(other, 1.4, 'rgba(255,252,242,.95)');
+  }
 
   // Shaded relief of the whole mountain in the cartoon terrain's greens, lit from the north-west, softly.
   function bake() {
     const n = 200, img = new ImageData(n, n), hs = new Float32Array(n * n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hs[j * n + i] = height((i / (n - 1) - .5) * W, (j / (n - 1) - .5) * D);
     let lo = Infinity, hi = -Infinity; for (const h of hs) { lo = Math.min(lo, h); hi = Math.max(hi, h); }
-    const cell = W / (n - 1), ramp = [[206, 232, 160], [176, 216, 138], [146, 196, 120], [190, 196, 162]];  // valley, slope, forest, summit rock
+    const cellX = W / (n - 1), cellZ = D / (n - 1), ramp = [[206, 232, 160], [176, 216, 138], [146, 196, 120], [190, 196, 162]];  // valley, slope, forest, summit rock
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const t = (hs[j * n + i] - lo) / Math.max(1, hi - lo);
-      const dx = (hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)]) / (2 * cell), dz = (hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i]) / (2 * cell);
+      const dx = (hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)]) / (2 * cellX), dz = (hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i]) / (2 * cellZ);
       const shade = Math.max(-.16, Math.min(.12, (-dx - dz) * .45));
       const k = Math.min(2.999, t * 3), a = ramp[Math.floor(k)], b = ramp[Math.floor(k) + 1], f = k % 1, o = (j * n + i) * 4;
       for (let c = 0; c < 3; c++) img.data[o + c] = Math.max(0, Math.min(255, (a[c] + (b[c] - a[c]) * f) * (1 + shade)));
       img.data[o + 3] = 255;
     }
     const tmp = document.createElement('canvas'); tmp.width = tmp.height = n; tmp.getContext('2d').putImageData(img, 0, 0);
-    relief.width = 800; relief.height = Math.round(800 * D / W);
+    relief.width = 1200; relief.height = Math.max(1, Math.round(1200 * D / W));
     const ctx = relief.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tmp, 0, 0, relief.width, relief.height);
+    for (const b of buildings) if (b.ring?.length >= 3)
+      addFeature(b.ring, b.kind === 'temple' || b.style === 'temple' ? 'temple' : 'house');
+    for (const r of roads) if (r.pts?.length > 1) {
+      const style = FOOT.includes(r.kind) ? 'foot' : BIG.includes(r.kind) ? 'main' : 'other';
+      for (let i = 1; i < r.pts.length; i++) addFeature([r.pts[i - 1], r.pts[i]], style);
+    }
     baked = true;
+  }
+
+  function getOverview() {
+    if (!overview) {
+      overview = document.createElement('canvas'); overview.width = relief.width; overview.height = relief.height;
+      const ctx = overview.getContext('2d'); ctx.drawImage(relief, 0, 0);
+      paintFeatures(ctx, features, x => (x / W + .5) * relief.width, z => (z / D + .5) * relief.height, .5);
+    }
+    return overview;
   }
 
   // The width is read only after a resize (ResizeObserver, or the first use): reading it on every camera move would force
@@ -91,25 +160,11 @@ export function createMinimap({el, W, D, height, roads, buildings = [], labels =
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingQuality = 'high';
     const sx = (win.cx - win.hx + W / 2) / W * relief.width, sz = (win.cz - win.hz + D / 2) / D * relief.height;
-    ctx.drawImage(relief, sx, sz, win.hx * 2 / W * relief.width, win.hz * 2 / D * relief.height, 0, 0, canvas.width, canvas.height);
+    const detail = win.hx < DETAIL_HALF;
+    ctx.drawImage(detail ? relief : getOverview(), sx, sz, win.hx * 2 / W * relief.width, win.hz * 2 / D * relief.height, 0, 0, canvas.width, canvas.height);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (detail) paintFeatures(ctx, visibleFeatures(), X, Z, 1);
     const scale = size / (2 * win.hx);  // CSS px per metre
-    const near = win.hx < 1100, mid = win.hx < 1800;
-
-    // houses, close to the streets: pale blocks, the temples' halls in the temple red
-    if (near) for (const hs of houses) {
-      if (!inWin(hs.box)) continue;
-      ctx.beginPath(); hs.ring.forEach(([x, z], i) => i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z))); ctx.closePath();
-      ctx.fillStyle = hs.temple ? 'rgba(201,65,44,.75)' : 'rgba(255,252,242,.92)'; ctx.fill();
-      ctx.lineWidth = .6; ctx.strokeStyle = 'rgba(37,51,31,.55)'; ctx.stroke();
-    }
-    // roads: the drivable ones as cream bands with an ink edge, footways and steps as thin lines
-    ctx.lineJoin = ctx.lineCap = 'round';
-    const stroke = (pick, width, color) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); for (const r of ways) { if (!pick(r) || !inWin(r.box, 20)) continue; r.pts.forEach(([x, z], i) => i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z))); } ctx.stroke(); };
-    if (mid) stroke(r => r.foot, near ? 1.1 : .7, 'rgba(255,252,242,.85)');
-    stroke(r => r.big, near ? 4.2 : 3, 'rgba(37,51,31,.7)'); stroke(r => r.big, near ? 2.4 : 1.6, '#fffcf2');
-    if (near) stroke(r => !r.big && !r.foot, 1.6, 'rgba(255,252,242,.95)');
-
     // the patch of ground on screen
     const pts = view.ground.filter(Boolean);
     if (pts.length >= 3) {
@@ -136,7 +191,6 @@ export function createMinimap({el, W, D, height, roads, buildings = [], labels =
     }
     for (const m of labels) {
       if (written >= room) break;
-      if (m.rank > 1 && !near) continue;
       const x = X(m.x), y = Z(m.z); if (x < 0 || x > size || y < 0 || y > tall) continue;
       if (m.rank > 1 && taken.some(t => x > t[0] - 4 && x < t[2] + 4 && y > t[1] - 4 && y < t[3] + 4)) continue;
       if (!label(ctx, taken, m.name, x, y, font(m.area ? 600 : m.rank > 1 ? 400 : 600), !m.area)) continue;

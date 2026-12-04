@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {AMBIENCE_KINDS, createSmoke, createFlags, createKoi, createRipples, createBirds, createPigeons} from '../site/showcase/ambience.js';
 
+test('still pigeons recompute both meshes from their original ground height', () => {
+ const effect = createPigeons({area: [[0,0],[20,0],[20,20],[0,20]], ok: () => true,
+   groundY: () => 900, count: 8, reducedMotion: true});
+ let scale = 1;
+ const transform = y => 100 + (y - 100) * scale;
+ for (scale of [.625, 1.125, 1]) {
+   effect.setExaggeration(transform);
+   for (const mesh of effect.object.children) for (let i=0;i<mesh.count;i++)
+     assert.equal(mesh.instanceMatrix.array[i*16+13],transform(900));
+ }
+});
+
 // An irregular 30 x 18 m pond, deliberately concave on one side.
 const RING = [[-15, -6], [-9, -9], [0, -7], [8, -9], [15, -4], [14, 5], [6, 9], [0, 4], [-7, 9], [-14, 6]];
 const LEVEL = 10;

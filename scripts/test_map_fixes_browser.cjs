@@ -15,8 +15,17 @@ window.__mapFixTest={
     for(let i=0;i<(index?index.count:pos.count);i+=3){
      const p=new THREE.Vector3();for(let j=0;j<3;j++)p.add(new THREE.Vector3().fromBufferAttribute(pos,index?index.getX(i+j):i+j));p.multiplyScalar(1/3).applyMatrix4(o.matrixWorld).project(camera);
      const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;if(p.z<-1||p.z>1||x<0||y<0||x>=innerWidth||y>=innerHeight)continue;
-     const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(p.x,p.y),camera);
-     const hit=ray.intersectObjects(pickables,true)[0];if(hit&&pickedPlace(hit.object,byId,byName)?.placeId===id)points.push({x,y});
+     const probe=new THREE.Raycaster();probe.layers.mask=ray.layers.mask;probe.setFromCamera(new THREE.Vector2(p.x,p.y),camera);
+     const hit=probe.intersectObjects(pickables,true).find(({object})=>typeof isShown!=='function'||isShown(object));
+     if(!hit||pickedPlace(hit.object,byId,byName)?.placeId!==id)continue;
+     // Click a visible face. Buried edges can still intersect an isolated mesh ray.
+     const ground=probe.intersectObjects(groundPickables,false).find(isSolidGround);
+     const groundDistance=ground?.distance??Infinity;
+     if(hit.distance>groundDistance+.03)continue;
+     const note=showcase.group.visible&&showcase.pick(probe);
+     if(note&&note.distance<=Math.min(hit.distance,groundDistance)+.03)continue;
+     points.push({x,y});
+     if(points.length>=16)return;
     }
    });
   }

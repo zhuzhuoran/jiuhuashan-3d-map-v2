@@ -7,5 +7,8 @@
 !deploy/wechat-cloud/nginx.conf
 !site/
 !site/**
+site/data/buildings.geojson
+site/data/places.csv
+site/data/provenance.json
 **/.DS_Store
 **/._*

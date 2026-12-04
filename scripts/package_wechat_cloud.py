@@ -8,13 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
-    "index.html", "app.bundle.js", "app.js", "style.css", "mobile.css",
+    "index.html", "app.bundle.js", "app.js", "style.css", "mobile.css", "sw.js",
     "vendor/build/three.module.js",
     "vendor/examples/jsm/controls/OrbitControls.js",
     "vendor/examples/jsm/renderers/CSS2DRenderer.js",
     "vendor/LICENSE-three.txt", "data/terrain.json", "data/geodata.json",
     *(f"media/juzhilin/jzl-{i}.jpg" for i in range(1, 7)),
 )
+RAW_DATA = {"site/data/buildings.geojson", "site/data/places.csv", "site/data/provenance.json"}
 
 
 def main():
@@ -32,7 +33,8 @@ def main():
     files = [ROOT / "Dockerfile", ROOT / ".dockerignore",
              ROOT / "deploy/wechat-cloud/nginx.conf"]
     files += sorted(p for p in (ROOT / "site").rglob("*")
-                    if p.is_file() and not any(part.startswith(".")
+                    if p.is_file() and p.relative_to(ROOT).as_posix() not in RAW_DATA
+                    and not any(part.startswith(".")
                                               for part in p.relative_to(ROOT).parts))
     manifest = {}
     for path in files:

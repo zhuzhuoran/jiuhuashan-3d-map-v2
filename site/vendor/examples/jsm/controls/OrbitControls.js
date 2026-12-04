@@ -633,7 +633,7 @@ class OrbitControls extends EventDispatcher {
 
 			performCursorZoom = true;
 
-			const rect = scope.domElement.getBoundingClientRect();
+			const rect = scope.viewportRect?.() ?? scope.domElement.getBoundingClientRect();
 			const dx = x - rect.left;
 			const dy = y - rect.top;
 			const w = rect.width;
@@ -1004,7 +1004,7 @@ class OrbitControls extends EventDispatcher {
 
 			if ( pointers.length === 0 ) {
 
-				scope.domElement.setPointerCapture( event.pointerId );
+				try { scope.domElement.setPointerCapture( event.pointerId ); } catch { /* The pointer may have been cancelled. */ }
 
 				scope.domElement.addEventListener( 'pointermove', onPointerMove );
 				scope.domElement.addEventListener( 'pointerup', onPointerUp );
@@ -1052,7 +1052,7 @@ class OrbitControls extends EventDispatcher {
 			if ( pointers.length === 0 ) {
 
 				if ( ! scope.domElement.hasPointerCapture || scope.domElement.hasPointerCapture( event.pointerId ) ) {
-					scope.domElement.releasePointerCapture( event.pointerId );
+					try { scope.domElement.releasePointerCapture( event.pointerId ); } catch { /* The system may have released it. */ }
 				}
 
 				scope.domElement.removeEventListener( 'pointermove', onPointerMove );

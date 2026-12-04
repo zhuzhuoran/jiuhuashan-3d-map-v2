@@ -1,21 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {PerspectiveCamera, Vector3} from 'three';
 import {createMapControls} from '../site/map-input.js';
 import {createTerrainNavigation} from '../site/map-navigation.js';
 import {createCameraFlight} from '../site/camera-flight.js';
 
-function fixture(t, {heightAt = () => 100, navigation = true, width = 10000, depth = 10000} = {}) {
+function fixture(t, {heightAt = () => 100, navigation = true, width = 10000, depth = 10000, grid, gridHeightAt, cellSize = 20} = {}) {
   const dom = new JSDOM('<div id="stage"></div>'), surface = dom.window.document.querySelector('#stage');
   const previousWindow=globalThis.window;globalThis.window=dom.window;
+  dom.window.visualViewport=new dom.window.EventTarget();
   Object.defineProperties(surface, {clientWidth:{value:390},clientHeight:{value:844}});
-  surface.getBoundingClientRect=()=>({left:0,top:0,width:390,height:844});
+  let rectReads=0;
+  surface.getBoundingClientRect=()=>{rectReads++;return {left:0,top:0,width:390,height:844};};
   surface.setPointerCapture=surface.releasePointerCapture=()=>{};
   const camera=new PerspectiveCamera(43,390/844,.7,32000);camera.position.set(0,800,1000);
   const controls=createMapControls(camera,surface,()=>{});controls.target.set(0,100,0);controls.update();
   let automated=false;
-  const nav=navigation?createTerrainNavigation(camera,controls,{width,depth,heightAt,automatic:()=>automated}):null;
+  const nav=navigation?createTerrainNavigation(camera,controls,{width,depth,heightAt,grid,gridHeightAt,cellSize,automatic:()=>automated}):null;
   let clock=100;
   const pointer=(type,{x=195,y=422,id=1,pointerType='touch',button=0}={})=>{
     const e=new dom.window.MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,button});
@@ -25,9 +28,73 @@ function fixture(t, {heightAt = () => 100, navigation = true, width = 10000, dep
   const wheel=(delta=-200,x=195,y=422)=>surface.dispatchEvent(new dom.window.WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:x,clientY:y,deltaY:delta}));
   const settle=()=>{for(let i=0;i<120;i++)controls.update();};
   t.after(()=>{controls.dispose();dom.window.close();globalThis.window=previousWindow;});
-  return {camera,controls,nav,pointer,wheel,settle,set automated(v){automated=v;}};
+  return {camera,controls,nav,pointer,wheel,settle,rectReads:()=>rectReads,set automated(v){automated=v;}};
 }
 const close=(a,b,tolerance=1e-5)=>assert.ok(Math.abs(a-b)<tolerance,`${a} != ${b}`);
+
+test('the exact DEM triangles catch the reported grazing first crossing', t=>{
+  const {W,D,N,h}=JSON.parse(fs.readFileSync('site/data/terrain.json','utf8'));
+  const bytes=Buffer.from(h,'base64'), heights=Float32Array.from({length:N*N},(_,i)=>bytes.readUInt16LE(i*2)/4);
+  let min=Infinity;for(const y of heights)min=Math.min(min,y);
+  const gridHeightAt=(i,j)=>Math.fround(min+(heights[j*N+i]-min)*1.6);
+  const {nav}=fixture(t,{width:W,depth:D,grid:{cols:N-1,rows:N-1},gridHeightAt});
+  const origin=new Vector3(624.033708,1955.830212,1678.345780);
+  const ray=new Vector3(.947153892,-.162121001,.276796470).normalize();
+  close(nav.groundPoint(origin,ray).distanceTo(origin),152.26,.01);
+});
+
+test('a ray crossing a single cell peak at grazing height catches the upslope', t=>{
+  const {nav}=fixture(t,{width:20,depth:12,grid:{cols:2,rows:2},
+    heightAt:(x,z)=>x===0&&z===0?10:0});
+  const origin=new Vector3(-7,9.96,0), ray=new Vector3(1,0,0);
+  const hit=nav.groundPoint(origin,ray);
+  close(hit.x,-.04);close(hit.y,9.96);
+  close(nav.groundPoint(new Vector3(7,9.96,0),ray.clone().negate()).x,.04);
+  close(nav.groundPoint(new Vector3(0,18,0),new Vector3(0,-1,0)).y,10);
+});
+
+test('the first intersection is the narrow ridge at the reported Jiuhuashan coordinates', t=>{
+  const {W,D,N,h}=JSON.parse(fs.readFileSync('site/data/terrain.json','utf8'));
+  const bytes=Buffer.from(h,'base64'), raw=Float32Array.from({length:N*N},(_,i)=>bytes.readUInt16LE(i*2)/4);
+  let min=Infinity;for(const y of raw)min=Math.min(min,y);
+  const heightAt=(x,z)=>{
+    const u=Math.min(N-1.001,Math.max(0,(x/W+.5)*(N-1))),v=Math.min(N-1.001,Math.max(0,(z/D+.5)*(N-1)));
+    const i=u|0,j=v|0,a=u-i,b=v-j,k=j*N+i;
+    const y=(raw[k]*(1-a)+raw[k+1]*a)*(1-b)+(raw[k+N]*(1-a)+raw[k+N+1]*a)*b;
+    return min+(y-min)*1.6;
+  };
+  const f=fixture(t,{width:W,depth:D,cellSize:Math.min(W,D)/(N-1),heightAt});
+  const origin=new Vector3(-967.98,1229.80,827.76), ray=new Vector3(-.971739,-.232377,.041523).normalize();
+  close(f.nav.groundPoint(origin,ray).distanceTo(origin),175,1);
+});
+
+test('camera clearance samples the clamped edge for a camera off the map',t=>{
+  const f=fixture(t,{width:100,depth:100,heightAt:(x,z)=>{
+    assert(Math.abs(x)<=50.000001&&Math.abs(z)<=50.000001);
+    return 100+x;
+  }});
+  f.controls.target.set(0,100,0);
+  f.camera.position.set(54,120,60);
+  f.nav.constrain(false);
+  assert.equal(f.camera.position.y,158);
+});
+
+test('wheel and pinch share the cached viewport until resize',t=>{
+  const f=fixture(t);
+  const start=f.rectReads();
+  f.wheel();f.wheel();
+  f.pointer('pointerdown',{x:100,id:1});f.pointer('pointerdown',{x:200,id:2});
+  f.pointer('pointermove',{x:250,id:2});f.pointer('pointerup',{x:250,id:2});f.pointer('pointerup',{x:100,id:1});
+  assert.equal(f.rectReads(),start);
+  window.dispatchEvent(new window.Event('resize'));
+  assert.equal(f.rectReads(),start+1);
+  f.wheel();
+  assert.equal(f.rectReads(),start+1);
+  for(const [target,type] of [[window,'scroll'],[window.visualViewport,'resize'],[window.visualViewport,'scroll']]){
+    const before=f.rectReads();target.dispatchEvent(new window.Event(type));
+    assert.equal(f.rectReads(),before);f.wheel();f.wheel();assert.equal(f.rectReads(),before+1);
+  }
+});
 
 test('floating pivot is rebased along the view ray without teleporting the camera',t=>{
   const f=fixture(t);f.controls.target.set(0,800,0);f.camera.position.set(0,805,8);
