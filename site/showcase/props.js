@@ -485,8 +485,14 @@ function stonePlatform(lo, {w: L = 12, d: D = 7, h: H = .9, mirror = false} = {}
   const tz = M * (-L / 2 + 3.4), ty = H * .5;
   b.push(qx(1.5, .5, '#5f5851', x + .006, ty, tz), qx(1.3, .36, '#ddd8c9', x + .012, ty, tz));
   for (let i = 0; i < 3; i++) b.push(qx(.05, .2, '#7a756a', x + .016, ty, tz - .35 + i * .35));
-  for (let k = 0; k < 3; k++) b.push(box(.34, .225 * (k + 1), 2.4, k % 2 ? GR_D : GR, x + .16 + .34 * (2 - k), 0, M * (z - 1.8)));   // steps, lowest furthest out
-  return {body: b};
+  const stepBounds = [];
+  for (let k = 0; k < 3; k++) {
+    const step = box(.34, .225 * (k + 1), 2.4, k % 2 ? GR_D : GR, x + .16 + .34 * (2 - k), 0, M * (z - 1.8));
+    step.computeBoundingBox();
+    stepBounds.push(step.boundingBox);
+    b.push(step);
+  }
+  return {body: b, stepBounds};
 }
 
 // A plane tree (法国梧桐): a tall pale mottled trunk bare to about 5 m, then a broad, open crown of five flattened masses with
@@ -1117,7 +1123,7 @@ export function buildProp(kind, {lowPower = false, color, w, d, h, mirror, varia
   if (mirror) opts.mirror = true;
   if (typeof variant === 'string') opts.variant = variant;
   if (Number.isFinite(n)) opts.n = n;
-  const {body, glow, anchors} = build(!!lowPower, opts);
+  const {body, glow, anchors, stepBounds} = build(!!lowPower, opts);
   const bodyGeo = mergeGeometries(body), glowGeo = glow && glow.length ? mergeGeometries(glow) : null;
   let height = 0, radius = 0;
   for (const g of glowGeo ? [bodyGeo, glowGeo] : [bodyGeo]) {
@@ -1125,5 +1131,5 @@ export function buildProp(kind, {lowPower = false, color, w, d, h, mirror, varia
     for (let i = 0; i < p.length; i += 3) { height = Math.max(height, p[i + 1]); radius = Math.max(radius, Math.hypot(p[i], p[i + 2])); }
   }
   const triangles = (bodyGeo.attributes.position.count + (glowGeo ? glowGeo.attributes.position.count : 0)) / 3;
-  return {body: bodyGeo, glow: glowGeo, height, radius, triangles, anchors: anchors || {}};
+  return {body: bodyGeo, glow: glowGeo, height, radius, triangles, anchors: anchors || {}, stepBounds};
 }

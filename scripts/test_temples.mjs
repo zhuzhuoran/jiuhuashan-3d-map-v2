@@ -3,16 +3,108 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
+import {checkpointTerrain, createCheckpointSite} from '../site/entrance-checkpoint.js';
 
 // a canvas that accepts every drawing call (no pixels): the kit paints plaques and textures
 const ctx2d = () => { const p = new Proxy({}, {get: (t, k) => (k in t ? t[k] : (k === 'measureText' ? () => ({width: 10}) : () => p)), set: (t, k, v) => { t[k] = v; return true; }}); return p; };
 globalThis.document ??= {createElement: () => ({width: 0, height: 0, getContext: ctx2d})};
 
-const {TEMPLES, BUDGET, createTemples, createKit, validateModule, ringProblem, ringsOverlap, LANDMARKS, STYLE_FIELDS, applyCorrections} = await import('../site/temples/index.js');
+const {TEMPLES, BUDGET, Batch, createTemples, createKit, validateModule, ringProblem, ringsOverlap, LANDMARKS, STYLE_FIELDS, applyCorrections} = await import('../site/temples/index.js');
 const ROOT = new URL(`file://${process.cwd()}/`); // run from the repository root, as test_temples.sh does
 const loadG = () => JSON.parse(fs.readFileSync(new URL('site/data/geodata.json', ROOT), 'utf8'));
 const G0 = loadG();
 const quiet = {warn: () => {}};
+
+test('malformed ground entries are rejected before applying a polygon', () => {
+ const polygon = [[0, 0], [3, 0], [0, 3]];
+ const m = {name: '示例', corrections: {ground: [null, {kind: 'grass', polygon},
+  {kind: 'grass', polygon, why: 'Confirmed from the survey'}]}};
+ const G = {buildings: [], places: []};
+ const expected = validateModule(m, G);
+ assert.equal(expected.length, 4);
+ assert.ok(expected.some(p => p.includes('#1 needs a why')));
+ const result = applyCorrections(G, [m], quiet);
+ assert.deepEqual(result.problems, expected);
+ assert.deepEqual(result.ground, [{...m.corrections.ground[2], temple: m.name}]);
+});
+
+test('the checkpoint patch meets the surrounding DEM and shares its edge normals', () => {
+ const ground = (x, z) => 100 + .2 * x - .3 * z;
+ const site = createCheckpointSite({x: 0, z: 0, model: {kind: 'entrance-checkpoint', front: [1, 1]}}, ground);
+ const hillside = new THREE.Vector3(-.2, 1, .3).normalize();
+ const material = new THREE.MeshToonMaterial();
+ const patch = checkpointTerrain(site, ground, 100, 100, material, (x, z, out) => out.copy(hillside));
+ const {position, normal} = patch.geometry.attributes;
+ const nx = site.outer.x * 2 + 2, row = site.outer.z + 1;
+ const outer = row * (nx + 1), seam = outer + 1;
+ const delta = i => position.getY(i) - ground(position.getX(i), position.getZ(i));
+ assert.ok(Math.abs(delta(outer) + .22) < 1e-4);
+ assert.ok(Math.abs(delta(seam) - .04) < 1e-4);
+ assert.ok(new THREE.Vector3().fromBufferAttribute(normal, outer).distanceTo(hillside) < 1e-6);
+ assert.ok(new THREE.Vector3().fromBufferAttribute(normal, seam).dot(hillside) > .9999);
+});
+
+test('invalid corrections skip only the exact kind and target', () => {
+ const G = {buildings: [{id: '1'}, {id: '10'}], places: [{n: '化城寺放生池', x: 0, z: 0}]};
+ const m = {name: '示例', corrections: {
+  movePlaces: {'化城寺': {to: [1, 2]}, '化城寺放生池': {to: [3, 4], why: 'This coordinate is verified.'}},
+  restyle: {'1': {roofColor: '#ffffff', why: 'This roof is verified.'}, '10': {wallColor: '#ccbb88'}},
+ }};
+ const expected = [
+  '示例: restyle: needs a why for 10',
+  '示例: movePlaces: no place 化城寺', '示例: movePlaces: needs a why for 化城寺',
+ ];
+ assert.deepEqual(validateModule(m, G), expected);
+ assert.deepEqual(applyCorrections(G, [m], quiet).problems, expected);
+ assert.deepEqual([G.places[0].x, G.places[0].z], [3, 4]);
+ assert.equal(G.buildings[0].roofColor, '#ffffff');
+ assert.equal(G.buildings[1].wallColor, undefined);
+});
+
+test('Batch shares planar corners while preserving the flat normals and UVs of a warped quad', () => {
+ const a = [0, 0, 0], b = [1, 0, 0], c = [1, 1, 0], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+ const plain = new Batch(), warped = new Batch(), expected = new Batch(), d = [0, 1, 1];
+ plain.quad(a, b, c, [0, 1, 0], '#884422', uv, 7);
+ warped.quad(a, b, c, d, '#884422', uv, 7);
+ expected.tri(a, b, c, '#884422', uv.slice(0, 3), 7);
+ expected.tri(a, c, d, '#884422', [uv[0], uv[2], uv[3]], 7);
+ const mesh = batch => batch.mesh(new THREE.MeshToonMaterial(), new THREE.Group()).geometry;
+ const planarGeometry = mesh(plain), warpedGeometry = mesh(warped), expectedGeometry = mesh(expected);
+ assert.equal(planarGeometry.attributes.position.count, 4);
+ assert.deepEqual(Array.from(planarGeometry.index.array), [0, 1, 2, 0, 2, 3]);
+ assert.equal(warpedGeometry.attributes.position.count, 6);
+ assert.deepEqual(warped.ids, [7, 7]);
+ for (const name of ['position', 'color', 'normal', 'uv']) {
+  assert.deepEqual(warpedGeometry.attributes[name].array, expectedGeometry.attributes[name].array);
+ }
+ const normals = warpedGeometry.attributes.normal.array;
+ assert.notDeepEqual(normals.slice(0, 3), normals.slice(9, 12));
+ // Shallow roof creases (~2.3 degrees, as on 旃檀禅林 eaves) must also keep flat un-averaged normals.
+ const shallow = new Batch();
+ shallow.quad(a, b, c, [0, 1, .04], '#884422', uv, 7);
+ const shallowGeo = mesh(shallow);
+ assert.equal(shallowGeo.attributes.position.count, 6);
+ assert.notDeepEqual(shallowGeo.attributes.normal.array.slice(0, 3), shallowGeo.attributes.normal.array.slice(9, 12));
+});
+
+test('Batch keeps all triangles, IDs and normalized colors on WebGL1 without uint indices', () => {
+ const batch = new Batch(), n = 16_384;
+ for (let i = 0; i < n; i++) batch.quad([i, 0, 0], [i + 1, 0, 0], [i + 1, 1, 0], [i, 1, 0], '#884422', null, i);
+ assert.equal(batch.p.length / 3, 65_536);
+ const saved = Batch.allowUint32;
+ try {
+  Batch.allowUint32 = false;
+  const mesh = batch.mesh(new THREE.MeshToonMaterial(), new THREE.Group()), g = mesh.geometry;
+  assert.equal(g.index, null);
+  assert.equal(g.attributes.position.count, n * 6);
+  assert.equal(g.attributes.color.count, n * 6);
+  assert.ok(g.attributes.color.normalized && g.attributes.color.array instanceof Uint8Array);
+  assert.ok(g.attributes.normal.array.every(Number.isFinite));
+  assert.deepEqual(Array.from(g.attributes.position.array.slice(-9)), [n - 1, 0, 0, n, 1, 0, n - 1, 1, 0]);
+  assert.equal(mesh.userData.triangleIds.length, n * 2);
+  assert.deepEqual(mesh.userData.triangleIds.slice(-2), [n - 1, n - 1]);
+ } finally { Batch.allowUint32 = saved; }
+});
 
 // ---- the modules' data corrections ----
 test('every module has a name and only known correction fields, each pointing at something that exists', () => {
@@ -145,7 +237,7 @@ test('app.js knows only site/temples/index.js and applies the corrections before
  const app = fs.readFileSync(new URL('site/app.js', ROOT), 'utf8');
  assert.ok(/from '\.\/temples\/index\.js'/.test(app) && !/from '\.\/temples\/(?!index)/.test(app));
  const at = s => { const i = app.indexOf(s); assert.ok(i > 0, s); return i; };
- assert.ok(at('const temples=createTemples(G);') < at('augmentPlaces(G);') && at('augmentPlaces(G);') < at('const inTown=G.buildings'));
+ assert.ok(at('const temples=createTemples(G);') < at('augmentPlaces(G);') && at('augmentPlaces(G);') < at('const inTown='));
  assert.ok(at('temples.rebase(rawHeight)') < at('const EXAG=1.6'), 'rebase in true elevation, before the exaggeration');
  assert.ok(at('temples.plan(kit)') < at('function roadAt(') && at('temples.build(kit)') > at('laidRoads=[]'));
  assert.ok(!app.includes('overture-d74ded60'), 'the 化城寺 corrections live in site/temples/huacheng.js');
@@ -153,10 +245,11 @@ test('app.js knows only site/temples/index.js and applies the corrections before
 
 test('v2 roofs: a full roof near (mid group), the v1 roof far (far group, hidden until the map shows it, not counted)', () => {
  const far = [], mid = [], kit = makeKit({far, mid}), T = kit.scope('t');
+ const triangles = geometry => (geometry.index?.count ?? geometry.attributes.position.count) / 3;
  for (const [b, o] of [['hall', {at: [0, 0], eaves: 2}], ['hall', {at: [0, 0]}], ['gateTower', {at: [0, 0]}], ['pavilion', {at: [0, 0], tiers: 2}]]) { const r = T[b](o);
   const m = r.group.children.find(c => c.userData.lod === 'mid'), f = r.group.children.find(c => c.userData.lod === 'far');
   assert.ok(m && f && mid.includes(m) && far.includes(f) && !f.visible, b);
-  let nf = 0; f.traverse(q => { if (q.isMesh) nf += q.geometry.attributes.position.count / 3; }); let all = 0; r.group.traverse(q => { if (q.isMesh) all += q.geometry.attributes.position.count / 3; });
+  let nf = 0; f.traverse(q => { if (q.isMesh) nf += triangles(q.geometry); }); let all = 0; r.group.traverse(q => { if (q.isMesh) all += triangles(q.geometry); });
   assert.equal(r.triangles, all - nf, `${b}: the far stand-in is not counted`); }
  // the double-eave hall's upper roof is clearly smaller than the lower and a band of wall shows between them
  const h = T.hall({at: [0, 0], width: 20, depth: 16, eaves: 2, height: 9}), box = new THREE.Box3();
@@ -169,6 +262,22 @@ test('court: level inside, builders and levelAt see it; data courts are known be
  const T = kit.scope('t'), c = T.court({polygon: [[0, 0], [20, 0], [20, 14], [0, 14]], height: 1}); assert.ok(Math.abs(kit.heightAt(10, 7) - c.y) < 1e-9 && kit._cuts.length === 1);
  const hl = T.hall({at: [10, 7], width: 8, depth: 6}); assert.ok(Math.abs(hl.group.position.y - c.y) < 1e-9, 'a hall on a court stands on its level');
  const p = T.pool({at: [50, 50], radius: 4}); assert.ok(p.level < Math.min(...p.ring.map(q => tilted(...q))));
+});
+
+test('court surface extends over retaining coping and leaves raised cut banks at terrain height', () => {
+ const heightAt = x => 100 + x, kit = makeKit({heightAt, groundAt: heightAt});
+ const c = kit.scope('t').court({polygon: [[0, 0], [20, 0], [20, 14], [0, 14]], y: 110, wallThickness: .5});
+ const floor = c.y + .02;
+ for (const [x, z] of [[19, 7], [-.64, 7]]) {
+  assert.equal(c.surface(x, z), floor);
+  assert.equal(kit.surface(x, z), floor);
+  assert.equal(kit.levelAt(x, z), floor);
+ }
+ for (const [x, z] of [[20.4, 7], [10.02, -.4], [-.66, 7]]) {
+  assert.equal(c.surface(x, z), null);
+  assert.equal(kit.surface(x, z), null);
+  assert.equal(kit.levelAt(x, z), null);
+ }
 });
 
 test('ground and courts corrections are validated and handed to app.js', () => {

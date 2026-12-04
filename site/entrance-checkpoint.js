@@ -24,13 +24,16 @@ export function createCheckpointSite(place, rawHeight) {
   return { origin, floor, fx, fz, local, world, outer, height, rotation: Math.atan2(fx, fz), viewAzimuth: Math.atan2(-fx, fz) * 180 / Math.PI };
 }
 
-// A 1 m grid replaces just the entrance's small rotated rectangle. Its edge follows
-// the original triangle surface, so the surrounding hills have no gap or height change.
-export function checkpointTerrain(site, rawMeshHeight, W, D, material) {
-  const positions = [], uvs = [], indices = [], nx = site.outer.x * 2, nz = site.outer.z * 2;
+// The 1 m entrance grid laps under the original triangle surface by one cell.
+// This closes hairline gaps where a patch edge crosses a coarse DEM triangle.
+export function checkpointTerrain(site, rawMeshHeight, W, D, material, rawMeshNormal) {
+  const positions = [], uvs = [], indices = [];
+  const halfX = site.outer.x + 1, halfZ = site.outer.z + 1, nx = halfX * 2, nz = halfZ * 2;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-    const [x, z] = site.world(i - site.outer.x, j - site.outer.z);
-    positions.push(x, site.height(x, z, rawMeshHeight(x, z)), z);
+    const u = i - halfX, v = j - halfZ, [x, z] = site.world(u, v);
+    const edge = Math.min(site.outer.x - Math.abs(u), site.outer.z - Math.abs(v));
+    const lap = edge < 0 ? -.22 : edge === 0 ? .04 : 0;
+    positions.push(x, site.height(x, z, rawMeshHeight(x, z)) + lap, z);
     uvs.push((x + W / 2) / W, 1 - (z + D / 2) / D);
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -41,6 +44,17 @@ export function checkpointTerrain(site, rawMeshHeight, W, D, material) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals();
+  if (rawMeshNormal) {
+    const normal = geometry.attributes.normal, a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const edge = Math.max(0, Math.min(i, j, nx - i, nz - j) - 1);
+      if (edge >= 4) continue;
+      const k = j * (nx + 1) + i;
+      rawMeshNormal(positions[k * 3], positions[k * 3 + 2], b);
+      a.fromBufferAttribute(normal, k).lerp(b, 1 - THREE.MathUtils.smoothstep(edge, 0, 4)).normalize();
+      normal.setXYZ(k, a.x, a.y, a.z);
+    }
+  }
   const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true;
   return mesh;
 }

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import {createSpatialBatch, AdaptiveResolution, frameSummary} from '../site/render-performance.js';
+import {createSpatialBatch, AdaptiveResolution, frameSummary, isThrottledFrame} from '../site/render-performance.js';
 
-function fixture(indexed) {
+function fixture(indexed, packVisible = false) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([
     0,0,0, 2,0,0, 0,2,0, 1000,0,0, 1002,0,0, 1000,2,0
@@ -15,7 +15,8 @@ function fixture(indexed) {
   mesh.userData.triangleIds = [17, 83];
   mesh.position.set(3, 2, -1);
   const world = new THREE.Group(); world.add(mesh);
-  const batch = createSpatialBatch(mesh, {cellSize: 100});
+  mesh.castShadow = true;
+  const batch = createSpatialBatch(mesh, {cellSize: 100, packVisible});
   const hits = x => {
     world.updateMatrixWorld(true);
     const p = mesh.localToWorld(new THREE.Vector3(x, .25, 0));
@@ -67,7 +68,45 @@ test('picking restores range even if the delegated raycast throws', () => {
   assert.equal(geometry.drawRange.count, 0);
 });
 
+test('packed tiles keep shared vertices, off-screen shadow casters and original picking IDs', () => {
+  const {mesh, geometry, batch, hits} = fixture(true, true);
+  const [packed] = mesh.children;
+  const view = {intersectsSphere: sphere => sphere.center.x < 100};
+  const shadow = {intersectsSphere: sphere => sphere.center.x > 900};
+  batch.update(100);
+  batch.updateVisibility(view, shadow);
+  assert.deepEqual(Array.from(packed.geometry.index.array), [0, 1, 2, 3, 4, 5]);
+  assert.equal(packed.geometry.drawRange.count, 6);
+  assert.equal(packed.geometry.attributes.position, geometry.attributes.position);
+  batch.updateVisibility(view);
+  assert.equal(packed.geometry.drawRange.count, 3);
+  const previous = packed.geometry.index.version;
+  batch.updateVisibility(view);
+  assert.equal(packed.geometry.index.version, previous, 'unchanged selection reuses the index upload');
+  assert.equal(mesh.userData.triangleIds[hits(1000.25)[0].faceIndex], 83);
+  assert.equal(geometry.drawRange.count, 0);
+  batch.update(8000);
+  assert.equal(packed.visible, false);
+  assert.equal(geometry.drawRange.count, Infinity);
+});
+
 const slow = Array(60).fill(42), fast = Array(60).fill(16.7);
+test('jittery 30 Hz frames are not slow', () => {
+  const samples = Array.from({length: 60}, (_, i) => 33 + i % 6 / 2);
+  assert.equal(frameSummary(samples).slow, false);
+});
+
+test('focused slow GPU-bound frames still count towards adaptive quality', () => {
+  assert.equal(isThrottledFrame(150, 8, true), false);
+  assert.equal(isThrottledFrame(250, 8), false);
+});
+
+test('only long unfocused gaps with little work are throttled frames', () => {
+  assert.equal(isThrottledFrame(250, 8, false), true);
+  assert.equal(isThrottledFrame(250, 90, false), false);
+  assert.equal(isThrottledFrame(150, 8, false), false);
+  assert.equal(isThrottledFrame(50, 5, false), false);
+});
 test('resolution steps down before allowing a quality downgrade', () => {
   const r = new AdaptiveResolution(1.5);
   assert.equal(r.observe(slow, 3000).action, 'resolution-down'); assert.equal(r.limit, 1.25);

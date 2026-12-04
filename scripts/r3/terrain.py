@@ -57,6 +57,8 @@ H = Hn.copy()
 H[bad] = np.median(np.stack([Hn, Hc, alos, nasa]), axis=0)[bad]
 q = np.clip(np.round(H * 4), 0, 65535).astype('<u2')
 out = dict(cur)
+for obsolete in ('roads', 'water', 'cables', 'funi', 'town', 'routes'):
+    out.pop(obsolete, None)
 out['h'] = base64.b64encode(q.tobytes()).decode()
 out['source'] = 'Copernicus GLO-30 DSM (ESA, via AWS open data), resampled to the r2 grid; cells departing >30 m from the other DEMs set to the 4-source median (Copernicus, SRTM, ALOS, NASADEM)'
 out['places'] = [p for p in out.get('places', []) if keep_place(p)]

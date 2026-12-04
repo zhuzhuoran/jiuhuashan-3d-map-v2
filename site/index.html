@@ -2,16 +2,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ea">
 <meta name="robots" content="noindex,nofollow">
 <title>九华山 · 三维实地导览</title><link rel="icon" href="data:,">
-<script id="map-data">if(location.protocol!=="file:")window.__JIUHUA_PREFETCH__=Promise.all(["data/terrain.json?v=20261005-public-places","data/geodata.json?v=20261014-resident-half-court"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}));</script>
+<script id="map-data">if(location.protocol!=="file:")window.__JIUHUA_PREFETCH__=Promise.all(["data/terrain.json?v=87b141981e84","data/geodata.json?v=7c42e8c06c3f"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}));</script>
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=20261104-walk-share"><link rel="stylesheet" href="mobile.css?v=20261104-walk-share"><link rel="stylesheet" href="sticker.css?v=20261110-polish"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=a3cd6d3f283d"><link rel="stylesheet" href="mobile.css?v=b390e6ad7fba"><link rel="stylesheet" href="sticker.css?v=c0be4f4726df"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
 <header id="topbar" class="topbar map-chrome" aria-label="搜索与快捷地点">
- <button id="search-open" class="search-pill" type="button" aria-label="搜索寺庙、景点、车站、公厕"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜寺庙、景点、车站、公厕…</span><b aria-hidden="true">搜索</b></button>
+ <button id="search-open" class="search-pill" type="button" aria-label="搜索寺庙、景点、车站、公厕"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜寺庙、景点、公厕…</span><b aria-hidden="true">搜索</b></button>
  <nav class="chips" aria-label="快捷地点：点一下飞过去"><div class="chip-track"><i class="chip-blob" aria-hidden="true"></i><button type="button" class="chip" data-view="all">全山</button><button type="button" class="chip active" data-view="town">九华街</button><button id="featured-cta" type="button" class="chip chip-featured" data-view="juzhilin" aria-label="查看居之林民宿"><i aria-hidden="true"></i>居之林民宿</button><button type="button" class="chip" data-view="baisui">百岁宫</button><button type="button" class="chip" data-view="tiantai">天台</button></div></nav>
 </header>
 <p id="map-hint" class="map-hint map-chrome" role="status" hidden><span class="t-touch">单指拖动转视角 · 双指缩放 · 点寺名看详情</span><span class="t-mouse">左键拖动转视角 · 滚轮缩放 · 点寺名看详情</span></p>
@@ -63,7 +63,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <div id="tab-routes" class="tab-pane routes-pane" role="tabpanel" aria-labelledby="tab-btn-routes"><div id="route-list" class="route-list"></div><div id="route-detail" class="route-detail" tabindex="0" role="region" aria-label="路线详情" hidden></div></div>
  <div id="tab-places" class="tab-pane places-pane" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" maxlength="200" aria-label="搜索寺庙、景点、公共设施或居之林" placeholder="搜索寺庙、景点、车站、公厕…" autocomplete="off"></label>
- <div id="hot-picks" class="hot-picks" role="group" aria-label="大家常搜"><span>大家常搜</span><button type="button">肉身宝殿</button><button type="button">化城寺</button><button type="button">百岁宫</button><button type="button">公厕</button><button type="button">停车场</button><button type="button">居之林</button></div>
+ <div id="hot-picks" class="hot-picks" role="group" aria-label="大家常搜"><span>大家常搜</span><button type="button">肉身宝殿</button><button type="button">化城寺</button><button type="button">百岁宫</button><button type="button">公厕</button><button type="button">车站</button><button type="button">索道</button><button type="button">停车场</button><button type="button">居之林</button></div>
  <div id="categories" class="categories"><button data-category="all" class="active">全部</button><button data-category="temple">寺庙</button><button data-category="sight">景点山水</button><button data-category="service">公共服务</button></div>
  <div class="list-summary" id="list-summary"></div>
  <div id="place-list" class="place-list" tabindex="0" role="region" aria-label="地点列表"></div>
@@ -73,7 +73,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <p class="sheet-filing"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></p>
 </aside>
 
-<div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol><p class="rh-tip" aria-live="polite"></p></div>
+<div id="route-hud" class="route-hud" role="region" aria-label="路线行程" hidden><div class="rh-head"><span class="rh-dot" aria-hidden="true"></span><div class="rh-text"><b></b><small aria-live="polite"></small></div><button class="rh-play icon-btn" type="button" aria-label="路线预演"></button><button class="rh-list" type="button">行程</button><button class="rh-close icon-btn" type="button" aria-label="关闭路线"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="rh-live" aria-hidden="true" hidden></p><div class="rh-bar" aria-hidden="true"><i></i></div><ol class="rh-stops" aria-label="行程站点"></ol><p class="rh-tip" aria-live="polite"></p></div>
 <div id="route-done" class="route-done" aria-hidden="true"><b>走完啦</b><span></span></div>
 
 
@@ -94,7 +94,7 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
   <button id="settings-toggle" class="settings-title tool-button" type="button" aria-expanded="false" aria-controls="settings-body" aria-label="图层与地形"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21.75 8.25 12 13.5 2.25 8.25ZM2.25 12.25 12 17.5 21.75 12.25M2.25 16.25 12 21.5 21.75 16.25"/></svg></button>
   </div>
   <div class="settings-wrap"><div id="settings-body">
-   <div class="settings-head"><b>图层与地形</b><small>按需开关，地图随时响应</small></div>
+   <div class="settings-head"><b>图层与地形</b><small>按需开关，地图随时响应</small><button id="settings-close" class="icon-btn" type="button" aria-label="关闭图层与地形"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="kind-filter" role="group" aria-label="地图上标出哪些地点"><button type="button" class="kind" data-kind="temple" aria-pressed="true"><i aria-hidden="true"></i>寺庙</button><button type="button" class="kind" data-kind="sight" aria-pressed="true"><i aria-hidden="true"></i>景点山水</button><button type="button" class="kind" data-kind="service" aria-pressed="true"><i aria-hidden="true"></i>公共设施</button><button type="button" class="kind" data-kind="village" aria-pressed="true"><i aria-hidden="true"></i>村镇地名</button></div>
    <label class="switch"><input type="checkbox" id="layer-buildings" checked><span class="track" aria-hidden="true"></span><span>建筑细节</span></label>
    <label class="switch"><input type="checkbox" id="layer-trees" checked><span class="track" aria-hidden="true"></span><span>山林植被</span></label>
@@ -105,7 +105,8 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
     <span>地图缩放</span><button class="btn" type="button" data-sheet-zoom="out" aria-label="缩小地图">−</button><button class="btn" type="button" data-sheet-zoom="in" aria-label="放大地图">＋</button>
    </div>
    <div class="height-control"><div class="hc-row"><span>地形高度</span><output id="height-value">地形增强 ×1.6</output></div><input id="height" aria-label="地形高度比例" type="range" min="1" max="1.8" step="0.1" value="1.6" style="--fill:75%"></div>
-  </div></div>
+   <div class="quality-control" role="group" aria-label="画面质量"><span>画面质量</span><div class="quality-btns"><button type="button" data-quality="auto" aria-pressed="true">自动</button><button type="button" data-quality="balanced" aria-pressed="false">均衡</button><button type="button" data-quality="high" aria-pressed="false">极致</button></div></div>
+  </div><p class="sheet-filing"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></p></div>
  </section>
  <div class="tool-group tool-trip" role="group" aria-label="我的行程"><button id="trip-open" class="tool-button" type="button" aria-label="我的行程"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.25"/><circle cx="18" cy="6" r="2.25"/><path d="M8.5 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.5"/></svg></button><span id="trip-count" class="trip-count" aria-hidden="true" hidden>0</span></div>
 </div>
@@ -129,13 +130,14 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
   <p id="load-text">读取地形与真实建筑轮廓</p><div class="load-bar"><span></span></div><button id="reload" class="reload-btn" type="button" hidden>重新加载</button><button id="basic-guide-open" class="btn" type="button" hidden>使用文字导览</button>
  </div>
 </div>
-<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="居之林民宿实拍照片" hidden><div class="viewer-strip"></div><button class="viewer-close icon-btn" type="button" aria-label="关闭照片"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="viewer-prev icon-btn" type="button" aria-label="上一张"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="viewer-next icon-btn" type="button" aria-label="下一张"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div class="viewer-count" aria-live="polite"></div></div>
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="地点实拍照片" hidden><div class="viewer-strip"></div><button class="viewer-close icon-btn" type="button" aria-label="关闭照片"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="viewer-prev icon-btn" type="button" aria-label="上一张"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="viewer-next icon-btn" type="button" aria-label="下一张"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div class="viewer-count" aria-live="polite"></div></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="share-link-dialog" aria-labelledby="share-link-title">
  <form method="dialog"><h2 id="share-link-title">复制地点链接</h2>
   <label for="share-link">长按下方网址可手动复制</label>
   <input id="share-link" type="text" inputmode="url" readonly>
-  <button class="btn" type="submit">关闭</button>
+  <div class="share-actions"><button id="share-copy" class="btn" type="button">复制链接</button><button class="btn" type="submit">关闭</button></div>
+  <p id="share-copy-status" role="status"></p>
  </form>
 </dialog>
 </main>
@@ -152,4 +154,4 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <p class="basic-guide-note">开放、班次和路况以现场公示为准。</p>
 </dialog>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=b5cf944b9a6b"></script></body></html>
+<script type="module" src="app.bundle.js?v=de64c8eae033"></script></body></html>
