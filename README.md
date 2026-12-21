@@ -1,14 +1,20 @@
 # 九华山三维地图 v2 · 卡通光影版
 
+[在线体验](https://jhsjuzhilin.cn/) · [English](README.en.md) · [代码与素材许可](THIRD_PARTY_NOTICES.md) · [逐张图片清单](research/place-photos/RIGHTS.md)
+
 九华街、百岁宫、闵园、天台、花台一带（约 5.47 × 5.54 公里）的可交互三维导览，重点标注居之林民宿。依据公开地图、商家平台、规划文件和照片复原，不是倾斜摄影或实测成果。
 
 完整的数据来源、精度说明和每轮改动记录见 [使用说明.md](使用说明.md)。
 
-后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`。画面采用 v2 的三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型；原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。GitHub Pages 继续使用下面的原网址。
+主仓库：[zhuzhuoran/jiuhuashan-3d-map-v2](https://github.com/zhuzhuoran/jiuhuashan-3d-map-v2)。正式站点使用 `main` 分支，见[发布说明](deploy/aliyun/README.md)。**[MIT 许可](LICENSE)仅适用于维护者的原创程序代码，不包括地图数据、照片、导览文字和品牌素材。**
 
-寺庙与景点详情的本轮资料、逐项出处和待补充清单见 [详情卡片资料记录](research/place-details/README.md)，32张高清实拍（三批收录）及其作者、日期和许可见 [实拍收录记录](research/place-photos/README.md)。修改已核实内容后依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py` 应用，再运行 `sh scripts/build_offline.sh` 更新离线版。照片在卡片顶部显示，点开可放大；拍摄年份直接标在缩略图上。
+v2 采用三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型。原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。
 
-地图首屏不请求地点照片；打开地点卡片后才加载这个地点的照片缩略图，点开放大后只加载当前原图，切换照片时再加载下一张。卡片里显示的是 `photo_thumbs.py` 生成的缩略图（`site/media/thumbs/`，960 像素宽，竖幅居中裁成正方形，与卡片的居中裁切显示一致）；尺寸和文件本身已较小的照片直接使用原图，居之林使用既有 960 宽照片。换照片或加照片后重跑这个脚本；`--check` 检查缩略图与数据一致，已加入 `test_map_fixes.sh`，同时检查大图按需加载及切换行为。
+[地图数据](site/data/geodata.json)中有 327 个可搜索地点，其中 109 处为寺庙，另有 1,424 个建筑轮廓。寺庙与景点介绍的出处见[详情卡片资料记录](research/place-details/README.md)。[地点照片目录](research/place-photos/catalog.json)收录 76 张照片，覆盖 69 个地点。睡佛观景图和居之林照片单列，使用限制见[图片清单](research/place-photos/RIGHTS.md)。
+
+修改已核实内容后，依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py`，再运行 `sh scripts/build_web.sh` 更新网页。如需更新离线版，运行 `sh scripts/build_offline.sh`。打包不会改变素材的许可范围。
+
+地图首屏不请求地点照片。打开卡片才加载缩略图，点开放大或切换照片时再加载对应大图。缩略图位于 `site/media/thumbs/`，部分小图直接使用原图。换图后重跑 `photo_thumbs.py`，可用 `--check` 核对缩略图与数据是否一致。
 
 点击地图名称标签会立即打开地点详情；从搜索结果选择地点仍先移动镜头。寺院建筑模型按已有名称、寺院范围或关联寺院连接到同一地点卡片，显示该地点已录入的照片；未关联到地点的寺院建筑保留建筑资料卡。
 
@@ -20,7 +26,7 @@ python3 -m http.server 8769 --bind 127.0.0.1 --directory site
 
 然后打开 http://127.0.0.1:8769/ 。浏览器需要支持 WebGL。
 
-网页加载的是打包压缩后的 `site/app.bundle.js`（含 Three.js，gzip 后约 227 KB，原来分 14 个文件约 396 KB），不是 `app.js` 源码。**改了 `site/` 下任何 `.js` 之后都要运行 `sh scripts/build_web.sh`**，再刷新页面；它重新打包，并把 `index.html` 里的版本参数换成新包的哈希，手机不会继续用旧缓存，源码模块的 `?v=` 不必再手改。`sh scripts/build_web.sh --check` 检查打包是否最新（已加入 `test_map_fixes.sh`）；连续打包结果逐字节一致。`test_map_fixes_browser.cjs` 需要往源码里注入检查入口，它的测试服务器改为直接加载 `app.js` 源码。
+网页加载 `site/app.bundle.js`（含 Three.js），不直接加载 `app.js`。**改动 `site/` 下的 JavaScript 或地图数据后，运行 `sh scripts/build_web.sh` 再刷新。** 脚本使用 Python 3、Node.js 和 npm 生成打包文件并更新缓存版本。运行 `sh scripts/build_web.sh --check` 可检查生成的文件是否与源码一致。
 
 在手机上看：手机和电脑连同一个 Wi-Fi，运行下面的命令，再在手机上打开它打印出来的地址。
 
@@ -60,11 +66,7 @@ sh scripts/build_offline.sh
 
 ## 微信扫码测试
 
-当前网页已发布到免费的 GitHub Pages：
-
-https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
-
-二维码、访问地址和发布回执位于 [发布结果](发布结果/上线说明.md)。这是可在微信内置浏览器打开的网页，供小范围扫码测试。页面已设置不建议搜索引擎收录；网址仍是公开可访问的。
+在手机浏览器或微信中打开 [https://jhsjuzhilin.cn/](https://jhsjuzhilin.cn/)。旧版 [GitHub Pages 测试页](https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/)及其[二维码与发布记录](发布结果/上线说明.md)仅供回溯，不代表当前正式站点。
 
 地图加载完成后会自动播放约 10 秒的操作动画：手机上是双指同向滑动平移、单指拖动旋转、双指开合缩放，电脑上改用鼠标说法（右键拖动平移、左键拖动旋转、滚轮缩放）。动画播放后自动淡出；触碰地图即可提前结束，右侧工具列的“?”按钮可以重播。
 
@@ -94,11 +96,9 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 运行 `sh scripts/test_render_performance.sh` 检查分块边界、建筑拾取和分辨率策略。浏览器控制台中的 `window.mapDiagnostics` 可查看当前画质、像素比、活动分辨率预算、三角面提交数及标签更新次数。浏览器模拟的手机尺寸用于回归检查，实际帧率与发热仍需真机验证。
 
-## 微信云托管
+## 微信云托管（历史记录）
 
-当前使用地址：https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/ 。用户已配置 GitHub 自动部署，2026-10-01 的界面改版已核对线上 62 个资源全部生效。
-
-本轮改以 v2 为主并发布现有 GitHub Pages，未修改微信云连接配置。若微信云仍连接原源码仓库，后续自动同步需要将 GitHub 来源改为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2` 的 `main`；2026-10-01 的核验为历史记录。
+2026-10-01 核验的是当时的[微信云托管地址](https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/)及其 62 个资源，不代表该环境仍在同步。当前正式站点的发布流程见[阿里云部署说明](deploy/aliyun/README.md)。
 
 需要手动上传时，运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
 
@@ -113,17 +113,14 @@ https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/
 
 重建数据的顺序见使用说明的“文件、重建与验证”一节。Python 依赖见 `requirements.txt`。
 
-## 数据许可
+## 代码、数据与图片许可
 
-- 地图：© OpenStreetMap contributors（ODbL）、Overture Maps。
-- 地形：Copernicus DEM GLO-30。
-- 补充建筑轮廓：Qian Shi 等，CC BY 4.0。
-- Three.js：MIT。
-
-逐项来源和许可见使用说明。居之林照片由业主提供，仅用于本项目。新增地点实拍按各自的CC0、CC BY、CC BY-SA或CC BY-NC-ND许可使用；后者仅限非商业用途，依据是用户说明本项目替他人制作、只在不超过30人的小范围使用，若改作商业推广须撤下或另取授权，逐张署名与原始文件页见实拍收录记录及卡片内的“资料与照片出处”。
+- **原创程序代码**：[MIT](LICENSE)，署名 `zhuzhuoran`。使用或分发代码时请保留版权与许可声明。Three.js 和 coordtransform 保留各自的许可。
+- **地图数据与导览素材**：OpenStreetMap、Overture Maps、Copernicus DEM 等来源各有条款。[第三方声明](THIRD_PARTY_NOTICES.md)列出来源、用途和许可范围。代码许可不覆盖数据、文献、截图或品牌标识。
+- **照片与缩略图**：见[逐张清单](research/place-photos/RIGHTS.md)。47 张照片未记录开放许可，另有 4 张标为 CC BY-NC-ND 2.0，不能据此用于商业推广或传播改编版本。居之林业主提供的照片仅供本项目使用。核实照片对应的地点不等于已经取得使用许可；再发布前请按用途核对，必要时取得授权或替换素材。
 
 ## 2026-10-05 地点与实拍更新
 
-移除居之林以外 850 个商家及附属设施点位，当前保留 328 个地点；同步清理研究输入、CSV 导出、建筑商家关联和废弃招牌代码，重建时仍只保留居之林。公共建筑轮廓、寺院、交通、公厕和既有 GPS/视角控制保留。
+移除居之林以外 850 个商家及附属设施点位，该次更新后保留 328 个地点；同步清理研究输入、CSV 导出、建筑商家关联和废弃招牌代码，重建时仍只保留居之林。公共建筑轮廓、寺院、交通、公厕和既有 GPS/视角控制保留。
 
 新增 44 张国内实拍，标准图库覆盖地点从 26 增至 69；加上既有观景图片和居之林照片，共 71 个地点带图。来源、逐图核验及未补齐地点见 `research/place-photos/README.md` 和 `research/place-details/待补充清单.csv`。网页按需加载本地照片，不增加首屏图片请求；未知拍摄日期不会用网页发布时间替代。
