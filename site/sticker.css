@@ -1,11 +1,11 @@
 /* 晴山童趣: the map's interface as stickers laid over the cartoon terrain — thick ink outlines, a hard 3px drop, and
-   colour that names the kind of thing (temple red, scenery green, facility blue, guesthouse yellow).
+   colour that names the kind of thing (temple red, scenery green, facility blue).
    - 顶栏 (#topbar): an always-visible search pill and one row of quick-place chips; a yellow sticker slides to the active one.
    - 工具 (.stamp-row): locate, north and top-down, layers; zoom on desktop; the directory toggle on landscape phones.
    - 导览面板 (#panel): on portrait phones it rests as a strip of tabs above the map (.closed) and opens from there.
    - 提示 (#map-hint): one line of gesture help on the first visit; the full demo is a button in 游览须知.
    - 地名 (.maplabel): stickers by kind — big temples solid red, the rest cream with a coloured dot (red temple, green
-     scenery, blue facility), 居之林 sun-yellow; the chosen one turns ink. Kinds can be switched off in the layer sheet.
+     scenery, blue facility); the chosen one turns ink. Kinds can be switched off in the layer sheet.
    - 卡片 (#card): the tapped label grows into it; it slides sideways to nearby places; it says whether a temple or a
      line is open now, reads itself aloud, and adds the place to 我的行程 (a tool, a tab and numbered labels).
    - 加载 (#loading): a tilted sun-yellow 九华 sticker that pops in, ink hills drawing in, a chunky sticker progress bar. */
@@ -51,17 +51,10 @@
 .maplabel.road button{background:rgba(255,252,242,.88);color:var(--ink-soft);font-weight:600}
 .maplabel.selected button{background:var(--ol);border-color:var(--ol);color:var(--cream);box-shadow:0 2.5px 0 var(--ol),0 0 0 4px rgba(245,190,50,.7);animation:stkSel .42s var(--pop)}
 .maplabel.selected button::before{background:var(--sun)}
-.maplabel.featured button{height:32px;padding:0 13px 0 5px;gap:7px;background:var(--sun);color:var(--ol);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);font:900 14px/1 var(--sans);letter-spacing:.06em}
-.maplabel.featured .lb-icon{background:var(--cream);box-shadow:0 0 0 2px var(--ol)}
-.maplabel.featured .lb-icon svg{fill:var(--ol)}
-.maplabel.featured i{background:var(--ol);box-shadow:none}
-.maplabel.featured i::after{background:var(--hong);box-shadow:0 0 0 2px var(--ol)}
-.maplabel.featured i::before{background:rgba(201,65,44,.5)}
-.maplabel.featured.selected button{background:var(--sun);color:var(--ol);box-shadow:0 3px 0 var(--ol),0 0 0 4px rgba(201,65,44,.35)}
 .maplabel:not(.area):not(.road) button:active{transform:translateY(2px);box-shadow:0 0 0 var(--ol)}
 @media(hover:hover){
  .maplabel:not(.area):not(.road) button:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--ol)}
- .maplabel:not(.area):not(.road):not(.major):not(.featured):not(.selected):not(.route-stop) button:hover{background:#fff6dc}
+ .maplabel:not(.area):not(.road):not(.major):not(.selected):not(.route-stop) button:hover{background:#fff6dc}
 }
 @keyframes stkIn{from{transform:scale(.35);opacity:0}}
 @keyframes stkSel{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -195,7 +188,6 @@
 .chip-track{position:relative;display:flex;gap:7px;width:max-content}
 .chip{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 13px;border:2.5px solid var(--ol);border-radius:12px;background:var(--cream);color:var(--ol);
  box-shadow:var(--stk-sh);font:800 14px/1 var(--sans);white-space:nowrap;cursor:pointer;transition:transform .09s,box-shadow .09s,background-color .2s}
-.chip-featured i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ol);background:var(--hong)}
 @media (max-width:420px){
  .chip-track{gap:5px}
  .chip{padding:0 9.5px;font-size:13px}
@@ -369,9 +361,6 @@ p.story>.kind{font-weight:800}
 /* list rows: the kind as a small sticker */
 .pi-icon{border:1.5px solid rgba(37,51,31,.24);border-radius:10px;background:#ece7d8;color:var(--ol);box-shadow:none;font:900 14px/1 var(--sans)}
 .pi-icon.c-temple{background:#fbdcd4}.pi-icon:is(.c-sight,.c-nature){background:#d8efe2}.pi-icon:is(.c-service,.c-transport){background:#dbe7fa}
-.place-item.featured{background:#fff3cf}
-.place-item.featured .pi-icon{background:var(--sun);color:var(--ol)}
-.place-item.featured strong{color:var(--ol)}
 
 /* the card's pinned bar (cardBase): the close button, and the place's name once the title has scrolled away */
 .card-bar>.close{border:2.5px solid var(--ol);background:var(--cream);box-shadow:0 2px 0 var(--ol);color:var(--ol);}
@@ -389,7 +378,7 @@ p.story>.kind{font-weight:800}
 .today-rows dd{margin:0;color:var(--ol);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .today-note{margin-top:8px;color:#5f6a55;font-size:11.5px;line-height:1.55}
 
-/* 从居之林步行: one row on a card, a tap draws the walk */
+/* 从起点步行 (START_PLACE, app.js): one row on a card, a tap draws the walk */
 .walk-from{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:2.5px solid var(--ol);border-radius:14px;background:#fff3cf;color:var(--ol);box-shadow:var(--stk-sh);text-align:left;cursor:pointer;transition:transform .09s,box-shadow .09s}
 .walk-from svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .walk-from span{flex:1;min-width:0;display:grid;gap:1px}
@@ -406,7 +395,7 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .walk-row .walk-from small{font-size:11.5px;line-height:1.2}
 .walk-row .walk-from::after{display:none}
 .walk-back.btn{flex:none;height:auto;min-height:52px;padding:0 8px;border:2.5px solid var(--ol);border-radius:14px;background:var(--cream);color:var(--ol);font-weight:800;white-space:nowrap;box-shadow:var(--stk-sh)}
-.cutoff-warn,.lodge-return{display:grid;gap:5px}
+.cutoff-warn,.start-return{display:grid;gap:5px}
 .rh-live{color:#4f5a46;font-size:12px;font-weight:700;line-height:1.35}
 @media(max-width:360px){
  .walk-row .walk-from{gap:5px;padding-inline:7px}
@@ -472,7 +461,7 @@ button.walk-from:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}
 .card-head h2:focus{outline:none}
 
 /* Visitor controls: the search and the two key destination labels keep the strongest contrast. */
-.maplabel:not(.major,.featured,.selected,.route-stop,.area,.road) button{border-color:#687460;box-shadow:0 1px 0 #687460}
+.maplabel:not(.major,.selected,.route-stop,.area,.road) button{border-color:#687460;box-shadow:0 1px 0 #687460}
 .open-status.schedule{display:grid;grid-template-columns:10px minmax(0,1fr);background:#f8f1dd}
 .open-status.schedule i{background:var(--cream)}
 .open-status.schedule small{grid-column:2;overflow-wrap:anywhere;font-weight:600}

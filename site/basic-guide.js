@@ -3,7 +3,7 @@ import {amapUrl} from './amap.js';
 import {createPlaceSearch} from './place-search.js';
 
 function navigation(place, geo, text = '高德导航') {
-  const name = place.featured ? '居之林民宿' : place.displayName || place.n;
+  const name = place.displayName || place.n;
   const link = node('a', 'btn', text);
   link.href = amapUrl(place, name, geo);
   link.target = '_blank';
@@ -16,12 +16,6 @@ export function openBasicGuide(data) {
   const dialog = $('#basic-guide');
   if (dialogIsOpen(dialog)) return;
   const places = data?.places || [];
-  const featured = places.find(p => p.featured);
-  const lodge = $('#basic-guide-lodge');
-  lodge.querySelector('a')?.remove();
-  if (featured?.address) lodge.querySelector('p').textContent = featured.address;
-  if (featured && data.geo) lodge.append(navigation(featured, data.geo));
-
   const routeList = $('#basic-guide-routes');
   routeList.replaceChildren();
   for (const route of data?.routes || []) {
@@ -45,7 +39,7 @@ export function openBasicGuide(data) {
     }
     for (const place of found.slice(0, 12)) {
       const item = node('li'), info = node('div');
-      info.append(node('b', '', place.displayName || (place.featured ? '居之林民宿' : place.n)));
+      info.append(node('b', '', place.displayName || place.n));
       if (place.address || place.zone) info.append(node('small', '', place.address || place.zone));
       item.append(info);
       if (data.geo && Number.isFinite(place.x) && Number.isFinite(place.z)) item.append(navigation(place, data.geo, '导航'));

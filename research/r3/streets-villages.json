@@ -3785,5 +3785,5 @@
   "Not covered: exact shuttle stop positions for 13 named stops (no public coordinates); 百岁路 rests on 3 Qunar addresses only (low confidence); Amap/Baidu/Tencent POI search blocked (see blockedSources).",
   "Cleanup 2026-09-27: saved Amap/MCA verification pages (HTML/JS) deleted from tmp-streets-villages; raw 360 JSON responses (raw360/, p360_inbbox.json), overpass-main.json, roadmatch.json and gov-*.txt kept as evidence."
  ],
- "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
+ "mapScope": "2026-10-05: public places only; source-reported totals describe the original external search, not the retained entries."
 }

@@ -35,7 +35,7 @@ for p in G['places']:
 def load(fn):
     return json.load(open(R3 + fn))
 
-DS = {'lod': 'juzhilin.json', 'od': 'open-data.json',
+DS = {'od': 'open-data.json',
       'op': 'other-platforms.json', 'sv': 'streets-villages.json', 'ts': 'temples-sights.json'}
 data = {k: load(v) for k, v in DS.items()}
 
@@ -140,10 +140,6 @@ def union(a, b, why):
         links.append((a, b, why))
 
 by_id = collections.defaultdict(list)
-owner_ids = [u for u, r in recs.items() if '居之林' in r['name']]
-for u in owner_ids[1:]:
-    union(owner_ids[0], u, 'same owner listing: 居之林')
-
 for u, r in recs.items():
     by_id[r['id']].append(u)
 for i, us in by_id.items():

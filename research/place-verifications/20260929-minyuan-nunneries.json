@@ -1,7 +1,7 @@
 {
   "date": "2026-09-29",
   "source": "用户圈图确认多座尼姑庵聚集区",
-  "source_image": "research/place-verifications/闵园尼庵群-用户圈图.png",
+  "source_image": "已移除（旧界面截图含商家名称）",
   "backup": "backup/minyuan-nunnery-confirmed-20260929-005351",
   "before": {
     "n": "闵园尼庵群",
@@ -64,7 +64,7 @@
     "quality_label": "用户确认区域名称与大致范围",
     "map_label_class": "maplabel c-temple selected",
     "console_warnings_and_errors": [],
-    "screenshot": "research/place-verifications/闵园尼庵群-已确认-本地.png"
+    "screenshot": "已移除（旧界面截图含商家名称）"
   },
   "publication": {
     "source_commit": "55ef8fe307266802d1569c6685d4db988ed5346f",

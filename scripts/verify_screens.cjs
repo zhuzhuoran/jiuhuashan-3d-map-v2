@@ -1,7 +1,7 @@
 // Screenshots of the served site for a person (or Claude) to look at after a change: the opening view on a desktop and
 // on a phone, then each place given on the command line opened through its share link (#化城寺 opens its card).
 // Fails on page errors, console errors or failed requests, so a picture that looks right but logged an error still fails.
-// Run by scripts/verify.sh; on its own: BASE_URL=http://127.0.0.1:8769/ node scripts/verify_screens.cjs 化城寺 居之林
+// Run by scripts/verify.sh; on its own: BASE_URL=http://127.0.0.1:8769/ node scripts/verify_screens.cjs 化城寺 祇园寺
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');

@@ -11,7 +11,6 @@
 
 所有商家坐标来自公开页面中明确标记的 `mapType: bd` / `baiduCoord`，是 **BD-09**。先 BD-09 → GCJ-02 → WGS84，再与 OSM 和模型地形叠加。建议复用 [coordtransform](https://github.com/wandergis/coordtransform)（MIT），并保留原坐标、转换方法与网页来源。转换后仍是网页标注点，不是房屋入口或建筑测绘坐标；不能直接作为逐栋模型对应关系。
 
-居之林民宿已核对公开页面：九华山风景区凤形新村 19 号，原始 BD-09 为 117.803473, 30.488953。[酒店页面](https://hotels.ctrip.com/hotels/1391967.html)
 
 ## 适合本轮实现的建筑差异
 
@@ -40,7 +39,6 @@
 
 | 类别 | 名称 | 地址 | 来源 |
 |---|---|---|---|
-| 住宿 | 九华山居之林民宿(肉身宝殿店) | 安徽青阳九华山风景区凤形新村19号 | [公开页面](https://hotels.ctrip.com/hotels/1391967.html) |
 | 住宿 | 九华山隐山云居民宿 | 安徽青阳九华山风景区凤形新村1号 | [公开页面](https://hotels.ctrip.com/hotels/2306999.html) |
 | 住宿 | 九华山茂居酒店(肉身宝殿店) | 安徽青阳九华山风景区九华镇凤形新村59号 | [公开页面](https://hotels.ctrip.com/hotels/44331537.html) |
 | 住宿 | 九华山巷里民宿(化城寺店) | 安徽青阳九华山风景区九华镇化城路67号 | [公开页面](https://hotels.ctrip.com/hotels/106278876.html) |

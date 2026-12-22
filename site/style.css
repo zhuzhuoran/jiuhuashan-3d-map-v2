@@ -1,7 +1,7 @@
 /* 九华山三维导览 · 「宣纸与墨」
    Shared components and the desktop layout. Phone portrait and landscape live in mobile.css.
    Materials: chrome (small floating controls, frosted where the tier allows), sheet (opaque rice paper for anything
-   people read), inset (fills inside a sheet), ink (primary / selected), zhu (only 居之林).
+   people read), inset (fills inside a sheet), ink (primary / selected), zhu (the recommended route).
    Spacing sits on a 4px grid. Only transform and opacity animate, except the rare user-triggered sheet height. */
 
 :root{
@@ -218,25 +218,11 @@ input[type=range]:focus-visible{outline-offset:4px}
 .maplabel.road button{height:20px;padding:0 8px;font-size:10px;color:var(--ink-2);background:rgba(251,249,243,.88);border-color:rgba(28,42,37,.08);box-shadow:none;pointer-events:none}
 @media(hover:hover){
  .maplabel:not(.area):not(.road) button:hover{transform:translateY(-1px);box-shadow:0 1px 2px rgba(20,32,27,.14),0 6px 14px -4px rgba(20,32,27,.34)}
- .maplabel:not(.area):not(.road):not(.major):not(.featured):not(.selected):not(.route-stop) button:hover{background:#fff}
+ .maplabel:not(.area):not(.road):not(.major):not(.selected):not(.route-stop) button:hover{background:#fff}
 }
 .maplabel.selected button{background:var(--ink);border-color:var(--ink);color:#fbf9f3;animation:lbPop .32s var(--spring);
  box-shadow:0 0 0 4px rgba(28,42,37,.16),0 6px 16px -6px rgba(20,32,27,.5)}
 .maplabel.selected button::before{background:#fbf9f3}
-/* 居之林: vermilion, always on, with the only looping map animation: a soft ring at its ground dot */
-.maplabel.featured button{height:30px;padding:0 13px 0 5px;gap:7px;background:var(--zhu-fill);border:1px solid rgba(255,226,210,.4);color:#fff;
- font:600 13.5px/1 var(--serif);letter-spacing:.1em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(120,24,14,.25),0 8px 18px -8px rgba(150,40,30,.6)}
-.maplabel.featured.selected button{box-shadow:0 0 0 4px rgba(179,56,44,.2),0 8px 18px -8px rgba(150,40,30,.6)}
-.maplabel.featured button::before{display:none}
-.maplabel.featured .lb-icon{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.2)}
-.maplabel.featured .lb-icon svg{width:12px;height:12px;fill:#fff}
-.maplabel.featured i{width:2px;height:9px;background:var(--zhu);box-shadow:0 0 0 .75px rgba(255,255,255,.7)}
-.maplabel.featured.pin button{top:var(--dy,-9px)}
-.maplabel.featured.pin i{width:var(--len,9px);height:2px;margin-bottom:-1px}
-.maplabel.featured i::after{width:7px;height:7px;margin-left:-3.5px;bottom:-3.5px;background:var(--zhu);box-shadow:0 0 0 2px #fff}
-.maplabel.featured i::before{content:"";position:absolute;left:50%;bottom:-3.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(179,56,44,.5);
- animation:pulseRing 2.4s var(--ease-out) infinite;will-change:transform,opacity}
-.maplabel.featured.pin i::after,.maplabel.featured.pin i::before{left:-3.5px;top:50%;bottom:auto;margin:-3.5px 0 0}
 
 /* route stops: numbered disc on a stem; the name hangs beside the disc where it fits (routes.js placeNames) */
 .rs-num{display:grid;place-items:center;flex:none;border-radius:50%;background:var(--walk-deep);color:#fff;font:700 11.5px/1 var(--sans);font-variant-numeric:tabular-nums}
@@ -315,20 +301,16 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
 .place-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 8px;border-radius:14px;text-align:left;transition:background-color var(--t-1)}
 .place-item+.place-item::before{content:"";position:absolute;top:0;left:56px;right:8px;height:1px;background:var(--line);transition:opacity var(--t-1)}
 .place-item:active{background:var(--paper-3)}
-.place-item.selected,.place-item.featured{background:var(--dai-soft)}
-.place-item.featured{background:var(--zhu-soft);margin-bottom:4px}
-.place-item.selected::before,.place-item.selected+.place-item::before,.place-item.featured::before,.place-item.featured+.place-item::before{opacity:0}
+.place-item.selected{background:var(--dai-soft)}
+.place-item.selected::before,.place-item.selected+.place-item::before{opacity:0}
 .place-item.selected::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--dai)}
-.place-item.featured.selected::after{background:var(--zhu)}
 @media(hover:hover){
- .place-item:not(.selected):not(.featured):hover{background:var(--paper-2)}
+ .place-item:not(.selected):hover{background:var(--paper-2)}
  .place-item:hover::before,.place-item:hover+.place-item::before{opacity:0}
 }
 .pi-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--c-soft,var(--paper-2));color:var(--c-ink,var(--ink-2));font:600 15px/1 var(--serif)}
-.place-item.featured .pi-icon{background:var(--zhu-fill);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .pi-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .place-item strong{font:600 15px/1.35 var(--serif);letter-spacing:.04em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.place-item.featured strong{color:var(--zhu-deep)}
 .place-item small{font-size:13px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .place-item small.estimate{text-decoration:underline dashed rgba(154,116,49,.6);text-decoration-thickness:1px;text-underline-offset:3px}
 .place-list.animate .place-item{animation:fadeUp .3s var(--ease-out) backwards}
@@ -479,9 +461,7 @@ body.route-on .maplabel:not(.route-stop):not(.selected){visibility:hidden}
 .card-head{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px var(--pad) 8px}
 .info-card>.card-bar:first-child+.card-head{padding-top:20px;padding-right:64px}
 .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:var(--c-soft,var(--paper-2));color:var(--c-ink,var(--ink-2));font-size:12px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
-.info-card.featured .tag{background:var(--zhu-soft);color:var(--zhu)}
 .card-head h2{font:600 25px/1.3 var(--serif);letter-spacing:.06em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
-.info-card.featured .card-head h2{color:var(--zhu-deep)}
 .card-head .sub{font-size:13px;line-height:1.5;color:var(--muted)}
 .card-content{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;padding:4px var(--pad) 24px}
 .card-content>*{flex:none}
@@ -811,12 +791,11 @@ dialog.closing::backdrop{animation:fadeOut .19s var(--ease-in) forwards}
 /* ---------- html.lite (流畅 / 标准 tiers, the phone default): no blur over the moving map, no grain, no label pulse ---------- */
 .lite .sheet,.lite .settings-wrap,.lite dialog,.lite .tour-card,.lite .loading{background-image:none}
 .lite .info-card{background-image:linear-gradient(var(--sheet) 40%,rgba(251,249,243,0)),linear-gradient(rgba(28,42,37,.10),rgba(28,42,37,0))}
-.lite .maplabel.featured i::before{animation:none;display:none}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
- .maplabel.featured i::before,.fh-dot::after{animation:none!important;opacity:0}
+ .fh-dot::after{animation:none!important;opacity:0}
  .load-bar span{animation:none!important;width:100%;opacity:.35}
  .rh-leg.moving .rs-icon{animation:none!important}
 }

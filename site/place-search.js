@@ -77,7 +77,7 @@ export function createPlaceSearch(places) {
     search(query,{accept=()=>true}={}) {
       const scores=rank(query);
       return entries.filter(e => scores.get(e.place)>=0 && accept(e.place)).sort((a,b) => scores.get(b.place)-scores.get(a.place)
-        || (b.place.featured?1:0)-(a.place.featured?1:0) || (a.place.p ?? 99)-(b.place.p ?? 99) || a.place.n.localeCompare(b.place.n,'zh-CN')).map(e=>e.place);
+        || (a.place.p ?? 99)-(b.place.p ?? 99) || a.place.n.localeCompare(b.place.n,'zh-CN')).map(e=>e.place);
     },
   };
 }

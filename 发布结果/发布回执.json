@@ -93,7 +93,7 @@
    "online_replay_and_render"
   ],
   "actual_phone_gestures": "not_device_tested",
-  "screenshot": "手势动画-手机.png"
+  "screenshot": "已移除（旧界面截图含商家名称）"
  },
  "local_backup": "backup/ui-redesign-release-20261001",
  "offline_html_rebuilt": true,
@@ -119,12 +119,12 @@
    844
   ],
   "actual_wechat_phone_validation": "awaiting_user_retest",
-  "screenshot": "标签手势修复-线上验证.png"
+  "screenshot": "已移除（旧界面截图含商家名称）"
  },
  "routes_and_performance": {
   "source_commit": "564e892",
   "routes": [
-   "juzhilin-halfday",
+   "town-halfday",
    "tiantai-classic"
   ],
   "new_stop": "三角洲车站",
@@ -200,7 +200,7 @@
   "source_commit": "a194986",
   "entry_version": "20260928-steps",
   "route_fixes": {
-   "juzhilin_to_north_gate": "down the steps beside 三角洲车站, across 神光岭广场, over the middle bridge to 北门; about 800 m (was about 1 km round the west side)",
+   "start_to_north_gate": "down the steps beside 三角洲车站, across 神光岭广场, over the middle bridge to 北门; about 800 m (was about 1 km round the west side)",
    "north_gate_to_hall": "straight through the gate to the footway behind it, no loop back by the stream; about 350 m (was about 440 m)",
    "route_total_walk_km": 3.4
   },
@@ -420,7 +420,7 @@
    }
   },
   "actual_phone_tested": false,
-  "screenshot": "检票口简易模型-线上.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/entrance-gate-20260928-213358"
@@ -479,7 +479,7 @@
   "browser_console_errors": [],
   "horizontal_overflow": false,
   "actual_phone_tested": false,
-  "screenshot": "搜索关闭恢复名称-线上.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/search-labels-fix-20260928-220536"
@@ -569,7 +569,7 @@
   },
   "browser_console_errors": [],
   "actual_phone_tested": false,
-  "screenshot": "顶部卡片宽度修复-线上.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "offline_html_rebuilt": true,
   "local_zip_updated_and_readback_verified": true,
   "backup": "backup/header-width-fix-20260928-223357"
@@ -626,7 +626,7 @@
     "步道与台阶"
    ],
    "console_warnings_and_errors": [],
-   "screenshot": "发布结果/地点核验汇总-线上验证.png",
+   "screenshot": "已移除（旧界面截图含商家名称）",
    "actual_phone_wechat_test": "not performed in this release"
   }
  },
@@ -637,7 +637,7 @@
   "entry_version": "20260929-route-card",
   "requested_by": "owner, 2026-09-29: guesthouse button too long; 路线预演 hidden below the fold on some phones; remove 资料来源与精度说明",
   "changes": {
-   "top_bar": "phones, tablets and landscape: bar sized to its content (phone 280 px, was 340-410 px); button subtitle keeps only 凤形新村 19 号; desktop card unchanged",
+   "top_bar": "phones, tablets and landscape: bar sized to its content (phone 280 px, was 340-410 px); desktop card unchanged",
    "route_detail_order": [
     "全部路线 + tag",
     "route name",
@@ -703,10 +703,7 @@
    "featured_button_opens_card": true,
    "horizontal_overflow": false,
    "console_warnings_and_errors": [],
-   "screenshots": [
-    "发布结果/顶部民宿按钮缩短-线上.png",
-    "发布结果/路线卡片重排-线上.png"
-   ],
+   "screenshots": [],
    "actual_phone_wechat_test": "awaiting user feedback"
   }
  },
@@ -758,7 +755,7 @@
     ]
    },
    "route_fit": {
-    "juzhilin-halfday": "第一次来、只有半天、想看寺院和老街；上百岁宫坐缆车。",
+    "town-halfday": "第一次来、只有半天、想看寺院和老街；上百岁宫坐缆车。",
     "tiantai-classic": "有一整天、体力较好、想看高山风景和天台；下山全程走台阶，膝盖不好可原路坐索道下山。"
    },
    "pipeline": "new scripts/r3/guide.py after corrections.py; text sources kept in storySources so places.csv is unchanged; reruns byte-identical"
@@ -769,7 +766,7 @@
    "popular interpretation of 大愿 (needs temple or scholar review)",
    "claims found only in encyclopedias (e.g. why 百岁宫 is so named)",
    "short tags on map labels (clutter on phones)",
-   "walking time from 居之林 to each place (owner to check sample routes first)"
+   "walking time from the start to each place (owner to check sample routes first)"
   ],
   "preflight": {
    "validate": "passed",
@@ -1006,7 +1003,7 @@
   "offline_html_rebuilt": false,
   "local_zip_updated": false,
   "actual_phone_wechat_test": "awaiting user feedback",
-  "screenshot": "发布结果/路线顶部状态栏-本地.png"
+  "screenshot": "已移除（旧界面截图含商家名称）"
  },
  "route_preview_traveller": {
   "source_commit": "4a42940d76db0ebb6307eee4278e068076216928",
@@ -1125,7 +1122,7 @@
    "live_site_fetch": "not done"
   },
   "actual_phone_wechat_test": "awaiting user feedback",
-  "screenshot": "发布结果/天台线直达古拜经台-本地.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "pages_build": {
    "run_id": 36616965499,
    "conclusion": "success",
@@ -1169,7 +1166,7 @@
    "live_site_fetch": "not done"
   },
   "actual_phone_wechat_test": "awaiting user feedback",
-  "screenshot": "发布结果/天台线经天台禅寺-本地.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "pages_build": {
    "run_id": 36618072597,
    "conclusion": "success",
@@ -1198,7 +1195,7 @@
    "published_files_vs_local": "38/38 identical (git blob hash)",
    "live_site_fetch": "not done"
   },
-  "screenshot": "发布结果/关闭路线页回默认-本地.png",
+  "screenshot": "已移除（旧界面截图含商家名称）",
   "pages_build": {
    "run_id": 36619769420,
    "conclusion": "success",
@@ -1313,9 +1310,9 @@
  "ui_redesign_xuanzhi_moyu": {
   "summary": "Rice-paper & ink redesign of the whole UI and interaction motion; core functions unchanged",
   "phone_layout": "top bar + view switcher + right tool rail + bottom dock; directory, place card and layer sheet are draggable bottom sheets (site/sheet-drag.js)",
-  "desktop_layout": "left column (brand + explore panel; place card covers the list); brand and 居之林 button always visible; mouse wording in the gesture tour",
+  "desktop_layout": "left column (brand + explore panel; place card covers the list); brand always visible; mouse wording in the gesture tour",
   "labels": {
-   "must_show": "居之林, every p===1 place (14), the selected place: never dropped; hidden only by terrain, an opaque sheet, the open 找地点 filter or route mode",
+   "must_show": "every p===1 place (14), the selected place: never dropped; hidden only by terrain, an opaque sheet, the open 找地点 filter or route mode",
    "story_temples": "shown wherever a clear spot exists",
    "placement": "callout pills with any-angle leader lines, ~150 scored candidate spots, settle to a fresh layout when the camera stops",
    "verification": "four headless rounds: must-show 100% shown when eligible, >=99.9% at least 80% readable; label pass ~1.7 ms mean at 4x CPU throttle"
@@ -1357,10 +1354,7 @@
    "WeChat in-app browser on a real phone",
    "Huawei Mate 40E"
   ],
-  "screenshots": [
-   "界面改版-线上手机.png",
-   "界面改版-线上电脑.png"
-  ]
+  "screenshots": []
  },
  "sheet_touch_fixes": {
   "source_commit": "76d20e2c280087cd728b25caca264d981001f8f8",

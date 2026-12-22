@@ -545,7 +545,7 @@ export function setupRoutes(ctx) {
     const stats = el('div', 'route-stats');
     const walkTime = route.transferCount ? `步行约 ${route.walkMinutes} 分钟` :
       route.walkMinutes >= 60 ? `约 ${(route.walkMinutes / 60).toFixed(1)} 小时` : `约 ${route.walkMinutes} 分钟`;
-    // a walk from 居之林 is all walking: its first figure is the way down instead of a duration that repeats the walking time
+    // a walk from the start is all walking: its first figure is the way down instead of a duration that repeats the walking time
     const first = route.transferCount ? [`另有 ${route.transferCount} 段需乘车`, '接驳提示'] :
       route.adhoc ? [`${route.descent} 米`, '累计下降'] : [route.duration, '全程'];
     for (const [v, k] of [first, [km(route.walkM), '步行'], [walkTime, '步行用时'], [`${route.climb} 米`, '累计爬升']]) {
@@ -571,7 +571,7 @@ export function setupRoutes(ctx) {
     });
     const tips = el('ul', 'route-tips'); for (const t of route.tips) tips.append(el('li', '', t));
     const more = el('details', 'more'); more.append(el('summary', '', '资料与依据'));
-    more.append(el('p', '', '线路沿地图上的步道、台阶和街道绘制；地图缺失处、点位到路网、穿过广场和北门门楼等强制连接段按直线示意（虚线），不代表实测或已核实可通行道路，请以现场道路为准。步行时间按距离和坡度估算（台阶用时增加三成），每个人快慢不同；标“业主提供”的为居之林业主给出的时间。缆车、索道和景交车的乘坐时间按线路长度估算，不含排队。开放和运行时间以现场公示为准。'));
+    more.append(el('p', '', '线路沿地图上的步道、台阶和街道绘制；地图缺失处、点位到路网、穿过广场和北门门楼等强制连接段按直线示意（虚线），不代表实测或已核实可通行道路，请以现场道路为准。步行时间按距离和坡度估算（台阶用时增加三成），每个人快慢不同。缆车、索道和景交车的乘坐时间按线路长度估算，不含排队。开放和运行时间以现场公示为准。'));
     const links = el('div', 'links');
     for (const s of route.sources) { if (/^https:\/\//.test(s.url)) { const a = el('a', '', s.name); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.append(a); } else links.append(el('span', '', s.name)); }
     more.append(links);
@@ -582,7 +582,7 @@ export function setupRoutes(ctx) {
     detail.scrollTop = 0;
   }
 
-  // id: a recommended route's id, or a route built on the spot (a walk from 居之林, app.js), shown the same way
+  // id: a recommended route's id, or a route built on the spot (a walk from the start, app.js), shown the same way
   function open(id) {
     const route = typeof id === 'object' ? id : routes.find(r => r.id === id); if (!route) return;
     stopPreview(); preview = null; current = route; focusIndex = -1;

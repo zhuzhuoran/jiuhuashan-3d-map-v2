@@ -101,30 +101,6 @@
       "sha256": "791ca9c4b6d266ee8689be4d9e38798aafd746f6ac24faa91d2510b1494b8840"
     },
     {
-      "path": "media/juzhilin/jzl-1.jpg",
-      "sha256": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1"
-    },
-    {
-      "path": "media/juzhilin/jzl-2.jpg",
-      "sha256": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d"
-    },
-    {
-      "path": "media/juzhilin/jzl-3.jpg",
-      "sha256": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf"
-    },
-    {
-      "path": "media/juzhilin/jzl-4.jpg",
-      "sha256": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760"
-    },
-    {
-      "path": "media/juzhilin/jzl-5.jpg",
-      "sha256": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c"
-    },
-    {
-      "path": "media/juzhilin/jzl-6.jpg",
-      "sha256": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504"
-    },
-    {
       "path": "media/places/commons-166340166.jpg",
       "sha256": "711476ac9c9ad635ea8030073d565650ee82805671d0a1e6e4fb2b940bea5030"
     },
@@ -848,54 +824,6 @@
       "status": 200,
       "actual": "791ca9c4b6d266ee8689be4d9e38798aafd746f6ac24faa91d2510b1494b8840",
       "bytes": 5848,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-1.jpg",
-      "expected": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1",
-      "status": 200,
-      "actual": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1",
-      "bytes": 161281,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-2.jpg",
-      "expected": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d",
-      "status": 200,
-      "actual": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d",
-      "bytes": 181513,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-3.jpg",
-      "expected": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf",
-      "status": 200,
-      "actual": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf",
-      "bytes": 138005,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-4.jpg",
-      "expected": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760",
-      "status": 200,
-      "actual": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760",
-      "bytes": 112173,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-5.jpg",
-      "expected": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c",
-      "status": 200,
-      "actual": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c",
-      "bytes": 208801,
-      "matches": true
-    },
-    {
-      "path": "media/juzhilin/jzl-6.jpg",
-      "expected": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504",
-      "status": 200,
-      "actual": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504",
-      "bytes": 121340,
       "matches": true
     },
     {
@@ -2641,14 +2569,7 @@
       "loaded": 1,
       "title": "仙人晒靴",
       "top": 0
-    },
-    {
-      "name": "居之林民宿",
-      "expected": 6,
-      "count": 6,
-      "loaded": 5,
-      "title": "居之林民宿",
-      "top": 0
     }
-  ]
+  ],
+  "openSourceNote": "开源版删去了商家照片和卡片的逐项记录；各项计数仍为当次发布时的数值。"
 }

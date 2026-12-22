@@ -58,6 +58,7 @@ class RoutesTest(unittest.TestCase):
         end=leg['parts'][0]['segments'][-1]
         self.assertEqual(end['kind'],'connector')
         self.assertTrue(100<end['m']<120)
-        self.assertEqual(half['legs'][0]['minutes'],9)  # owner override stays intact
+        self.assertEqual([s['n'] for s in half['stops']][:2],['三角洲车站','肉身宝殿北门'])
+        self.assertTrue(all(l['minutesBy']=='估算' for route in r.G['routes'] for l in route['legs']))
 
 if __name__=='__main__': unittest.main()

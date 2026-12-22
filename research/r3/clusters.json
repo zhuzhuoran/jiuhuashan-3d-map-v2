@@ -1,15 +1,14 @@
 {
  "summary": {
   "rawCounts": {
-   "lod": 1,
    "od": 116,
-   "op": 191,
+   "op": 190,
    "sv": 83,
    "ts": 389,
-   "geodata": 70
+   "geodata": 69
   },
   "roleCounts": {
-   "poi": 335,
+   "poi": 333,
    "unlocated": 1,
    "line": 4,
    "arealabel": 24,
@@ -18,24 +17,23 @@
    "subfeature": 88,
    "hull": 2
   },
-  "poiTotal": 335,
+  "poiTotal": 333,
   "poiByCategory": {
    "temple": 110,
    "nature": 96,
-   "sight": 44,
+   "sight": 43,
    "village": 39,
    "transport": 13,
    "service": 10,
    "parking": 9,
    "government": 8,
    "education": 3,
-   "other": 2,
-   "lodging": 1
+   "other": 2
   },
   "newPoiByCategory": {
    "temple": 83,
    "nature": 69,
-   "sight": 44,
+   "sight": 43,
    "village": 36,
    "parking": 9,
    "service": 9,
@@ -44,12 +42,12 @@
    "education": 3,
    "other": 2
   },
-  "poiWithExistingGeodata": 66,
+  "poiWithExistingGeodata": 65,
   "poiByIndependentFamilies": {
    "4": 2,
    "3": 13,
-   "1": 256,
-   "2": 61,
+   "1": 255,
+   "2": 60,
    "5": 3
   },
   "poiByCategoryConfirmed2plus": {
@@ -57,13 +55,12 @@
    "nature": 24,
    "transport": 6,
    "village": 4,
-   "sight": 2,
-   "lodging": 1
+   "sight": 2
   },
   "poiSingleFamily": {
    "temple|qunar": 63,
    "nature|qunar": 49,
-   "sight|qunar": 37,
+   "sight|qunar": 36,
    "village|360": 32,
    "nature|360": 12,
    "nature|osm": 11,
@@ -82,8 +79,8 @@
    "other|360": 1
   },
   "lodging": {
-   "total": 1,
-   "ctripAnd360": 1,
+   "total": 0,
+   "ctripAnd360": 0,
    "ctripOnly": 0,
    "only360": 0,
    "only360SameStreetNumberAsCtripWithin60m": 0,
@@ -265,18 +262,18 @@
   ],
   "relations": [
    [
-    "老虎洞 [360map:d653e9e9e1e2e239]",
-    "老虎洞 [geo:老虎洞]",
-    "matchesExisting kept as relation",
-    8
-   ],
-   [
     "老虎洞 [360:d653e9e9e1e2e239]",
     "老虎洞 [geo:老虎洞]",
     "matchesExisting kept as relation",
     8
    ],
    [
+    "老虎洞 [360map:d653e9e9e1e2e239]",
+    "老虎洞 [geo:老虎洞]",
+    "matchesExisting kept as relation",
+    8
+   ],
+   [
     "罗汉墩 [osm:node/9057583954]",
     "罗汉墩禅寺 [360map:588f0998cd7bad02]",
     "temple/hall vs place (name contained)",
@@ -287,22 +284,22 @@
     "罗汉墩禅寺 [360map:588f0998cd7bad02]",
     "temple/hall vs place (name contained)",
     18
-   ],
-   [
-    "罗汉墩 [geo:罗汉墩]",
-    "罗汉墩禅寺 [qunar:47389794]",
-    "temple/hall vs place (name contained)",
-    23
-   ],
-   [
-    "罗汉墩 [osm:node/9057583954]",
-    "罗汉墩禅寺 [qunar:47389794]",
-    "temple/hall vs place (name contained)",
-    23
    ],
    [
     "天池寺 [360map:55cc563f9189d061]",
     "天池 [qunar:10025272]",
+    "temple/hall vs place (name contained)",
+    23
+   ],
+   [
+    "罗汉墩 [osm:node/9057583954]",
+    "罗汉墩禅寺 [qunar:47389794]",
+    "temple/hall vs place (name contained)",
+    23
+   ],
+   [
+    "罗汉墩 [geo:罗汉墩]",
+    "罗汉墩禅寺 [qunar:47389794]",
     "temple/hall vs place (name contained)",
     23
    ],
@@ -391,13 +388,13 @@
     1033
    ],
    [
-    "祗园寺 [overture:d23eb6ed-f58a-4029-9f79-e561b6630f90]",
+    "祗园寺 [enwiki:Zhiyuan Temple (Mount Jiuhua)]",
     "祇园寺 [geo:祇园寺]",
     "matchesExisting kept as relation",
     1039
    ],
    [
-    "祗园寺 [enwiki:Zhiyuan Temple (Mount Jiuhua)]",
+    "祗园寺 [overture:d23eb6ed-f58a-4029-9f79-e561b6630f90]",
     "祇园寺 [geo:祇园寺]",
     "matchesExisting kept as relation",
     1039
@@ -433,25 +430,25 @@
     1199
    ],
    [
-    "甘露寺 [overture:04e63f2c-93f3-4c2b-8433-78055f812072]",
-    "甘露寺 [geo:甘露寺]",
-    "matchesExisting kept as relation",
-    1202
-   ],
-   [
     "甘露寺 (九华山) [wikidata:Q15951271]",
     "甘露寺 [geo:甘露寺]",
     "matchesExisting kept as relation",
     1202
    ],
    [
-    "慧居寺 [wikidata:Q11074148]",
+    "甘露寺 [overture:04e63f2c-93f3-4c2b-8433-78055f812072]",
+    "甘露寺 [geo:甘露寺]",
+    "matchesExisting kept as relation",
+    1202
+   ],
+   [
+    "慧居寺 [overture:a407d457-6ed1-406e-8d3d-4c62f92ea2ce]",
     "慧居寺 [geo:慧居寺]",
     "matchesExisting kept as relation",
     1604
    ],
    [
-    "慧居寺 [overture:a407d457-6ed1-406e-8d3d-4c62f92ea2ce]",
+    "慧居寺 [wikidata:Q11074148]",
     "慧居寺 [geo:慧居寺]",
     "matchesExisting kept as relation",
     1604
@@ -802,7 +799,6 @@
    ]
   ],
   "linkReasons": {
-   "same owner listing: 居之林": 2,
    "same-id": 133,
    "matchesExisting": 123,
    "legacyResolution": 1,
@@ -2810,33 +2806,6 @@
    "spread": 5,
    "existing": [
     "花台索道上站"
-   ],
-   "legacyMove": []
-  },
-  {
-   "role": "poi",
-   "cat": "lodging",
-   "name": "九华山居之林民宿(肉身宝殿店)",
-   "x": -1911.4,
-   "z": -406.2,
-   "posFrom": "geo:九华山居之林民宿(肉身宝殿店)",
-   "members": [
-    "geo:九华山居之林民宿(肉身宝殿店)",
-    "lod|ctrip:1391967",
-    "op|360map:3e95a4f55f92f2da"
-   ],
-   "ds": [
-    "geodata",
-    "lod",
-    "op"
-   ],
-   "families": [
-    "360",
-    "ctrip"
-   ],
-   "spread": 0,
-   "existing": [
-    "九华山居之林民宿(肉身宝殿店)"
    ],
    "legacyMove": []
   },
@@ -11565,26 +11534,6 @@
    "legacyMove": []
   },
   {
-   "role": "poi",
-   "cat": "sight",
-   "name": "石斛博物馆",
-   "x": -1635.0,
-   "z": 117.4,
-   "posFrom": "ts|qunar:19485019",
-   "members": [
-    "ts|qunar:19485019"
-   ],
-   "ds": [
-    "ts"
-   ],
-   "families": [
-    "qunar"
-   ],
-   "spread": 0,
-   "existing": [],
-   "legacyMove": []
-  },
-  {
    "role": "subfeature",
    "cat": "temple",
    "name": "斋堂",
@@ -12946,40 +12895,6 @@
    "flags": [],
    "quality": "mapped",
    "addr": null
-  },
-  "geo:九华山居之林民宿(肉身宝殿店)": {
-   "uid": "geo:九华山居之林民宿(肉身宝殿店)",
-   "ds": "geodata",
-   "id": "ctrip:1391967",
-   "rawid": "geo:九华山居之林民宿(肉身宝殿店)",
-   "name": "九华山居之林民宿(肉身宝殿店)",
-   "cat": "lodging",
-   "sub": "service",
-   "x": -1911.43,
-   "z": -406.21,
-   "conf": "converted_listing",
-   "me": null,
-   "role": "poi",
-   "flags": [],
-   "quality": "converted_listing",
-   "addr": "安徽青阳九华山风景区凤形新村19号"
-  },
-  "lod|ctrip:1391967": {
-   "uid": "lod|ctrip:1391967",
-   "ds": "lod",
-   "id": "ctrip:1391967",
-   "rawid": "ctrip:1391967",
-   "name": "九华山居之林民宿(肉身宝殿店)",
-   "cat": "lodging",
-   "sub": "民宿",
-   "x": -1911.5,
-   "z": -406.2,
-   "conf": "high",
-   "me": "ctrip:1391967",
-   "role": "poi",
-   "flags": [],
-   "addr": "青阳九华山风景区凤形新村19号",
-   "sfk": null
   },
   "od|osm:node/5212167017": {
    "uid": "od|osm:node/5212167017",
@@ -15172,23 +15087,6 @@
    "role": "poi",
    "flags": [],
    "addr": "池州市青阳县九华镇",
-   "sfk": null
-  },
-  "op|360map:3e95a4f55f92f2da": {
-   "uid": "op|360map:3e95a4f55f92f2da",
-   "ds": "op",
-   "id": "360:3e95a4f55f92f2da",
-   "rawid": "360map:3e95a4f55f92f2da",
-   "name": "九华山居之林山庄",
-   "cat": "lodging",
-   "sub": "客栈民宿",
-   "x": -1911.5,
-   "z": -406.2,
-   "conf": "medium",
-   "me": null,
-   "role": "poi",
-   "flags": [],
-   "addr": "池州市青阳县九华山风景区凤形新村19号",
    "sfk": null
   },
   "op|360map:30e0c88d5dbd26da": {
@@ -24411,23 +24309,6 @@
    "role": "poi",
    "flags": [],
    "addr": "池州市青阳县九华山镇二一九省道九华山风景区九华街景区内",
-   "sfk": null
-  },
-  "ts|qunar:19485019": {
-   "uid": "ts|qunar:19485019",
-   "ds": "ts",
-   "id": "qunar:19485019",
-   "rawid": "qunar:19485019",
-   "name": "石斛博物馆",
-   "cat": "sight",
-   "sub": "museum/memorial hall",
-   "x": -1635.0,
-   "z": 117.4,
-   "conf": "medium",
-   "me": null,
-   "role": "poi",
-   "flags": [],
-   "addr": "九华山风景区白马新村30号,月身宝殿北大门对面",
    "sfk": null
   },
   "ts|qunar:17731229": {

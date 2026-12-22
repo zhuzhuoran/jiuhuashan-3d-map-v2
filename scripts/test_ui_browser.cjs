@@ -42,7 +42,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    const expected=createPlaceSearch(data.places).search(name).length;
    await page.waitForFunction(({n,expected})=>[...document.querySelectorAll('#place-list button')].some(b=>b.dataset.name===n)&&document.querySelector('#list-summary').textContent.startsWith(expected+' 个结果'),{n:name,expected});
    await page.locator(`#place-list button[data-name="${name}"]`).click();
-   const p=data.places.find(p=>p.n===name),title=p.displayName||(p.featured?p.shortName:p.n);
+   const p=data.places.find(p=>p.n===name),title=p.displayName||p.n;
    await page.waitForFunction(t=>document.querySelector('#card').classList.contains('show')&&document.querySelector('#card h2')?.textContent===t,title);await settle('#card');return p;
   }
   async function closeCard(){await page.getByRole('button',{name:'关闭地点详情',exact:true}).click();await page.locator('#card').waitFor({state:'hidden'});await paint();}
@@ -129,7 +129,7 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
    await settle('#panel');assert(await page.locator('#tab-guide').isVisible());assert(await page.locator('#guide-data').isVisible());
    await page.waitForFunction(()=>document.activeElement?.id==='guide-data');
   });
-  await check('top-bar-chips-and-guesthouse',async()=>{
+  await check('top-bar-chips-and-start-card',async()=>{
    const layouts=[];
    for(const [width,height] of [[320,568],[390,844],[440,956],[667,375],[844,390],[1024,768],[1440,900]]){
     await page.setViewportSize({width,height});
@@ -140,10 +140,8 @@ function save() { fs.writeFileSync(`${out}/browser.json`, JSON.stringify({checke
      return {width:innerWidth,height:innerHeight,top:bar.top,labels:chips.map(b=>b.textContent),bar:bar.toJSON(),tools:tools.toJSON(),
       fits:pill.left>=0&&pill.right<=innerWidth+.5&&bar.right<=innerWidth+.5&&tools.right<=innerWidth+.5&&!hit(bar,tools),removed:!document.querySelector('#seal,#lens-ring,#ruler,.brand,.credit,.credit-mobile')};
     });
-    assert.deepEqual(layout.labels,['全山','九华街','居之林民宿','百岁宫','天台']);assert(layout.fits,JSON.stringify(layout));assert(layout.removed);assert(layout.top<=20);
-    await page.locator('#featured-cta').click();await page.locator('#card.show h2').waitFor();await settle('#card');
-    assert((await page.locator('#card h2').innerText()).includes('居之林'));
-    await closeCard();await page.locator('#search-open').waitFor({state:'visible'});
+    assert.deepEqual(layout.labels,['全山','九华街','百岁宫','天台']);assert(layout.fits,JSON.stringify(layout));assert(layout.removed);assert(layout.top<=20);
+    await open('三角洲车站');await closeCard();await page.locator('#search-open').waitFor({state:'visible'});
     layouts.push(layout);
    }
    return layouts;

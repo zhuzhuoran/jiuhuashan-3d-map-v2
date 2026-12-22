@@ -1,8 +1,8 @@
 {
   "reviewedOn": "2026-10-05",
-  "allPlaces": 328,
-  "priorityPlaces": 328,
-  "priorityCardsWithPhotos": 71,
+  "allPlaces": 327,
+  "priorityPlaces": 327,
+  "priorityCardsWithPhotos": 70,
   "priorityCardsMissingPhotos": 257,
   "photoCatalog": "research/place-photos/catalog.json",
   "places": [
@@ -656,13 +656,6 @@
       "photos": 0,
       "hasText": false,
       "photoStatus": "未找到可确认地点的可用实拍"
-    },
-    {
-      "name": "九华山居之林民宿(肉身宝殿店)",
-      "category": "hotel",
-      "photos": 6,
-      "hasText": false,
-      "photoStatus": "available"
     },
     {
       "name": "飞来观音峰",
@@ -2304,6 +2297,5 @@
     }
   ],
   "catalogCardsWithPhotos": 69,
-  "ownerPhotoCards": 1,
   "additionalViewingOnlyCards": 1
 }

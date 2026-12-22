@@ -2,17 +2,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ea">
 <meta name="robots" content="noindex,nofollow">
 <title>九华山 · 三维实地导览</title><link rel="icon" href="data:,">
-<script id="map-data">if(location.protocol!=="file:")window.__JIUHUA_PREFETCH__=Promise.all(["data/terrain.json?v=87b141981e84","data/geodata.json?v=7c42e8c06c3f"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}));</script>
+<script id="map-data">if(location.protocol!=="file:")window.__JIUHUA_PREFETCH__=Promise.all(["data/terrain.json?v=87b141981e84","data/geodata.json?v=a78659f52e14"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}));</script>
 <script>/* If the app bundle (or, unbundled, app.js or a module it imports) fails to download, turn the loader into the error screen; if loading stalls, offer a reload. Runs before the stylesheets so a slow stylesheet cannot postpone the offer. */
 addEventListener('error',function(e){var s=e.target,l=document.getElementById('loading'),r=document.getElementById('reload');if(!s||s.tagName!=='SCRIPT'||!/\/app(\.bundle)?\.js(\?|$)/.test(s.src)||!l||l.classList.contains('done'))return;l.classList.add('failed');document.getElementById('load-text').textContent='网络不稳，加载中断了，请重新加载。';r.hidden=false;r.onclick=function(){location.reload();};},true);
 setTimeout(function(){var l=document.getElementById('loading'),r=document.getElementById('reload');if(!l||!r||!r.hidden||/\b(done|failed)\b/.test(l.className))return;document.getElementById('load-text').textContent='网络较慢，仍在加载…也可以点“重新加载”';r.hidden=false;r.onclick=function(){location.reload();};},13000);</script>
-<link rel="stylesheet" href="style.css?v=a3cd6d3f283d"><link rel="stylesheet" href="mobile.css?v=b390e6ad7fba"><link rel="stylesheet" href="sticker.css?v=c0be4f4726df"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+<link rel="stylesheet" href="style.css?v=ddff0780676d"><link rel="stylesheet" href="mobile.css?v=b390e6ad7fba"><link rel="stylesheet" href="sticker.css?v=dee6fb3a9dc3"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
 </head><body><main id="app">
 <div id="stage" role="img" aria-label="九华山可交互三维模型：单指拖动旋转，双指开合缩放，双指同向滑动平移"></div>
 
 <header id="topbar" class="topbar map-chrome" aria-label="搜索与快捷地点">
  <button id="search-open" class="search-pill" type="button" aria-label="搜索寺庙、景点、车站、公厕"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>搜寺庙、景点、公厕…</span><b aria-hidden="true">搜索</b></button>
- <nav class="chips" aria-label="快捷地点：点一下飞过去"><div class="chip-track"><i class="chip-blob" aria-hidden="true"></i><button type="button" class="chip" data-view="all">全山</button><button type="button" class="chip active" data-view="town">九华街</button><button id="featured-cta" type="button" class="chip chip-featured" data-view="juzhilin" aria-label="查看居之林民宿"><i aria-hidden="true"></i>居之林民宿</button><button type="button" class="chip" data-view="baisui">百岁宫</button><button type="button" class="chip" data-view="tiantai">天台</button></div></nav>
+ <nav class="chips" aria-label="快捷地点：点一下飞过去"><div class="chip-track"><i class="chip-blob" aria-hidden="true"></i><button type="button" class="chip" data-view="all">全山</button><button type="button" class="chip active" data-view="town">九华街</button><button type="button" class="chip" data-view="baisui">百岁宫</button><button type="button" class="chip" data-view="tiantai">天台</button></div></nav>
 </header>
 <p id="map-hint" class="map-hint map-chrome" role="status" hidden><span class="t-touch">单指拖动转视角 · 双指缩放 · 点寺名看详情</span><span class="t-mouse">左键拖动转视角 · 滚轮缩放 · 点寺名看详情</span></p>
 
@@ -62,8 +62,8 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
  <div class="panel-tabs" role="tablist" aria-label="面板内容"><button id="tab-btn-routes" role="tab" data-tab="routes" aria-selected="true" aria-controls="tab-routes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>推荐路线</button><button id="tab-btn-places" role="tab" data-tab="places" aria-selected="false" aria-controls="tab-places"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>找地点</button><button id="tab-btn-guide" role="tab" data-tab="guide" aria-selected="false" aria-controls="tab-guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.6 4.5 5v13c3-.4 5.5 0 7.5 1.5 2-1.5 4.5-1.9 7.5-1.5V5c-3-.4-5.5 0-7.5 1.5ZM12 6.5v13"/></svg>游览须知</button><button id="tab-btn-trip" role="tab" data-tab="trip" aria-selected="false" aria-controls="tab-trip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.25"/><circle cx="18" cy="6" r="2.25"/><path d="M8.5 18H15a3.25 3.25 0 0 0 0-6.5H9A3.25 3.25 0 0 1 9 5h6.5"/></svg>我的行程</button><span class="tab-ind" aria-hidden="true"></span></div>
  <div id="tab-routes" class="tab-pane routes-pane" role="tabpanel" aria-labelledby="tab-btn-routes"><div id="route-list" class="route-list"></div><div id="route-detail" class="route-detail" tabindex="0" role="region" aria-label="路线详情" hidden></div></div>
  <div id="tab-places" class="tab-pane places-pane" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
- <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" maxlength="200" aria-label="搜索寺庙、景点、公共设施或居之林" placeholder="搜索寺庙、景点、车站、公厕…" autocomplete="off"></label>
- <div id="hot-picks" class="hot-picks" role="group" aria-label="大家常搜"><span>大家常搜</span><button type="button">肉身宝殿</button><button type="button">化城寺</button><button type="button">百岁宫</button><button type="button">公厕</button><button type="button">车站</button><button type="button">索道</button><button type="button">停车场</button><button type="button">居之林</button></div>
+ <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" maxlength="200" aria-label="搜索寺庙、景点或公共设施" placeholder="搜索寺庙、景点、车站、公厕…" autocomplete="off"></label>
+ <div id="hot-picks" class="hot-picks" role="group" aria-label="大家常搜"><span>大家常搜</span><button type="button">肉身宝殿</button><button type="button">化城寺</button><button type="button">百岁宫</button><button type="button">公厕</button><button type="button">车站</button><button type="button">索道</button><button type="button">停车场</button></div>
  <div id="categories" class="categories"><button data-category="all" class="active">全部</button><button data-category="temple">寺庙</button><button data-category="sight">景点山水</button><button data-category="service">公共服务</button></div>
  <div class="list-summary" id="list-summary"></div>
  <div id="place-list" class="place-list" tabindex="0" role="region" aria-label="地点列表"></div>
@@ -147,11 +147,10 @@ setTimeout(function(){var l=document.getElementById('loading'),r=document.getEle
   <form method="dialog"><button class="btn" type="submit">返回 3D</button></form>
  </header>
  <p class="basic-guide-note">当前环境暂时无法显示三维地图。可以在这里查地点、看推荐路线，再用高德导航。</p>
- <section id="basic-guide-lodge"><h3>居之林民宿</h3><p>安徽青阳九华山风景区凤形新村 19 号</p></section>
  <section><h3>推荐路线</h3><div id="basic-guide-routes"></div></section>
  <section><h3>找地点</h3><input id="basic-guide-search" type="search" maxlength="200" aria-label="搜索九华山地点" placeholder="例如 化城寺、凤凰松、公厕" autocomplete="off">
  <ul id="basic-guide-places" aria-live="polite"></ul></section>
  <p class="basic-guide-note">开放、班次和路况以现场公示为准。</p>
 </dialog>
 <footer class="site-filing" aria-label="网站备案"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">皖ICP备2026035031号</a></footer>
-<script type="module" src="app.bundle.js?v=de64c8eae033"></script></body></html>
+<script type="module" src="app.bundle.js?v=911eb1b77f95"></script></body></html>

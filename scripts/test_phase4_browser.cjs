@@ -132,7 +132,7 @@ async function main() {
         assert.equal(await page.evaluate(() => location.hash), shared);
         await page.reload();
         await page.locator('.route-title .rt-name').filter({hasText: '我的行程'}).waitFor();
-        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['居之林民宿', '化城寺', '肉身宝殿']);
+        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['三角洲车站', '化城寺', '肉身宝殿']);
         assert.equal(await page.evaluate(() => localStorage.getItem('jiuhua.trip')), '祇园寺');
         if (await page.locator('#route-hud .rh-list').isVisible()) await page.locator('#route-hud .rh-list').click();
         await page.locator('#tab-btn-trip').click();
@@ -158,9 +158,9 @@ async function main() {
       } finally { await page.context().close(); }
     });
     await check('home-only shared trip explains how to add a destination', async () => {
-      const page = await ready(browser, {hash: '#trip=居之林'});
+      const page = await ready(browser, {hash: '#trip=三角洲车站'});
       try {
-        assert.match(await page.locator('#toast').textContent(), /行程只有起点「居之林民宿」，再多加一处地点即可连成路线/);
+        assert.match(await page.locator('#toast').textContent(), /行程只有起点「三角洲车站」，再多加一处地点即可连成路线/);
         assert.doesNotMatch(await page.locator('#toast').textContent(), /步行较远/);
         assert.equal(await page.locator('#route-detail').getAttribute('hidden'), '');
       } finally { await page.context().close(); }
@@ -171,20 +171,21 @@ async function main() {
         await choosePlace(page, '化城寺');
         const outward = await page.locator('#card .walk-from').textContent();
         assert.equal((await page.locator('#card .walk-row').boundingBox()).height, 52);
-        const times = outward.match(/从居之林步行约 (\d+) 分钟.*回程约 (\d+) 分钟/);
+        const times = outward.match(/从三角洲车站步行约 (\d+) 分钟.*回程约 (\d+) 分钟/);
         assert.ok(times);
         assert.notEqual(times[1], times[2]);
         await page.locator('#card .walk-back').click();
-        assert.equal(await page.locator('.route-title .rt-name').textContent(), '步行回居之林');
-        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['化城寺', '居之林民宿']);
+        assert.equal(await page.locator('.route-title .rt-name').textContent(), '步行回三角洲车站');
+        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['化城寺', '三角洲车站']);
         await page.locator('#panel-close').click();
         await page.locator('#locate').click();
         await page.evaluate(p => window.testFix(p), temple);
         await page.waitForFunction(() => document.querySelector('#locate').dataset.state === 'inside');
-        await page.locator('#featured-cta').click();
-        const gpsReturn = page.getByRole('button', {name: /从我的位置回居之林/});
+        await page.evaluate(() => { location.hash = '#三角洲车站'; });
+        await page.locator('#card.show h2').filter({hasText: '三角洲车站'}).waitFor();
+        const gpsReturn = page.getByRole('button', {name: /从我的位置回三角洲车站/});
         await gpsReturn.click();
-        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['我的位置', '居之林民宿']);
+        assert.deepEqual(await page.locator('.rs-stop strong').allTextContents(), ['我的位置', '三角洲车站']);
         // A grip swipe closes the sheet while retaining the route and its HUD.
         const live = page.locator('.rh-live'), status = page.locator('.rh-text small');
         const cdp = await page.context().newCDPSession(page);
@@ -204,11 +205,11 @@ async function main() {
         } finally { await cdp.detach(); }
         await live.waitFor();
         const beforeFix = await live.textContent();
-        assert.match(beforeFix, /离「居之林民宿」约 \d+ 米（直线）/);
+        assert.match(beforeFix, /离「三角洲车站」约 \d+ 米（直线）/);
         const announcement = await status.textContent();
         await page.evaluate(p => window.testFix({...p, lon: p.lon + .004}), temple);
         await page.waitForFunction(before => document.querySelector('.rh-live').textContent !== before, beforeFix);
-        assert.match(await live.textContent(), /离「居之林民宿」约 \d+\.\d{2} 公里（直线）/);
+        assert.match(await live.textContent(), /离「三角洲车站」约 \d+\.\d{2} 公里（直线）/);
         assert.equal(await status.textContent(), announcement);
         assert.equal(await page.locator('.my-location span').textContent(), '我的位置');
         await screenshot(page, 'return-live-phone');

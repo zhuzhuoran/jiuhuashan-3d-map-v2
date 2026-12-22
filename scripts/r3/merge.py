@@ -2,7 +2,7 @@
 
 Base: research/r3/base-geodata-r2.json (snapshot of the round-2 map), so the script is idempotent.
 Rules follow research/r3/critic.json and the verifier reports:
-- Public places and the owner’s 居之林 listing are retained; other businesses are excluded.
+- Public places are retained; businesses are excluded.
 - BD-09-mislabelled open-data pins, closed/moved 360 records and known wrong positions never supply positions.
 - Legacy estimates move only to published points of high/medium confidence; weak identities stay as they were.
 Every placed record keeps its raw coordinate, CRS, confidence tier and source links.
@@ -20,7 +20,7 @@ HALF_W, HALF_D = 2734.6, 2772.5
 base = json.loads((R3 / 'base-geodata-r2.json').read_text())
 dd = json.loads((R3 / 'clusters.json').read_text())
 REC, CLUSTERS = dd['records'], dd['clusters']
-DS = {'lod': 'juzhilin', 'op': 'other-platforms', 'ts': 'temples-sights',
+DS = {'op': 'other-platforms', 'ts': 'temples-sights',
       'sv': 'streets-villages', 'od': 'open-data'}
 DATA = {k: json.loads((R3 / f'{v}.json').read_text()) for k, v in DS.items()}
 ENTRY = {f'{k}|{e["id"]}': e for k, d in DATA.items() for e in d['entries']}

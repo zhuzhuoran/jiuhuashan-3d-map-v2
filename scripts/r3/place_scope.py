@@ -1,4 +1,4 @@
-"""The map contains public places and the owner's 居之林 only.
+"""The map contains public places only; lodging, food and shops are left out.
 
 Shared by importers and the final data pass, so a rebuild cannot restore the
 removed hotel/restaurant/shop directory. Buildings remain as unnamed geometry.
@@ -16,8 +16,6 @@ def keep_place(place):
     name = place.get('n') or place.get('name') or ''
     if name in REMOVED_PLACES:
         return False
-    if '居之林' in name:
-        return True
     category = place.get('category') or place.get('cat') or ''
     if category in BUSINESS_CATEGORIES:
         return False

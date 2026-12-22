@@ -82,10 +82,9 @@ async function drag(page,points){
         await p.waitForFunction(()=>document.querySelector('.chip[data-view="all"]').classList.contains('active')&&document.querySelector('.chip-track').classList.contains('has-active'));
         const blob=await p.evaluate(()=>{const b=document.querySelector('.chip-blob').getBoundingClientRect(),c=document.querySelector('.chip[data-view="all"]').getBoundingClientRect();return{dx:Math.abs(b.left-c.left),dw:Math.abs(b.width-c.width)};});
         assert(blob.dx<1.5&&blob.dw<1.5,'the sun sticker sits under the active chip '+JSON.stringify(blob));
-        await p.locator('#featured-cta').tap();
+        await p.evaluate(()=>{location.hash='#三角洲车站';});
         await p.locator('#card.show h2').waitFor({timeout:60000});
-        assert.match(await p.locator('#card h2').innerText(),/居之林/);
-        assert(await p.locator('#featured-cta').evaluate(e=>e.classList.contains('active')));
+        assert.match(await p.locator('#card h2').innerText(),/三角洲车站/);
         await p.locator('#card .close').tap();await p.locator('#card').waitFor({state:'hidden'});
       });
       await check('dragging-the-map-unlights-the-chips',async()=>{
@@ -146,7 +145,7 @@ async function drag(page,points){
         const src=fs.readFileSync(path.join(root,'site/app.js'),'utf8'),LS=JSON.parse(src.match(/const LABEL_SIZE=(\{[^;]+\});/)[1].replace(/(\w+):/g,'"$1":'));
         const rows=await p.evaluate(()=>[...document.querySelectorAll('.maplabel:not(.area):not(.road):not(.route-stop)')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({cls:e.className,text:e.querySelector('button').textContent,w:e.querySelector('button').getBoundingClientRect().width})));
         assert(rows.length>5,'labels on show');
-        for(const r of rows){const k=['featured','major','small'].find(c=>r.cls.split(' ').includes(c))||'plain',[cjk,other,fixed]=LS[k];let w=fixed;for(const ch of r.text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;
+        for(const r of rows){const k=['major','small'].find(c=>r.cls.split(' ').includes(c))||'plain',[cjk,other,fixed]=LS[k];let w=fixed;for(const ch of r.text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;
           assert(Math.abs(Math.ceil(w)-r.w)<=2.5,`${r.text} (${k}) renders ${r.w}px, LABEL_SIZE says ${Math.ceil(w)}px`);}
         return rows.length;
       });
@@ -157,17 +156,15 @@ async function drag(page,points){
         await p.waitForFunction(()=>document.querySelector('.chip[data-view="all"]').classList.contains('active'));
         await p.waitForTimeout(1600);
         const all=await visible();
-        assert(all.length>0&&all.every(l=>/\b(major|featured|area|road)\b/.test(l.cls)),'from afar only the big sights: '+JSON.stringify(all.filter(l=>!/\b(major|featured|area|road)\b/.test(l.cls))));
+        assert(all.length>0&&all.every(l=>/\b(major|area|road)\b/.test(l.cls)),'from afar only the big sights: '+JSON.stringify(all.filter(l=>!/\b(major|area|road)\b/.test(l.cls))));
         await p.locator('#topbar .chip[data-view="town"]').tap();await p.waitForTimeout(1600);
         return {town:town.length,all:all.length};
       });
       await check('kind-filter-hides-and-remembers',async()=>{
-        const featuredBefore=await p.locator('.maplabel.featured').count();
         await p.locator('#settings-toggle').tap();
         await p.locator('.kind[data-kind="temple"]').tap();
         await p.waitForFunction(()=>![...document.querySelectorAll('.maplabel.c-temple')].some(e=>e.getBoundingClientRect().width>0));
         assert.equal(await p.locator('.kind[data-kind="temple"]').getAttribute('aria-pressed'),'false');
-        assert.equal(await p.locator('.maplabel.featured').count(),featuredBefore,'居之林 stays whatever is switched off');
         await p.reload();
         await p.waitForFunction(()=>window.mapDiagnostics&&document.querySelector('#loading').hidden,null,{timeout:90000});await p.waitForTimeout(800);
         assert.equal(await p.locator('.kind[data-kind="temple"]').getAttribute('aria-pressed'),'false','the choice survives a reload');

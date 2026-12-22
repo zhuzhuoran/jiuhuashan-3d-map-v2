@@ -2,7 +2,7 @@
 
 [在线体验](https://jhsjuzhilin.cn/) · [English](README.en.md) · [代码与素材许可](THIRD_PARTY_NOTICES.md) · [逐张图片清单](research/place-photos/RIGHTS.md)
 
-九华街、百岁宫、闵园、天台、花台一带（约 5.47 × 5.54 公里）的可交互三维导览，重点标注居之林民宿。依据公开地图、商家平台、规划文件和照片复原，不是倾斜摄影或实测成果。
+九华街、百岁宫、闵园、天台、花台一带（约 5.47 × 5.54 公里）的可交互三维导览。依据公开地图、商家平台、规划文件和照片复原，不是倾斜摄影或实测成果。
 
 完整的数据来源、精度说明和每轮改动记录见 [使用说明.md](使用说明.md)。
 
@@ -10,7 +10,7 @@
 
 v2 采用三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型。原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。
 
-[地图数据](site/data/geodata.json)中有 327 个可搜索地点，其中 109 处为寺庙，另有 1,424 个建筑轮廓。寺庙与景点介绍的出处见[详情卡片资料记录](research/place-details/README.md)。[地点照片目录](research/place-photos/catalog.json)收录 76 张照片，覆盖 69 个地点。睡佛观景图和居之林照片单列，使用限制见[图片清单](research/place-photos/RIGHTS.md)。
+[地图数据](site/data/geodata.json)中有 326 个可搜索地点，其中 109 处为寺庙，另有 1,424 个建筑轮廓。寺庙与景点介绍的出处见[详情卡片资料记录](research/place-details/README.md)。[地点照片目录](research/place-photos/catalog.json)收录 76 张照片，覆盖 69 个地点。睡佛观景图单列，使用限制见[图片清单](research/place-photos/RIGHTS.md)。
 
 修改已核实内容后，依次运行 `.venv/bin/python scripts/r3/place_details.py`、`.venv/bin/python scripts/r3/place_photos.py`、`.venv/bin/python scripts/r3/photo_thumbs.py`，再运行 `sh scripts/build_web.sh` 更新网页。如需更新离线版，运行 `sh scripts/build_offline.sh`。打包不会改变素材的许可范围。
 
@@ -72,7 +72,7 @@ sh scripts/build_offline.sh
 
 手势可以从名称标签或地图背景上开始；轻点标签查看详情，拖动或双指操作不会误打开详情。运行 `sh scripts/test_map_input.sh` 可执行手势回归测试（使用 jsdom 和项目内的 OrbitControls；不替代手机微信实测）。
 
-界面为 2026-10-01 的「宣纸与墨」改版（详见使用说明）。手机上平时只有顶栏、视角切换、右侧工具列和底部入口栏；搜索、推荐路线、游览须知、地点详情和图层都是可拖动的底部抽屉，打开时其他控件原地淡出。电脑上左侧是品牌和探索栏，地点详情盖在列表上，关闭后回到列表。重点地点（居之林、一级地点和正在看的地点）的名称标签永远显示，被占时用细线移到能看清的位置。路线预演可以暂停后继续；暂停期间打开居之林简介，可直接点卡片内的“继续路线预演”，简介自动收起并接着走。运行 `sh scripts/test_camera_handoff.sh` 检查镜头交接、暂停进度和过期回调取消。
+界面为 2026-10-01 的「宣纸与墨」改版（详见使用说明）。手机上平时只有顶栏、视角切换、右侧工具列和底部入口栏；搜索、推荐路线、游览须知、地点详情和图层都是可拖动的底部抽屉，打开时其他控件原地淡出。电脑上左侧是品牌和探索栏，地点详情盖在列表上，关闭后回到列表。重点地点（一级地点和正在看的地点）的名称标签永远显示，被占时用细线移到能看清的位置。路线预演可以暂停后继续；暂停期间打开地点简介，可直接点卡片内的“继续路线预演”，简介自动收起并接着走。运行 `sh scripts/test_camera_handoff.sh` 检查镜头交接、暂停进度和过期回调取消。
 
 地点卡片顶部是实拍照片，下面是名称、概况和看点；文字与照片出处收进同一个可展开区域；民宿卡片的“致电民宿”是主按钮。
 
@@ -80,7 +80,7 @@ sh scripts/build_offline.sh
 
 ## 地点搜索
 
-输入查询后会搜索全部现有地点（商家仅保留居之林），空白列表仍使用原来的精选点位。同义词按真实类型匹配：公厕／厕所／卫生间／洗手间／WC、索道／缆车、游客中心、车站、寺庙等；正式名称和精确别名排在部分匹配前。支持已有简称、全半角、大小写、空白和多个词，例如“虎形山厕所”“天台 缆车 上站”。短中文按字面匹配，已知异体写法使用资料中的别名；没有自动猜测错别字。
+输入查询后会搜索全部现有地点（不收录商家），空白列表仍使用原来的精选点位。同义词按真实类型匹配：公厕／厕所／卫生间／洗手间／WC、索道／缆车、游客中心、车站、寺庙等；正式名称和精确别名排在部分匹配前。支持已有简称、全半角、大小写、空白和多个词，例如“虎形山厕所”“天台 缆车 上站”。短中文按字面匹配，已知异体写法使用资料中的别名；没有自动猜测错别字。
 
 运行 `node --test scripts/test_place_search.mjs` 检查同义词、简称、排序、所有正式名、去重、清空与输入法处理。浏览器依赖沿用原 UI 检查：`NODE_PATH="$PWD/build/browser-test-tools/node_modules" node scripts/test_place_search_browser.cjs`，默认检查 `http://127.0.0.1:8770/`；可用 `PREVIEW_URL` 指定现有预览、`CHROMIUM_PATH` 指定 Chromium，或设置 `TEST_ENGINE=webkit`（需安装同版本 WebKit）。报告与截图位于 `build/place-search-<引擎>/`，不替代真实手机微信验收。
 
@@ -106,7 +106,7 @@ sh scripts/build_offline.sh
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 网页：`index.html`、`app.bundle.js`（`build_web.sh` 生成的打包文件，网页实际加载它）、`app.js`（Three.js 场景）、`dom.js`（通用 DOM 小工具）、`photo-viewer.js`（照片放大查看与署名）、`data-notes.js`（“资料与许可”弹窗内容）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（居之林业主实拍、天然睡佛及地点高清实拍；`media/thumbs/` 是卡片缩略图）、`vendor/`（Three.js） |
+| `site/` | 网页：`index.html`、`app.bundle.js`（`build_web.sh` 生成的打包文件，网页实际加载它）、`app.js`（Three.js 场景）、`dom.js`（通用 DOM 小工具）、`photo-viewer.js`（照片放大查看与署名）、`data-notes.js`（“资料与许可”弹窗内容）、`camera-flight.js`（镜头移动与到达回调）、`render-performance.js`（空间分块与分辨率策略）、`routes.js`（推荐路线：行程面板、地图上的路线与路线预演）、`traveller.js`（路线预演中的小人和景交车、缆车、索道车厢模型）、`guide.js`（面板“游览须知”页）、`style.css`、`mobile.css`、`data/`（地形、建筑、地点）、`media/`（天然睡佛及地点高清实拍；`media/thumbs/` 是卡片缩略图）、`vendor/`（Three.js） |
 | `scripts/` | 数据构建（`build_data.py`、`r3/*.py`，其中 `r3/routes.py` 生成推荐路线，`r3/guide.py` 写入地点看点、文化故事和游览须知）、校验（`validate.py`）、离线打包、手机预览服务器 |
 | `research/` | 检索结果与独立抽检报告（`r3/verify-*.json`）、官方规划文件 |
 | `效果图/` | 各轮渲染截图与修复前后对比 |
@@ -117,10 +117,10 @@ sh scripts/build_offline.sh
 
 - **原创程序代码**：[MIT](LICENSE)，署名 `zhuzhuoran`。使用或分发代码时请保留版权与许可声明。Three.js 和 coordtransform 保留各自的许可。
 - **地图数据与导览素材**：OpenStreetMap、Overture Maps、Copernicus DEM 等来源各有条款。[第三方声明](THIRD_PARTY_NOTICES.md)列出来源、用途和许可范围。代码许可不覆盖数据、文献、截图或品牌标识。
-- **照片与缩略图**：见[逐张清单](research/place-photos/RIGHTS.md)。47 张照片未记录开放许可，另有 4 张标为 CC BY-NC-ND 2.0，不能据此用于商业推广或传播改编版本。居之林业主提供的照片仅供本项目使用。核实照片对应的地点不等于已经取得使用许可；再发布前请按用途核对，必要时取得授权或替换素材。
+- **照片与缩略图**：见[逐张清单](research/place-photos/RIGHTS.md)。47 张照片未记录开放许可，另有 4 张标为 CC BY-NC-ND 2.0，不能据此用于商业推广或传播改编版本。核实照片对应的地点不等于已经取得使用许可；再发布前请按用途核对，必要时取得授权或替换素材。
 
 ## 2026-10-05 地点与实拍更新
 
-移除居之林以外 850 个商家及附属设施点位，该次更新后保留 328 个地点；同步清理研究输入、CSV 导出、建筑商家关联和废弃招牌代码，重建时仍只保留居之林。公共建筑轮廓、寺院、交通、公厕和既有 GPS/视角控制保留。
+移除 850 个商家及附属设施点位，同步清理研究输入、CSV 导出、建筑商家关联和废弃招牌代码，重建时也不会加回。公共建筑轮廓、寺院、交通、公厕和既有 GPS/视角控制保留。
 
-新增 44 张国内实拍，标准图库覆盖地点从 26 增至 69；加上既有观景图片和居之林照片，共 71 个地点带图。来源、逐图核验及未补齐地点见 `research/place-photos/README.md` 和 `research/place-details/待补充清单.csv`。网页按需加载本地照片，不增加首屏图片请求；未知拍摄日期不会用网页发布时间替代。
+新增 44 张国内实拍，标准图库覆盖地点从 26 增至 69；加上既有观景图片，共 70 个地点带图。来源、逐图核验及未补齐地点见 `research/place-photos/README.md` 和 `research/place-details/待补充清单.csv`。网页按需加载本地照片，不增加首屏图片请求；未知拍摄日期不会用网页发布时间替代。

@@ -9,7 +9,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8769/';
 const engine=process.env.TEST_BROWSER==='webkit'?'webkit':'chromium';
 const screenshot=(page,name)=>page.screenshot({path:path.join(out,'phase3-after-'+name+(engine==='webkit'?'-webkit':'')+'.png')});
 const errors=[];
-const landmarks=['居之林民宿','化城寺','肉身宝殿','祇园寺','百岁宫'];
+const landmarks=['化城寺','肉身宝殿','祇园寺','百岁宫'];
 const measurements={};
 
 async function pageAt(browser,width,height,mobile){
@@ -60,7 +60,7 @@ async function choosePlace(page,name){
  await page.locator('#card.show h2').filter({hasText:name}).waitFor();
 }
 
-async function checkCard(page,required){
+async function checkCard(page,required,photo=true){
  await page.waitForFunction(()=>{
   const card=document.querySelector('#card.show'),r=card?.getBoundingClientRect();
   return r&&Math.abs(r.bottom-innerHeight)<1;
@@ -73,7 +73,7 @@ async function checkCard(page,required){
     return [sel,b&&{top:b.top,bottom:b.bottom,left:b.left,right:b.right}];
    }))};
  },required);
- assert(m.height<=422.5&&m.hero>=132&&m.scrollTop===0,JSON.stringify(m));
+ assert(m.height<=422.5&&(photo?m.hero>=132:!m.hero)&&m.scrollTop===0,JSON.stringify(m));
  for(const [sel,box] of Object.entries(m.actions)){
   assert(box&&box.top>=m.top-.5&&box.bottom<=m.bottom+.5&&box.left>=0&&box.right<=390,sel+' '+JSON.stringify(m));
  }
@@ -340,14 +340,15 @@ async function main(){
   assert(m.search.scroll<=m.search.client&&m.chips.scroll<=m.chips.client&&!m.chips.fade);
   assert.deepEqual(m.tripOverlap,[]);
   assert.equal(m.serviceLabels,0);
-  for(const label of landmarks.slice(0,3))assert(m.labels.includes(label),'phone missing '+label);
+  for(const label of landmarks.slice(0,2))assert(m.labels.includes(label),'phone missing '+label);
 
   measurements.phoneLayers=await checkLayers(phone,'phone-layers');
   await phone.locator('#search-open').waitFor();
 
-  await phone.locator('#featured-cta').click();
-  measurements.lodge=await checkCard(phone,['.card-bar .nav','.card-actions .accent','.listen','.share']);
-  await screenshot(phone,'phone-card-lodge');
+  await phone.evaluate(()=>{location.hash='#三角洲车站';});
+  await phone.locator('#card.show h2').filter({hasText:'三角洲车站'}).waitFor();
+  measurements.start=await checkCard(phone,['.card-bar .nav','.listen','.share'],false); // the stop has no photo
+  await screenshot(phone,'phone-card-start');
   await phone.locator('#card .close').click();
   await phone.locator('#card').waitFor({state:'hidden'});
 
@@ -374,7 +375,7 @@ async function main(){
   await landscapePage.close();
   const narrow=await pageAt(browser,320,568,true);
   const narrowChips=measurements.narrowChips=(await checkOpening(narrow)).chips;
-  assert(narrowChips.scroll>narrowChips.client&&narrowChips.fade,'320px keeps a scrollable shortcut row');
+  assert(narrowChips.scroll>narrowChips.client?narrowChips.fade:!narrowChips.fade,'320px shows the whole shortcut row, or fades its edge and scrolls: '+JSON.stringify(narrowChips));
   measurements.narrowLayers=await checkLayers(narrow,'320-layers');
   await narrow.setViewportSize({width:1024,height:768});
   await narrow.waitForFunction(()=>{

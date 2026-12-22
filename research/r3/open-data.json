@@ -5210,5 +5210,5 @@
   "Commons geotagged photos (152) were inspected but not used: their coordinates are camera positions.",
   "CRS: all open datasets here publish WGS84 (Overture, OSM, Wikidata, GeoNames). rawCoordinate.crs records the declared CRS; suspected BD-09 values are flagged separately and not silently converted."
  ],
- "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
+ "mapScope": "2026-10-05: public places only; source-reported totals describe the original external search, not the retained entries."
 }

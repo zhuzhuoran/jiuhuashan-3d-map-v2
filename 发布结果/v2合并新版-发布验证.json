@@ -155,54 +155,6 @@
         "bytes": 3415
       },
       {
-        "path": "media/juzhilin/jzl-1.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-1.jpg",
-        "status": 200,
-        "sha256": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1",
-        "matches": true,
-        "bytes": 161281
-      },
-      {
-        "path": "media/juzhilin/jzl-2.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-2.jpg",
-        "status": 200,
-        "sha256": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d",
-        "matches": true,
-        "bytes": 181513
-      },
-      {
-        "path": "media/juzhilin/jzl-3.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-3.jpg",
-        "status": 200,
-        "sha256": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf",
-        "matches": true,
-        "bytes": 138005
-      },
-      {
-        "path": "media/juzhilin/jzl-4.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-4.jpg",
-        "status": 200,
-        "sha256": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760",
-        "matches": true,
-        "bytes": 112173
-      },
-      {
-        "path": "media/juzhilin/jzl-5.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-5.jpg",
-        "status": 200,
-        "sha256": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c",
-        "matches": true,
-        "bytes": 208801
-      },
-      {
-        "path": "media/juzhilin/jzl-6.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-6.jpg",
-        "status": 200,
-        "sha256": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504",
-        "matches": true,
-        "bytes": 121340
-      },
-      {
         "path": "media/places/commons-166340166.jpg",
         "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/places/commons-166340166.jpg",
         "status": 200,
@@ -611,5 +563,6 @@
   },
   "localZipUpdated": false,
   "workflow": "Use v2/main as primary source and keep the existing GitHub Pages repository/branch/URL. Original source repository was only read. No WeChat cloud deployment or binding configuration was performed.",
-  "wechatSourceBinding": "If WeChat is still connected to the original source repository, it needs to follow v2/main for future sync."
+  "wechatSourceBinding": "If WeChat is still connected to the original source repository, it needs to follow v2/main for future sync.",
+  "openSourceNote": "开源版删去了商家照片和卡片的逐项记录；各项计数仍为当次发布时的数值。"
 }

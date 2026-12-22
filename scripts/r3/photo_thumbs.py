@@ -69,10 +69,6 @@ def apply(data, check):
         photo['thumb'] = thumb_path(photo['src'])
         # NoDerivatives licences: only scale down, never crop.
         wanted.setdefault(photo['thumb'], (source, '-ND' not in photo.get('license', '').upper()))
-    # The owner's six photos are a built-in album rather than part of the place-photo catalog.
-    for name in range(1, 7):
-        src = f'media/juzhilin/jzl-{name}.jpg'
-        wanted[thumb_path(src)] = (SITE / src, True)
     stale = []
     for rel, (source, crop) in sorted(wanted.items()):
         content, target = render(source, crop), SITE / rel

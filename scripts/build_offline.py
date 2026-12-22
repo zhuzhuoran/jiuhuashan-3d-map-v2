@@ -20,10 +20,6 @@ MAX_HTML_BYTES = 10_000_000
 image_types = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
 
 
-def is_lodging(relative):
-    return len(relative.parts) > 1 and relative.parts[1] == 'juzhilin'
-
-
 def encode_with_sips(path, target, fmt, size, quality):
     props = subprocess.check_output(
         [str(SIPS), '-g', 'pixelWidth', '-g', 'pixelHeight', '-g', 'hasAlpha',
@@ -59,8 +55,8 @@ def offline_image(path, target, relative, photo_limit):
     suffix = path.suffix.lower()
     mime = image_types[suffix]
     fmt = mime.split('/')[1]
-    size = 1024 if suffix == '.png' or is_lodging(relative) else photo_limit
-    quality = 76 if suffix == '.png' else 74 if is_lodging(relative) else 68
+    size = 1024 if suffix == '.png' else photo_limit
+    quality = 76 if suffix == '.png' else 68
     candidates = [(mime, original)]
     target.parent.mkdir(parents=True, exist_ok=True)
     if Image is not None:
@@ -102,7 +98,7 @@ html = (SITE / 'index.html').read_text()
 # The live page starts these fetches in the head. The offline file already carries the data.
 html = re.sub(r'\n?<script id="map-data">.*?</script>', '', html, count=1)
 data = [json.loads((SITE / 'data' / name).read_text()) for name in ['terrain.json', 'geodata.json']]
-exports = {}  # the page no longer offers the GIS/CSV downloads (they list every business; the map names only 居之林)
+exports = {}  # the page no longer offers the GIS/CSV downloads (places.csv and buildings.geojson stay in site/data)
 
 def safe(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
@@ -132,7 +128,7 @@ with tempfile.TemporaryDirectory(prefix='jiuhua-offline-') as tmp:
         for relative in assets:
             key = relative.as_posix()
             suffix = relative.suffix.lower()
-            if key in media and (is_lodging(relative) or suffix == '.png'):
+            if key in media and suffix == '.png':
                 continue
             mime, image = offline_image(SITE / relative, Path(tmp) / relative, relative, limit)
             media[key] = f'data:{mime};base64,{base64.b64encode(image).decode()}'

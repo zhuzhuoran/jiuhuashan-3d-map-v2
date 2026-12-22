@@ -49,17 +49,17 @@ class S(tuple):
 
 ROUTES = [
     {
-        'id': 'juzhilin-halfday',
-        'name': '居之林出发 · 九华街礼佛半日线',
-        'short': '居之林礼佛半日线',
-        'by': '居之林民宿推荐',
+        'id': 'town-halfday',
+        'name': '三角洲车站出发 · 九华街礼佛半日线',
+        'short': '九华街礼佛半日线',
+        'by': '推荐 · 第一次来',
         'featured': True,
         'duration': '约半天',
         'tags': ['半日', '礼佛', '缆车上下百岁宫', '下山出景区'],
         'fit': '第一次来、只有半天、想看寺院和老街；上百岁宫坐缆车。',
-        'summary': '从民宿步行到肉身宝殿，北门上、南门下，沿神光岭走过上禅堂、旃檀禅林到化城寺，再坐缆车往返百岁宫，最后从迎仙桥坐大巴下山。',
+        'summary': '从三角洲车站步行到肉身宝殿，北门上、南门下，沿神光岭走过上禅堂、旃檀禅林到化城寺，再坐缆车往返百岁宫，最后从迎仙桥坐大巴下山。',
         'stops': [
-            ('居之林民宿', '九华山居之林民宿(肉身宝殿店)', '出发。'),
+            ('三角洲车站', '三角洲车站', '出发。从车站旁的台阶下到神光岭广场。'),
             ('肉身宝殿北门', '肉身宝殿北门', '从北门进，沿台阶上到肉身宝殿。'),
             ('肉身宝殿', '肉身宝殿', '供奉金地藏肉身的主殿。参观后从南门台阶下。'),
             ('上禅堂', '上禅堂', '南门下来就到，在神光岭南侧半山腰。'),
@@ -70,11 +70,11 @@ ROUTES = [
             ('迎仙桥游客服务分中心', '迎仙桥游客服务分中心', '在这里坐下山大巴出景区：6:30–17:30，节假日延至 22:00。'),
         ],
         'legs': [
-            # owner's way (2026-09-28): the steps beside 三角洲车站 down to 神光岭广场 (modelled by corrections.py, not on the
+            # the way on the ground (2026-09-28): the steps beside 三角洲车站 down to 神光岭广场 (modelled by corrections.py, not on the
             # mapped network) and the walk across the square go straight from the stop: down to the square's north tip,
             # across it to the middle one of the three bridges in front of the gate, over the bridge to 北门
-            {'parts': [('walk', [(-1962, -148), S(-1934, -106), S(-1779, 48), S(-1786, 61)], 'direct')], 'minutes': 9, 'minutesBy': '居之林业主',
-             'note': '三角洲车站旁台阶下到神光岭广场，穿过广场到北门'},
+            {'parts': [('walk', [S(-1934, -106), S(-1779, 48), S(-1786, 61)], 'direct')],
+             'note': '车站旁台阶下到神光岭广场，穿过广场到北门'},
             # straight through the gate's central arch to the footway behind it, passing west of the house at the gate's
             # east end (the mapped footways only reach it round by the stream; user 2026-09-28), then south along it. It
             # stops 58 m short of the hall: the last stretch is the stair climb, drawn straight
@@ -92,19 +92,18 @@ ROUTES = [
             '礼佛时不要踩门槛；殿内佛像前请先看现场是否允许拍照。',
             '百岁宫缆车 17:00 停运，下山大巴 17:30 收班（节假日延至 22:00），下午出发注意时间。',
         ],
-        'sources': [{'name': '居之林民宿业主推荐线路（2026-09-28）', 'url': ''}, OFFICIAL, BENDIBAO_CABLE, SOHU],
+        'sources': [{'name': '实地走法（2026-09-28）', 'url': ''}, OFFICIAL, BENDIBAO_CABLE, SOHU],
     },
     {
         'id': 'tiantai-classic',
         'name': '天台一日线 · 索道上山、步行下山',
         'short': '天台一日线',
-        'by': '热门线路 · 居之林出发',
+        'by': '热门线路',
         'duration': '约 5–6 小时',
         'tags': ['必游', '登顶', '索道上、步行下', '爬山'],
         'fit': '有一整天、体力较好、想看高山风景和天台；下山全程走台阶，膝盖不好可原路坐索道下山。',
-        'summary': '从居之林走到三角洲车站，坐景交车到凤凰松，索道上天台，出上站先到古拜经台，上天台正顶天台禅寺再回到古拜经台，经慧居寺步行下山，回凤凰松坐车到三角洲，步行回民宿。',
+        'summary': '在三角洲车站坐景交车到凤凰松，索道上天台，出上站先到古拜经台，上天台正顶天台禅寺再回到古拜经台，经慧居寺步行下山，回凤凰松坐车到三角洲车站。',
         'stops': [
-            ('居之林民宿', '九华山居之林民宿(肉身宝殿店)', '出发，步行到三角洲车站。'),
             ('三角洲车站', '三角洲车站', '在这里坐去天台的景交车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可坐到天台索道停车场。九华街发往天台 6:30–17:00。'),
             ('凤凰松车站', '凤凰松车站', '终点站。'),
             ('天台索道下站', '天台索道站', '天台索道 7:00–17:00，咨询 0566-3289022。'),
@@ -116,11 +115,9 @@ ROUTES = [
             ('慧居寺', '慧居寺', '下山途中。'),
             ('凤凰松', '凤凰松', ''),
             ('凤凰松车站', '凤凰松车站', '坐景交车返回：天台发往九华街 7:00–17:30，开往终点虎形山车站，途经三角洲车站。'),
-            ('三角洲车站', '三角洲车站', '在三角洲下车，步行回民宿。'),
-            ('居之林民宿', '九华山居之林民宿(肉身宝殿店)', '回到民宿。'),
+            ('三角洲车站', '三角洲车站', '在三角洲下车，回到九华街。'),
         ],
         'legs': [
-            {'parts': [('walk', [])]},
             # the quickest road from 三角洲 already runs past 肉身宝殿's west side and within 80 m of 小天台, as the bus does
             {'parts': [('bus', '天台景区专线')], 'note': '途经肉身宝殿西门站、小天台站'},
             {'parts': [('walk', [])]},
@@ -132,14 +129,13 @@ ROUTES = [
             {'parts': [('walk', [])]},
             {'parts': [('walk', [])]},
             {'parts': [('bus', '天台景区专线')], 'note': '开往虎形山，在三角洲下车'},
-            {'parts': [('walk', [])]},
         ],
         'tips': [
             '全程步行上下要爬近万级台阶；带老人小孩可以索道上下，山上游览约 3 小时。',
             '从天台返回九华街的末班车是 17:30，索道 17:00 停运，下午两点后再出发时间偏紧。',
             '峰顶风大、气温低，雾天能见度差，出发前看天气。',
         ],
-        'sources': [{'name': '居之林民宿业主：三角洲车站上下车、途经站点与返程（2026-09-28）', 'url': ''}, CHINAPP, BENDIBAO, OFFICIAL],
+        'sources': [{'name': '三角洲车站上下车、途经站点与返程：实地说明（2026-09-28）', 'url': ''}, CHINAPP, BENDIBAO, OFFICIAL],
     },
 ]
 

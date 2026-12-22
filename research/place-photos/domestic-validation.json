@@ -5,13 +5,11 @@
     "placesBefore": 1178,
     "placesAfter": 328,
     "removedBusinessAndAncillaryPlaces": 850,
-    "retainedBusinesses": [
-      "居之林"
-    ],
     "remainingCoordinatesUnchanged": true,
     "roadsWaterAreasCablesFunicularTransitRoutesGuideUnchanged": true,
     "terrainHeightsUnchanged": true,
-    "rebuild": "dedupe -> merge -> transit -> corrections: 328 places, 1 business; current enriched output restored after check"
+    "rebuild": "dedupe -> merge -> transit -> corrections: 328 places, 1 business; current enriched output restored after check",
+    "openSourceNote": "开源版另移除了当时保留的 1 家商家，现为 327 个地点、0 家商家。"
   },
   "photos": {
     "added": 44,

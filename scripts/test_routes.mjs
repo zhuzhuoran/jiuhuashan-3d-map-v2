@@ -180,13 +180,13 @@ test('live distances are quantized, focusable by stop, and isolated from the ann
   assert.equal(live.hidden, true);
 });
 
-test('GPS return targets the guesthouse and retains each 10 m increment above one kilometre', t => {
+test('GPS return targets the start and retains each 10 m increment above one kilometre', t => {
   const {routes, doc} = setup(t);
   routes.open({...route, stops: [
-    {place: 'gps', n: '我的位置', x: 0, z: 0}, {place: 'home', n: '居之林民宿', x: 1060, z: 0},
+    {place: 'gps', n: '我的位置', x: 0, z: 0}, {place: 'home', n: '三角洲车站', x: 1060, z: 0},
   ], legs: [trail(0, 1060)]});
   for (const metres of [1000, 1010, 1020, 1060]) {
     routes.setLocation({x: 1060 - metres, z: 0});
-    assert.equal(doc.querySelector('.rh-live').textContent, '离「居之林民宿」约 ' + (metres / 1000).toFixed(2) + ' 公里（直线）');
+    assert.equal(doc.querySelector('.rh-live').textContent, '离「三角洲车站」约 ' + (metres / 1000).toFixed(2) + ' 公里（直线）');
   }
 });

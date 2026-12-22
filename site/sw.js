@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'jiuhua-5f2f973ad4de';
-const CORE_ASSETS = ['./', './index.html', './app.bundle.js?v=de64c8eae033', './style.css?v=a3cd6d3f283d', './mobile.css?v=b390e6ad7fba', './sticker.css?v=c0be4f4726df', './data/terrain.json?v=87b141981e84', './data/geodata.json?v=7c42e8c06c3f'];
+const CACHE_VERSION = 'jiuhua-61489c4e8a41';
+const CORE_ASSETS = ['./', './index.html', './app.bundle.js?v=911eb1b77f95', './style.css?v=ddff0780676d', './mobile.css?v=b390e6ad7fba', './sticker.css?v=dee6fb3a9dc3', './data/terrain.json?v=87b141981e84', './data/geodata.json?v=a78659f52e14'];
 const THUMB_CACHE = 'jiuhua-thumbs-v1';
 const THUMB_MAX = 120;
 const ROOT = new URL('./', self.registration.scope);

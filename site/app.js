@@ -83,7 +83,7 @@ try{await init();}catch(e){console.error(e);const unsupported=/webgl/i.test(e.me
 async function init(){
 // Terrain, then buildings. scripts/build_web.sh copies this list into index.html, which starts the same fetches while the bundle downloads.
 // init awaits that promise, so each file is requested once. The offline file sets __JIUHUA_DATA__ instead.
-const DATA_FILES=['data/terrain.json?v=87b141981e84','data/geodata.json?v=7c42e8c06c3f'];
+const DATA_FILES=['data/terrain.json?v=87b141981e84','data/geodata.json?v=a78659f52e14'];
 const DATA_UPDATED_AT = '2026-10-14';
 const [M,G]=window.__JIUHUA_DATA__||await(window.__JIUHUA_PREFETCH__||Promise.all(DATA_FILES.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();})));
 basicGuideData=G;
@@ -355,16 +355,16 @@ function rawMeshNormal(x,z,result){
   n[channel](k+N+1)*(a+b-1)+n[channel](k+N)*(1-a)+n[channel](k+1)*(1-b);
  return result.set(blend('getX'),blend('getY'),blend('getZ')).normalize();
 }
-// Hand-built sites (居之林) hide the DEM inside a rotated rectangle: origin.xy + unit u.zw; s = (u0,u1,v0,v1), v = (u.y,-u.x).
+// Hand-built sites hide the DEM inside a rotated rectangle: origin.xy + unit u.zw; s = (u0,u1,v0,v1), v = (u.y,-u.x).
 const terrainCut={o:new THREE.Vector4(0,0,1,0),s:new THREE.Vector4(1,0,1,0)};
 const checkpointCut=checkpointSite?{o:new THREE.Vector4(...checkpointSite.origin,checkpointSite.fz,-checkpointSite.fx),s:new THREE.Vector4(-18,18,-14,14)}:{o:new THREE.Vector4(0,0,1,0),s:new THREE.Vector4(1,0,1,0)};
 // Inside a hand-built site the hidden DEM does not bound the camera, so visitors can walk the stairs and car park.
-function lodgeDistance(x,z){
+function siteDistance(x,z){
  const o=terrainCut.o,c=terrainCut.s;if(c.x>=c.y||c.z>=c.w)return Infinity;
  const dx=x-o.x,dz=z-o.y,u=dx*o.z+dz*o.w,v=dx*o.w-dz*o.z;
  return Math.hypot(u-clamp(u,c.x,c.y),v-clamp(v,c.z,c.w));
 }
-const inTerrainCut=(x,z)=>lodgeDistance(x,z)<3;
+const inTerrainCut=(x,z)=>siteDistance(x,z)<3;
 // Close-range ground grain: the 2048 px overview texture is ~2.7 m/px, so blend a tiled noise detail near the camera.
 {const dc=document.createElement('canvas');dc.width=dc.height=256;const dx=dc.getContext('2d'),dimg=dx.createImageData(256,256),dr=rng(7);
  const oct=(f,seed)=>{const g=new Float32Array((f+1)*(f+1)),rr=rng(seed);for(let i=0;i<g.length;i++)g[i]=rr();return(x,y)=>{const u=x*f,v=y*f,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=t=>t*t*(3-2*t),at=(ii,jj)=>g[(jj%f)*(f+1)+(ii%f)];return(at(i,j)*(1-s(a))+at(i+1,j)*s(a))*(1-s(b))+(at(i,j+1)*(1-s(a))+at(i+1,j+1)*s(a))*s(b);};};
@@ -458,7 +458,7 @@ const roofEdges=[];const detailedGroups=[];const pickables=[];
 const farDetail=[];// Footprints drawn by hand-built landmarks below (化城寺, 万佛塔, 肉身宝殿 main hall, 北门, 地藏禅寺 hall) are not also extruded.
 const ROUSHEN_ID='overture-6eed6b02-0a6b-40b7-9326-5247a9383063';const replaced=new Set([609757872,609561169,temples.skip('roushen-hall')?null:G.buildings.find(b=>b.id===ROUSHEN_ID)?.osmId,temples.skip('roushen-north-gate')?null:609909704,temples.skip('dizang-hall')?null:609909706]); // + 肉身宝殿北门 and the 地藏禅寺 hall behind it
 for(const id of temples.claims)replaced.add(G.buildings.find(b=>b.id===id)?.osmId); // footprints a temple module builds by hand (site/temples/)
-for(const a of G.areas)for(const id of a.frame?.replaces||[])replaced.add(G.buildings.find(b=>b.id===id)?.osmId); // footprints inside hand-built sites (居之林)
+for(const a of G.areas)for(const id of a.frame?.replaces||[])replaced.add(G.buildings.find(b=>b.id===id)?.osmId); // footprints inside hand-built sites
 // Palace-style halls (宫殿式, glazed-tile roofs) are rebuilt by kit.hall() further down.
 const GLAZED=['#D9A93A','#7A2E26','#C0582E'],palaceHalls=G.buildings.filter(b=>b.style==='temple'&&b.area>=240&&(GLAZED.includes(b.roofColor)||b.osmId===609990009)&&!temples.claims.has(b.id));
 for(const b of palaceHalls)replaced.add(b.osmId);
@@ -578,7 +578,7 @@ for(let bi=0;bi<G.buildings.length;bi++){
    if(frontEdge&&b.pentEave&&levels>1){const out=.95,drop=.38,y1=f1+.42,A=P(.12,.02,y1),B=P(len-.12,.02,y1),C=P(len-.12,out,y1-drop),D=P(.12,out,y1-drop);
     roofTrim.quad(D,C,B,A,roofCol);roofTrim.quad(P(.12,out,y1-drop-.16),P(len-.12,out,y1-drop-.16),C,D,eaveDk);
     roofTrim.tri(A,D,P(.12,.02,y1-drop-.1),eaveDk);roofTrim.tri(B,P(len-.12,.02,y1-drop-.1),C,eaveDk);}
-   // 阳台: a railed slab on the upper floors of the guesthouse fronts.
+   // 阳台: a railed slab on the upper floors of the village-house fronts.
    if(frontEdge&&b.balcony&&levels>1&&len>4.5){const wd=Math.min(len-1.2,len*.72),t0=(len-wd)/2,t1=t0+wd,out=.95;
     for(let l=b.pentEave?2:1;l<levels;l++){const y=b.base+.33+l*floorH;
      roofTrim.quad(P(t0,.02,y),P(t1,.02,y),P(t1,out,y),P(t0,out,y),'#cfc9b9');
@@ -1003,19 +1003,18 @@ for(const r of G.roads){if(r.model!=='stair'||temples.skip('sanjiaozhou-stair'))
   box(g2,0,3.6,0,6.4,.45,6.4,mat('#2a6184',{roughness:.7}));roof(g2,0,4.05,0,8.6,8.6,2.8,tile,{hip:true,upturn:true});const f=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),gold);f.position.set(0,7.2,0);g2.add(f);cylinder(g2,0,6.8,0,.08,.4,gold);
   const bronze=mat('#6a5534',{roughness:.45,metalness:.55});cylinder(g2,0,.4,0,.7,1.1,bronze);roof(g2,0,1.5,0,1.7,1.7,.7,bronze,{hip:true,upturn:true});}
 }}
-// 居之林民宿 — the client's guesthouse (凤形新村19号), built from the owner's photos. A terraced lodge cut into the slope
+// An unnamed terraced hillside house on 凤形新村, built from photos. It is cut into the slope
 // above the road. Level 1: white corner block, five patio rooms behind rubble-stone walls under a timber canopy, a
 // straight lit stair and the glazed lobby. Level 2: the clay-tile hall (four big windows, LED eave) and a flat-roofed
 // white block with a dark fascia, bonsai garden, gravel beds and timber deck. Level 3: roof terraces with wooden
 // bleachers on the tile roof, a reflecting pool, a curved glass stair and a timber back wall with lamps. Terrain inside
-// the site is hidden by the terrain shader's cut, so the lodge's own terraces and retaining walls form the ground.
-let featuredPin=null;
-{const site=G.areas.find(a=>a.id==='r4-juzhilin-site'),place=G.places.find(p=>p.featured);if(site&&place){
+// the site is hidden by the terrain shader's cut, so the house's own terraces and retaining walls form the ground.
+{const site=G.areas.find(a=>a.id==='r4-terraced-house-site');if(site){
  const F=site.frame,O=F.origin,U=F.u,V=[U[1],-U[0]],L=F.length,DP=F.depth,FR=F.front,BOT=-9;
  const W=(u,v)=>[O[0]+U[0]*u+V[0]*v,O[1]+U[1]*u+V[1]*v];
  const D=hAt(...W(3,FR))+.25,E=u=>hAt(...W(u,FR))+.25-D,T=(u,v)=>hMesh(...W(u,v))-D;
  terrainCut.o.set(O[0],O[1],U[0],U[1]);terrainCut.s.set(0,L,FR,DP);
- const g=localGroup(O[0],O[1],place.n);g.position.y=D;g.rotation.y=Math.atan2(-V[0],-V[1]);
+ const g=localGroup(O[0],O[1],site.name);g.position.y=D;g.rotation.y=Math.atan2(-V[0],-V[1]);
  // ---- textures (each tile covers tm metres; box UVs are in metres / tm) ----
  const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  function stoneTex(seed,cells,cols,mortar,mw,size=256){return paintTex(size,size,(c,w)=>{const r=rng(seed),pts=[];for(let j=0;j<cells;j++)for(let i=0;i<cells;i++)pts.push([(i+.12+.76*r())*w/cells,(j+.12+.76*r())*w/cells,rgb(cols[Math.floor(r()*cols.length)]),.86+.28*r()]);
@@ -1089,7 +1088,7 @@ let featuredPin=null;
  function light(u,y,v,w=.12,h=.35,face=1){bx(mSconce,u-w/2,u+w/2,y,y+h,v-.02,v+.04*face);}
  // ---- levels ----
  const L2=4.2,L3=8.4,PAT=.6,LOB=Math.min(E(32)+.45,0),WB=6.5,PR=24.5,ST=27.3,L0=38,AX1=44.3,TRU=36.6,TRV=3.65,P0=E(AX1),TE=L2+1.4; // AX1: east gable; TRU/TRV: tea-room west end / front; P0: car park at the gable; TE: pine terrace
- // road apron between the road ribbon and the lodge, with its front and end faces down to the hidden terrain
+ // road apron between the road ribbon and the house, with its front and end faces down to the hidden terrain
  for(let u=0;u<AX1-1e-6;u+=1){const u1=Math.min(AX1,u+1),a=E(u),b=E(u1);qd(mApron,[u,a,1.2],[u1,b,1.2],[u1,b,FR],[u,a,FR],[[u/2,.6],[u1/2,.6],[u1/2,-.4],[u/2,-.4]]);qd(mApron,[u,BOT,FR],[u1,BOT,FR],[u1,b,FR],[u,a,FR]);}
  qd(mApron,[0,BOT,1.2],[0,BOT,FR],[0,E(0),FR],[0,E(0),1.2]);
  // Level 1 — white corner block
@@ -1184,13 +1183,13 @@ let featuredPin=null;
  bx(mResin,MB[0],MB[1],L3,L3+.03,MV[0]-1,MV[1]);
  {const pts=[[TH[1],12.52],[MB[0]-.3,12.52]];for(let k=1;k<=8;k++){const t=k/8*Math.PI/2;pts.push([MB[0]-.3+2.2*Math.sin(t),MV[0]-.98+1.0*Math.cos(t)]);}pts.push([MB[1]+.3,MV[0]-.98]);rail(pts,pts.map(()=>L3),1.05);} // curved glass corner (owner's aerial photo)
  table(24,L3+.03,14.5,.45);chair(23.3,L3+.03,14.5,mMetal);chair(24.7,L3+.03,14.5,mMetal);table(30,L3+.03,15.2,.45);chair(29.3,L3+.03,15.2,mMetal);chair(30.7,L3+.03,15.2,mMetal);
- // ---- East end, rebuilt from the owner's photos and aerial (2026-09-27). The tea room is the east end of the lobby block
+ // ---- East end, rebuilt from photos and an aerial (2026-09-27). The tea room is the east end of the lobby block
  // and projects ~2 m towards the road (TRV); the level-2 timber deck runs over it to the east gable (AX1). That gable is
- // white on a navy plinth and faces EAST onto the car park: 居之林 plaque by the south corner, two windows, slim wall
+ // white on a navy plinth and faces EAST onto the car park: two windows, slim wall
  // lights, AC unit and meter box. The entry stair runs down along the tea room's front (flagstone base, timber cladding,
  // big wood-framed window) from a tiled landing at forecourt level to the car park, inside a granite-block cheek wall
  // topped with little stone monks. North of the gable a two-tier rubble retaining wall faces the car park and curves
- // round to the east, with the lit 居之林 sign on its white parapet. Behind it the pine terrace (TE, one landing above the
+ // round to the east under a white parapet. Behind it the pine terrace (TE, one landing above the
  // deck): the curved lit stair climbs to it from the deck past a rock garden, and a straight flight along the flagstone
  // wall continues to level 3.
  const mAsphalt=M('#34363a',{roughness:.95}),mLine=M('#e9e7df',{roughness:.8}),mNavyB=M('#2b3440'),mGraniteG=M('#a8a39a',{roughness:.95}),mGranBlk=M('#bdb2a0',{roughness:.95}),mTileL=M('#ddd6c8',{roughness:.8}),
@@ -1201,7 +1200,6 @@ let featuredPin=null;
  const stick=(m,a,b,r0,r1=r0)=>{const A=new THREE.Vector3(a[0],a[1],-a[2]),B=new THREE.Vector3(b[0],b[1],-b[2]),dir=B.clone().sub(A),len=dir.length(),geo=new THREE.CylinderGeometry(r1,r0,len,7);
   geo.translate(0,len/2,0);geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize()));geo.translate(A.x,A.y,A.z);add(geo,m);};
  const plateMat=(tex,emissive=0)=>StdMat({map:tex,roughness:.55,emissive:emissive?'#ffffff':'#000000',emissiveMap:emissive?tex:null,emissiveIntensity:emissive,side:THREE.DoubleSide});
- const plate=(tex,u0,u1,y0,y1,v,{emissive=0}={})=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(u1-u0,y1-y0),plateMat(tex,emissive));m.position.set((u0+u1)/2,(y0+y1)/2,-v+.01);g.add(m);return m;};  // faces the road (-v)
  const eastPlate=(tex,u,v0,v1,y0,y1,{emissive=0}={})=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(v1-v0,y1-y0),plateMat(tex,emissive));m.rotation.y=Math.PI/2;m.position.set(u,(y0+y1)/2,-(v0+v1)/2);g.add(m);return m;}; // faces +u
  const CAL='"Xingkai SC","STXingkai","Kaiti SC","STKaiti","KaiTi",serif';
  const Pk=u=>E(u)+.03,HL=P0+3.3,HU=L2-.9,WN=12.5,VN=19.9; // WN: face of the car park's north retaining wall
@@ -1214,7 +1212,6 @@ let featuredPin=null;
   bx(mFrame,w0-.25,w1+.25,LOB+.2,LOB+3.1,TRV-.1,TRV-.08);
   for(const u of[TRU+.8,AX1-.6])bx(mSconce,u-.03,u+.03,LOB+1.2,LOB+2.6,TRV-.12,TRV-.08);}
  sp(mWin,TRU-.09,TRV+.35,TRV+1.45,LOB+.05,LOB+2.55,-1);bx(mFrame,TRU-.12,TRU-.08,LOB+2.55,LOB+2.65,TRV+.3,TRV+1.5);
- plate(paintTex(128,72,(c,w,h)=>{c.fillStyle='#1d3f6e';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`600 18px "PingFang SC",sans-serif`;c.textAlign='center';c.fillText('凤形新村',w/2,28);c.font=`700 28px "PingFang SC",sans-serif`;c.fillText('19',w/2,62);}),AX1-.55,AX1-.2,LOB+.1,LOB+.32,TRV-.1);
  // deep eave over the tea room: dark fascia, white soffit, LED line (the deck above carries on to the gable)
  bx(mFascia,TRU,AX1,3.9,L2+.05,TRV-.35,TRV);bx(mSoffit,TRU,AX1,3.88,3.9,TRV-.33,TRV);bx(mLED,TRU,AX1,3.84,3.88,TRV-.35,TRV-.3);
  // ---- entry stair along the tea room, tiled landing, granite cheek wall with stone monks, pier with lattice lantern
@@ -1227,17 +1224,15 @@ let featuredPin=null;
   for(const d of[.14,.27,.4])bx(mFrame,pu+d,pu+d+.02,LOB+1.36,LOB+1.79,TRV-.61,TRV-.59);
   bx(mPlanter,pu+.65,EN_H,LOB,LOB+.4,TRV-.55,TRV-.05);for(let u=pu+.8;u<EN_H-.1;u+=.33)blob(mShrubGreen,u,LOB+.72,TRV-.3,.3,.38,.26);
   cyl(mTrunk,EN_H-.35,LOB+.4,TRV-.3,.05,1.4,6);for(const[du,dy]of[[0,1.9],[.2,1.6],[-.2,1.7]])blob(mShrubGreen,EN_H-.35+du,LOB+dy,TRV-.3,.35,.45,.3);}
- // ---- east gable: white on a navy plinth, plaque with its lamp, two windows, wall lights, AC, meter box, downpipe
+ // ---- east gable: white on a navy plinth, two windows, wall lights, AC, meter box, downpipe
  bx(mNavyB,AX1-.4,AX1,BOT,P0+1.25,TRV,12.5);bx(mStucco,AX1-.4,AX1,P0+1.25,LOB,TRV,12.5,4);
  bx(mFascia,AX1-.35,AX1+.12,3.9,L2+.05,TRV,12.5);bx(mLED,AX1+.08,AX1+.13,3.86,3.9,TRV,12.5);
- eastPlate(paintTex(200,250,(c,w,h)=>{c.fillStyle='#24211e';c.fillRect(0,0,w,h);c.strokeStyle='#4a443c';c.lineWidth=4;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#d8b56a';c.font=`70px ${CAL}`;c.textAlign='center';c.textBaseline='middle';c.fillText('居',w*.4,h*.24);c.fillText('之',w*.62,h*.5);c.fillText('林',w*.42,h*.76);c.font='10px sans-serif';c.fillText('JU ZHI LIN',w*.24,h*.5);}),AX1+.02,TRV+.3,TRV+1.2,P0+1.75,P0+2.85);
- bx(mFascia,AX1,AX1+.16,P0+2.95,P0+3.07,TRV+.6,TRV+.9);
  for(const[a,b]of[[TRV+2.0,TRV+4.2],[TRV+4.8,TRV+6.4]]){sp(mWin,AX1+.01,a,b,P0+2.4,P0+4.7,1);for(const[v0,v1,y0,y1]of[[a-.06,b+.06,P0+2.34,P0+2.4],[a-.06,b+.06,P0+4.7,P0+4.76],[a-.06,a,P0+2.4,P0+4.7],[b,b+.06,P0+2.4,P0+4.7],[(a+b)/2-.03,(a+b)/2+.03,P0+2.4,P0+4.7]])bx(mFrame,AX1,AX1+.07,y0,y1,v0,v1);}
  for(const v of[TRV+1.6,TRV+4.5,TRV+6.8])bx(mSconce,AX1,AX1+.05,P0+2.6,P0+4.2,v-.03,v+.03);
  bx(mCharger,AX1,AX1+.3,P0+2.5,P0+3.05,TRV+7.3,TRV+7.95);eastPlate(paintTex(96,64,(c,w,h)=>{c.fillStyle='#e9eae7';c.fillRect(0,0,w,h);c.fillStyle='#55585a';c.beginPath();c.arc(w*.42,h/2,h*.4,0,Math.PI*2);c.fill();c.strokeStyle='#e9eae7';c.lineWidth=2;for(let q=4;q<h*.4;q+=4){c.beginPath();c.arc(w*.42,h/2,q,0,Math.PI*2);c.stroke();}}),AX1+.31,TRV+7.32,TRV+7.93,P0+2.52,P0+3.03);
  bx(mMeter,AX1,AX1+.2,P0+.85,P0+1.95,TRV+7.4,TRV+8.0);cyl(mStucco,AX1+.08,BOT,TRV+.1,.055,L2-BOT-.3,8);
  // ---- car park (faces south, user 2026-09-27): asphalt from the road edge up to the north retaining wall, one row of
- // bays square to that wall, cars reversed in nose-south; the EV charger is on the wall right under the lit sign.
+ // bays square to that wall, cars reversed in nose-south; the EV charger is on the wall.
  const frm=q=>[(q[0]-O[0])*U[0]+(q[1]-O[1])*U[1],(q[0]-O[0])*V[0]+(q[1]-O[1])*V[1]];
  const roadN=u=>{let e=-1e9;for(const r of G.roads){if(['footway','path','steps','pedestrian'].includes(r.kind))continue;for(let i=1;i<r.pts.length;i++){const a=frm(r.pts[i-1]),b=frm(r.pts[i]);if((a[0]-u)*(b[0]-u)>0||a[0]===b[0])continue;const v=a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);if(v>-10&&v<8)e=Math.max(e,v+r.width/2);}}return e;};
  const VF=u=>Math.max(FR,roadN(u)-.3); // the lot meets the road ribbon where the road bends north at the east end
@@ -1261,12 +1256,7 @@ let featuredPin=null;
  bx(mRubble,AX1,L,BOT,HL,WN,WU,2.4);bx(mCoping,AX1,L,HL,HL+.08,WN-.05,WU);bx(mRubble,AX1,L,HL,HU,WU,WP,2.4);
  bx(mStucco,AX1,L,HU,TE+.1,WU,WP,4);bx(mCoping,AX1,L,TE+.1,TE+.18,WU-.04,WP+.04);
  rail([[38,12.52],[AX1,12.52],[AX1,WP+.02],[L,WP+.02]],[TE+.1,TE+.1,TE+.1,TE+.1],1.05);
- // the lit sign on the white parapet right above the charger, the phone / slogan strip just below, two wall lamps
- {bx(mFascia,CH-1.85,CH+1.85,HU+.62,HU+1.72,WU-.1,WU);
-  plate(paintTex(512,176,(c,w,h)=>{c.fillStyle='#141414';c.fillRect(0,0,w,h);c.strokeStyle='#3a3a3a';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#fbfbf6';c.shadowColor='#ffffff';c.shadowBlur=10;c.font=`120px ${CAL}`;c.textAlign='center';c.textBaseline='middle';c.fillText('居之林',w/2,h/2+6);}),CH-1.75,CH+1.75,HU+.67,HU+1.67,WU-.11,{emissive:.9});
-  bx(mFascia,CH-2.6,CH+2.6,HU+.1,HU+.5,WU-.06,WU);
-  plate(paintTex(700,52,(c,w,h)=>{c.fillStyle='#101318';c.fillRect(0,0,w,h);c.fillStyle='#f5f7ff';c.shadowColor='#bcd0ff';c.shadowBlur=6;c.font=`700 30px "PingFang SC",sans-serif`;c.textBaseline='middle';c.fillText('173 5664 8281',18,h/2+1);c.fillStyle='#3a3e46';c.fillRect(262,6,4,h-12);c.fillStyle='#f5f7ff';c.font=`700 32px "PingFang SC",sans-serif`;c.fillText('隐于山林  归于自然',290,h/2+1);}),CH-2.5,CH+2.5,HU+.13,HU+.47,WU-.07,{emissive:1});
-  for(const u of[CH-1.9,CH+1.9])bx(mSconce,u-.08,u+.08,HU-.8,HU-.5,WU-.06,WU);}
+ for(const u of[CH-1.9,CH+1.9])bx(mSconce,u-.08,u+.08,HU-.8,HU-.5,WU-.06,WU); // two wall lamps over the charger
  // ---- pine terrace (TE): white faces towards the deck, paving, table set with a folded parasol, benches
  bx(mRubble,38,AX1,BOT,TE,12.5,VN,3);bx(mStucco,38,AX1,L2,TE+.1,12.42,12.5,4);bx(mStucco,37.92,38,L2,TE+.1,12.5,14.1,4);
  bx(mRubble,CS[0],38,BOT,TE,15.3,VN,3);bx(mStucco,CS[0],38,L2,TE+.1,15.22,15.3,4);
@@ -1346,13 +1336,6 @@ let featuredPin=null;
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.BufferAttribute(nor,3));bg.setAttribute('uv',new THREE.BufferAttribute(uv,2));bg.computeBoundingSphere();
   if(tints)bg.setAttribute('color',new THREE.BufferAttribute(tints,3));
   const mesh=new THREE.Mesh(bg,m);mesh.castShadow=!m.transparent&&m!==mLED&&m!==mSconce;mesh.receiveShadow=!m.transparent;g.add(mesh);}
- // The map pin that marks the client's guesthouse from anywhere on the mountain (scaled with camera distance in tick()).
- {const pin=new THREE.Group(),red=StdMat({color:'#c3302a',emissive:'#8f160f',emissiveIntensity:.55,roughness:.35}),head=new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16),red),tip=new THREE.Mesh(new THREE.ConeGeometry(1.32,3.2,24),red),dot=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),StdMat({color:'#fff4dc',emissive:'#ffe3a8',emissiveIntensity:.6}));
-  tip.rotation.x=Math.PI;tip.position.y=1.6;head.position.y=3.9;dot.position.set(0,3.9,1.2);
-  for(const mesh of [tip,head,dot])mesh.castShadow=false;
-  pin.add(tip,head,dot);const c=W(25,11);pin.position.set(c[0],D+15.5,c[1]);pin.userData={base:D,offset:15.5,head:5.4};decor.add(pin);featuredPin=pin;}
- recordLandmarkTop(place.n,D+15.5+5.4,g);
- place.modelNote='三维模型按业主提供的实拍照片和航拍图建造：一层白色转角房、五间带石墙小院的客房、灯光直梯与玻璃门大堂；东头茶室临路一面为石材勒脚、木饰面和木框大窗，入户石阶沿茶室向西上到前院，外侧是大块花岗岩挡墙和小石僧像；茶室东山墙白墙深蓝勒脚，挂“居之林”竖匾，面朝停车场；停车场朝南，一排车位垂直于北侧两级毛石挡墙，车头朝南，充电桩挂在挡墙上、正上方是发光招牌“居之林”和“173 5664 8281　隐于山林 归于自然”；挡墙上方是有桌椅的平台，由二层木平台经弧形灯光楼梯上去，再沿石墙直梯上到三层，挂满灯笼的大松树长在三层；二层红陶瓦坡顶客房和平顶白色楼，前有罗汉松、白色花池、砾石汀步与木平台；三层屋顶露台有瓦屋面上的木质阶梯座、水景池和木格栅挡墙壁灯。尺寸按照片比例估计。';
 }}
 // Baisui is a unified multi-storey cliff compound, not a pagoda.
 {const b=G.buildings.find(b=>b.osmId===541482372);if(b&&!temples.skip('baisui-block')){const g=localGroup(...b.rectCenter,'百岁宫');g.position.y=b.base;g.rotation.y=Math.atan2(-b.axis[1],b.axis[0]);const w=b.width,d=b.depth;
@@ -1732,9 +1715,9 @@ for(let i=0;i<treeLimit*8&&trees.length<treeLimit;i++){
  const gv=groveAt(x,z,hr);if(rf()>.06+.94*gv*gv)continue; // mostly inside groves, a few lone trees in the clearings
  const s=(6.5+rf()*6.7)*(gv>.6?1.15:.9),bz=bambooZone(x,z,hr,steep);if(bz&&rf()<bz){bamboo.push({x,z,h,s:9+rf()*4,r:rf()});continue;}trees.push({x,z,h,s,r:rf(),pine:rf()<.18+(hr>800?.25:0)});
 }
-// Keep the canopy, as well as the trunk, clear of the view of the lodge.
+// Keep the canopy, as well as the trunk, clear of the view of the hand-built house.
 for(const grove of [trees,bamboo])for(let i=grove.length-1;i>=0;i--){
- const t=grove[i];if(lodgeDistance(t.x,t.z)<10+t.s*.72)grove.splice(i,1);
+ const t=grove[i];if(siteDistance(t.x,t.z)<10+t.s*.72)grove.splice(i,1);
 }
 mask.width=mask.height=0;maskPixels=null;
 // Each tree leaves a soft patch of shade painted on the ground, on the side away from the sun. It is part of the ground
@@ -1972,7 +1955,7 @@ function applyDusk(k){duskK=k;duskU.k.value=k;const mix=(c,[a,b])=>c.set(a).lerp
  duskDots.material.opacity=k;showcase?.setDusk(k);}
 function setDusk(on){duskFrom=duskK;duskTo=on?1:0;duskAt=performance.now();if(reduce)applyDusk(duskTo);}
 
-// Hand-built landmarks (北门, 地藏禅寺, 居之林 …) are hundreds of small meshes, and on older phones it is the draw calls
+// Hand-built landmarks (北门, 地藏禅寺 …) are hundreds of small meshes, and on older phones it is the draw calls
 // that hurt there. Within every group, static meshes that look the same (identical material settings) are merged into
 // one mesh; groups, picking and the distance culling above stay as they were. At run time only 傍晚亮灯 touches materials,
 // and only their emissive glow, which is the same for every mesh that shares one.
@@ -2022,7 +2005,7 @@ const updateStaticBatches=[];let updateForestBatches;
 if(renderer.capabilities.isWebGL2&&renderer.extensions.has('WEBGL_multi_draw')){
  world.updateMatrixWorld(true);
  if(!lowPower)updateForestBatches=createForestBatches(forest,forestTiles);
- const moving=new Set([streetLife.group,showcase.group,featuredPin,...movers.map(m=>m.g),...decor.children.filter(o=>o.children.some(c=>mutableMeshes.has(c)))]);
+ const moving=new Set([streetLife.group,showcase.group,...movers.map(m=>m.g),...decor.children.filter(o=>o.children.some(c=>mutableMeshes.has(c)))]);
  updateStaticBatches.push(
   createStaticBatches(built,built.children.filter(o=>!mutableMeshes.has(o)&&(!o.isMesh||!o.children.length)),materialKey),
   createStaticBatches(decor,decor.children.filter(o=>!moving.has(o)),materialKey),
@@ -2037,7 +2020,7 @@ const showcaseCasters=new Map(showcase.group.children.filter(hasShadowCaster).ma
 function setLodVisibility(objects,visible){
  for(const o of objects)if(o.visible!==visible){o.visible=visible;if(shadowLods.has(o))invalidateShadows();}
 }
-// Mesh transforms are static; moving cable cars and the featured pin are groups.
+// Mesh transforms are static; moving cable cars are groups.
 // Parent/world matrices still update, including the height-exaggeration control.
 world.traverse(o=>{if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false;}});
 
@@ -2045,12 +2028,14 @@ const places=G.places.map(p=>({...p}));const byName=new Map(places.map(p=>[p.n,p
 let selected=null,category='all',search='',frame=0,visibleLabelCount=0,labelCap=null;
 const icon={temple:'寺',hotel:'宿',transport:'行',nature:'山',sight:'景',village:'村',service:'公'};
 const GROUPS={temple:['temple'],sight:['sight','nature','village'],service:['service','transport']};
-// The empty directory keeps the curated list; a typed query searches all real places, with only 居之林 retained as a business.
+// The empty directory keeps the curated list; a typed query searches every place; businesses are not in the data.
 // One local index built after runtime augmentation is shared by the results and map-label filtering.
 const placeSearch=createPlaceSearch(places);
-const featured=places.find(p=>p.featured);
-// 居之林 to every place on foot (walk.js): one search over the paths, run the first time a card asks.
-const walks=createWalks({roads:G.roads,from:featured,height:(x,z)=>realH(hAt(x,z)),roadHeight:(r,x,z)=>{
+// Where the walks on the cards and 我的行程 set out from: the stop where the 景交车 lets visitors off in 九华街. To use the map
+// for somewhere else, name any other place in the data here.
+const START_PLACE='三角洲车站',start=byName.get(START_PLACE);
+// The start to every place on foot (walk.js): one search over the paths, run the first time a card asks.
+const walks=createWalks({roads:G.roads,from:start,height:(x,z)=>realH(hAt(x,z)),roadHeight:(r,x,z)=>{
  const id=walkRoads.get(r);
  const y=id===undefined?hAt(x,z):roadAt(x,z,9,-1,true,id,roadSurfaces)?.[2]??hAt(x,z);
  return realH(y);
@@ -2059,39 +2044,38 @@ const walks=createWalks({roads:G.roads,from:featured,height:(x,z)=>realH(hAt(x,z
 // position is still an estimate, since the stamp depends on standing there.
 const allTemples=places.filter(p=>p.category==='temple');
 const stamps=createStamps({allTemples,temples:allTemples.filter(p=>p.searchable&&(p.p===1||p.story?.length||p.highlight)&&!estimated(p)),store,nameOf:p=>p.displayName||p.n,onStamp:p=>stampPop(p)});
-const qualityText=p=>p.quality==='owner_reported'?ownerQualityText:p.featured?'业主提供实拍 · 位置按门牌估计':p.qualityLabel||({converted_listing:'携程公开坐标 · 已换算',mapped:'OpenStreetMap 地图记录',multi_source:'多个平台坐标相互印证',platform_listing:'公开平台坐标 · 单一来源',unverified_listing:'单一平台收录 · 位置与营业状态待核',derived_area:'由门牌地址范围推算',overture:'公开地图记录 · 待复核',legacy_osm:'旧版地图点 · 待复核',user_confirmed:'用户实地确认'})[p.quality]||'旧版估计位置 · 待核';
+const qualityText=p=>p.quality==='owner_reported'?ownerQualityText:p.qualityLabel||({converted_listing:'携程公开坐标 · 已换算',mapped:'OpenStreetMap 地图记录',multi_source:'多个平台坐标相互印证',platform_listing:'公开平台坐标 · 单一来源',unverified_listing:'单一平台收录 · 位置与营业状态待核',derived_area:'由门牌地址范围推算',overture:'公开地图记录 · 待复核',legacy_osm:'旧版地图点 · 待复核',user_confirmed:'用户实地确认'})[p.quality]||'旧版估计位置 · 待核';
 const bGrid=new Map();for(const b of G.buildings){const k=Math.floor(b.center[0]/60)+','+Math.floor(b.center[1]/60);if(!bGrid.has(k))bGrid.set(k,[]);bGrid.get(k).push(b);}
 function closestBuilding(p,max=20){let best=null,dist=max;const gx=Math.floor(p.x/60),gz=Math.floor(p.z/60);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of bGrid.get((gx+i)+','+(gz+j))||[]){const d=Math.hypot(p.x-b.center[0],p.z-b.center[1]);if(d<dist){best=b;dist=d;}}return best;}
 const buildingById=new Map(G.buildings.map(b=>[b.id,b]));
 // Labels are created for every place but only attached to the scene while shown (≈1,200 places).
-const HOUSE_SVG='<svg viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z"/></svg>';
 // Label sizes for collision culling, measured from the .maplabel rules in sticker.css (phone and desktop render alike):
 // px per CJK glyph (1em + letter-spacing, the same in every CJK font), px per other glyph (about .6em, e.g. "-"),
 // fixed px (padding, dot, gap, border) and the height above the anchor (pill + stem + drop). Keep in step with sticker.css.
-const LABEL_SIZE={featured:[14.84,9.2,51,44],area:[16.5,11.5,4,15],major:[14.84,8.9,26,38],small:[10.71,6.6,25,29],road:[10.2,6.2,18,20],plain:[12.24,7.5,32,33]};
-function labelSize(cls,text){const[cjk,other,fixed,height]=LABEL_SIZE[['featured','area','major','small','road'].find(k=>cls.includes(k))||'plain'];let w=fixed;for(const ch of text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;return[Math.ceil(w),height];}
-// Map labels stay out of the Tab order: the map (#stage, role=img) comes first in the page, and the list, search and
-// 居之林 button reach the same places by keyboard. A click or tap still opens them.
-function makeLabel(p,cls,text,onClick){const el=node('div','maplabel pin '+cls);if(p.placeId)el.dataset.placeId=p.placeId;p.stem=cls.includes('featured')?9:cls.includes('area')||cls.includes('road')?0:7;const btn=node('button','');btn.type='button';btn.tabIndex=-1;if(p.featured){const ic=node('span','lb-icon');ic.innerHTML=HOUSE_SVG;btn.append(ic);}btn.append(text);if(onClick)btn.onclick=onClick;el.append(btn,node('i'));const label=new CSS2DObject(el);label.center.set(.5,1);p.label=label;p.el=el;
+const LABEL_SIZE={area:[16.5,11.5,4,15],major:[14.84,8.9,26,38],small:[10.71,6.6,25,29],road:[10.2,6.2,18,20],plain:[12.24,7.5,32,33]};
+function labelSize(cls,text){const[cjk,other,fixed,height]=LABEL_SIZE[['area','major','small','road'].find(k=>cls.includes(k))||'plain'];let w=fixed;for(const ch of text)w+=ch.codePointAt(0)>=0x2e80?cjk:other;return[Math.ceil(w),height];}
+// Map labels stay out of the Tab order: the map (#stage, role=img) comes first in the page, and the list and search
+// reach the same places by keyboard. A click or tap still opens them.
+function makeLabel(p,cls,text,onClick){const el=node('div','maplabel pin '+cls);if(p.placeId)el.dataset.placeId=p.placeId;p.stem=cls.includes('area')||cls.includes('road')?0:7;const btn=node('button','');btn.type='button';btn.tabIndex=-1;btn.append(text);if(onClick)btn.onclick=onClick;el.append(btn,node('i'));const label=new CSS2DObject(el);label.center.set(.5,1);p.label=label;p.el=el;
  [p.labelWidth,p.labelHeight]=labelSize(cls,text);return label;}
-// Only temples, sights, place names and public facilities are labelled, plus 居之林; other businesses are not shown.
-for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!(p.searchable||p.featured))continue;
- const cls=(p.featured?'featured ':'')+'c-'+p.category+(p.p===1&&!p.featured?' major':'')+(estimated(p)?' estimated':'')+(p.category==='village'?' area':'');
+// Only temples, sights, place names and public facilities are labelled.
+for(const p of places){if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!p.searchable)continue;
+ const cls='c-'+p.category+(p.p===1?' major':'')+(estimated(p)?' estimated':'')+(p.category==='village'?' area':'');
  // A map label is already in view: open its card immediately. Search results
  // still fly to their destination before opening; a later drag cannot cancel a label card.
  const label=makeLabel(p,cls,p.displayName||p.shortName||p.n,()=>{cardFrom=p.el.querySelector('button');labelTapAt=performance.now();selectPlace(p,false,{recentre:true});});
- // Label tiers. 2 = must show (居之林 and the major sights, p1): never dropped. 1 = temples with a story: placed ahead of
+ // Label tiers. 2 = must show (the major sights, p1): never dropped. 1 = temples with a story: placed ahead of
  // the rest, a leader line if need be, and only left out when no spot keeps them readable. 0 = the rest.
- p.tier=p.featured||p.p===1?2:p.category==='temple'&&p.story?1:0;
- const anchored=p.n==='百岁宫'?G.buildings.find(b=>b.osmId===541482372):TOILETS[p.n]?G.buildings.find(b=>b.osmId===TOILETS[p.n]):null,b=anchored||(p.buildingId&&buildingById.get(p.buildingId))||closestBuilding(p,p.featured?12:35);
+ p.tier=p.p===1?2:p.category==='temple'&&p.story?1:0;
+ const anchored=p.n==='百岁宫'?G.buildings.find(b=>b.osmId===541482372):TOILETS[p.n]?G.buildings.find(b=>b.osmId===TOILETS[p.n]):null,b=anchored||(p.buildingId&&buildingById.get(p.buildingId))||closestBuilding(p,35);
  const landmark=landmarkTop.get(p.n);
  p.labelBase=landmark?.base??groundAnchoredGroups.find(({g})=>g.userData.landmark===p.n||g.userData.placeId===p.placeId)?.base??
   (p.category==='village'?hAt(p.x,p.z):b?.base??hAt(p.x,p.z));
- p.top=landmark?.top??(TOILET_IDS.has(anchored?.osmId)?anchored.base+4.4:p.category==='village'?hAt(p.x,p.z)+40:b?b.base+b.wallHeight+b.roofRise:hAt(p.x,p.z)+(p.category==='temple'?22:p.featured?9:11));
+ p.top=landmark?.top??(TOILET_IDS.has(anchored?.osmId)?anchored.base+4.4:p.category==='village'?hAt(p.x,p.z)+40:b?b.base+b.wallHeight+b.roofRise:hAt(p.x,p.z)+(p.category==='temple'?22:11));
  label.position.set(anchored?anchored.center[0]:p.x,p.top+5,anchored?anchored.center[1]:p.z);p.nearest=b;
  // How near the camera must be: the big sights always, temples with a story from afar, other temples nearer, then
  // scenery, and facilities (toilets, car parks, stations) only up close, so the map fills in layer by layer.
- p.limit=p.featured||p.p===1?Infinity:p.category==='village'?2600:p.category==='temple'?(p.story?3600:2600):p.category==='service'?1100:p.category==='transport'?(p.p<=2?2400:1400):p.p<=2?3600:1900;}
+ p.limit=p.p===1?Infinity:p.category==='village'?2600:p.category==='temple'?(p.story?3600:2600):p.category==='service'?1100:p.category==='transport'?(p.p<=2?2400:1400):p.p<=2?3600:1900;}
 // Temple halls (Qunar hall records near their parent temple) and road names: small labels at close range only.
 const extraLabels=[];
 for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5,parent:p,limit:300,hall:true};makeLabel(q,'small hall',h.n,()=>selectPlace(p,false));q.labelBase=hAt(h.x,h.z);q.top=q.labelBase+9;q.label.position.set(h.x,q.top+4,h.z);extraLabels.push(q);}
@@ -2099,11 +2083,11 @@ for(const p of places)for(const h of p.halls||[]){const q={n:h.n,x:h.x,z:h.z,p:5
  for(const[name,{r}]of best){const m=r.model==='stair'?r.pts[0].map((v,i)=>(v+r.pts.at(-1)[i])/2):r.pts[Math.floor(r.pts.length/2)]; /* a modelled stair: halfway down it */const q={n:name,x:m[0],z:m[1],p:4,limit:2200,road:true};makeLabel(q,'road',name.replace(/\s*\(.*\)$/,''),null);q.labelBase=q.top=hAt(m[0],m[1]);q.label.position.set(m[0],q.top+4,m[1]);extraLabels.push(q);}}
 const labelPlaces=places.concat(extraLabels).filter(p=>p.label);
 for(const p of labelPlaces)p.labelOffset=p.label.position.y-p.labelBase;
-// Kinds of place the map labels, switched in the layer sheet and remembered on this device. 居之林 and road names always
+// Kinds of place the map labels, switched in the layer sheet and remembered on this device. Road names always
 // show, a temple hall follows its temple, and the chosen place stays labelled whatever its kind.
 const KIND={temple:'temple',sight:'sight',nature:'sight',service:'service',transport:'service',village:'village'};
 const hiddenKinds=new Set((store.get('hiddenKinds')||'').split(',').filter(k=>Object.values(KIND).includes(k)));
-function kindShown(p){if(p.featured||p.road||p===selected||p.trip)return true;const k=KIND[(p.hall?p.parent:p).category];return !k||!hiddenKinds.has(k);}
+function kindShown(p){if(p.road||p===selected||p.trip)return true;const k=KIND[(p.hall?p.parent:p).category];return !k||!hiddenKinds.has(k);}
 
 
 function pose(x,z,dist=900,az=145,pol=57){const target=new THREE.Vector3(x,groundY(hAt(x,z)),z);const a=az*Math.PI/180,p=pol*Math.PI/180;return{target,pos:target.clone().add(new THREE.Vector3(-Math.sin(a)*dist*Math.sin(p),dist*Math.cos(p),Math.cos(a)*dist*Math.sin(p)))};}
@@ -2121,7 +2105,7 @@ const locationMessages={off:'定位已关闭',waiting:'正在获取位置，点�
 const locationTracker=createLocationTracker({geo:G.geo,terrain:M,onChange:({state,point,enabled,changed,fresh})=>{
  locationPoint=point;locationFresh=fresh;locationLabel.visible=!!point;locationDirty=true;
  routes?.setLocation(fresh?point:null);
- syncLodgeReturn();
+ syncStartReturn();
  if(point&&fresh)stamps.check(point);
  locationElement.classList.toggle('is-stale',!!point&&!fresh);
  locationElement.firstChild.textContent=fresh?'我的位置':'上次位置';
@@ -2155,9 +2139,6 @@ let homePose=null;
 function saveHome(){const to=cameraFlight.destination;homePose??={pos:(to?to.pos:camera.position).clone(),target:(to?to.target:controls.target).clone(),view:$('[data-view].active')?.dataset.view};}
 function flyHome(){const h=homePose;homePose=null;if(!h)return;fly(h,Math.round(flightMs(h)*1.2));$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===h.view));syncSeg();}
 const heading=()=>{const d=controls.target.clone().sub(camera.position);return Math.atan2(d.x,-d.z)*180/Math.PI;};
-// The guesthouse is always shown from the road (front), aimed at the lodge itself: the card (a phone's sheet or the desktop
-// column) already shifts the map centre clear of it (syncViewShift).
-function featuredPose(dist=mobile?220:160){return pose(featured.x,featured.z,dist,15,57);}
 function placePose(p){if(p.model?.kind==='entrance-checkpoint'&&checkpointSite)return pose(p.x,p.z,mobile?150:110,checkpointSite.viewAzimuth,59);return pose(p.x,p.z,p.category==='temple'?400:300,heading(),57);}
 // Sliding indicators (view bar, panel tabs) are placed from fractional rects, not the rounded offset* values, so the pill
 // lines up to the device pixel; k undoes any scale on the bar mid-transition. x is from the bar's padding box.
@@ -2169,7 +2150,7 @@ const townPose=()=>mobile?pose(-1630,-20,2050,4,53):pose(-1520,-25,1600,35,53);
 // Repeated buttons accumulate against the pending destination, not a partly
 // completed frame. Toolbar navigation takes ownership just like a real gesture.
 function navigationPose(options){const base=cameraFlight.destination?.orbit?cameraFlight.destination:null;controls.dispatchEvent({type:'gesturestart'});return navigation.pose({...options,base});}
-function viewPose(name){const poses={town:townPose,all:()=>pose(-150,200,7800,110,51),top:()=>navigationPose({heading:0,polar:Math.PI/180}),baisui:()=>{const b=G.buildings.find(b=>b.osmId===541482372);return pose(...b.center,260,60,63);},juzhilin:()=>featuredPose(),tiantai:()=>pose(773,1635,520,130,64)};return poses[name]();}
+function viewPose(name){const poses={town:townPose,all:()=>pose(-150,200,7800,110,51),top:()=>navigationPose({heading:0,polar:Math.PI/180}),baisui:()=>{const b=G.buildings.find(b=>b.osmId===541482372);return pose(...b.center,260,60,63);},tiantai:()=>pose(773,1635,520,130,64)};return poses[name]();}
 function view(name,ms=1200){homePose=null;const to=viewPose(name);fly(to,ms);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));syncSeg();}
 // A card flight the visitor takes over mid-air leaves no card: its selection and the view it would return to go too.
 $$('[data-view]').forEach(b=>b.onclick=()=>{view(b.dataset.view);b.scrollIntoView?.({block:'nearest',inline:'nearest'});});controls.addEventListener('gesturestart',()=>{const cardFlight=!!cameraFlight.destination?.onDone;cameraFlight.cancel();clearViews();if(cardFlight&&!$('#card').classList.contains('show')){deselect();homePose=null;}syncViewShift();});
@@ -2235,10 +2216,10 @@ function closeMobileSheets(keep){
  if(keep!=='data')closeDialog();
 }
 const X_SVG='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-function cardBase(title,tag,{cat='',sub='',hero=null,featured=false,nav=null}={}){
+function cardBase(title,tag,{cat='',sub='',hero=null,nav=null}={}){
  closeMobileSheets('detail');
  const card=$('#card'),open=card.classList.contains('show'),dir=cardDir,hadFocus=card.contains(document.activeElement);
- cardDir=0;card._ghost?.cancel();card.replaceChildren();card.classList.toggle('featured',featured);card.classList.toggle('quick-nav',!!nav);
+ cardDir=0;card._ghost?.cancel();card.replaceChildren();card.classList.toggle('quick-nav',!!nav);
  card.classList.remove('enter-l','enter-r');if(open&&dir&&!reduce){void card.offsetWidth;card.classList.add(dir>0?'enter-l':'enter-r');}
  const head=node('div','card-head'),body=node('div','card-content'+(open?' swap':''));
  const close=node('button','close icon-btn');close.innerHTML=X_SVG;close.setAttribute('aria-label','关闭地点详情');close.onclick=()=>closeCard();
@@ -2257,21 +2238,20 @@ function cardBase(title,tag,{cat='',sub='',hero=null,featured=false,nav=null}={}
 }
 const {open:openViewer,close:closeViewer}=createPhotoViewer({reducedMotion:reduce,onToggle:()=>syncViewShift(),focusLost,restoreFocus,fallbackFocus:()=>$('#card .card-head h2')});
 const CAT={temple:'寺院',sight:'景点',nature:'山水景观',village:'村落地名',service:'公共服务',transport:'交通',hotel:'住宿'};
-const TEL='17356648281',TEL_TEXT='173 5664 8281';
 function more(title){const d=node('details','more');d.append(node('summary','',title));return d;}
 function actionBtn(cls,svg,text){const b=node('button','btn '+cls);b.type='button';b.innerHTML=svg;b.append(text);return b;}
-const ROUTE_SVG='<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg>',ORBIT_SVG='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>',PHONE_SVG='<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>';
-// 居之林's card offers its half-day route, or, while a route preview is paused, to carry on with it. The route can change
+const ROUTE_SVG='<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg>',ORBIT_SVG='<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>';
+// The start's card offers the half-day route from there, or, while a route preview is paused, to carry on with it. The route can change
 // under an open card (the route bar's × beside a desktop card), so the offer follows it (onPlaybackChange): a stale
 // 继续路线预演 would do nothing. body is the card's .card-content.
-function routeTeaser(body){const r=G.routes?.find(r=>r.id==='juzhilin-halfday'),active=routes?.canResume?routes.active:null,old=body.querySelector('.route-teaser'),kind=active?'resume:'+active.id:r?'start':'';
+function routeTeaser(body){const r=G.routes?.find(r=>r.id==='town-halfday'),active=routes?.canResume?routes.active:null,old=body.querySelector('.route-teaser'),kind=active?'resume:'+active.id:r?'start':'';
  if((old?.dataset.kind||'')===kind)return;if(!kind){old?.remove();return;}
  const t=node('button','route-teaser'),tx=node('span','');t.type='button';t.dataset.kind=kind;t.innerHTML=ROUTE_SVG;
  if(active){tx.append(node('b','','继续路线预演'),node('small','',active.short+' · 从刚才暂停的位置继续'));t.onclick=()=>routes.canResume&&routes.active===active?routes.startPreview():routes.open(active.id);}
  else{tx.append(node('b','','从这里出发 · '+r.short),node('small','',`${r.duration} · 肉身宝殿 → 化城寺 → 缆车上百岁宫 · 看路线`));t.onclick=()=>routes?.open(r.id);}
  t.append(tx);const summary=body.querySelector('.card-summary');
  if(old){const had=document.activeElement===old;old.replaceWith(t);if(had)t.focus({preventScroll:true});}else if(summary)summary.after(t);else body.append(t);}
-function syncRouteTeaser(){const card=$('#card');if(card.classList.contains('show')&&card.classList.contains('featured'))routeTeaser(card.querySelector('.card-content'));}
+function syncRouteTeaser(){const card=$('#card');if(card.classList.contains('show')&&selected===start)routeTeaser(card.querySelector('.card-content'));}
 function isPhotoUrl(url){
  if(typeof url!=='string')return false;
  if(url.startsWith('media/'))return !/[\\\r\n\t]/.test(url)&&!url.split(/[?#]/,1)[0].split('/').some(part=>/^(?:\.|%2e){1,2}$/i.test(part));
@@ -2285,30 +2265,23 @@ function photoUrl(path){
 function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&speaking!==p)stopSpeech();deselect();selected=p;if(p.el)p.el.classList.add('selected');
  const build=()=>{
  let hero=null;
- if(p.featured){hero=node('div','card-hero');// Set aspect ratios up front so Safari's scroll-snap can settle before images load.
- const photos=[['jzl-1',640],['jzl-2',541],['jzl-5',720],['jzl-6',540],['jzl-3',540],['jzl-4',640]],srcs=photos.map(([f])=>photoUrl(`media/juzhilin/${f}.jpg`));
- for(const[i,src]of srcs.entries()){const a=node('a');a.href=src;a.target='_blank';a.rel='noopener';a.onclick=e=>{e.preventDefault();openViewer(srcs,i,undefined,undefined,a);};const img=node('img');img.width=960;img.height=photos[i][1];img.src=window.__JIUHUA_MEDIA__?src:`media/thumbs/juzhilin/${photos[i][0]}.jpg`;img.alt='居之林民宿实拍';img.loading='lazy';a.append(img);hero.append(a);}}
  // The strip loads the small card thumbnail (photo_thumbs.py); tapping opens the original in the viewer.
  // The offline file embeds only the originals (no download cost there), so its cards use those.
  const media=window.__JIUHUA_MEDIA__;
  const photos=[...(p.photos||[]),...(p.viewing?.photos||[])].filter(photo=>isPhotoUrl(photo.src));
  if(photos.length){hero=node('div','card-hero');const srcs=photos.map(photo=>photoUrl(photo.src));
  for(const [i,photo]of photos.entries()){const a=node('a');a.href=srcs[i];a.setAttribute('aria-label',photo.alt+'，点开放大');a.onclick=e=>{e.preventDefault();openViewer(srcs,i,p.n,photos,a);};const img=node('img'),thumb=isPhotoUrl(photo.thumb)?photoUrl(photo.thumb):null;img.src=thumb&&(!media||thumb!==photo.thumb)?thumb:srcs[i];img.width=photo.width;img.height=photo.height;img.alt=photo.alt;img.loading='lazy';a.append(img);if(photo.takenAt)a.append(node('span','photo-date',photo.takenAt.slice(0,4)+'年实拍 · 点开放大'));hero.append(a);}}
- setHash(p);const card=cardBase(p.displayName||(p.featured?p.shortName:p.n),p.featured?'精选民宿 · 实拍建模':CAT[p.category]||'地点',{cat:p.category,hero,featured:!!p.featured,nav:navBtn(p)});
- const chips=node('div','chips');if(p.address||p.zone)chips.append(node('span','',p.address||p.zone));if(p.featured)chips.append(node('span','','业主实拍 · 三维建模'));chips.append(node('span','',`海拔约 ${Math.round(realH(hAt(p.x,p.z)))} m`));if(p.halls?.length)chips.append(node('span','',`殿堂 ${p.halls.length} 处`));if(p.transit?.length)chips.append(node('span','','景区交通站点'));
+ setHash(p);const card=cardBase(tripName(p),CAT[p.category]||'地点',{cat:p.category,hero,nav:navBtn(p)});
+ const chips=node('div','chips');if(p.address||p.zone)chips.append(node('span','',p.address||p.zone));chips.append(node('span','',`海拔约 ${Math.round(realH(hAt(p.x,p.z)))} m`));if(p.halls?.length)chips.append(node('span','',`殿堂 ${p.halls.length} 处`));if(p.transit?.length)chips.append(node('span','','景区交通站点'));
  const summary=node('div','card-summary');summary.append(chips);
  const status=openStatus(p);
- if(p.featured){const acts=node('div','card-actions'),call=node('a','btn accent');call.href='tel:'+TEL;call.innerHTML=PHONE_SVG;call.append(node('span','full','致电 '+TEL_TEXT),node('span','short','致电民宿'));call.setAttribute('aria-label','致电居之林民宿 '+TEL_TEXT);acts.append(call,listenBtn(p),shareBtn(p));summary.append(acts);renderLodgeReturn(summary);}
- else{
-  const ret=walks.toHome(p),walk=walkRow(p,ret),stamp=stamps.cardLine(p);
-  if(walk)summary.append(walk);
-  summary.append(cardTools(p));
-  if(!ret||ret.minutes>WALK_LIMIT){const warning=cutoffWarning();if(warning)summary.append(warning);}
-  if(stamp)summary.append(stamp);
- }
+ const ret=walks.toHome(p),walk=walkRow(p,ret),stamp=stamps.cardLine(p);
+ if(walk)summary.append(walk);
+ summary.append(cardTools(p));
+ if(!ret||ret.minutes>WALK_LIMIT){const warning=cutoffWarning();if(warning)summary.append(warning);}
+ if(stamp)summary.append(stamp);
  if(status)summary.append(status);
- card.append(summary,nearRow(p));if(p.featured)routeTeaser(card);
- if(p.featured)card.append(node('p','lead','三层退台的山地民宿：屋顶露台远眺九华诸峰，二层木平台与罗汉松小院，门前停车场带充电桩，挡墙上方是挂满灯笼的大松树。'));
+ card.append(summary,nearRow(p));if(p===start){renderStartReturn(summary);routeTeaser(card);}
  // Why go first, then the story with how each paragraph should be read; where a story exists the building notes move into 资料与依据.
  if(p.highlight){const h=node('p','highlight');h.append(node('b','','看点'),p.highlight);card.append(h);}
  if(p.note)card.append(node('p','lead',p.note));
@@ -2316,11 +2289,11 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
   card.append(box);}
  else if(p.architecture)card.append(node('p','',p.architecture));
  if(p.transit?.length){const box=node('div','transit');for(const t of p.transit){box.append(node('p','',`${t.route}${t.stop&&t.route!==t.stop?`（${t.stop}站）`:''}：${t.hours}`));if(t.order)box.append(node('small','',t.order));if(t.phone)box.append(node('small','',`咨询 ${t.phone}`));}box.append(node('small','',`时间以现场为准 · 九华山风景区官网 ${G.transit?.retrieved||''} 查询`));card.append(box);}
- const d=more(p.featured?'建模说明':p.photos?.length?'资料与照片出处':'资料与依据');
+ const d=more(p.photos?.length?'资料与照片出处':'资料与依据');
  if(p.storySources?.length){const src=sourceLinks({sources:p.storySources});src.prepend(node('span','','文字出处'));d.append(src);}
  if(p.halls?.length)d.append(node('p','',`寺内殿堂 ${p.halls.length} 处：${p.halls.slice(0,8).map(h=>h.n).join('、')}${p.halls.length>8?'等':''}；靠近时显示为小标注。`));
  if(p.photos?.length){const credits=node('div','photo-credits');credits.append(node('h4','',`实拍照片 · ${p.photos.length} 张`));for(const photo of p.photos)credits.append(node('p','',photo.alt),photoCredit(photo));d.append(credits);}
- for(const t of[`定位：${qualityText(p)}`,p.story?.length&&p.architecture,p.modelNote,p.positionNote,p.viewing?.source,p.aliases?.length&&!p.featured&&('其他名称：'+p.aliases.slice(0,4).join('、')),p.category==='village'&&p.addressCount&&`约 ${p.addressCount} 个公开地址含此地名。`,p.quality?.startsWith('legacy')&&'此点沿用原版导览位置，尚未获得独立坐标证据；虚线标注表示待核。'])if(t)d.append(node('p','',t));
+ for(const t of[`定位：${qualityText(p)}`,p.story?.length&&p.architecture,p.modelNote,p.positionNote,p.viewing?.source,p.aliases?.length&&('其他名称：'+p.aliases.slice(0,4).join('、')),p.category==='village'&&p.addressCount&&`约 ${p.addressCount} 个公开地址含此地名。`,p.quality?.startsWith('legacy')&&'此点沿用原版导览位置，尚未获得独立坐标证据；虚线标注表示待核。'])if(t)d.append(node('p','',t));
  d.append(node('p','coords',`${p.lon?.toFixed(6)??''}°E · ${p.lat?.toFixed(6)??''}°N`),sourceLinks(p));card.append(d);
  };
  if(mobile){$('#panel').classList.add('closed');syncViewShift();}
@@ -2331,7 +2304,7 @@ function selectPlace(p,doFly,{recentre=false}={}){noteCardOpener();if(speaking&&
  build();
  if(recentre){fly(recentrePose(p),650);return;}
  if(!doFly)return;
- const to=p.featured?featuredPose():placePose(p);$('#flight-hint .fh-name').textContent=p.displayName||(p.featured?p.shortName:p.n);
+ const to=placePose(p);$('#flight-hint .fh-name').textContent=tripName(p);
  fly(to,flightMs(to),syncViewShift);
 }
 // Only temple halls open a card; houses and shops are scenery, so tapping one acts like tapping the ground (the owner, 2026-10-04).
@@ -2356,12 +2329,12 @@ function morphCard(from,card){if(reduce||!from.isConnected||!from.animate)return
 }
 // Keep the current height, heading and tilt of the view, centred on the place (and no further than a close look).
 function recentrePose(p){const o=camera.position.clone().sub(controls.target),d=o.length()||1,pol=Math.acos(clamp(o.y/d,-1,1))*180/Math.PI,az=Math.atan2(-o.x,o.z)*180/Math.PI;
- return pose(p.x,p.z,Math.min(d,p.featured?260:p.category==='temple'?700:560),az,pol);}
+ return pose(p.x,p.z,Math.min(d,p.category==='temple'?700:560),az,pol);}
 
 // Nearby places: the eight nearest labelled places (of the kinds on show), kept while the visitor slides through them.
 let cardNear=[];
 function nearbyOf(p){if(cardNear.includes(p))return cardNear;
- cardNear=places.filter(q=>q===p||q.label&&(q.searchable||q.featured)&&q.category!=='village'&&kindShown(q)).map(q=>[q,Math.hypot(q.x-p.x,q.z-p.z)]).sort((a,b)=>a[1]-b[1]).slice(0,8).map(a=>a[0]);return cardNear;}
+ cardNear=places.filter(q=>q===p||q.label&&q.searchable&&q.category!=='village'&&kindShown(q)).map(q=>[q,Math.hypot(q.x-p.x,q.z-p.z)]).sort((a,b)=>a[1]-b[1]).slice(0,8).map(a=>a[0]);return cardNear;}
 function nearRow(p){const list=nearbyOf(p),i=list.indexOf(p),row=node('div','card-near'),lbl=node('span','lbl'),dots=node('span','dots');
  const arrow=(d,label,path)=>{const b=node('button','');b.type='button';b.setAttribute('aria-label',label);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;b.onclick=()=>stepNear(d);return b;};
  lbl.append(node('span','',`左右滑，看附近 ${i+1} / ${list.length}`));for(const q of list)dots.append(node('i',q===p?'on':''));lbl.append(dots);
@@ -2397,7 +2370,7 @@ function openStatus(p){const now=bjMinutes(),rows=[];
 
 // Read aloud with the device's own voice: name, why go, and the story.
 const SPEAK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
-const speechText=p=>[p.displayName||(p.featured?p.shortName:p.n),p.highlight,p.featured?$('#card .lead')?.textContent:p.note,...(p.story||[]).map(s=>s.text)].filter(Boolean).join('。');
+const speechText=p=>[tripName(p),p.highlight,p.note,...(p.story||[]).map(s=>s.text)].filter(Boolean).join('。');
 function listenBtn(p){const b=node('button','btn listen');b.type='button';b.setAttribute('aria-label','听讲解');b.innerHTML=SPEAK_SVG;b.onclick=()=>toggleSpeak(p);return b;}
 function setListen(on){const b=$('#card .listen');if(!b)return;b.classList.toggle('on',on);b.innerHTML=on?'<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>':SPEAK_SVG;b.setAttribute('aria-label',on?'停止讲解':'听讲解');}
 const speech=createSpeech({onState:on=>{if(!on)speaking=null;setListen(on);}});
@@ -2410,18 +2383,18 @@ function toggleSpeak(p){
  speech.play(speechText(p));
 }
 
-// 居之林 to here on foot (walk.js): minutes, distance and climb, and a tap draws the walk as a route to preview. Too far to
+// The start to here on foot (walk.js): minutes, distance and climb, and a tap draws the walk as a route to preview. Too far to
 // walk, or off the paths, the row says how far it is and points to a recommended route that stops here, or to the buses.
 const WALK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-7.5L14 16v5M8 12l2-4.5 3-.5 2.5 3.5L18 11M10.5 7.8 9 13"/></svg>';
 const km=m=>m>=1000?`${(m/1000).toFixed(1)} 公里`:`${Math.max(10,Math.round(m/10)*10)} 米`;
-function walkRow(p,ret){if(!featured||p===featured)return null;const name=tripName(p),w=walks.to(p),near=w&&w.minutes<=WALK_LIMIT,r=near?null:(G.routes||[]).find(r=>r.stops.some(s=>s.place===p.n));
+function walkRow(p,ret){if(!start||p===start)return null;const name=tripName(p),w=walks.to(p),near=w&&w.minutes<=WALK_LIMIT,r=near?null:(G.routes||[]).find(r=>r.stops.some(s=>s.place===p.n));
  const canReturn=ret&&ret.minutes<=WALK_LIMIT;
  const row=node(near||r?'button':'div','walk-from'+(near||r?'':' info')),t=node('span','');row.innerHTML=WALK_SVG;
- if(near){t.append(node('b','',`从居之林步行约 ${w.minutes} 分钟`),node('small','',[km(w.m),w.up>=15&&`上坡 ${w.up} 米`,canReturn?`回程约 ${ret.minutes} 分钟`:'看路线'].filter(Boolean).join(' · ')));row.onclick=()=>routes?.open(walks.route(p,name,w));}
- else{t.append(node('b','',`距居之林约 ${km(Math.hypot(p.x-featured.x,p.z-featured.z))}（直线）`),node('small','',r?`步行较远 · 看推荐路线「${r.short}」`:'步行较远，建议坐景交车或索道'));if(r)row.onclick=()=>routes?.open(r.id);}
+ if(near){t.append(node('b','',`从${START_PLACE}步行约 ${w.minutes} 分钟`),node('small','',[km(w.m),w.up>=15&&`上坡 ${w.up} 米`,canReturn?`回程约 ${ret.minutes} 分钟`:'看路线'].filter(Boolean).join(' · ')));row.onclick=()=>routes?.open(walks.route(p,name,w));}
+ else{t.append(node('b','',`距${START_PLACE}约 ${km(Math.hypot(p.x-start.x,p.z-start.z))}（直线）`),node('small','',r?`步行较远 · 看推荐路线「${r.short}」`:'步行较远，建议坐景交车或索道'));if(r)row.onclick=()=>routes?.open(r.id);}
  if(row.tagName==='BUTTON')row.type='button';row.append(t);
  if(!canReturn)return row;
- const wrap=node('div','walk-row'),back=node('button','btn ghost walk-back','回居之林');back.type='button';
+ const wrap=node('div','walk-row'),back=node('button','btn ghost walk-back','回车站');back.type='button';back.setAttribute('aria-label','步行回'+START_PLACE);
  back.onclick=()=>routes?.open(walks.returnRoute(p,name,ret));wrap.append(row,back);return wrap;
 }
 function cutoffWarning(){
@@ -2437,48 +2410,47 @@ function cutoffWarning(){
  }
  return box;
 }
-function renderLodgeReturn(summary){
- const old=summary.querySelector('.lodge-return');
+function renderStartReturn(summary){
+ const old=summary.querySelector('.start-return');
  if(!locationPoint||!locationFresh){old?.remove();return;}
  const origin=locationPoint,ret=walks.toHome(origin),near=ret&&ret.minutes<=WALK_LIMIT;
- const wrap=node('div','lodge-return'),row=node(near?'button':'div','walk-from'+(near?'':' info')),text=node('span');
+ const wrap=node('div','start-return'),row=node(near?'button':'div','walk-from'+(near?'':' info')),text=node('span');
  row.innerHTML=WALK_SVG;
  if(near){
   row.type='button';
-  text.append(node('b','','从我的位置回居之林'),node('small','',`步行约 ${ret.minutes} 分钟 · ${km(ret.m)} · 看路线`));
+  text.append(node('b','','从我的位置回'+START_PLACE),node('small','',`步行约 ${ret.minutes} 分钟 · ${km(ret.m)} · 看路线`));
   row.onclick=()=>routes?.open(walks.returnRoute(origin,'我的位置',ret));
  }else{
-  text.append(node('b','',`离我约 ${km(Math.hypot(origin.x-featured.x,origin.z-featured.z))}（直线）`),node('small','','步行较远，建议坐景交车或索道'));
+  text.append(node('b','',`离我约 ${km(Math.hypot(origin.x-start.x,origin.z-start.z))}（直线）`),node('small','','步行较远，建议坐景交车或索道'));
  }
  row.append(text);wrap.append(row);
  if(!near){const warning=cutoffWarning();if(warning)wrap.append(warning);}
  if(old?.textContent===wrap.textContent&&old.firstChild.tagName===row.tagName){
   old.firstChild.onclick=row.onclick;
  }else if(old){
-  const focused=old.contains(document.activeElement);old.replaceWith(wrap);if(focused)focusOn(near?row:summary.querySelector('a.accent'));
- }else summary.querySelector('.card-actions').before(wrap);
+  const focused=old.contains(document.activeElement);old.replaceWith(wrap);if(focused)focusOn(near?row:summary.querySelector('.card-tools button'));
+ }else summary.querySelector('.card-tools').before(wrap);
 }
-function syncLodgeReturn(){
- const summary=$('#card.show.featured .card-summary');if(summary)renderLodgeReturn(summary);
+function syncStartReturn(){
+ const summary=selected===start&&$('#card.show .card-summary');if(summary)renderStartReturn(summary);
 }
-// Sharing (B): the address carries the place (#化城寺, #居之林), so a link sent on opens straight on its card. The hash
+// Sharing (B): the address carries the place (#化城寺), so a link sent on opens straight on its card. The hash
 // follows the open card (replaceState: no history entry per card) and is cleared when the card closes.
 const SHARE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
-const hashOf=p=>p.featured?'居之林':p.n;
 let activeTripHash='';
 function setHash(p){
- const h=p?'#'+encodeURIComponent(hashOf(p)):activeTripHash;if(location.hash===h)return;try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch{}}
+ const h=p?'#'+encodeURIComponent(p.n):activeTripHash;if(location.hash===h)return;try{history.replaceState(history.state,'',location.pathname+location.search+h);}catch{}}
 function clearSharedTripHash(){
  activeTripHash='';
  if(/^#?trip=/i.test(location.hash))setHash(null);
 }
-function resolveSharedPlace(h){h=h.trim();if(!h)return null;if(/^居之林(民宿)?$/.test(h))return featured;
- return byName.get(h)||places.find(q=>(q.searchable||q.featured)&&(q.displayName===h||q.shortName===h))||null;}
+function resolveSharedPlace(h){h=h.trim();if(!h)return null;
+ return byName.get(h)||places.find(q=>q.searchable&&(q.displayName===h||q.shortName===h))||null;}
 function placeFromHash(){if(/^#?trip=/i.test(location.hash))return null;
  try{return resolveSharedPlace(decodeURIComponent(location.hash.slice(1)));}catch{return null;}}
 const NAV_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.5l6.5 2.5L13 20z"/></svg>';
 // 高德导航: a link, not a button, so it also works as a long-press "copy link"; 高德 picks the way from the visitor's spot
-function navBtn(p){const a=node('a','btn nav'),name=p.featured?'居之林民宿':tripName(p);a.href=amapUrl(p,name,G.geo);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=NAV_SVG;a.append(node('span','full','高德导航'),node('span','short','导航'));a.setAttribute('aria-label',`用高德地图导航到${name}`);return a;}
+function navBtn(p){const a=node('a','btn nav'),name=tripName(p);a.href=amapUrl(p,name,G.geo);a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=NAV_SVG;a.append(node('span','full','高德导航'),node('span','short','导航'));a.setAttribute('aria-label',`用高德地图导航到${name}`);return a;}
 function shareBtn(p){const b=node('button','btn share');b.type='button';b.setAttribute('aria-label','分享这个地点');b.innerHTML=SHARE_SVG;b.onclick=()=>sharePlace(p);return b;}
 async function copyShareLink(url){
  try{await navigator.clipboard.writeText(url);return true;}catch{return false;}
@@ -2488,7 +2460,7 @@ $('#share-copy').onclick=async()=>{
  $('#share-copy-status').textContent=copied?'链接已复制':'复制失败，可长按网址手动复制';
  if(!copied)field.select();
 };
-function sharePlace(p){return shareLink('#'+encodeURIComponent(hashOf(p)),tripName(p));}
+function sharePlace(p){return shareLink('#'+encodeURIComponent(p.n),tripName(p));}
 async function shareLink(hash,name,isTrip=false){const url=location.href.split('#')[0]+hash;
  if(location.protocol==='file:'){toast('离线文件不能分享链接，请用线上地址打开');return;}
  if(/MicroMessenger/i.test(navigator.userAgent)){
@@ -2519,7 +2491,7 @@ renderStamps();
 // 我的行程: places gathered from their cards, kept on this device; numbered on the map and listed in the directory.
 let trip=(store.get('trip')||'').split('|').map(n=>byName.get(n)).filter(Boolean);
 let pendingSharedTrip=null;
-const tripName=p=>p.displayName||(p.featured?p.shortName:p.n),inTrip=p=>trip.includes(p);
+const tripName=p=>p.displayName||p.n,inTrip=p=>trip.includes(p);
 function saveTrip(){store.set('trip',trip.map(p=>p.n).join('|'));}
 function tripBtn(p){const on=inTrip(p),b=node('button','btn trip-add'+(on?' on':''));b.type='button';b.setAttribute('aria-pressed',String(on));b.innerHTML=ROUTE_SVG;b.append(on?'已在行程':'加入行程');b.onclick=()=>toggleTrip(p,b);return b;}
 function cardTools(p){const t=node('div','card-tools');t.append(tripBtn(p));if(p.highlight||p.note||p.story?.length)t.append(listenBtn(p));t.append(shareBtn(p));return t;}
@@ -2564,8 +2536,8 @@ function openTripRoute(points,messages=[]){
  const route=walks.tripRoute(points,{nameOf:tripName});
  if(!route||route.allTransfer){if(routes.active)routes.close();if($('#card').classList.contains('show'))closeCard(false);
   fitTrip(points);
-  messages.push(points.length&&points.every(p=>p===featured)?
-   '行程只有起点「居之林民宿」，再多加一处地点即可连成路线':'这些地点间步行较远，建议坐景交车或索道');
+  messages.push(points.length&&points.every(p=>p===start)?
+   `行程只有起点「${START_PLACE}」，再多加一处地点即可连成路线`:'这些地点间步行较远，建议坐景交车或索道');
  }else routes.open(route);
  if(messages.length)toast(messages.join(' · '));
 }
@@ -2637,16 +2609,16 @@ function filtered(p,query=search){return categoryMatches(p)&&placeSearch.score(p
 const NEARBY_HOT=new Set(['公厕','车站','索道','停车场']);
 let hotPickActive=false,nearOrigin=null;
 function renderList(animate){const list=$('#place-list');list.classList.toggle('animate',!!animate);list.replaceChildren();
- const matches=placeSearch.search(search,{accept:p=>categoryMatches(p)&&(normalizeSearch(search)?true:p.searchable||p===featured)});
+ const matches=placeSearch.search(search,{accept:p=>categoryMatches(p)&&(normalizeSearch(search)?true:p.searchable)});
  const nearby=hotPickActive&&nearOrigin&&NEARBY_HOT.has(search)?nearOrigin:null;
  const distance=p=>Math.hypot(p.x-nearby.x,p.z-nearby.z), originLabel=nearby?.gps?'离我':'离画面中心';
  // Stable sorting leaves tied facilities in their search-index order.
  const found=nearby?[...matches].sort((a,b)=>distance(a)-distance(b)):matches;
- $('#list-summary').textContent=`${found.length} 个结果 · ${nearby?`按${originLabel}由近到远`:'可搜寺庙、景点、公共设施与居之林'}`;
+ $('#list-summary').textContent=`${found.length} 个结果 · ${nearby?`按${originLabel}由近到远`:'可搜寺庙、景点与公共设施'}`;
  const shown=found.slice(0,search?400:220);
- shown.forEach((p,i)=>{const b=node('button','place-item'+(p===featured?' featured':'')+(p===selected?' selected':''));if(animate)b.style.animationDelay=Math.min(i,14)*16+'ms';b.dataset.name=p.n;b.dataset.placeId=p.placeId;b.type='button';b.append(node('span','pi-icon c-'+p.category,p===featured?'宿':icon[p.category]||'·'));const t=node('span','pi-text');
-  const meta=p===featured?`精选民宿 · ${p.address}`:[CAT[p.category],p.highlight||(p.viewing?`可远眺${p.viewing.name}`:p.zone)].filter(Boolean).join(' · ')+(estimated(p)?' · 位置待核':'');
-  t.append(node('strong','',p.displayName||(p===featured?p.shortName:p.n)),node('small',estimated(p)?'estimate':'',(nearby?`${originLabel}约 ${km(distance(p))}（直线） · `:'')+meta));b.append(t);b.onclick=()=>selectPlace(p,true);list.append(b);});
+ shown.forEach((p,i)=>{const b=node('button','place-item'+(p===selected?' selected':''));if(animate)b.style.animationDelay=Math.min(i,14)*16+'ms';b.dataset.name=p.n;b.dataset.placeId=p.placeId;b.type='button';b.append(node('span','pi-icon c-'+p.category,icon[p.category]||'·'));const t=node('span','pi-text');
+  const meta=[CAT[p.category],p.highlight||(p.viewing?`可远眺${p.viewing.name}`:p.zone)].filter(Boolean).join(' · ')+(estimated(p)?' · 位置待核':'');
+  t.append(node('strong','',tripName(p)),node('small',estimated(p)?'estimate':'',(nearby?`${originLabel}约 ${km(distance(p))}（直线） · `:'')+meta));b.append(t);b.onclick=()=>selectPlace(p,true);list.append(b);});
  if(found.length>shown.length)list.append(node('p','empty',`另有 ${found.length-shown.length} 个点位未列出，请输入名称、门牌或村名缩小范围。`));
  if(!found.length)list.append(node('p','empty','没有匹配的地点。可以搜寺庙、景点、村名或车站、公厕、停车场，例如“化城寺”“凤凰松”“车站”。'));
 }
@@ -2687,8 +2659,6 @@ function panelFocusBack(had){if(had||focusLost())restoreFocus(panelOpener,$('#ro
 // A paused preview is kept, to be resumed from the route bar; a drag down (sheet-drag.js) only puts the sheet away.
 $('#panel-close').onclick=()=>{const leave=routes?.active&&!routes.canResume&&!$('#tab-routes').hidden,had=hidePanel();if(leave){routes.close();view('town');}panelFocusBack(had);};// The search pill opens 找地点 at full height on a phone, the keyboard up with it: a search screen rather than a sheet.
 $('#search-open').onclick=()=>{openPanel('places');if(mobile){$('#panel').classList.add('expanded');dispatchEvent(new Event('sheetchange'));}};$('#panel-open').onclick=()=>openPanel($('.panel-tabs .active')?.dataset.tab||'routes');if(mobile)$('#panel').classList.add('closed');
-// 居之林民宿's chip opens its card (the flight comes with it) and stays lit while that card is the one in view.
-$('#featured-cta').onclick=()=>{selectPlace(featured,true);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.id==='featured-cta'));syncSeg();};
 // A portrait phone keeps the directory as a strip of tabs above the map (panel.closed): a tap opens it on the tab
 // touched, and an upward swipe on the strip opens it too. Its content stays hidden in the strip (CSS), out of the tab order.
 const peeking=()=>mobile&&$('#panel').classList.contains('closed')&&$('#panel').offsetWidth>innerWidth*.6;
@@ -2764,7 +2734,6 @@ function applyExaggeration(value){
  for(const update of updateStaticBatches)update.syncTransforms();
  streetLife.setExaggeration(groundY);
  showcase.setExaggeration(groundY);routes.setExaggeration(groundY);moversPlaced=false;
- if(featuredPin){const {base,offset}=featuredPin.userData;featuredPin.position.y=groundY(base)+offset;}
  for(const p of labelPlaces)p.label.position.y=groundY(p.labelBase)+p.labelOffset;
  if(noteTip.visible){noteTip.position.y=groundY(tipBase)+tipOffset;tipDist=camera.position.distanceTo(noteTip.position);tipDirty=true;}
  syncLocation();locationDirty=true;labelsDirty=true;
@@ -2822,7 +2791,7 @@ function resize(){labelsDirty=true;coversChanged();resolution.setCeiling(resolut
  document.body.classList.toggle('with-panel',!mobile&&!panel.classList.contains('closed'));if(mobile)document.documentElement.style.setProperty('--peek',peekHeight()+'px');syncViewShift();applyViewShift();syncSeg();syncTab();
  // Crossing between the phone and desktop layouts (a window resize, a tablet turned) with a card open: the card moves from
  // the column to a sheet or back, so its place is framed again for the new layout (no hint, the card stays as it is).
- if(flip&&selected&&$('#card').classList.contains('show')&&!cameraFlight.active)fly(selected.featured?featuredPose():placePose(selected),700);}
+ if(flip&&selected&&$('#card').classList.contains('show')&&!cameraFlight.active)fly(placePose(selected),700);}
 let portraitBaseH=0,portraitBaseW=0;
 function syncVisibleViewport(){
  navigation.invalidateRect();
@@ -2854,10 +2823,10 @@ addEventListener('keydown',e=>{const v=$('#viewer');if(!v.hidden){if(e.key==='Es
 // Names on the little map, in the order they are written while there is room: the big landmarks, then the temples near by.
 const mmAt=n=>places.find(p=>p.n===n),mmTown=places.filter(p=>p.zone==='九华街（镇区）'),mmLandmarks=[['天台','天台正顶'],['花台','花台正顶'],['百岁宫'],['化城寺'],['肉身宝殿'],['祇园寺'],['甘露寺'],['东崖禅寺'],['凤凰松']].map(([name,n=name])=>{const p=mmAt(n);return p&&{name,x:p.x,z:p.z,rank:1,temple:p.category==='temple'};}).filter(Boolean);
 const mmMinor=places.filter(p=>p.p===2&&p.category==='temple'&&p.searchable&&!estimated(p)).map(p=>({name:(p.displayName||p.n).replace(/[(（].*$/,''),x:p.x,z:p.z,rank:2,temple:true}));
-const mmHome={name:'居之林',x:featured.x,z:featured.z,rank:1,home:true};
+const mmStart=start?[{name:START_PLACE,x:start.x,z:start.z,rank:1}]:[];
 const minimap=createMinimap({el:$('#minimap'),W,D,height:hAt,roads:G.roads,buildings:G.buildings,
-  labels:[...(mmTown.length?[{name:'九华街',x:mmTown.reduce((s,p)=>s+p.x,0)/mmTown.length,z:mmTown.reduce((s,p)=>s+p.z,0)/mmTown.length,rank:1,area:true}]:[]),...mmLandmarks,mmHome,...mmMinor],
-  marks:[...mmMinor,...mmLandmarks,mmHome],
+  labels:[...(mmTown.length?[{name:'九华街',x:mmTown.reduce((s,p)=>s+p.x,0)/mmTown.length,z:mmTown.reduce((s,p)=>s+p.z,0)/mmTown.length,rank:1,area:true}]:[]),...mmLandmarks,...mmStart,...mmMinor],
+  marks:[...mmMinor,...mmLandmarks,...mmStart],
  onPick:(x,z)=>{const o=camera.position.clone().sub(controls.target),d=o.length()||1,pol=Math.acos(clamp(o.y/d,-1,1))*180/Math.PI,az=Math.atan2(-o.x,o.z)*180/Math.PI;controls.dispatchEvent({type:'gesturestart'});homePose=null;fly(pose(clamp(x,-W/2+50,W/2-50),clamp(z,-D/2+50,D/2-50),d,az,pol),900);}});
 const groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),cornerRay=new THREE.Raycaster(),cornerHit=new THREE.Vector3(),cornerNdc=new THREE.Vector2();
 // Hidden at the usual street view, which shows enough around it; it comes in once the camera is close in among the houses
@@ -2913,7 +2882,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
  const listing=!$('#panel').classList.contains('closed')&&!$('#tab-places').hidden,routeOn=document.body.classList.contains('route-on');
  for(const p of labelPlaces){const lp=p.label.position,dist=Math.hypot(lp.x-cam.x,lp.y-cam.y,lp.z-cam.z),tier=p===selected?2:p.trip?Math.max(1,p.tier||0):p.tier||0;
   // A route shows its own stops; the other labels are hidden by CSS and need no room.
-  let v=show&&kindShown(p)&&(!routeOn||p===selected)&&(dist<p.limit||p===selected||p.trip||(p.hall&&p.parent===selected&&dist<900))&&(p.road||p.hall||p.featured||p===selected||!listing||filtered(p,search));let x=0,y=0;
+  let v=show&&kindShown(p)&&(!routeOn||p===selected)&&(dist<p.limit||p===selected||p.trip||(p.hall&&p.parent===selected&&dist<900))&&(p.road||p.hall||p===selected||!listing||filtered(p,search));let x=0,y=0;
   if(v){temp.copy(lp).project(camera);x=(temp.x+1)*w/2;y=(1-temp.y)*h/2;const hw=p.labelWidth/2,top=y-p.labelHeight;
    // A tiered label only needs its point on screen and clear of the opaque sheets (a tier-1 one clear of all chrome):
    // its pill can move. The rest must fit where they stand, clear of all chrome.
@@ -2924,9 +2893,9 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
   // way short of its last 150 m: 10 m above the sight line to hide it, clear of it again to bring it back. A change of
   // verdict must hold for two passes so a label does not blink at a ridge; the second pass is asked for even when the
   // camera has stopped.
-  if(v&&!p.road&&!p.featured){const o=tier?occluded(p,p.occ?0:10,150):occluded(p);if(o!==p.occ){p.occN=(p.occN||0)+1;if(p.occ===undefined||p.occN>=2){p.occ=o;p.occN=0;}else again=true;}else p.occN=0;if(p.occ)v=false;}
+  if(v&&!p.road){const o=tier?occluded(p,p.occ?0:10,150):occluded(p);if(o!==p.occ){p.occN=(p.occN||0)+1;if(p.occ===undefined||p.occN>=2){p.occ=o;p.occN=0;}else again=true;}else p.occN=0;if(p.occ)v=false;}
   cands.push({p,dist,x,y,v,tier});}
- cands.sort((a,b)=>(!!b.p.featured)-(!!a.p.featured)||(b.p===selected)-(a.p===selected)||b.tier-a.tier||a.p.p-b.p.p||a.dist-b.dist);visibleLabelCount=0;
+ cands.sort((a,b)=>(b.p===selected)-(a.p===selected)||b.tier-a.tier||a.p.p-b.p.p||a.dist-b.dist);visibleLabelCount=0;
  const meet=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),
   inside=(px,py,r)=>px>r[0]&&px<r[2]&&py>r[1]&&py<r[3],
   // Does the segment a→b pass through rect r (Liang–Barsky)?
@@ -2943,7 +2912,7 @@ function updateLabels(exportCovers,moving=false){labelSelections++;let again=fal
     // each also pushed back on screen, and spots just clear of any chrome next to the point.
     const opts=[at(0,-P.stem)],prev=P.pos;if(prev)opts.push(at(prev.ox,prev.oy));
     const onScreen=q=>{const dx=Math.max(0,2-q.r[0])+Math.min(0,w-2-q.r[2]),dy=Math.max(0,2-q.r[1])+Math.min(0,h-2-q.r[3]);return dx||dy?at(q.ox+dx,q.oy+dy):null;};
-    const buried=bars.some(o=>inside(c.x,c.y,o)),reach=buried?280:190,own=P.featured?7:4;
+    const buried=bars.some(o=>inside(c.x,c.y,o)),reach=buried?280:190,own=4;
     for(const d of buried?[10,26,48,76,110,150,200,250]:[10,26,48,76,110,150]){for(let k=0;k<12;k++){const a=(k*30-90)*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),ext=Math.min(Math.abs(ux)>1e-3?hw/Math.abs(ux):1e9,Math.abs(uy)>1e-3?ph/2/Math.abs(uy):1e9);
       const q=at(ux*(d+ext),uy*(d+ext)+ph/2);opts.push(q);const s2=onScreen(q);if(s2)opts.push(s2);}}
     for(const o of bars){const near=Math.max(o[0]-c.x,c.x-o[2],o[1]-c.y,c.y-o[3]);if(near>40)continue;
@@ -3085,7 +3054,6 @@ function tick(now){rafId=0;if(contextLost)return;scheduleFrame();if(document.hid
  syncCrowns(distance);setLodVisibility(farDetail,distance<TQ.detailDist);setLodVisibility(nearDetail,distance<Math.min(TQ.detailDist,560));
  setLodVisibility(midDetail,distance<1900);setLodVisibility(farOnly,distance>=1900);
  for(const update of updateStaticBatches)if(update())invalidateShadows();
- if(featuredPin){const d=camera.position.distanceTo(featuredPin.position),k=clamp(d/160,1,26);featuredPin.scale.setScalar(k);featuredPin.rotation.y=now/1400;const fp=featured;if(fp?.label)fp.label.position.y=featuredPin.position.y+(featuredPin.userData.head+2)*k;}
  camera.updateMatrixWorld();if(forest.visible)updateForestBatches?.(camera,shapes(TQ.hiShapes).leafNear);
  const cameraChanged=!labelCamera.equals(camera.matrixWorld)||!labelProjection.equals(camera.projectionMatrix);
  if(cameraChanged)selectionPending=true;
@@ -3121,5 +3089,5 @@ setTimeout(()=>{
  if(sharedTrip)openSharedTrip(sharedTrip);else if(sharedPlace&&!selected)selectPlace(sharedPlace,true);
 },700);scheduleFrame();
 // Inspectable public diagnostics are also useful for verifying delivery, without private app state.
-window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,temples:kit.report(),get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; only 居之林 named among businesses',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get qualityMode(){return qualityMode;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
+window.mapDiagnostics={version:G.version,streetLife:streetLife.counts,showcase:showcase.counts,temples:kit.report(),get dusk(){return Math.round(duskK*1000)/1000;},buildings:G.stats.buildings,places:places.length,businesses:G.stats.businesses,trees:trees.length,bamboo:bamboo.length,roads:G.roads.length,coordinateSystem:G.geo.crs,randomHouses:0,detailModel:'mapped footprints + area-rule facades; no businesses named',signs:0,lanterns:lanternPts.length,get drawCalls(){return renderer.info.render.calls;},get frames(){return renderer.info.render.frame;},get pixelRatio(){return renderer.getPixelRatio();},get quality(){return TIERS[tier].name+(emergency?'-':'');},get tier(){return tier;},get qualityMode(){return qualityMode;},get frameMs(){return Math.round(frameAvg*10)/10;},get triangles(){return renderer.info.render.triangles;},get visibleLabels(){return visibleLabelCount;},get resolutionLimit(){return resolution.limit;},get idleResolution(){return idleResolution;},get spatialMode(){return spatialBatches.some(b=>b.near)?'near':'far';},get labelPasses(){return labelPasses;},get labelSelections(){return labelSelections;},get labelCovers(){return chromeRects.map(r=>r.map(Math.round));},get coverMeasures(){return coverMeasures;},get animationUpdates(){return animationUpdates;}};
 }

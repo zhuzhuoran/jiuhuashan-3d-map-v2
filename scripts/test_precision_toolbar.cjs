@@ -55,7 +55,7 @@ async function measure(page) {
         const icons = m.buttons.filter(b=>['locate','north','settings-toggle'].includes(b.id));
         assert(Math.max(...icons.map(b=>b.svg.inkWidth))/Math.min(...icons.map(b=>b.svg.inkWidth)) <= 1.06,'utility icon optical widths differ');
         for(const b of m.buttons.filter(b=>b.id.startsWith('zoom-')))near(b.svg.inkWidth,14,'zoom line length',.2);
-        assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'居之林民宿');
+        assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'百岁宫');
         assert.equal(await page.locator('#guesthouse-shortcut,#capture').count(),0);
       });
       await check(`${name}-${mobile&&engine==='webkit'?'tap-states-and-keyboard-feedback':'consistent-press-release-and-states'}`, async () => {

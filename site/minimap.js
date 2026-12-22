@@ -2,7 +2,7 @@
 // the view's own scale, the way a car's map does: a few times the ground on screen, with the houses, the roads and the
 // names near by, so the patch of ground on screen (a pale patch
 // with an ink edge) always fills a good part of it, and an ink arrow at its centre points the way the camera looks. A few
-// landmark names (天台, 百岁宫, the temples near by) say where that is; 居之林 is a small yellow house as on the big map.
+// landmark names (天台, 百岁宫, the temples near by) say where that is.
 // A tap flies the view there, keeping the current height and heading.
 // Crop the cached relief when the camera moves. Nearby streets and houses are drawn at the display resolution.
 // It only shows once the camera is close (app.js), and then covers a few times the ground on screen: enough to see
@@ -185,8 +185,7 @@ export function createMinimap({el, W, D, height, roads, buildings = [], labels =
       if (m.rank > 1 || m.area) continue;  // the temples near by get a dot only with their name, below
       const x = X(m.x), y = Z(m.z); if (x < -4 || x > size + 4 || y < -4 || y > tall + 4) continue;
       ctx.beginPath();
-      if (m.home) { ctx.moveTo(x, y - 6); ctx.lineTo(x + 5.5, y - 1); ctx.lineTo(x + 4, y - 1); ctx.lineTo(x + 4, y + 4.5); ctx.lineTo(x - 4, y + 4.5); ctx.lineTo(x - 4, y - 1); ctx.lineTo(x - 5.5, y - 1); ctx.closePath(); ctx.fillStyle = '#f5be32'; }
-      else { ctx.arc(x, y, m.rank > 1 ? 2.2 : 3, 0, Math.PI * 2); ctx.fillStyle = m.temple ? '#c9412c' : '#3f8a55'; }
+      ctx.arc(x, y, m.rank > 1 ? 2.2 : 3, 0, Math.PI * 2); ctx.fillStyle = m.temple ? '#c9412c' : '#3f8a55';
       ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = '#25331f'; ctx.stroke();
     }
     for (const m of labels) {

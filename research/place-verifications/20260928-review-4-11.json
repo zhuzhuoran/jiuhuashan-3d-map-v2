@@ -405,7 +405,7 @@
     "scope": "本地浏览器 390×844 移动端视口；非手机实测",
     "passed": true,
     "evidence": "build/place-review-validation/browser-local.json",
-    "screenshot": "research/place-verifications/甘露寺佛学院合并-本地.png",
+    "screenshot": "已移除（旧界面截图含商家名称）",
     "committed": false,
     "published": false
   },

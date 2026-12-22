@@ -73,12 +73,12 @@ test('a closed road with duplicate points reconstructs a finite walk', {timeout:
   assert.ok(walk.pts.length < 10);
 });
 
-const lodge = {n: '居之林民宿', x: 0, z: 0};
+const start = {n: '三角洲车站', x: 0, z: 0};
 const climb = {n: '山门', x: 480, z: 0};
 const terrace = {n: '平台', displayName: '观景平台', x: 720, z: 0};
 const far = {n: '远峰', x: 1700, z: 1000};
 const slope = x => x / 5;
-const gradedWalks = () => createWalks({from: lodge, height: slope, roads: [
+const gradedWalks = () => createWalks({from: start, height: slope, roads: [
   {kind: 'footway', pts: [[0, 0], [480, 0]]},
   {kind: 'steps', pts: [[480, 0], [720, 0]]},
 ]});
@@ -104,7 +104,7 @@ test('reverse tree agrees with independent forward searches and swaps ascent and
   const walks = gradedWalks();
   for (const point of [climb, terrace, {x: 652, z: -8}]) {
     const outward = walks.to(point), back = walks.toHome(point);
-    const fromHere = walks.between(point, lodge);
+    const fromHere = walks.between(point, start);
     assert.deepEqual({...back, gap: fromHere.gap}, fromHere);
     assert.deepEqual([back.up, back.down], [outward.down, outward.up]);
     assert.ok(back.minutes < outward.minutes);
@@ -112,8 +112,8 @@ test('reverse tree agrees with independent forward searches and swaps ascent and
   assert.equal(walks.toHome(far), null);
   const route = walks.returnRoute(climb, '山门');
   assert.equal(route.id, 'walk-back:山门');
-  assert.equal(route.name, '山门 · 步行回居之林');
-  assert.deepEqual(route.stops.map(s => s.n), ['山门', '居之林民宿']);
+  assert.equal(route.name, '山门 · 步行回三角洲车站');
+  assert.deepEqual(route.stops.map(s => s.n), ['山门', '三角洲车站']);
   assert.deepEqual(route.legs[0].parts[0].pts, walks.toHome(climb).pts);
   assert.equal(walks.returnRoute({x: 480, z: 0}, '我的位置').id, 'walk-back:gps');
 });
@@ -131,8 +131,8 @@ test('reverse routing finds a different shortcut when directional edge costs cha
 });
 
 test('trip skips repeated stops, tallies only walks, and keeps transfers geometry-free', () => {
-  const walks = gradedWalks(), route = walks.tripRoute([lodge, climb, {...climb}, far, terrace, lodge]);
-  assert.deepEqual(route.stops.map(s => s.n), ['居之林民宿', '山门', '远峰', '观景平台', '居之林民宿']);
+  const walks = gradedWalks(), route = walks.tripRoute([start, climb, {...climb}, far, terrace, start]);
+  assert.deepEqual(route.stops.map(s => s.n), ['三角洲车站', '山门', '远峰', '观景平台', '三角洲车站']);
   assert.equal(route.transferCount, 2);
   assert.deepEqual(route.legs.slice(1, 3), [
     {from: 1, to: 2, transfer: true, parts: [], note: '步行较远，建议坐景交车或索道'},
@@ -143,12 +143,12 @@ test('trip skips repeated stops, tallies only walks, and keeps transfers geometr
   assert.equal(route.climb, 96);
   assert.equal(route.descent, 144);
   assert.match(route.duration, /另有 2 段需乘车（未计时）/);
-  assert.deepEqual(walks.tripRoute([climb]).stops.map(s => s.n), ['居之林民宿', '山门']);
-  assert.equal(walks.tripRoute([lodge, {...lodge}]), null);
+  assert.deepEqual(walks.tripRoute([climb]).stops.map(s => s.n), ['三角洲车站', '山门']);
+  assert.equal(walks.tripRoute([start, {...start}]), null);
   assert.equal(walks.tripRoute([]), null);
   assert.equal(walks.tripRoute([far]).allTransfer, true);
   const distant = {n: '远处', x: 12000, z: 0};
-  const long = createWalks({from: lodge, height, roads: [{kind: 'footway', pts: [[0, 0], [12000, 0]]}]});
+  const long = createWalks({from: start, height, roads: [{kind: 'footway', pts: [[0, 0], [12000, 0]]}]});
   assert.ok(long.to(distant).minutes > WALK_LIMIT);
   assert.equal(long.tripRoute([distant]).allTransfer, true);
 });

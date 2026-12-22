@@ -16,19 +16,15 @@ const {chromium} = require('playwright');
         console.error(JSON.stringify({mobile,errors,bad,state:await page.evaluate(()=>({loading:document.querySelector('#loading')?.innerText,diagnostics:window.mapDiagnostics,canvases:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height}))}))}));
         throw error;
       }
-      // The quick-place chips fly the camera and light the chosen one; 居之林民宿 is the third.
+      // The quick-place chips fly the camera and light the chosen one.
       await page.locator('#topbar .chip[data-view="all"]').click();
       await page.waitForFunction(()=>document.querySelector('#topbar .chip[data-view="all"]').classList.contains('active'));
-      assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'居之林民宿');
+      assert.equal(await page.locator('#topbar .chip').nth(2).innerText(),'百岁宫');
       assert.equal(await page.locator('#capture,#guesthouse-shortcut').count(),0);
-      // The card becomes actionable in the click itself, independent of a long camera flight.
-      const quickCard=await page.locator('#featured-cta').evaluate(button=>{
-        button.click();
-        return !!document.querySelector('#card.show .card-bar .nav');
-      });
-      assert.equal(quickCard,true);
+      // A shared #place link opens that place's card.
+      await page.evaluate(()=>{location.hash='#三角洲车站';});
       await page.locator('#card.show h2').waitFor({timeout:60000});
-      assert.match(await page.locator('#card h2').innerText(),/居之林/);
+      assert.match(await page.locator('#card h2').innerText(),/三角洲车站/);
       await page.locator('#card .close').click();
       await page.locator('#card').waitFor({state:'hidden'});
       await page.locator('#settings-toggle').click();
@@ -82,10 +78,10 @@ const {chromium} = require('playwright');
     });
     await fallback.goto(process.env.BASE_URL || 'http://127.0.0.1:8769/');
     await fallback.locator('#basic-guide[open]').waitFor({timeout:60000});
-    assert.match(await fallback.locator('#basic-guide-lodge a').getAttribute('href'),/^https:\/\/uri\.amap\.com\//);
     assert.equal(await fallback.locator('#basic-guide-routes details').count(),2);
     await fallback.locator('#basic-guide-search').fill('化城寺');
     assert.match(await fallback.locator('#basic-guide-places li').first().innerText(),/化城寺/);
+    assert.match(await fallback.locator('#basic-guide-places li a').first().getAttribute('href'),/^https:\/\/uri\.amap\.com\//);
     await fallback.locator('#basic-guide button[type="submit"]').click();
     await fallback.locator('#basic-guide-open').click();
     await fallback.locator('#basic-guide[open]').waitFor();

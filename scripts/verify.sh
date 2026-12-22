@@ -3,7 +3,7 @@
 # cheapest first, then serve the site locally, run the deployment smoke test and take desktop and phone screenshots.
 #
 #   sh scripts/verify.sh                 # changes since origin/main, plus uncommitted and untracked files
-#   sh scripts/verify.sh 化城寺 居之林    # also screenshot these places' cards (the #地点名 share link)
+#   sh scripts/verify.sh 化城寺 祇园寺    # also screenshot these places' cards (the #地点名 share link)
 #   sh scripts/verify.sh --all           # every suite, whatever changed
 #   sh scripts/verify.sh --base HEAD~1   # compare with another revision
 #   sh scripts/verify.sh --no-screens    # tests only, skip the smoke test and screenshots

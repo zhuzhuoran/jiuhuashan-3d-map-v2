@@ -13,7 +13,6 @@ REQUIRED = (
     "vendor/examples/jsm/controls/OrbitControls.js",
     "vendor/examples/jsm/renderers/CSS2DRenderer.js",
     "vendor/LICENSE-three.txt", "data/terrain.json", "data/geodata.json",
-    *(f"media/juzhilin/jzl-{i}.jpg" for i in range(1, 7)),
 )
 RAW_DATA = {"site/data/buildings.geojson", "site/data/places.csv", "site/data/provenance.json"}
 

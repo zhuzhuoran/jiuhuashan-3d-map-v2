@@ -1,6 +1,6 @@
-// Walking from 居之林: the quickest walk over the map's footways, steps and streets to any place, measured the way
+// Walking from the start (START_PLACE in app.js): the quickest walk over the map's footways, steps and streets to any place, measured the way
 // scripts/r3/routes.py measures the recommended routes (Tobler's hiking function on true elevation, steps three tenths
-// slower). One search from the guesthouse reaches every place, so each card can say how far it is on foot, and the walk
+// slower). One search from the start reaches every place, so each card can say how far it is on foot, and the walk
 // is handed to routes.js as a two-stop route: the drawing, the preview, the height profile and the route bar come free.
 const KINDS = new Set(['footway', 'path', 'steps', 'pedestrian', 'primary', 'secondary', 'tertiary', 'residential', 'service', 'unclassified', 'living_street', 'alley']);
 const STEP = 8, CELL = 3;  // subdivide every 8 m, merge points within the same 3 m cell (as routes.py does)
@@ -89,7 +89,7 @@ export function createWalks({roads, from, height, roadHeight = (_, x, z) => heig
     return {xs, zs, h, adj, snap, home: snap(from.x, from.z)};
   }
 
-  // Dijkstra over walking minutes, with edge weights reversed for walks to the guesthouse.
+  // Dijkstra over walking minutes, with edge weights reversed for walks back to the start.
   function runTree(start, reverse = false) {
     if (reverse && reverseTree) return reverseTree;
     if (!reverse && forward.has(start)) return forward.get(start);
@@ -164,29 +164,30 @@ export function createWalks({roads, from, height, roadHeight = (_, x, z) => heig
     from: i, to: i + 1, minutes: walk.minutes, minutesBy: '估算', m: walk.m, walkM: walk.m, up: walk.up, down: walk.down,
     parts: [{mode: 'walk', pts: walk.pts, m: walk.m, up: walk.up, down: walk.down, minutes: walk.minutes, segments: walk.segments}],
   });
-  const sources = [{name: '路网：OpenStreetMap 与业主补充的小巷', url: 'https://www.openstreetmap.org/copyright'}];
+  const sources = [{name: '路网：OpenStreetMap 与手工补充的小巷', url: 'https://www.openstreetmap.org/copyright'}];
   const tips = ['步行时间按距离和坡度估算，每个人快慢不同；台阶多的路段用时多三成。', '路线只用地图上记录的道路；两端到路边的短直线是示意，请以现场道路为准。'];
+  const home = from?.displayName || from?.n || '起点';  // the start's name in the texts below
   const stop = (p, n, note) => ({n, place: p.n, x: p.x, z: p.z, note});
 
-  // A route for routes.js: the guesthouse, the place, and one walking leg between them.
+  // A route for routes.js: the start, the place, and one walking leg between them.
   function route(p, name, walk = to(p)) {
     if (!validPoint(p) || !validPoint(from) || !walk) return null;
     return {
-      id: 'walk:' + p.n, adhoc: true, name: `居之林出发 · 步行到${name}`, short: `步行到${name}`, by: '居之林出发',
+      id: 'walk:' + p.n, adhoc: true, name: `${home}出发 · 步行到${name}`, short: `步行到${name}`, by: home + '出发',
       duration: `步行约 ${walk.minutes} 分钟`, walkM: walk.m, walkMinutes: walk.minutes, climb: walk.up, descent: walk.down,
-      summary: `从居之林民宿门口出发，沿地图上的步道、台阶和街道走最快的一条路到${name}。`,
+      summary: `从${home}出发，沿地图上的步道、台阶和街道走最快的一条路到${name}。`,
       tips: [...tips], sources: sources.map(s => ({...s})),
-      stops: [{n: '居之林民宿', place: from.n, x: from.x, z: from.z, note: '出发。'}, {n: name, place: p.n, x: p.x, z: p.z, note: p.highlight || '到达。'}],
+      stops: [{n: home, place: from.n, x: from.x, z: from.z, note: '出发。'}, {n: name, place: p.n, x: p.x, z: p.z, note: p.highlight || '到达。'}],
       legs: [walkLeg(walk, 0)],
     };
   }
   function returnRoute(origin, originName, walk = toHome(origin)) {
     if (!validPoint(origin) || !validPoint(from) || !walk) return null;
     return {
-      id: 'walk-back:' + (origin.n || 'gps'), adhoc: true, short: '回居之林', name: originName + ' · 步行回居之林', by: '步行返程',
+      id: 'walk-back:' + (origin.n || 'gps'), adhoc: true, short: '回' + home, name: originName + ' · 步行回' + home, by: '步行返程',
       duration: `步行约 ${walk.minutes} 分钟`, walkM: walk.m, walkMinutes: walk.minutes, climb: walk.up, descent: walk.down,
-      summary: `从${originName}沿地图上的步道、台阶和街道步行回居之林民宿。`,
-      tips, sources, stops: [stop({n: origin.n || 'gps', x: origin.x, z: origin.z}, originName, '出发。'), stop(from, '居之林民宿', '到达。')],
+      summary: `从${originName}沿地图上的步道、台阶和街道步行回${home}。`,
+      tips, sources, stops: [stop({n: origin.n || 'gps', x: origin.x, z: origin.z}, originName, '出发。'), stop(from, home, '到达。')],
       legs: [walkLeg(walk, 0)],
     };
   }
@@ -197,7 +198,7 @@ export function createWalks({roads, from, height, roadHeight = (_, x, z) => heig
     const points = [];
     for (const p of [from, ...stops]) if (!points.length || !samePlace(points.at(-1), p)) points.push(p);
     if (points.length < 2) return null;
-    const itinerary = points.map(p => stop(p, samePlace(p, from) ? '居之林民宿' : nameOf(p), p.highlight));
+    const itinerary = points.map(p => stop(p, samePlace(p, from) ? home : nameOf(p), p.highlight));
     let walkM = 0, walkTime = 0, climb = 0, descent = 0, transferCount = 0;
     const legs = points.slice(1).map((b, i) => {
       const a = points[i];
@@ -211,7 +212,7 @@ export function createWalks({roads, from, height, roadHeight = (_, x, z) => heig
     });
     if (transferCount === legs.length) return {allTransfer: true, transferCount, stops: itinerary};
     return {
-      id: 'trip:custom', adhoc: true, trip: true, by: '自选行程', short: '我的行程', name: '居之林出发 · 我的行程',
+      id: 'trip:custom', adhoc: true, trip: true, by: '自选行程', short: '我的行程', name: home + '出发 · 我的行程',
       transferCount, walkM, walkMinutes: walkTime, climb, descent, stops: itinerary, legs, tips, sources,
       duration: `步行约 ${walkTime} 分钟` + (transferCount ? ` · 另有 ${transferCount} 段需乘车（未计时）` : ''),
     };

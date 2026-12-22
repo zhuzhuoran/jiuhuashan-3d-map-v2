@@ -3,18 +3,6 @@ from pathlib import Path
 from r3.place_scope import apply_scope, keep_place
 R=Path(__file__).resolve().parents[1];out=R/'site/data';p=out/'geodata.json';G=json.loads(p.read_text());places=G['places'];audit=[]
 def xy(lon,lat):return [(lon-117.8115)*95950,(30.482-lat)*110900]
-def near(a,b):return math.hypot(a['x']-b['x'],a['z']-b['z'])
-for e in json.loads((R/'research/juzhilin-coordinate.json').read_text()):
- lon=e['wgs84']['longitude'];lat=e['wgs84']['latitude'];x,z=xy(lon,lat)
- if abs(x)>2734.6 or abs(z)>2772.5:audit.append({'name':e['name'],'action':'outside_extent','source':e['source']});continue
- short=e['name'].removeprefix('九华山').split('(')[0].split('（')[0]
- category='hotel' if e['category']=='lodging' else 'food'
- q={'n':e['name'],'shortName':short,'p':2 if '居之林' in short else 3,'category':category,'zone':'九华街及周边','k':'service','address':e['address'],'quality':'converted_listing','src':'携程公开页面','x':round(x,2),'z':round(z,2),'lon':round(lon,8),'lat':round(lat,8),'note':'','sources':[{'name':'携程公开地址与地图','url':e['source']}],'rawCoordinate':e['rawCoordinate'],'coordinateMethod':e['wgs84']['method'],'businessStatus':'公开资料收录，当前营业状态未核实','sourceId':e['id'],'modelQuality':'point_only_no_facade_survey'}
- old=next((v for v in places if v['n'] in [short,e['name']] and v['category']=='hotel'),None)
- if old:
-  q['aliases']=[old['n']];q['sources']+=old.get('sources',[]);audit.append({'name':q['n'],'action':'merged','oldQuality':old['quality'],'distanceM':round(near(q,old))});places.remove(old)
- places.append(q)
-
 arch=json.loads((R/'research/architecture-references.json').read_text());desc={
 '化城寺':'官方资料记为四进院落、硬山灰瓦与马头墙，院落顺台地递进。模型按地图占地复原组团；单体比例及立面细节为近似。',
 '祇园寺':'官方资料区分弥勒殿、大雄宝殿的宫殿式建筑与其余民居式建筑。模型沿真实轮廓区分金色主殿屋顶、灰瓦配房与院落。',
@@ -44,7 +32,7 @@ with (out/'places.csv').open('w',encoding='utf-8-sig',newline='')as f:
  w=csv.writer(f);w.writerow(['名称','分类','地址','经度_WGS84','纬度_WGS84','定位质量','原始坐标系','原始经度','原始纬度','来源','营业状态'])
  for q in places:
   c=q.get('rawCoordinate',{});w.writerow([q['n'],q['category'],q.get('address',''),q['lon'],q['lat'],q['quality'],c.get('crs','WGS84'),c.get('longitude',''),c.get('latitude',''),' | '.join(s['url'] for s in q.get('sources',[])),q.get('businessStatus','')])
-prov={'date':'2026-09-26','stats':G['stats'],'extent':G['geo'],'architecture':arch,'qualityAudit':audit,'businessCountScope':'商家仅保留居之林。','buildingHeightQuality':'All heights inferred; no surveyed building height attributes available.','facadeQuality':'Architectural interpretation, not photogrammetry; no facade photo textures distributed.','forestQuality':'Procedural vegetation excluding mapped streets and buildings, not tree inventory.','licenses':[{'data':'OpenStreetMap footprints and transport','license':'ODbL','url':'https://www.openstreetmap.org/copyright'},{'data':'Overture places','license':'CDLA-Permissive-2.0','url':'https://docs.overturemaps.org/attribution/'},{'code':'coordtransform 2.1.2','license':'MIT','url':'https://github.com/wandergis/coordtransform'}]}
+prov={'date':'2026-09-26','stats':G['stats'],'extent':G['geo'],'architecture':arch,'qualityAudit':audit,'businessCountScope':'不收录商家。','buildingHeightQuality':'All heights inferred; no surveyed building height attributes available.','facadeQuality':'Architectural interpretation, not photogrammetry; no facade photo textures distributed.','forestQuality':'Procedural vegetation excluding mapped streets and buildings, not tree inventory.','licenses':[{'data':'OpenStreetMap footprints and transport','license':'ODbL','url':'https://www.openstreetmap.org/copyright'},{'data':'Overture places','license':'CDLA-Permissive-2.0','url':'https://docs.overturemaps.org/attribution/'},{'code':'coordtransform 2.1.2','license':'MIT','url':'https://github.com/wandergis/coordtransform'}]}
 prov['licenses'] += [{'data': 'Overture buildings release 2026-09-23.1', 'license': 'ODbL', 'url': 'https://docs.overturemaps.org/attribution/'}, {'data': 'East Asia building footprints by Qian Shi et al. (2023), supplied through Overture', 'license': 'CC BY 4.0', 'url': 'https://doi.org/10.5281/zenodo.8174931', 'modifications': 'clipped, deduplicated, simplified and extruded with inferred roofs'}]
 (out/'provenance.json').write_text(json.dumps(prov,ensure_ascii=False,indent=2))
 print(json.dumps(G['stats'],ensure_ascii=False))

@@ -99,7 +99,7 @@ export function createPhotoViewer({reducedMotion,onToggle,focusLost,restoreFocus
  next.onclick=()=>go(1);
  close.onclick=closeViewer;
 
- function openViewer(srcs,start,title='居之林民宿实拍',photos=[],fromElement=document.activeElement){
+ function openViewer(srcs,start,title='实拍照片',photos=[],fromElement=document.activeElement){
   if(!srcs.length)return;
   const opening=!v.classList.contains('show');
   if(opening)opener=fromElement;

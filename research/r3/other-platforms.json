@@ -547,41 +547,6 @@
    "notes": "360 cat_new_name='景点', datasource=7"
   },
   {
-   "id": "360map:3e95a4f55f92f2da",
-   "name": "九华山居之林山庄",
-   "category": "lodging",
-   "subcategory": "客栈民宿",
-   "address": "池州市青阳县九华山风景区凤形新村19号",
-   "rawCoordinate": {
-    "longitude": 117.796912,
-    "latitude": 30.483175,
-    "crs": "GCJ-02"
-   },
-   "wgs84": {
-    "longitude": 117.7915786,
-    "latitude": 30.4856629
-   },
-   "local": {
-    "x": -1911.5,
-    "z": -406.2
-   },
-   "insideBbox": true,
-   "sources": [
-    {
-     "name": "360地图 (restapi.map.360.cn simple search, public m.map.360.cn API)",
-     "url": "https://restapi.map.360.cn/api/simple?sid=1000&d=mobile&resType=json&mobile=1&encode=UTF-8&keyword=%E4%B9%9D%E5%8D%8E%E5%B1%B1%E5%BA%84&cityname=%E6%B1%A0%E5%B7%9E%E5%B8%82&mp=30.4790%2C117.8020&range=5000&number=50&batch=1"
-    },
-    {
-     "name": "360地图 POI share link",
-     "url": "https://map.360.cn/?pid=3e95a4f55f92f2da"
-    }
-   ],
-   "evidence": "360 map search API poi[] record pguid=3e95a4f55f92f2da: name, x/y (GCJ-02), address, type='住宿;旅馆;宾馆酒店;星级酒店;经济型酒店;二星级酒店'",
-   "confidence": "medium",
-   "matchesExisting": null,
-   "notes": "360 cat_new_name='客栈民宿', datasource=0"
-  },
-  {
    "id": "360map:30e0c88d5dbd26da",
    "name": "九华山白云禅林",
    "category": "temple",
@@ -6930,5 +6895,5 @@
   "Not covered: Amap, Baidu, Tencent, Meituan/Dianping, Mafengwo and Tongcheng data (all blocked or session-gated); the Qingyang county toilet list (site returned 404); paging of Fliggy beyond page 1.",
   "platformReportedTotal is null: 360 returns a totalcount per keyword/circle only (no single total for the area); Fliggy reported 1064 hotels for all of 池州 (city=341700), not for 九华山."
  ],
- "mapScope": "2026-10-05: public places and 居之林 only; source-reported totals describe the original external search, not the retained entries."
+ "mapScope": "2026-10-05: public places only; source-reported totals describe the original external search, not the retained entries."
 }

@@ -166,7 +166,7 @@ for q in places:
     if 'link' in q:
         q['link'] = [name for name in q['link'] if name not in ('花台高空栈道', '天然睡佛')]
 PLAZA_NOTE = '香炉石东侧的铺装大广场，比西侧三角洲车站所在的莲花大道低约 12 米，从车站旁的台阶下来；南端过溪上三座石桥即肉身宝殿北门。'
-DELTA_NOTE = ('景区景交车站。从居之林民宿去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。'
+DELTA_NOTE = ('景区景交车站。从九华街去天台可在这里上车：途经肉身宝殿西门站、小天台站，终点凤凰松站，也可到天台索道停车场。'
               '从天台回来的车开往虎形山车站，途经这里，可以在这里下车。车站旁有台阶下到神光岭广场（低约 12 米），穿过广场就到肉身宝殿北门。')
 gate = next((q for q in places if q['n'] in ('行愿无尽', '肉身宝殿北门')), None)
 if gate and gate['n'] == '行愿无尽':
@@ -188,7 +188,7 @@ if not any(q['n'] == '神光岭广场' for q in places):
     S['places'] += 1
     S['sights'] += 1
 # 2026-09-28 (user): 三角洲车站 is a 景交车 stop on 莲花大道 beside the car park west of 神光岭广场, marked on a screenshot.
-# Guests of 居之林 board the 天台 bus here; it runs via 肉身宝殿西门 and 小天台 to 凤凰松 (terminus) and also reaches the
+# The 天台 bus is boarded here; it runs via 肉身宝殿西门 and 小天台 to 凤凰松 (terminus) and also reaches the
 # 天台索道 car park. The screenshot looks south, so the stop is put where the road passes the middle of the car park
 # (OSM way 609946480), 5 m off its edge, about ±15 m (user confirmed the spot). 虎形山车站 is the terminus the 景交车
 # start from and the return buses from 天台 end at; they stop at 三角洲 on the way.
@@ -269,23 +269,23 @@ steps_way = {'id': STEPS_ID, 'name': '三角洲车站台阶', 'kind': 'steps', '
              'pts': [[round(head[0], 2), round(head[1], 2)], list(tip)]}
 G['roads'] = [r for r in G['roads'] if r['id'] != STEPS_ID] + [steps_way]
 S['roads'] = len(G['roads'])
-# 居之林民宿 (the client's guesthouse, 凤形新村19号). The lodge is modelled by hand in app.js from the owner's photos;
+# A terraced hillside house on 凤形新村 is modelled by hand in app.js from photos and shown without a name;
 # its site is a rectangle along the service road: street numbers put it between 檀香缘 (#22, OSM 401) and 乡遇 (#18,
-# OSM 404), around the Ctrip point. Imagery at hand predates the rebuild, so the outline is an estimate (frame below).
-# 2026-09-27 (user): the lodge is bigger and has its own car park with an EV charger at the east end, so the site is
+# OSM 404). Imagery at hand predates the rebuild, so the outline is an estimate (frame below).
+# 2026-09-27 (user): the house is bigger and has its own car park with an EV charger at the east end, so the site is
 # 50 m long and starts 12 m further west; 乡遇 (OSM 404) begins 1 m past its east end. 檀香缘 (OSM 401) stood 1.6 m from
 # the west end; the user asked to move it further west, so it is shifted 16 m along the road (clear of 檀香阁 by 3 m).
-JZL = {'origin': [-1932.96, -413.73], 'u': [0.967, 0.2545], 'length': 58.0, 'depth': 25.0, 'front': -0.8,
-       'replaces': ['osm-way-609956402'],
-       'note': '按业主实拍照片建模；位置按门牌顺序（檀香缘22号、乡遇18号之间）与携程点位估计，卫星影像早于新建，轮廓待业主确认'}
+HOUSE = {'origin': [-1932.96, -413.73], 'u': [0.967, 0.2545], 'length': 58.0, 'depth': 25.0, 'front': -0.8,
+         'replaces': ['osm-way-609956402'],
+         'note': '按实拍照片建模；位置按门牌顺序估计，卫星影像早于新建，轮廓为估计'}
 # User corrections to neighbouring footprints (2026-09-27). Each entry: shift [dx, dz] in metres, optional scale about the
 # footprint centre and storey count. The car park grew east (site 58 m), so 乡遇 is shrunk to 0.72 and shifted 7 m east
 # along the road (clear of the site by 2.4 m, of its neighbours by 5.8 m, of the road edge by 0.7 m).
-MOVED = {'osm-way-609956401': dict(shift=[-15.47, -4.07], note='檀香缘民宿楼：用户 2026-09-27 指出离居之林太近，沿路向西平移 16 米'),
+MOVED = {'osm-way-609956401': dict(shift=[-15.47, -4.07], note='檀香缘民宿楼：用户 2026-09-27 指出离东侧的退台房屋太近，沿路向西平移 16 米'),
          'osm-way-609956404': dict(shift=[6.77, 1.78], scale=.72, levels=3,
                                    note='乡遇民宿楼：用户 2026-09-27 要求做小一点并往东挪，轮廓缩到 0.72 倍、改 3 层，沿路向东平移 7 米'),
          'osm-way-609956414': dict(shift=[0, 0], levels=2,
-                                   note='归野慢山礼佛美宿楼：用户 2026-09-27 指出太高、从正面看挡住居之林，改为 2 层')}
+                                   note='归野慢山礼佛美宿楼：用户 2026-09-27 指出太高、从正面看挡住后面的退台房屋，改为 2 层')}
 for b in G['buildings']:
     t = MOVED.get(b['id'])
     if t and 'userMoved' not in b:
@@ -302,16 +302,11 @@ for b in G['buildings']:
             b['levels'] = t['levels']; b['wallHeight'] = round(t['levels'] * 3.1 + .35, 2)
             b['pentEave'] = b.get('pentEave') and t['levels'] > 1; b['balcony'] = b.get('balcony') and t['levels'] > 1
         b['userMoved'] = {'by': [dx, dz], 'scale': k, 'levels': t.get('levels'), 'note': t['note']}
-ox, oz = JZL['origin']; ux, uz = JZL['u']; vx, vz = uz, -ux
+ox, oz = HOUSE['origin']; ux, uz = HOUSE['u']; vx, vz = uz, -ux
 corner = lambda u, v: [round(ox + ux * u + vx * v, 2), round(oz + uz * u + vz * v, 2)]
-site = {'id': 'r4-juzhilin-site', 'name': '居之林民宿', 'kind': 'site', 'triangles': [], 'source': JZL['note'], 'frame': JZL,
-        'ring': [corner(-1, JZL['front']), corner(JZL['length'] + 1, JZL['front']), corner(JZL['length'] + 1, JZL['depth'] + 1), corner(-1, JZL['depth'] + 1)]}
+site = {'id': 'r4-terraced-house-site', 'name': '退台房屋', 'kind': 'site', 'triangles': [], 'source': HOUSE['note'], 'frame': HOUSE,
+        'ring': [corner(-1, HOUSE['front']), corner(HOUSE['length'] + 1, HOUSE['front']), corner(HOUSE['length'] + 1, HOUSE['depth'] + 1), corner(-1, HOUSE['depth'] + 1)]}
 G['areas'] = [a for a in G['areas'] if a.get('id') != site['id']] + [site]
-jzl = next(q for q in places if q['n'] == '九华山居之林民宿(肉身宝殿店)')
-jzl.pop('buildingId', None)
-jzl.update(featured=True, shortName='居之林民宿', p=1,
-           positionNote='三维模型按业主提供的实拍照片建造；位置按门牌顺序（檀香缘 22 号与乡遇 18 号之间）和携程点位估计，现有卫星影像早于新建，轮廓待业主确认。')
-place_xz(jzl, *corner(25, 9))
 # 2026-09-30 (user): on a top-down screenshot the owner circled where 小天台 really is (two buildings east of 圆觉精舍;
 # the OSM point sat about 450 m to the south-west) and 准提庵, which the map did not have (three buildings north of its
 # car park). The screenshot was matched to the map through 大慈藏寺, 圆觉精舍 and 准提庵停车场 (fit within 3 m); each
@@ -342,8 +337,8 @@ S['platformListings'] = sum(1 for q in places if q['quality'] == 'platform_listi
 S['unverifiedListings'] = sum(1 for q in places if q['quality'] == 'unverified_listing')
 S['userConfirmed'] = sum(1 for q in places if q['quality'] == 'user_confirmed')
 S['legacyPlaces'] = sum(1 for q in places if q['quality'].startswith('legacy'))
-# Search scope (user, 2026-09-27): only temples, sights/nature/place names and public facilities are searchable; other
-# Non-owner businesses are removed from the map and research inputs. Service/transport records are public only if they name a public
+# Search scope (user, 2026-09-27): only temples, sights/nature/place names and public facilities are searchable;
+# businesses are removed from the map and research inputs. Service/transport records are public only if they name a public
 # facility and are not a company, shop, bank or a hotel's own gate or car park.
 import re
 PUBLIC = re.compile(r'公厕|公共厕所|洗手亭|停车场|游客服务|售票处|检票口|车站|客运站|索道站|缆车站|索道上站|缆车上站|索道凤凰松站|人民政府|派出所|公安局|交通警察|居民委员会|卫生院|医院|小学|幼儿园|佛教协会|佛学院|邮政|^九华街$')
@@ -353,7 +348,7 @@ for q in places:
         core = re.sub(r'[（(][^（）()]*(?:[（(][^（）()]*[）)])?[^（）()]*[）)]', '', q['n'])  # judge the name, not the nearby landmark in brackets
         q['searchable'] = bool(PUBLIC.search(core)) and not PRIVATE.search(core)
     else:
-        q['searchable'] = q['category'] in ('temple', 'sight', 'nature', 'village') or bool(q.get('featured'))
+        q['searchable'] = q['category'] in ('temple', 'sight', 'nature', 'village')
 S['searchablePlaces'] = sum(1 for q in places if q['searchable'])
 G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMOVED_PLACE_LABELS, 'addedAreas': {a['id']: a['source'] for a in new_areas},
                     'places': {'神光岭广场': '用户确认名称，新增', '肉身宝殿北门': '原去哪儿“行愿无尽”点位，按用户确认移到门楼并改名',
@@ -364,7 +359,6 @@ G['corrections'] = {'removedBuildings': REMOVED_BUILDINGS, 'removedPlaces': REMO
                                '小天台': XIAOTIANTAI_SOURCE, '准提庵': ZHUNTI_SOURCE,
                                '通慧禅林': TONGHUI_CONFIRMATION,
                                '百岁宫': SLEEPING_BUDDHA_SOURCE,
-                               '九华山居之林民宿(肉身宝殿店)': '业主店铺：按实拍照片手工建模，点位移到模型中部',
                                '三角洲车站': '用户标出位置并说明线路（去天台的景交车在此上车），新增；车站旁台阶下到神光岭广场',
                                '虎形山车站': '用户确认为景交车始发站、天台返程终点站'},
                     'movedBuildings': {k: v['note'] for k, v in MOVED.items()},

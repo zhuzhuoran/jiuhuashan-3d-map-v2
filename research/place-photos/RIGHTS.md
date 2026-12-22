@@ -2,9 +2,9 @@
 
 [代码和数据许可 / Notices](../../THIRD_PARTY_NOTICES.md) · [中文](../../README.md) · [English](../../README.en.md)
 
-**86 项主图，77 张对应缩略图，共 163 个文件。** 范围为 [site/media/](../../site/media/)。主图指地图使用的较大版本，不一定是摄影原片。清单对照[地点照片目录](catalog.json)、[睡佛素材记录](../sleeping-buddha/media-sources.json)和[项目说明](../../使用说明.md)整理。文件名链接到仓库内的版本，来源链接到记录中的原页面，`—` 表示没有登记作者。`verified` 指画面与地点相符，不是已经取得授权。
+**80 项主图，71 张对应缩略图，共 151 个文件。** 范围为 [site/media/](../../site/media/)。主图指地图使用的较大版本，不一定是摄影原片。清单对照[地点照片目录](catalog.json)、[睡佛素材记录](../sleeping-buddha/media-sources.json)和[项目说明](../../使用说明.md)整理。文件名链接到仓库内的版本，来源链接到记录中的原页面，`—` 表示没有登记作者。`verified` 指画面与地点相符，不是已经取得授权。
 
-This inventory covers the 86 main images and 77 thumbnails in `site/media/`. A dash means no author is recorded. **It is a source record, not proof of clearance.** The software license does not cover these files. Check the source page and intended use before sharing either size. Earlier notes about small-group use do not authorize public or commercial distribution.
+This inventory covers the 80 main images and 71 thumbnails in `site/media/`. A dash means no author is recorded. **It is a source record, not proof of clearance.** The software license does not cover these files. Check the source page and intended use before sharing either size. Earlier notes about small-group use do not authorize public or commercial distribution.
 
 [缩略图脚本](../../scripts/r3/photo_thumbs.py) 会缩小、重新压缩图片，部分竖图会居中裁切。文件名旁没有缩略图链接的，目录中未另存缩略图。Thumbnails are resized and re-encoded, and some portraits are center-cropped. The script skips cropping for NoDerivatives entries. A thumbnail does not acquire a new license.
 
@@ -114,18 +114,12 @@ The main files use Wikimedia-provided sizes. The catalog records no further imag
 | [commons-70752707.jpg](../../site/media/places/commons-70752707.jpg) · [缩略图](../../site/media/thumbs/places/commons-70752707.jpg) | 上禅堂 | WQL | [File:Shangchantang 03.jpg](https://commons.wikimedia.org/wiki/File:Shangchantang_03.jpg) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [commons-70752715.jpg](../../site/media/places/commons-70752715.jpg) · [缩略图](../../site/media/thumbs/places/commons-70752715.jpg) | 上禅堂 | WQL | [File:Shangchantang 06.jpg](https://commons.wikimedia.org/wiki/File:Shangchantang_06.jpg) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 
-## 4. 项目提供素材 / Supplied for this project (7)
+## 4. 项目提供素材 / Supplied for this project (1)
 
-居之林的 6 张照片仅供本项目使用。睡佛轮廓标注图为用户提供，未记录对外授权。Neither the six guesthouse photos nor the supplied outline graphic is offered here for public reuse. Obtain separate permission before using them elsewhere.
+睡佛轮廓标注图为用户提供，未记录对外授权。The supplied outline graphic is not offered here for public reuse. Obtain separate permission before using it elsewhere.
 
 | 文件 / File | 地点 / Place | 署名 / Credit | 来源页 / Source | 许可 / Terms |
 | --- | --- | --- | --- | --- |
-| [jzl-1.jpg](../../site/media/juzhilin/jzl-1.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-1.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
-| [jzl-2.jpg](../../site/media/juzhilin/jzl-2.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-2.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
-| [jzl-3.jpg](../../site/media/juzhilin/jzl-3.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-3.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
-| [jzl-4.jpg](../../site/media/juzhilin/jzl-4.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-4.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
-| [jzl-5.jpg](../../site/media/juzhilin/jzl-5.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-5.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
-| [jzl-6.jpg](../../site/media/juzhilin/jzl-6.jpg) · [缩略图](../../site/media/thumbs/juzhilin/jzl-6.jpg) | 居之林民宿 | 业主提供 | 本项目图库 | 仅本项目 |
 | [outline.png](../../site/media/sleeping-buddha/outline.png) · [缩略图](../../site/media/thumbs/sleeping-buddha/outline.jpg) | 天然睡佛 | 用户提供 | [轮廓标注图记录](../sleeping-buddha/media-sources.json) | 未授予公众复用权 |
 
 ## 维护清单 / Keeping this list current

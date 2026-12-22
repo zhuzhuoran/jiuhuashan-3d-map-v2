@@ -128,54 +128,6 @@
         "matches": true
       },
       {
-        "path": "media/juzhilin/jzl-1.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-1.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 161281,
-        "sha256": "b6d50011db738630481861cd52046bd475950cbbd25184d9edb27285c87c0ea1",
-        "matches": true
-      },
-      {
-        "path": "media/juzhilin/jzl-2.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-2.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 181513,
-        "sha256": "8cca9c831f431b994165d52f5676e800c8415817aad59c5b1ad66990f60aaf9d",
-        "matches": true
-      },
-      {
-        "path": "media/juzhilin/jzl-3.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-3.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 138005,
-        "sha256": "cc018983575e3a2d439f122fce52d99f8cac8030d31da03116f8afe6b4babecf",
-        "matches": true
-      },
-      {
-        "path": "media/juzhilin/jzl-4.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-4.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 112173,
-        "sha256": "2c8f05021df49f2a7fc758c299100b5651afce6868fab582b9eb0a98a3b0a760",
-        "matches": true
-      },
-      {
-        "path": "media/juzhilin/jzl-5.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-5.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 208801,
-        "sha256": "6b3ced3fd05dc5bc7c90a00c77cb8346e3d06be4c95e9fb8225ff012df15508c",
-        "matches": true
-      },
-      {
-        "path": "media/juzhilin/jzl-6.jpg",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/juzhilin/jzl-6.jpg?release=0c119e4cf7d1",
-        "status": 200,
-        "bytes": 121340,
-        "sha256": "257e60a5e3c2c312f7e18a29fcba0232da8ff02795b9568af3695706d79fc504",
-        "matches": true
-      },
-      {
         "path": "media/places/commons-166340166.jpg",
         "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/media/places/commons-166340166.jpg?release=0c119e4cf7d1",
         "status": 200,
@@ -689,5 +641,6 @@
         "status": 200
       }
     ]
-  }
+  },
+  "openSourceNote": "开源版删去了商家照片和卡片的逐项记录；各项计数仍为当次发布时的数值。"
 }

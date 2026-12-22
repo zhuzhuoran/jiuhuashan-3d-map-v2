@@ -14,7 +14,6 @@ backup/
 
 # Raw retrieval caches and whole-page copies from third-party platforms; the checked results stay in research/
 research/**/tmp-*/
-research/juzhilin-ctrip.html
 research/*.tgz
 # Superseded render screenshots (render-audit.json keeps the findings; current renders are in 效果图/)
 research/r3/render-audit/
