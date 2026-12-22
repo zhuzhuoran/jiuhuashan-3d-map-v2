@@ -1,6 +1,6 @@
 // The sticker interface's first layer: the top bar (search pill and quick-place chips), the tool column, the phone's
 // strip of directory tabs, the first-visit hint and the demo button in 游览须知. It also replaces the old bottom-band
-// check: at every size the filing hugs the bottom and none of the chrome overlaps.
+// check: at every size none of the chrome overlaps.
 // Run against a served site: PREVIEW_URL=http://127.0.0.1:8769/ node scripts/test_sticker_ui_browser.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
@@ -42,7 +42,7 @@ async function drag(page,points){
 (async()=>{
   const browser=await launch();
   try{
-    // Layout at the sizes people use: nothing overlaps, everything fits, the filing touches the bottom edge.
+    // Layout at the sizes people use: nothing overlaps, everything fits.
     for(const [name,width,height,mobile] of [['se',320,568,true],['phone',390,844,true],['max',440,956,true],['landscape',667,375,true],['tablet',1024,768,false],['desktop',1440,900,false]]){
       const {ctx,p}=await open(browser,{width,height,mobile});
       await p.screenshot({path:path.join(out,`${name}.png`)});
@@ -50,10 +50,9 @@ async function drag(page,points){
         const m=await p.evaluate(()=>{
           const box=sel=>[...document.querySelectorAll(sel)].filter(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return r.width>0&&s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.01;}).map(e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom};});
           const strip=document.querySelector('#panel');const sr=strip.getBoundingClientRect();
-          return{vw:innerWidth,vh:innerHeight,search:box('#search-open')[0],chips:box('#topbar .chips')[0],tools:box('.stamp-row .tool-group'),status:box('.map-meta .status')[0],filing:box('.site-filing a')[0],
+          return{vw:innerWidth,vh:innerHeight,search:box('#search-open')[0],chips:box('#topbar .chips')[0],tools:box('.stamp-row .tool-group'),status:box('.map-meta .status')[0],
             strip:strip.classList.contains('closed')&&sr.top<innerHeight&&sr.width>innerWidth*.6?{l:sr.left,t:sr.top,r:sr.right,b:innerHeight}:null};
         });
-        assert(Math.abs(m.vh-m.filing.b)<=.5,`filing must touch the bottom, gap ${m.vh-m.filing.b}`);
         const named=[['search',m.search],['chips',m.chips],['status',m.status],...m.tools.map((t,i)=>[`tool${i}`,t])];
         if(m.strip)named.push(['strip',m.strip]);
         for(const [n,b] of named)if(b)assert(b.l>=-.5&&b.r<=m.vw+.5&&b.t>=-.5&&b.b<=m.vh+.5,`${n} leaves the screen ${JSON.stringify(b)}`);

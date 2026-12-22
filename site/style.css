@@ -167,10 +167,6 @@ input[type=range]:focus-visible{outline-offset:4px}
 #scale-line:empty{display:none}
 #scale-line::before,#scale-line::after{content:"";position:absolute;bottom:-1.5px;width:1.5px;height:6px;background:var(--ink-2)}
 #scale-line::before{left:0}#scale-line::after{right:0}
-/* A quiet, readable filing link below the map controls. */
-.site-filing{position:fixed;z-index:5;left:0;right:0;bottom:calc(2px + var(--sb));text-align:center;font-size:11px;line-height:18px;pointer-events:none}
-.site-filing a{display:inline-block;padding:0 6px;border-radius:3px;background:rgba(251,249,243,.88);color:#5c6962;text-decoration:none;white-space:nowrap;pointer-events:auto;touch-action:manipulation}
-.site-filing a:hover,.site-filing a:focus-visible{text-decoration:underline}
 
 /* ---------- flight hint ---------- */
 .flight-hint{position:absolute;z-index:7;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);height:40px;margin:0 auto;padding:0 16px 0 12px;border-radius:var(--r-pill);pointer-events:none;

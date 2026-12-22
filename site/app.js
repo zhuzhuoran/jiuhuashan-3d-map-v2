@@ -2231,7 +2231,7 @@ function cardBase(title,tag,{cat='',sub='',hero=null,nav=null}={}){
  // The close button rides in a bar pinned to the card's top; once the title has scrolled away the bar fills in and
  // repeats the name, so the button never floats over the text (.scrolled, set by the card's scroll listener).
  const bar=node('div','card-bar');bar.append(node('b','card-bar-title',title));if(nav)bar.append(nav);bar.append(close);card.classList.remove('scrolled');
- if(hero)card.append(hero);card.append(bar,head,body,grip,filingLine());const from=cardFrom;cardFrom=null;if(!open){reveal(card);if(from)morphCard(from,card);}else card.scrollTop=0;syncViewShift();requestAnimationFrame(syncViewShift);
+ if(hero)card.append(hero);card.append(bar,head,body,grip);const from=cardFrom;cardFrom=null;if(!open){reveal(card);if(from)morphCard(from,card);}else card.scrollTop=0;syncViewShift();requestAnimationFrame(syncViewShift);
  // Focus moves to the card's title (read first, then Tab runs into its content), unless the visitor has since moved on.
  if(take||focusLost())focusOn(h2);
  return body;
@@ -2477,8 +2477,6 @@ async function shareLink(hash,name,isTrip=false){const url=location.href.split('
   showDialog(dialog);
  }
 }
-// The filing number also closes each phone sheet, where the page-wide one is put away under it (sticker.css).
-function filingLine(){const f=node('p','sheet-filing'),a=node('a','','皖ICP备2026035031号');a.href='https://beian.miit.gov.cn/';a.target='_blank';a.rel='noopener noreferrer';f.append(a);return f;}
 // 九华集章 (stamps.js): the collection sits under 我的行程; a fresh stamp is pressed onto the middle of the screen first.
 const stampsBox=node('div','stamps');
 function renderStamps(){stamps.render(stampsBox,p=>selectPlace(p,true));}

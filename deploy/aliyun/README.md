@@ -1,12 +1,12 @@
 # 阿里云地图自动发布
 
-正式站点：`https://jhsjuzhilin.cn`。只部署本仓库 `main` 分支；PR 仅检查，不发布。
+本仓库不附带线上站点。要部署到自己的服务器：把 `deploy_server.py` 里的 `DOMAIN` 和工作流里的 `deploy@server.example` 改成自己的，再设置仓库变量 `MAP_DOMAIN`（只填域名）和下面两项 secrets。没有设置 `MAP_DOMAIN` 时，工作流只检查，不发布。只部署 `main` 分支；PR 仅检查，不发布。
 
 ## 自动流程
 
 1. GitHub Actions 检查部署安全边界、定位和搜索逻辑。
 2. 运行 `scripts/build_web.sh` 重新生成 bundle 和入口版本号；无需人工提交生成后的 bundle 才能发布。
-3. 在隔离 Chromium 中检查桌面和手机尺寸的实际三维渲染、视角切换、备案链接、资源错误。
+3. 在隔离 Chromium 中检查桌面和手机尺寸的实际三维渲染、视角切换、资源错误。
 4. 打包 `site/`，附提交 SHA 和逐文件 SHA256 清单。
 5. 专用受限 SSH 账号 `deploy` 只接受 `deploy <40位SHA> <64位包校验值>`，不能打开 shell、传任意命令或转发端口。
 6. 服务器校验包、拒绝路径穿越/符号链接/额外文件，使用服务器上 root 持有的固定 Dockerfile 构建。CI 上传不能替换构建指令或获得通用 Docker 权限。

@@ -9,8 +9,6 @@
  .search input{font-size:16px} /* iOS does not zoom into 16px fields */
  .btn .full{display:none}.btn .short{display:inline}
  #zoom-in,#zoom-out{display:none} /* pinch covers zoom */
- /* Scale the filing text and its backing together; desktop keeps its original size. */
- .site-filing a{transform:scale(.82);transform-origin:center bottom}
  /* A single status pill shows the map scale; data credits live in the guide. */
  .map-meta{flex-wrap:nowrap;gap:10px}
  .status{flex:0 1 auto;height:26px;padding:0 10px;font-size:11.5px}
@@ -91,7 +89,6 @@
  .settings.collapsed .settings-wrap{transform:translateY(calc(100% + 32px));visibility:hidden;pointer-events:none;transition:transform .22s var(--ease-in),visibility 0s linear .22s}
  .settings-head{padding:5px 0}
  .settings-wrap .switch{min-height:48px}
- .settings-wrap .sheet-filing{padding-block:3px calc(3px + var(--sb));line-height:16px}
  /* The layer switches sit two to a row (an odd last one takes the whole row), so the open sheet ends below the tool rail:
     its toggle up there must stay tappable to close the sheet again. One switch per row put the sheet over the toggle. */
  #settings-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px}

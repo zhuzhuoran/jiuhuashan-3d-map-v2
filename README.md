@@ -1,12 +1,12 @@
 # 九华山三维地图 v2 · 卡通光影版
 
-[在线体验](https://jhsjuzhilin.cn/) · [English](README.en.md) · [代码与素材许可](THIRD_PARTY_NOTICES.md) · [逐张图片清单](research/place-photos/RIGHTS.md)
+[English](README.en.md) · [代码与素材许可](THIRD_PARTY_NOTICES.md) · [逐张图片清单](research/place-photos/RIGHTS.md)
 
 九华街、百岁宫、闵园、天台、花台一带（约 5.47 × 5.54 公里）的可交互三维导览。依据公开地图、商家平台、规划文件和照片复原，不是倾斜摄影或实测成果。
 
 完整的数据来源、精度说明和每轮改动记录见 [使用说明.md](使用说明.md)。
 
-主仓库：[zhuzhuoran/jiuhuashan-3d-map-v2](https://github.com/zhuzhuoran/jiuhuashan-3d-map-v2)。正式站点使用 `main` 分支，见[发布说明](deploy/aliyun/README.md)。**[MIT 许可](LICENSE)仅适用于维护者的原创程序代码，不包括地图数据、照片、导览文字和品牌素材。**
+主仓库：[zhuzhuoran/jiuhuashan-3d-map-v2](https://github.com/zhuzhuoran/jiuhuashan-3d-map-v2)。需要自行部署时见[部署说明](deploy/aliyun/README.md)。**[MIT 许可](LICENSE)仅适用于维护者的原创程序代码，不包括地图数据、照片、导览文字和品牌素材。**
 
 v2 采用三段卡通光影、1.6 倍地形增强、成片树林及更新后的寺庙和公共设施模型。原仓库截至 `aa2d378` 的后续提交已合入，包括两项抽屉触摸修复和回归测试。
 
@@ -64,9 +64,9 @@ sh scripts/build_offline.sh
 
 这条命令先运行 `build_web.sh` 打包 `site/app.js`，再生成 `九华山三维地图-双击打开.html`。这个文件内嵌了全部程序、数据和照片，双击就能打开。生成的文件不放进仓库。
 
-## 微信扫码测试
+## 手机操作
 
-在手机浏览器或微信中打开 [https://jhsjuzhilin.cn/](https://jhsjuzhilin.cn/)。旧版 [GitHub Pages 测试页](https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/)及其[二维码与发布记录](发布结果/上线说明.md)仅供回溯，不代表当前正式站点。
+本仓库不提供在线演示，请按上面的方法在本地运行。过去各轮的改动和检查见[历史发布记录](发布结果/上线说明.md)。
 
 地图加载完成后会自动播放约 10 秒的操作动画：手机上是双指同向滑动平移、单指拖动旋转、双指开合缩放，电脑上改用鼠标说法（右键拖动平移、左键拖动旋转、滚轮缩放）。动画播放后自动淡出；触碰地图即可提前结束，右侧工具列的“?”按钮可以重播。
 
@@ -74,7 +74,7 @@ sh scripts/build_offline.sh
 
 界面为 2026-10-01 的「宣纸与墨」改版（详见使用说明）。手机上平时只有顶栏、视角切换、右侧工具列和底部入口栏；搜索、推荐路线、游览须知、地点详情和图层都是可拖动的底部抽屉，打开时其他控件原地淡出。电脑上左侧是品牌和探索栏，地点详情盖在列表上，关闭后回到列表。重点地点（一级地点和正在看的地点）的名称标签永远显示，被占时用细线移到能看清的位置。路线预演可以暂停后继续；暂停期间打开地点简介，可直接点卡片内的“继续路线预演”，简介自动收起并接着走。运行 `sh scripts/test_camera_handoff.sh` 检查镜头交接、暂停进度和过期回调取消。
 
-地点卡片顶部是实拍照片，下面是名称、概况和看点；文字与照片出处收进同一个可展开区域；民宿卡片的“致电民宿”是主按钮。
+地点卡片顶部是实拍照片，下面是名称、概况和看点；文字与照片出处收进同一个可展开区域。
 
 运行 `sh scripts/test_sheet_drag.sh` 检查抽屉调整后的连续点击、拖动关闭和取消。运行 `sh scripts/test_ui_browser.sh` 在 Chromium 中检查搜索、照片、原生触摸拖动、正文滚动后的把手、路线暂停恢复和七种屏幕布局；结果写入 `build/ui-browser-test/`。浏览器测试可通过 `CHROMIUM_PATH` 指定已有的 Chromium。
 
@@ -98,7 +98,7 @@ sh scripts/build_offline.sh
 
 ## 微信云托管（历史记录）
 
-2026-10-01 核验的是当时的[微信云托管地址](https://jiuhuashan-map-321692-12-1496540370.sh.run.tcloudbase.com/)及其 62 个资源，不代表该环境仍在同步。当前正式站点的发布流程见[阿里云部署说明](deploy/aliyun/README.md)。
+2026-10-01 曾核验当时云托管环境的 62 个资源，不代表该环境仍在同步。部署到自己的服务器见[阿里云部署说明](deploy/aliyun/README.md)。
 
 需要手动上传时，运行 `python3 scripts/package_wechat_cloud.py` 生成云托管部署包。容器使用 Nginx，监听 `8080`，健康检查路径为 `/healthz`。账号环境选择、上传发布和验收说明见 [部署说明](deploy/wechat-cloud/README.md)。
 

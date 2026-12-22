@@ -2163,7 +2163,7 @@
     }
   },
   "browserChecks": {
-    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "url": "https://demo.example/",
     "bundle": "app.bundle.js?v=34a052e5966f",
     "initialPhotoElements": 0,
     "hotelSearchResults": [],

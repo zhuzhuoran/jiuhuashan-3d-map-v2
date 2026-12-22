@@ -1,6 +1,6 @@
 # v2 合并与发布记录
 
-按用户要求，后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`，GitHub Pages 继续使用 `https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/`。
+按用户要求，后续主仓库为 `zhuzhuoran-cmd/jiuhuashan-3d-map-v2`。
 
 本次使用 Git 合并保留两侧提交历史：
 

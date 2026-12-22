@@ -1,6 +1,6 @@
 # Mount Jiuhua 3D Map
 
-[Open the map](https://jhsjuzhilin.cn/) · [中文说明](README.md) · [Code and data licenses](THIRD_PARTY_NOTICES.md) · [Image credits](research/place-photos/RIGHTS.md)
+[中文说明](README.md) · [Code and data licenses](THIRD_PARTY_NOTICES.md) · [Image credits](research/place-photos/RIGHTS.md)
 
 Two temples can look close on a flat map and still be a long climb apart. This interactive model of Mount Jiuhua (九华山), Anhui, China, lets you tilt the terrain, follow a route and see where a cable car or a flight of steps fits into the day. Both suggested trips start at the Sanjiaozhou shuttle stop (三角洲车站) in Jiuhua Street.
 

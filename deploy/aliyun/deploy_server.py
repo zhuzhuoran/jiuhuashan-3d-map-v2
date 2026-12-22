@@ -23,7 +23,7 @@ from release import MARKER, activate, extract_verified, parse_command
 ROOT = Path('/opt/jiuhuashan-map')
 TOOLS = ROOT / 'auto'
 LIVE = 'jiuhuashan-map-v2'
-DOMAIN = 'jhsjuzhilin.cn'
+DOMAIN = 'map.example.com'  # set to your own domain before installing
 MAX_ARCHIVE = 128 * 1024 * 1024
 
 

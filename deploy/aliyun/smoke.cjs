@@ -63,7 +63,7 @@ const {chromium} = require('playwright');
       }
       assert.equal(await page.locator('#seal,#lens-ring,#ruler').count(),0);
       assert.equal(await page.evaluate(()=>window.mapDiagnostics.drawCalls>0),true);
-      assert.equal(await page.locator('.site-filing a').getAttribute('href'),'https://beian.miit.gov.cn/');
+      assert.equal(await page.locator('a[href*="beian.miit.gov.cn"]').count(),0);
       assert.deepEqual(errors,[]); assert.deepEqual(bad,[]);
       console.log(JSON.stringify({mobile,title:await page.title(),rendered:true,errors,bad}));
       await context.close();

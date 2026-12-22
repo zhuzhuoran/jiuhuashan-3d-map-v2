@@ -50,10 +50,10 @@ jobs:
           done
           node deploy/aliyun/smoke.cjs
       - name: Package a verified static release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.MAP_DOMAIN != ''
         run: python3 deploy/aliyun/release.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/map-release.tgz"
       - name: Deploy through the restricted SSH receiver
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.MAP_DOMAIN != ''
         env:
           DEPLOY_KEY: ${{ secrets.ALIYUN_MAP_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.ALIYUN_MAP_KNOWN_HOSTS }}
@@ -69,8 +69,10 @@ jobs:
           digest=$(sha256sum "$RUNNER_TEMP/map-release.tgz" | cut -d ' ' -f 1)
           ssh -T -i "$key_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$key_dir/known_hosts" -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 deploy@server.example "deploy $GITHUB_SHA $digest" < "$RUNNER_TEMP/map-release.tgz"
       - name: Verify public HTTPS revision
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.MAP_DOMAIN != ''
+        env:
+          MAP_DOMAIN: ${{ vars.MAP_DOMAIN }}
         run: |
-          curl -fsS --retry 2 --max-time 30 https://jhsjuzhilin.cn/__deployment.json -o "$RUNNER_TEMP/deployed.json"
+          curl -fsS --retry 2 --max-time 30 "https://$MAP_DOMAIN/__deployment.json" -o "$RUNNER_TEMP/deployed.json"
           python3 -c 'import json, os; from pathlib import Path; data=json.loads((Path(os.environ["RUNNER_TEMP"])/"deployed.json").read_text()); assert data["revision"] == os.environ["GITHUB_SHA"], data; print("Public revision verified:", data["revision"])'
-          curl -fsS --max-time 30 https://jhsjuzhilin.cn/healthz
+          curl -fsS --max-time 30 "https://$MAP_DOMAIN/healthz"

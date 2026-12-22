@@ -19,34 +19,34 @@
   },
   "liveAssets": {
     "target": "pages",
-    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "url": "https://demo.example/",
     "checkedAt": "2026-10-03T14:29:33.048427+00:00",
     "status": "passed",
     "checks": [
       {
         "path": "index.html",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+        "url": "https://demo.example/",
         "status": 200,
         "sha256": "95c1d10b09670c5e27c2184efd7203b65a4df5dfa337539ca28a60d57258e7a4",
         "matches": true
       },
       {
         "path": "app.js",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/app.js?v=20261001-sheet-input-fix",
+        "url": "https://demo.example/app.js?v=20261001-sheet-input-fix",
         "status": 200,
         "sha256": "136ff50676e8a55e9e56bf8359eec3752e96925f54c23616dc1a8f1e78e55c42",
         "matches": true
       },
       {
         "path": "mobile.css",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/mobile.css?v=20261001-sheet-input-fix",
+        "url": "https://demo.example/mobile.css?v=20261001-sheet-input-fix",
         "status": 200,
         "sha256": "421e498b083af4a75c846137790746cbcf202d5e3ad4558c633a6807e295fef2",
         "matches": true
       },
       {
         "path": "sheet-drag.js",
-        "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/sheet-drag.js?v=20261001-sheet-input-fix",
+        "url": "https://demo.example/sheet-drag.js?v=20261001-sheet-input-fix",
         "status": 200,
         "sha256": "6b456a129dca3885c409a655a7b20f299731c320316a0df72c992377151671f2",
         "matches": true
@@ -56,7 +56,7 @@
   "liveBrowser": {
     "status": "passed",
     "checkedAt": "2026-10-03T14:32:28.033Z",
-    "url": "https://zhuzhuoran-cmd.github.io/jiuhuashan-map-preview/",
+    "url": "https://demo.example/",
     "viewport": {
       "width": 390,
       "height": 844

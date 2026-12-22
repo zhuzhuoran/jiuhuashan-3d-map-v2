@@ -34,7 +34,6 @@ async function checkOpening(page){
    const r=b.getBoundingClientRect();
    return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
   });
-  const filing=document.querySelector('.site-filing a').getBoundingClientRect();
   return {
    search:{scroll:pill.scrollWidth,client:pill.clientWidth},
    chips:{scroll:row.scrollWidth,client:row.clientWidth,fade:row.classList.contains('more-r')},
@@ -42,7 +41,6 @@ async function checkOpening(page){
    areas:visible.filter(b=>b.closest('.area')).map(b=>[b.textContent.trim(),getComputedStyle(b).color]),
    tripOverlap:labels.filter(b=>hit(b.getBoundingClientRect(),tools)).map(b=>b.textContent),
    serviceLabels:labels.filter(b=>b.closest('.c-service')).length,
-   filingGap:innerHeight-filing.bottom,
    panelOpen:!document.querySelector('#panel').classList.contains('closed')
   };
  });
@@ -95,12 +93,10 @@ async function checkLayers(page,name){
    return {mode:button.dataset.quality,center:hits(button,r.top+r.height/2),bottom:hits(button,r.bottom-1),edgeY:r.bottom-1};
   });
   return {closeWidth:cr.width,closeHeight:cr.height,closeHit:hits(close,cr.top+cr.height/2),toggleHit:hits(toggle,tr.top+tr.height/2),quality,
-   globalFiling:getComputedStyle(document.querySelector('.site-filing')).display,
-   filingTop:box(sheet.querySelector('.sheet-filing')).top,qualityBottom:box(sheet.querySelector('.quality-control')).bottom};
+   sheetBottom:box(sheet).bottom,qualityBottom:box(sheet.querySelector('.quality-control')).bottom};
  });
  assert(m.closeWidth>=44&&m.closeHeight>=44&&m.closeHit,JSON.stringify(m));
- assert.equal(m.globalFiling,'none');
- assert(m.filingTop>=m.qualityBottom-.5,JSON.stringify(m));
+ assert(m.sheetBottom>=m.qualityBottom-.5,JSON.stringify(m));
  if(name==='phone-layers')assert(m.toggleHit&&m.quality.every(b=>b.center&&b.bottom),JSON.stringify(m));
  await screenshot(page,name);
  await close.tap();
@@ -131,13 +127,12 @@ async function checkShortSearch(page){
  });
  const m=await page.locator('#panel').evaluate(panel=>{
   const pane=panel.querySelector('.places-pane'),list=pane.querySelector('#place-list');
-  const filing=panel.querySelector('.sheet-filing'),categories=pane.querySelector('.categories');
-  const r=panel.getBoundingClientRect(),c=categories.getBoundingClientRect(),f=filing.getBoundingClientRect();
+  const categories=pane.querySelector('.categories');
+  const r=panel.getBoundingClientRect(),c=categories.getBoundingClientRect();
   const first=list.querySelector('.place-item'),b=first.getBoundingClientRect(),clip=pane.getBoundingClientRect();
   const picks=pane.querySelector('.hot-picks'),pick=picks.querySelector('button'),p=pick.getBoundingClientRect();
   return {left:r.left,width:r.width,top:r.top,bottom:r.bottom,height:r.height,innerHeight,visualHeight:visualViewport?.height,
    keyboardInset:getComputedStyle(document.documentElement).getPropertyValue('--keyboard-inset'),focus:document.activeElement.id,
-   filingDisplay:getComputedStyle(filing).display,filingOverlap:c.top<f.bottom&&f.top<c.bottom&&c.left<f.right&&f.left<c.right,
    categoriesBottom:c.bottom,paneOverflow:getComputedStyle(pane).overflowY,listOverflow:getComputedStyle(list).overflowY,
    hotPicks:{height:picks.offsetHeight,scrollWidth:picks.scrollWidth,width:picks.clientWidth,
     hit:pick.contains(document.elementFromPoint(p.left+p.width/2,p.top+p.height/2))},
@@ -145,7 +140,7 @@ async function checkShortSearch(page){
     hit:first.contains(document.elementFromPoint(b.left+b.width/2,b.top+Math.min(clip.bottom-b.top,b.height)/2))}};
  });
  assert(m.left<.5&&m.width>=389&&Math.abs(m.height-344)<.5&&Math.abs(m.bottom-360)<.5&&m.keyboardInset==='0px',JSON.stringify(m));
- assert(m.filingDisplay==='none'&&!m.filingOverlap&&m.paneOverflow==='auto'&&m.listOverflow==='visible',JSON.stringify(m));
+ assert(m.paneOverflow==='auto'&&m.listOverflow==='visible',JSON.stringify(m));
  assert(m.hotPicks.height>=32&&m.hotPicks.width<m.hotPicks.scrollWidth&&m.hotPicks.hit,JSON.stringify(m));
  assert(m.firstResult.bottom<=360&&m.firstResult.hit,JSON.stringify(m));
  return m;
@@ -328,7 +323,7 @@ async function main(){
    const m=measurements[name]=await checkOpening(page);
    await screenshot(page,name);
    console.log(name,JSON.stringify(m));
-   assert(m.search.scroll<=m.search.client&&m.panelOpen&&Math.abs(m.filingGap)<=.5);
+   assert(m.search.scroll<=m.search.client&&m.panelOpen);
    assert(!await page.locator('#panel-close').isVisible()&&!await page.locator('#panel-open').isVisible());
    for(const landmark of landmarks)assert(m.labels.includes(landmark),name+' missing '+landmark);
    await page.close();
